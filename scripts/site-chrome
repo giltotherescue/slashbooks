@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Keep the shared chrome of the static site in step on every page.
+
+slashbooks.org has no build step: every page in `site/` is a finished HTML
+file. This script rewrites the parts every page shares, in place:
+
+- the stylesheet, font preload, icon and script links in `<head>`;
+- the top bar (`<header class="site-header">`), with the current page marked;
+- the footer (`<footer class="site-footer">`), with a link to the page's
+  Markdown twin when one exists;
+- the setup-guide sidebar (`<nav class="guide-nav">`) on `/setup/` pages.
+
+Run it after you add a page or change the navigation:
+
+    scripts/site-chrome            # rewrite the pages
+    scripts/site-chrome --check    # exit 1 when a page is out of step
+
+`tests/test_site.py` runs the check.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+REPO = "https://github.com/giltotherescue/slashbooks"
+
+# Top bar, in order. Home is the logo.
+NAV = [
+    ("/how-it-works/", "How it works"),
+    ("/setup/", "Setup guides"),
+    ("/sample-report/", "Sample report"),
+    ("/faq/", "FAQ"),
+    ("/vs-quickbooks/", "vs QuickBooks"),
+    ("/contact/", "Contact"),
+]
+
+# Setup guides, grouped as on /setup/. Keep in step with site/setup/index.html.
+GUIDES = [
+    ("Install as a plugin", [
+        ("claude-cowork", "Claude Cowork"), ("claude-code", "Claude Code"), ("codex", "Codex"),
+        ("copilot-cli", "GitHub Copilot CLI"), ("antigravity", "Antigravity"),
+    ]),
+    ("Add the skills folder", [
+        ("cursor", "Cursor"), ("windsurf", "Windsurf (now Devin Desktop)"), ("cline", "Cline"),
+        ("opencode", "OpenCode"), ("amp", "Amp"), ("goose", "Goose"), ("openclaw", "OpenClaw"),
+        ("hermes", "Hermes"), ("kilo-code", "Kilo Code"), ("qwen-code", "Qwen Code"),
+        ("crush", "Crush"), ("zed", "Zed"),
+    ]),
+    ("Partial", [
+        ("gemini-cli", "Gemini CLI"), ("grok-bot", "Grok Bot"), ("dots", "Dots"), ("aider", "Aider"),
+    ]),
+]
+
+GITHUB_ICON = (
+    '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" '
+    'd="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49'
+    '-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82'
+    '.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15'
+    '-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82'
+    ' 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48'
+    ' 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
+)
+STAR_ICON = (
+    '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" '
+    'd="M8 .9l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8l-4.4 2.5 1.1-4.9L.9 6l5-.5z"/></svg>'
+)
+
+HEAD_ASSETS = """  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/site.js" defer></script>
+"""
+
+
+def url_path(page: Path) -> str:
+    rel = page.relative_to(SITE).as_posix()
+    if rel == "index.html":
+        return "/"
+    if rel.endswith("/index.html"):
+        return "/" + rel[: -len("index.html")]
+    return "/" + rel
+
+
+def current_attr(href: str, path: str) -> str:
+    if href == path:
+        return ' aria-current="page"'
+    if path.startswith(href) and href != "/":
+        return ' aria-current="true"'
+    return ""
+
+
+def header(path: str) -> str:
+    items = "\n".join(
+        f'        <li><a href="{href}"{current_attr(href, path)}>{label}</a></li>' for href, label in NAV
+    )
+    logo_current = ' aria-current="page"' if path == "/" else ""
+    return f"""<header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="/"{logo_current}><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+{items}
+      </ul>
+      <a class="github-link" href="{REPO}">{GITHUB_ICON}<span>GitHub</span><span class="star-count" data-star-count hidden>{STAR_ICON}<span data-star-number></span><span class="visually-hidden"> stars</span></span></a>
+    </nav>
+  </header>"""
+
+
+def footer(path: str, has_markdown: bool) -> str:
+    md = (
+        f'\n            <li><a href="{path}index.md">This page in Markdown</a></li>' if has_markdown else ""
+    )
+    return f"""<footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+          <p>A free, open-source bookkeeping engine your AI agent runs. Your books stay in files on your computer by default.</p>
+        </div>
+        <nav aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/sample-report/">Sample report</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+            <li><a href="{REPO}/blob/main/docs/doing-your-books.md">Doing your books</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-setup">
+          <h2 id="footer-setup">Set up</h2>
+          <ul>
+            <li><a href="/setup/">All setup guides</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/#cli">The books command</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <ul>
+            <li><a href="{REPO}">Source on GitHub</a></li>
+            <li><a href="{REPO}/issues">Issues</a></li>
+            <li><a href="{REPO}/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="{REPO}/blob/main/LICENSE">License (Apache-2.0)</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-more">
+          <h2 id="footer-more">More</h2>
+          <ul>
+            <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+            <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/llms.txt">llms.txt for AI agents</a></li>{md}
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice.</p>
+        <p>Slashbooks is an independent open-source project. It is not affiliated with or endorsed by Anthropic, OpenAI, or the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+      </div>
+    </div>
+  </footer>"""
+
+
+def guide_nav(path: str) -> str:
+    def link(href: str, label: str) -> str:
+        cur = ' aria-current="page"' if href == path else ""
+        return f'          <li><a href="{href}"{cur}>{label}</a></li>'
+
+    parts = [
+        '<nav class="guide-nav" aria-label="Setup guides">',
+        "        <p class=\"guide-nav-head\">Start here</p>",
+        "        <ul>",
+        link("/setup/", "All setup guides"),
+        link("/setup/#cli", "The books command"),
+        link("/setup/#demo", "Try the demo company"),
+        "        </ul>",
+    ]
+    for title, guides in GUIDES:
+        parts += [f"        <p class=\"guide-nav-head\">{title}</p>", "        <ul>"]
+        parts += [link(f"/setup/{slug}/", name) for slug, name in guides]
+        parts.append("        </ul>")
+    parts.append("      </nav>")
+    return "\n".join(parts)
+
+
+HEADER_RE = re.compile(r'<header class="site-header">.*?</header>', re.DOTALL)
+FOOTER_RE = re.compile(r'<footer class="site-footer">.*?</footer>', re.DOTALL)
+GUIDE_NAV_RE = re.compile(r'\n?[ \t]*<nav class="guide-nav".*?</nav>', re.DOTALL)
+MAIN_RE = re.compile(r'<main\b([^>]*)>')
+CONTENT_RE = re.compile(r'(<main\b[^>]*>)(\s*\n)([ \t]*)<div class="narrow">')
+# Only the shared asset lines; a page's own extra stylesheet or preload stays.
+ASSET_LINE_RE = re.compile(
+    r'^[ \t]*(<link rel="icon" href="[^"]*favicon\.svg"[^>]*>'
+    r'|<link rel="apple-touch-icon" href="[^"]*apple-touch-icon\.png"[^>]*>'
+    r'|<link rel="preload" href="/fonts/atkinson-hyperlegible-(?:next|mono)-latin\.woff2"[^>]*>'
+    r'|<link rel="stylesheet" href="[^"]*css/style\.css"[^>]*>'
+    r'|<script src="[^"]*js/site\.js"[^>]*></script>)[ \t]*\n',
+    re.MULTILINE,
+)
+
+
+def main_tag(attrs: str, is_guide: bool) -> str:
+    """Keep the tag's own attributes; set id="main" and the doc-layout class on guides."""
+    attrs = re.sub(r'\s(?:id|class)="[^"]*"', "", attrs)
+    extra = ' class="doc-layout"' if is_guide else ""
+    return f'<main id="main"{extra}{attrs}>'
+
+
+
+def render(page: Path, html: str) -> str:
+    path = url_path(page)
+    has_md = page.name == "index.html" and (page.parent / "index.md").is_file()
+    html = ASSET_LINE_RE.sub("", html)
+    html = html.replace("</head>", HEAD_ASSETS + "</head>", 1)
+    html = HEADER_RE.sub(lambda _: header(path), html, count=1)
+    html = FOOTER_RE.sub(lambda _: footer(path, has_md), html, count=1)
+    is_guide = path.startswith("/setup/")
+    html = MAIN_RE.sub(lambda m: main_tag(m.group(1), is_guide), html, count=1)
+    html = GUIDE_NAV_RE.sub("", html)
+    if is_guide:
+        # The sidebar comes first in reading order, before the page's own content.
+        html, found = CONTENT_RE.subn(
+            lambda m: f"{m.group(1)}{m.group(2)}{m.group(3)}{guide_nav(path)}\n{m.group(3)}<div class=\"narrow\">",
+            html, count=1,
+        )
+        if not found:
+            raise ValueError(f"{path}: no <div class=\"narrow\"> right after <main> for the guide sidebar")
+    return html
+
+
+def pages() -> list[Path]:
+    return sorted(p for p in SITE.rglob("*.html") if "fonts" not in p.parts)
+
+
+def main(argv: list[str]) -> int:
+    check = argv[1:] == ["--check"]
+    if argv[1:] not in ([], ["--check"]):
+        print(__doc__)
+        return 2
+    stale = []
+    for page in pages():
+        html = page.read_text(encoding="utf-8")
+        for needed in ('<header class="site-header">', '<footer class="site-footer">', "</head>", "<main"):
+            if needed not in html:
+                print(f"{page.relative_to(ROOT)}: missing {needed}", file=sys.stderr)
+                return 1
+        try:
+            updated = render(page, html)
+        except ValueError as err:
+            print(err, file=sys.stderr)
+            return 1
+        if updated != html:
+            stale.append(page)
+            if not check:
+                page.write_text(updated, encoding="utf-8")
+    for page in stale:
+        print(("out of step: " if check else "updated: ") + str(page.relative_to(ROOT)))
+    return 1 if (check and stale) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Cursor</title>
+  <meta name="description" content="How to give Cursor the Slashbooks skills with a skills folder in your books folder.">
+  <link rel="canonical" href="https://slashbooks.org/setup/cursor/">
+  <meta property="og:title" content="Set up Slashbooks in Cursor">
+  <meta property="og:description" content="How to give Cursor the Slashbooks skills with a skills folder in your books folder.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/cursor/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <meta name="twitter:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/cursor/index.md" title="Set up Slashbooks in Cursor in Markdown">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/setup/" aria-current="true">Setup guides</a></li>
+        <li><a href="/sample-report/">Sample report</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <a class="github-link" href="https://github.com/giltotherescue/slashbooks"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><span class="star-count" data-star-count hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .9l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8l-4.4 2.5 1.1-4.9L.9 6l5-.5z"/></svg><span data-star-number></span><span class="visually-hidden"> stars</span></span></a>
+    </nav>
+  </header>
+
+  <main id="main" class="doc-layout">
+    <nav class="guide-nav" aria-label="Setup guides">
+        <p class="guide-nav-head">Start here</p>
+        <ul>
+          <li><a href="/setup/">All setup guides</a></li>
+          <li><a href="/setup/#cli">The books command</a></li>
+          <li><a href="/setup/#demo">Try the demo company</a></li>
+        </ul>
+        <p class="guide-nav-head">Install as a plugin</p>
+        <ul>
+          <li><a href="/setup/claude-cowork/">Claude Cowork</a></li>
+          <li><a href="/setup/claude-code/">Claude Code</a></li>
+          <li><a href="/setup/codex/">Codex</a></li>
+          <li><a href="/setup/copilot-cli/">GitHub Copilot CLI</a></li>
+          <li><a href="/setup/antigravity/">Antigravity</a></li>
+        </ul>
+        <p class="guide-nav-head">Add the skills folder</p>
+        <ul>
+          <li><a href="/setup/cursor/" aria-current="page">Cursor</a></li>
+          <li><a href="/setup/windsurf/">Windsurf (now Devin Desktop)</a></li>
+          <li><a href="/setup/cline/">Cline</a></li>
+          <li><a href="/setup/opencode/">OpenCode</a></li>
+          <li><a href="/setup/amp/">Amp</a></li>
+          <li><a href="/setup/goose/">Goose</a></li>
+          <li><a href="/setup/openclaw/">OpenClaw</a></li>
+          <li><a href="/setup/hermes/">Hermes</a></li>
+          <li><a href="/setup/kilo-code/">Kilo Code</a></li>
+          <li><a href="/setup/qwen-code/">Qwen Code</a></li>
+          <li><a href="/setup/crush/">Crush</a></li>
+          <li><a href="/setup/zed/">Zed</a></li>
+        </ul>
+        <p class="guide-nav-head">Partial</p>
+        <ul>
+          <li><a href="/setup/gemini-cli/">Gemini CLI</a></li>
+          <li><a href="/setup/grok-bot/">Grok Bot</a></li>
+          <li><a href="/setup/dots/">Dots</a></li>
+          <li><a href="/setup/aider/">Aider</a></li>
+        </ul>
+      </nav>
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Cursor</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Works (skills)</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>We have not tried these steps on a test computer yet. They follow Cursor's own docs.</p>
+      </div>
+      <p class="lead">Cursor reads skills from a few folders, and <code>.agents/skills/</code> is one of them. You set up that folder once in your books folder. Cursor follows the steps, and code does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>Cursor.</li>
+        <li>git.</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="set-up-the-skills-folder">Set up the skills folder</h2>
+      <p>Run these lines in a terminal:</p>
+      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks
+mkdir -p .agents/skills .agents/scripts
+for d in .slashbooks/skills/*/; do
+  ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
+done
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books
+.agents/skills/books/scripts/books demo init northstar-demo</code></pre>
+      <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. The last line makes a demo company to practice on. <a href="../../setup/#skill-layout">Why this layout?</a></p>
+      <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <h2 id="where-cursor-looks-for-skills">Where Cursor looks for skills</h2>
+      <ul>
+        <li>In the open project: <code>.agents/skills/</code> and <code>.cursor/skills/</code>.</li>
+        <li>In your home folder: <code>~/.agents/skills/</code> and <code>~/.cursor/skills/</code>.</li>
+        <li>Local plugins go in <code>~/.cursor/plugins/local</code>, but they need a Cursor plugin file that Slashbooks does not have.</li>
+      </ul>
+      <h2 id="check-that-cursor-sees-the-skills">Check that Cursor sees the skills</h2>
+      <ol>
+        <li>Open <code>~/Documents/books</code> in Cursor.</li>
+        <li>In Agent chat, type <code>/</code> and look for <strong>books</strong>.</li>
+        <li>You can also open <strong>Customize</strong>, then <strong>Skills</strong>.</li>
+      </ol>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>Cursor also reads <code>~/.agents/skills/</code> in your home folder. This guide keeps the skills in your books folder, so they show up when you open that folder.</li>
+        <li>Some Cursor docs pages now use the name Grok Build. The folder names still start with <code>.cursor</code>.</li>
+        <li>Slashbooks has no one-click plugin in the Cursor marketplace. Use the skills folder.</li>
+      </ul>
+      <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command and tell the agent to use <code>books</code> instead:</p>
+      <pre><code>cd ~/Documents/books/.slashbooks
+pip install -e '.[xlsx]'</code></pre>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Cursor and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://cursor.com/docs/skills">Cursor docs: Skills</a></li>
+        <li><a href="https://cursor.com/docs/plugins">Cursor docs: Plugins</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+          <p>A free, open-source bookkeeping engine your AI agent runs. Your books stay in files on your computer by default.</p>
+        </div>
+        <nav aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/sample-report/">Sample report</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">Doing your books</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-setup">
+          <h2 id="footer-setup">Set up</h2>
+          <ul>
+            <li><a href="/setup/">All setup guides</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/#cli">The books command</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <ul>
+            <li><a href="https://github.com/giltotherescue/slashbooks">Source on GitHub</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/issues">Issues</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/LICENSE">License (Apache-2.0)</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-more">
+          <h2 id="footer-more">More</h2>
+          <ul>
+            <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+            <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/llms.txt">llms.txt for AI agents</a></li>
+            <li><a href="/setup/cursor/index.md">This page in Markdown</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice.</p>
+        <p>Slashbooks is an independent open-source project. It is not affiliated with or endorsed by Anthropic, OpenAI, or the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

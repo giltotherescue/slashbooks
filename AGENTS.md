@@ -58,6 +58,38 @@ The Python package is in `src/bookkeeping/`:
   is set up, it should use Cloudflare Pages and publish `site/`.
 - Storage claims in site copy (including `site/llms.txt`) must match the
   privacy page: books stay local by default, with an opt-in online server.
+- `site/_worker.js` (Pages advanced mode) serves Markdown twins such as
+  `site/index.md` when `Accept` prefers `text/markdown`, and Markdown 404s.
+  Keep `site/404.html`: without it Pages answers unknown paths with the
+  homepage and status 200. Never add a `_redirects` rewrite to `/index.html`.
+- After editing the homepage FAQ, run `python3 tests/site_jsonld.py --write`
+  so the FAQPage JSON-LD matches the visible questions word for word. When a
+  page's prose changes, update its Markdown twin too. Run
+  `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
+- Public site copy never names engine internals such as SQLite.
+- Every page shares one top bar, footer and (under `/setup/`) guide sidebar.
+  `scripts/site-chrome` writes them into each HTML file; edit the lists in that
+  script, never the chrome inside a page, then run it. `tests/test_site.py`
+  runs `scripts/site-chrome --check`. A new page needs an `index.md` twin, a
+  `MARKDOWN_PAGES` entry, a `sitemap.xml` line, and an `llms.txt` line; the
+  tests fail on any one missing. The `/faq/` page has its own FAQPage JSON-LD,
+  kept in step by the same `tests/site_jsonld.py --write`.
+- The GitHub star count in the top bar is filled in by `site/js/site.js` from
+  the GitHub API and stays hidden until a real number arrives. Never write a
+  star count into a page. Report numbers on the site come from a real `books`
+  run; say which version and date made them.
+- Each agent has a setup guide at `site/setup/<slug>/` (HTML plus `index.md`,
+  listed in `MARKDOWN_PAGES`, `sitemap.xml`, `llms.txt`, and the `/setup/`
+  index). Every guide shows "Not tested end to end yet" until a recorded full
+  agent run exists; do not write "tested", "supported", or "verified".
+  Name Windsurf as "Windsurf (now Devin Desktop)". Pages ship without a
+  screenshot when none exists; never leave a placeholder box. Gil declined to
+  sign in to Claude Desktop, ChatGPT, Cursor and Grok Bot, so those guides carry
+  no app screenshots (`tests/test_site.py` checks this).
+- `.agents/skills/<skill>` and `.agents/scripts/books` are relative links that
+  let copied skill folders find `scripts/books` (the skill launcher walks three
+  folders up and does not resolve links). Add a link when you add a skill;
+  `tests/test_agents_layout.py` fails otherwise.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external
