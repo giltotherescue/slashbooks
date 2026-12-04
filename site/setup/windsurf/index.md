@@ -34,9 +34,9 @@ These commands are for macOS and Linux. The links need Developer Mode on Windows
 
 ## Where it looks for skills
 
-- In the workspace: `.devin/skills/` first, then `.agents/skills/` and the older `.windsurf/skills/`.
+- In the workspace: `.devin/skills/`, `.agents/skills/`, and the older `.windsurf/skills/`.
 - For every workspace: `~/.config/devin/skills/`, plus `~/.agents/skills/`.
-- The layout above uses `.agents/skills/`, so it works in both older and newer versions of the app.
+- The layout above uses `.agents/skills/`, one of the folders the docs list.
 
 ## Check that the agent sees the skills
 
@@ -76,3 +76,5 @@ The demo uses a made-up company, so you can learn the steps before you connect r
 [Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
 
 See all setup guides: https://slashbooks.org/setup/
+
+Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.

@@ -17,7 +17,7 @@ You need:
 
 ## Install the skills
 
-1. Install the skills for your user:
+1. Install the skills. This puts them in your user folder, which is the default:
 
    ```
    gemini skills install https://github.com/giltotherescue/slashbooks --path skills
@@ -53,7 +53,7 @@ pip install -e '.[xlsx]'
 ## Things to know
 
 - Gemini skips skills in a project's `.gemini/skills/` folder until you trust that folder. In an untrusted folder, `gemini skills list` said "No skills discovered." Install for your user as shown, or trust the folder.
-- `gemini skills link` links one skill at a time and asks you to confirm each one.
+- `gemini skills link` links one skill at a time and asks for confirmation.
 - `gemini extensions install` does not work for Slashbooks. Slashbooks is not a Gemini extension.
 
 ## Try the demo company
@@ -74,3 +74,5 @@ The demo uses a made-up company, so you can learn the steps before you connect r
 [Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
 
 See all setup guides: https://slashbooks.org/setup/
+
+Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.

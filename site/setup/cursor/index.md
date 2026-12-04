@@ -50,7 +50,7 @@ These commands are for macOS and Linux. The links need Developer Mode on Windows
 
 ## Things to know
 
-- To use the skills in every project, link them into `~/.agents/skills/` instead. That is the one folder in your home that all Cursor surfaces read.
+- Cursor also reads `~/.agents/skills/` in your home folder. This guide keeps the skills in your books folder, so they show up when you open that folder.
 - Some Cursor docs pages now use the name Grok Build. The folder names still start with `.cursor`.
 - Slashbooks has no one-click plugin in the Cursor marketplace. Use the skills folder.
 
@@ -79,3 +79,5 @@ The demo uses a made-up company, so you can learn the steps before you connect r
 [Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
 
 See all setup guides: https://slashbooks.org/setup/
+
+Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.

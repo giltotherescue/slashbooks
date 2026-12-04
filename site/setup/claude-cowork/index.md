@@ -2,7 +2,7 @@
 
 Status: Works (plugin). **Not tested end to end yet.** We have not tried these steps on a test computer yet. Cowork runs in the Claude desktop app on a paid plan. The steps follow Claude's own docs and the Slashbooks README.
 
-Cowork is the easiest way to start. You click through a few menus in the Claude desktop app, and you never open a terminal. Cowork follows the Slashbooks steps, and code does the math.
+In Cowork, you add Slashbooks by clicking through a few menus in the Claude desktop app. You do not need a terminal. Cowork follows the Slashbooks steps, and code does the math.
 
 ## Before you start
 
@@ -52,3 +52,5 @@ The demo uses a made-up company, so you can learn the steps before you connect r
 [Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
 
 See all setup guides: https://slashbooks.org/setup/
+
+Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.

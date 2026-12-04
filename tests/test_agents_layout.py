@@ -57,9 +57,10 @@ class RepoLayoutTests(unittest.TestCase):
 
     def test_every_linked_skill_launcher_runs_books(self):
         for name in SKILL_NAMES:
+            if not (SKILLS / name / "scripts" / "books").exists():
+                continue  # this skill has no launcher of its own
             launcher = AGENTS / "skills" / name / "scripts" / "books"
-            if not launcher.exists():
-                continue
+            self.assertTrue(launcher.is_file(), f"{launcher} does not resolve")
             with self.subTest(skill=name):
                 result = run_launcher(launcher, ROOT)
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -96,7 +97,9 @@ class CopiedSkillTests(unittest.TestCase):
         skill = self.tmp / ".gemini" / "skills" / "books"
         shutil.copytree(SKILLS / "books", skill)
         result = run_launcher(skill / "scripts" / "books", self.tmp)
-        self.assertNotEqual(result.returncode, 0)
+        # dash exits 127 ("not found"); macOS sh exits 1 ("No such file").
+        self.assertIn(result.returncode, (1, 126, 127), result.stderr)
+        self.assertIn(".gemini/scripts/books", result.stderr)
 
     def test_linked_skills_in_a_books_folder_run_books(self):
         books = self.books_folder()

@@ -347,7 +347,7 @@ class SetupGuideTests(unittest.TestCase):
         md = (SITE / "setup" / "index.md").read_text(encoding="utf-8")
         for slug in AGENT_SLUGS:
             self.assertRegex(html, rf'<a href="{slug}/">[^<]+</a> <span class="status-label">[^<]+</span>', slug)
-            self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\) \((Works|Partial)", slug)
+            self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\): (Works|Partial)", slug)
         for anchor in ('id="pick-your-agent"', 'id="skill-layout"', 'id="demo"', 'id="cli"'):
             self.assertIn(anchor, html)
 
@@ -362,7 +362,7 @@ class SetupGuideTests(unittest.TestCase):
     def test_no_claims_of_testing_or_support(self):
         for rel, text in setup_copy().items():
             text = text.replace(UNTESTED, "").replace("tested end to end yet", "")
-            self.assertNotRegex(text, r"(?i)\b(tested|supported|verified)\b", rel)
+            self.assertNotRegex(text, r"(?i)\b(tested|tests? (?:it|ok)|support(?:s|ed)?|verif(?:y|ied|ies))\b", rel)
 
     def test_windsurf_is_always_named_with_devin_desktop(self):
         for path in SITE.rglob("*"):
@@ -452,6 +452,44 @@ class SetupGuideTests(unittest.TestCase):
                 self.assertFalse((SITE / shot).exists(), f"{shot} exists; swap the placeholder for the image")
             placeholders += shots
         self.assertGreaterEqual(len(placeholders), 11)
+
+    # The key commands each guide must carry, in both the HTML page and its twin.
+    KEY_COMMANDS = {
+        "claude-cowork": ["giltotherescue/slashbooks", "Add from a repository"],
+        "claude-code": ["/plugin marketplace add giltotherescue/slashbooks\n/plugin install slashbooks@slashbooks",
+                        "claude plugin install slashbooks@slashbooks"],
+        "codex": ["codex plugin marketplace add giltotherescue/slashbooks\ncodex plugin add slashbooks@slashbooks"],
+        "copilot-cli": ["copilot plugin marketplace add giltotherescue/slashbooks\ncopilot plugin install slashbooks@slashbooks"],
+        "antigravity": ["agy plugin install https://github.com/giltotherescue/slashbooks"],
+        "gemini-cli": ["gemini skills install https://github.com/giltotherescue/slashbooks --path skills",
+                       "ln -s ~/slashbooks/scripts/books ~/.gemini/scripts/books"],
+        "cline": ["ln -s ../../.slashbooks/scripts/books .agents/scripts/books",
+                  "cline skill add ~/Documents/books/.slashbooks"],
+        "opencode": ["opencode debug skill", '{ "skills": ['],
+        "goose": ["ln -s ~/slashbooks ~/.agents/plugins/slashbooks", "goose skills list"],
+        "openclaw": ["openclaw config set skills.load.extraDirs '[\"~/Documents/books/.slashbooks/skills\"]'"],
+        "hermes": ["skills:\n  external_dirs:\n    - ~/Documents/books/.slashbooks/skills"],
+        "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md", "/run books demo init northstar-demo"],
+        "grok-bot": ["pip install -e '.[xlsx]'", "Execution on this computer"],
+        "dots": ["Allow access", "/setup/codex/"],
+    }
+    LAYOUT_PAGES = ["cursor", "windsurf", "amp", "goose", "opencode", "roo-code"]
+    LAYOUT_LINK = "ln -s ../../.slashbooks/scripts/books .agents/scripts/books"
+
+    def test_each_guide_carries_its_commands_in_both_twins(self):
+        import html as htmllib
+        for slug in AGENT_SLUGS:
+            page_html = htmllib.unescape((SITE / "setup" / slug / "index.html").read_text(encoding="utf-8"))
+            page_md = (SITE / "setup" / slug / "index.md").read_text(encoding="utf-8")
+            expected = list(self.KEY_COMMANDS.get(slug, []))
+            if slug in self.LAYOUT_PAGES:
+                expected.append(self.LAYOUT_LINK)
+            self.assertTrue(expected, slug)
+            for snippet in expected:
+                self.assertIn(snippet, page_html, f"{slug} html: {snippet}")
+                self.assertIn(snippet, page_md, f"{slug} md: {snippet}")
+            label = re.search(r'<span class="status-label">([^<]+)</span>', page_html).group(1)
+            self.assertIn(f"Status: {label}.", page_md, slug)
 
     def test_setup_copy_avoids_not_x_but_y(self):
         for rel, text in setup_copy().items():

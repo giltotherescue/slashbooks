@@ -58,7 +58,7 @@
 
       <h2 id="install-the-skills">Install the skills</h2>
       <ol>
-        <li>Install the skills for your user:
+        <li>Install the skills. This puts them in your user folder, which is the default:
           <pre><code>gemini skills install https://github.com/giltotherescue/slashbooks --path skills</code></pre>
         </li>
         <li>Get a copy of Slashbooks and link its <code>books</code> command where the copied skills look for it:
@@ -86,7 +86,7 @@ pip install -e '.[xlsx]'</code></pre>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>Gemini skips skills in a project's <code>.gemini/skills/</code> folder until you trust that folder. In an untrusted folder, <code>gemini skills list</code> said "No skills discovered." Install for your user as shown, or trust the folder.</li>
-        <li><code>gemini skills link</code> links one skill at a time and asks you to confirm each one.</li>
+        <li><code>gemini skills link</code> links one skill at a time and asks for confirmation.</li>
         <li><code>gemini extensions install</code> does not work for Slashbooks. Slashbooks is not a Gemini extension.</li>
       </ul>
 
