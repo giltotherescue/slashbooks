@@ -1337,7 +1337,19 @@ class TestXlsxwriterAbsent(unittest.TestCase):
             output = captured.getvalue()
             self.assertIn("pip install", output,
                           f"Enablement message not printed. stdout: {output!r}")
-            self.assertIn("agent-books[xlsx]", output)
+            self.assertIn("xlsxwriter==", output)
+            # Slashbooks is not on PyPI, so the message must not name its own package.
+            self.assertNotIn("agent-books", output)
+
+    def test_xlsx_install_message_pins_the_pyproject_extra(self):
+        """The printed install command uses the same XlsxWriter pin as the [xlsx] extra."""
+        import tomllib
+        from src.bookkeeping.reports import workbook as wb_mod
+
+        with open(Path(__file__).resolve().parent.parent / "pyproject.toml", "rb") as fh:
+            extra = tomllib.load(fh)["project"]["optional-dependencies"]["xlsx"]
+        self.assertEqual(len(extra), 1)
+        self.assertIn(f'pip install "{extra[0]}"', wb_mod.XLSX_EXTRA_MESSAGE)
 
     def test_no_xlsx_file_created_when_absent(self):
         """No .xlsx file in output when xlsxwriter absent."""

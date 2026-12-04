@@ -15,7 +15,7 @@ Claude Code:
 /plugin install slashbooks@slashbooks
 ```
 
-Claude Cowork: open Customize, then Plugins. Add the GitHub marketplace `giltotherescue/slashbooks` and sync. Then install or enable `/books`.
+Claude Cowork: in the Claude desktop app, open the Cowork tab, then Customize, then Plugins. Click Add, then Add marketplace. Choose Add from a repository, type `giltotherescue/slashbooks`, and add it. Then find Slashbooks in the list and click Install.
 
 Codex:
 
@@ -24,7 +24,9 @@ codex plugin marketplace add giltotherescue/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
-You can also restart Codex, open the plugin directory, choose the Slashbooks marketplace, and install the plugin there.
+Start a new session after you install so the plugin loads.
+
+If those steps do not work, the [setup guide](https://slashbooks.org/setup/) shows how to install from a copy on your computer.
 
 The `books` command line installs from a git clone. It is not on PyPI.
 

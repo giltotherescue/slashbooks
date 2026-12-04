@@ -202,6 +202,30 @@ class InstallCopyTests(unittest.TestCase):
             self.assertIn("pip install -e '.[xlsx]'", text, rel)
             self.assertIn("git clone https://github.com/giltotherescue/slashbooks", text, rel)
 
+    def test_codex_cowork_and_local_copy_steps_match_the_homepage(self):
+        codex = "codex plugin marketplace add giltotherescue/slashbooks\ncodex plugin add slashbooks@slashbooks"
+        for rel in ("index.html", "setup/index.html", "setup/index.md", "llms.txt", "index.md"):
+            text = (SITE / rel).read_text(encoding="utf-8")
+            self.assertIn(codex, text, rel)
+            self.assertIn("Add from a repository", text, rel)
+        local = (
+            "git clone https://github.com/giltotherescue/slashbooks ~/slashbooks",
+            "/plugin marketplace add ~/slashbooks\n/plugin install slashbooks@slashbooks",
+            "codex plugin marketplace add ~/slashbooks\ncodex plugin add slashbooks@slashbooks",
+            "https://github.com/giltotherescue/slashbooks/issues",
+        )
+        for rel in ("index.html", "setup/index.html", "setup/index.md"):
+            text = (SITE / rel).read_text(encoding="utf-8")
+            for snippet in local:
+                self.assertIn(snippet, text, f"{rel}: {snippet}")
+
+    def test_setup_page_repeats_every_homepage_install_command(self):
+        home = (SITE / "index.html").read_text(encoding="utf-8")
+        block = home[home.index('<h2 id="install">'):home.index('class="final-cta"')]
+        setup = (SITE / "setup" / "index.html").read_text(encoding="utf-8")
+        for code in re.findall(r"<pre><code>(.*?)</code></pre>", block, re.DOTALL):
+            self.assertIn(code, setup)
+
     def test_one_marketplace_id_everywhere(self):
         for rel in ("index.html", "setup/index.html", "llms.txt"):
             text = (SITE / rel).read_text(encoding="utf-8")

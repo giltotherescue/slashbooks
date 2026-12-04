@@ -55,10 +55,10 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Can I trust an AI with my books?",
+            "name": "Does the AI do the math?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The AI never does the math. A deterministic accounting engine imports transactions, writes ledger entries, validates balances, and generates reports. The agent guides the workflow and explains the results. Unfamiliar transactions wait in a review queue for your decision, and an audit log records every change to the ledger."
+              "text": "No. Code does the math. The Slashbooks engine posts entries, checks balances, and builds reports. The same entries always give the same totals. The AI agent runs the steps, suggests categories, and asks you about anything unclear. The model's temperature does not touch the math, so lowering it is not needed for steady numbers.\n\nNew or unclear transactions wait for your answer. A log records every change to your books."
             }
           },
           {
@@ -79,18 +79,26 @@
           },
           {
             "@type": "Question",
-            "name": "Will my accountant work with this?",
+            "name": "Can I hand my books to my accountant at year end?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Slashbooks is built around the accountant handoff, not against it. It exports the Excel workbook and CSV files accountants normally ask for, and there is a guide written for accountants that explains how the books are kept."
+              "text": "Yes. Slashbooks exports the Excel workbook and CSV files accountants usually ask for. It can also export a trial balance grouped by tax form line. Your accountant still reviews the books, and we cannot promise they will sign off. Slashbooks is not tax advice. Share the guide for accountants and the tax handoff guide with them."
             }
           },
           {
             "@type": "Question",
-            "name": "I already use QuickBooks. How do I switch?",
+            "name": "Does it handle accruals?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Compare the source reports first, keep the same accounting basis, and reconcile the opening position and its support. An accrual cutover preserves covered fiscal totals without pretending to reconstruct unavailable historical months. The comparison page explains the supported paths."
+              "text": "Cash books are the default. You can turn on accrual books for one company, in one currency, for a services or SaaS business. They track unpaid bills and invoices, spread prepaid costs and customer prepayments over time, and record straight-line depreciation.\n\nSlashbooks does not calculate payroll, taxes, tax depreciation, inventory costs, or complex revenue contracts. Accruals are easy to get wrong, so have your accountant review them. Read more about accrual books."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "I use QuickBooks. How do I switch?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There is no one-click move. Export your QuickBooks reports first. Keep the same basis, cash or accrual. Match your opening balances, then compare Slashbooks to the QuickBooks reports for the same months before you rely on it. The comparison page explains the steps."
             }
           },
           {
@@ -99,6 +107,22 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Your books are files on your computer, and they stay yours. You can also export them as Excel, CSV, or plain text. Books kept on an online server can be exported too. Keep your receipts and backups with them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use it for personal finances?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Slashbooks is built for a small business. Its accounts, reports, and accountant files assume a business. It fits well if you freelance, run a side business, or own a single-member LLC. It has no budgets, and we have not designed or tested it for household money."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work with local models?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Slashbooks engine runs on your computer and does not call any AI model. The plugin's guided steps are written for Claude Cowork, Claude Code, and Codex. Any assistant that can run commands on your computer can use the same engine, including one that runs a local model. We have not tested local models, so try the demo company first and check the results."
             }
           },
           {
@@ -318,8 +342,9 @@
         <h2 id="faq-title">Common questions</h2>
 
         <details>
-          <summary>Can I trust an AI with my books?</summary>
-          <p>The AI never does the math. A deterministic accounting engine imports transactions, writes ledger entries, validates balances, and generates reports. The agent guides the workflow and explains the results. Unfamiliar transactions wait in a review queue for your decision, and an audit log records every change to the ledger.</p>
+          <summary>Does the AI do the math?</summary>
+          <p>No. Code does the math. The Slashbooks engine posts entries, checks balances, and builds reports. The same entries always give the same totals. The AI agent runs the steps, suggests categories, and asks you about anything unclear. The model's temperature does not touch the math, so lowering it is not needed for steady numbers.</p>
+          <p>New or unclear transactions wait for your answer. A log records every change to your books.</p>
         </details>
 
         <details>
@@ -333,18 +358,34 @@
         </details>
 
         <details>
-          <summary>Will my accountant work with this?</summary>
-          <p>Slashbooks is built around the accountant handoff, not against it. It exports the Excel workbook and CSV files accountants normally ask for, and there is a <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/for-accountants.md">guide written for accountants</a> that explains how the books are kept.</p>
+          <summary>Can I hand my books to my accountant at year end?</summary>
+          <p>Yes. Slashbooks exports the Excel workbook and CSV files accountants usually ask for. It can also export a trial balance grouped by tax form line. Your accountant still reviews the books, and we cannot promise they will sign off. Slashbooks is not tax advice. Share the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/for-accountants.md">guide for accountants</a> and the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/tax-handoff.md">tax handoff guide</a> with them.</p>
         </details>
 
         <details>
-          <summary>I already use QuickBooks. How do I switch?</summary>
-          <p>Compare the source reports first, keep the same accounting basis, and reconcile the opening position and its support. An accrual cutover preserves covered fiscal totals without pretending to reconstruct unavailable historical months. The <a href="vs-quickbooks/">comparison page</a> explains the supported paths.</p>
+          <summary>Does it handle accruals?</summary>
+          <p>Cash books are the default. You can turn on accrual books for one company, in one currency, for a services or SaaS business. They track unpaid bills and invoices, spread prepaid costs and customer prepayments over time, and record straight-line depreciation.</p>
+          <p>Slashbooks does not calculate payroll, taxes, tax depreciation, inventory costs, or complex revenue contracts. Accruals are easy to get wrong, so have your accountant review them. Read more about <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual.md">accrual books</a>.</p>
+        </details>
+
+        <details>
+          <summary>I use QuickBooks. How do I switch?</summary>
+          <p>There is no one-click move. Export your QuickBooks reports first. Keep the same basis, cash or accrual. Match your opening balances, then compare Slashbooks to the QuickBooks reports for the same months before you rely on it. The <a href="vs-quickbooks/">comparison page</a> explains the steps.</p>
         </details>
 
         <details>
           <summary>What if I stop using it?</summary>
           <p>Your books are files on your computer, and they stay yours. You can also export them as Excel, CSV, or plain text. Books kept on an online server can be exported too. Keep your receipts and backups with them.</p>
+        </details>
+
+        <details>
+          <summary>Can I use it for personal finances?</summary>
+          <p>Slashbooks is built for a small business. Its accounts, reports, and accountant files assume a business. It fits well if you freelance, run a side business, or own a single-member LLC. It has no budgets, and we have not designed or tested it for household money.</p>
+        </details>
+
+        <details>
+          <summary>Does it work with local models?</summary>
+          <p>The Slashbooks engine runs on your computer and does not call any AI model. The plugin's guided steps are written for Claude Cowork, Claude Code, and Codex. Any assistant that can run commands on your computer can use the same engine, including one that runs a local model. We have not tested local models, so try the demo company first and check the results.</p>
         </details>
 
         <details>
@@ -367,30 +408,47 @@
       <p>The agent shows onboarding questions with Northstar Metrics LLC's fictional answers and creates sample business activity plus a few transactions to review, so you can try the normal workflow without connecting real accounts.</p>
 
       <h2 id="install">Install</h2>
-      <p>Pick the app you prefer. Install the plugin once, then use it from a separate books parent such as <code>~/Documents/books/</code>, with one subfolder per company. The <a href="setup/">setup guide</a> has every step, including the <code>books</code> command line for other agents.</p>
+      <p>Slashbooks is a free plugin for your AI app. It is not listed in an app store, so you add it from GitHub. It takes a couple of minutes.</p>
+      <p>You need <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> on your computer and one of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude plan), Claude Code, or Codex. Install the plugin once. Then keep your books in a separate folder, such as <code>~/Documents/books/</code>, with one subfolder for each company. The <a href="setup/">setup guide</a> has the same steps, plus the <code>books</code> command line for other agents.</p>
 
       <div class="install-block">
         <h3>Claude Cowork</h3>
-        <p>Best for most people. Cowork gives you a guided workspace for setup, review, and monthly bookkeeping without living in a terminal.</p>
         <ol>
-          <li>Open Claude and go to <strong>Cowork</strong>.</li>
-          <li>Open <strong>Customize</strong> → <strong>Plugins</strong>.</li>
-          <li>Under <strong>Personal plugins</strong>, click <strong>+</strong> → <strong>Add marketplace</strong>.</li>
-          <li>Paste <code>giltotherescue/slashbooks</code> and click <strong>Sync</strong>.</li>
-          <li>Install or enable <code>/books</code> from the synced marketplace.</li>
+          <li>Open the Claude desktop app and click the <strong>Cowork</strong> tab.</li>
+          <li>Open <strong>Customize</strong>, then <strong>Plugins</strong>.</li>
+          <li>Click <strong>Add</strong> (it may look like <strong>+</strong>), then <strong>Add marketplace</strong>.</li>
+          <li>Choose <strong>Add from a repository</strong>. Type <code>giltotherescue/slashbooks</code> and add it.</li>
+          <li>Find <strong>Slashbooks</strong> in the list and click <strong>Install</strong>.</li>
         </ol>
+        <p>Claude may offer to sync updates and ask for access to GitHub. You can skip that. You do not need it to install. To get a new version later, open the Slashbooks marketplace and click <strong>Check for updates</strong>.</p>
+        <p>If you see &ldquo;URL not found,&rdquo; check that you picked <strong>Add marketplace</strong> and <strong>Add from a repository</strong>. Then type <code>giltotherescue/slashbooks</code> with nothing before or after it.</p>
       </div>
 
       <div class="install-block">
         <h3>Claude Code</h3>
+        <p>Type these two lines in Claude Code, one at a time. Then start a new session so the plugin loads.</p>
         <pre><code>/plugin marketplace add giltotherescue/slashbooks
 /plugin install slashbooks@slashbooks</code></pre>
       </div>
 
       <div class="install-block">
         <h3>Codex</h3>
-        <pre><code>codex plugin marketplace add giltotherescue/slashbooks</code></pre>
-        <p>Then restart Codex if needed, open the plugin directory, choose the Slashbooks marketplace, and install the plugin.</p>
+        <p>Run these two lines in your terminal. Then start a new Codex session so the plugin loads.</p>
+        <pre><code>codex plugin marketplace add giltotherescue/slashbooks
+codex plugin add slashbooks@slashbooks</code></pre>
+      </div>
+
+      <div class="install-block">
+        <h3>Install from a copy on your computer</h3>
+        <p>Use this if you want to read the code first, or if the steps above do not work for you. It works in Claude Code and Codex. First, download a copy:</p>
+        <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks</code></pre>
+        <p>Then, in Claude Code:</p>
+        <pre><code>/plugin marketplace add ~/slashbooks
+/plugin install slashbooks@slashbooks</code></pre>
+        <p>Or in Codex:</p>
+        <pre><code>codex plugin marketplace add ~/slashbooks
+codex plugin add slashbooks@slashbooks</code></pre>
+        <p>Still stuck? <a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a> with a screenshot of the error.</p>
       </div>
 
       <section class="final-cta" aria-labelledby="final-cta-title">

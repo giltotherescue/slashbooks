@@ -629,3 +629,55 @@ class ReleaseVersionTests(unittest.TestCase):
             self.assertEqual(json.loads((root / filename).read_text())["version"], version)
         marketplace = json.loads((root / ".claude-plugin/marketplace.json").read_text())
         self.assertEqual(marketplace["plugins"][0]["version"], version)
+
+
+class PublicInstallDocsTests(unittest.TestCase):
+    """README and the homepage give install steps a viewer can paste as-is.
+
+    Every Claude and Codex command below was run against the public repo before
+    it was documented. The marketplace catalog uses a relative ``"./"`` plugin
+    source, which installs from a repository or a local folder; a raw
+    ``marketplace.json`` URL is a different source type that downloads only that
+    file, so its relative source cannot install. Slashbooks is not on PyPI.
+    """
+
+    PAGES = (REPO_ROOT / "README.md", REPO_ROOT / "site" / "index.html")
+    COMMANDS = (
+        "/plugin marketplace add giltotherescue/slashbooks",
+        "/plugin install slashbooks@slashbooks",
+        "codex plugin marketplace add giltotherescue/slashbooks",
+        "codex plugin add slashbooks@slashbooks",
+        "git clone https://github.com/giltotherescue/slashbooks ~/slashbooks",
+        "/plugin marketplace add ~/slashbooks",
+        "codex plugin marketplace add ~/slashbooks",
+    )
+
+    def test_pages_carry_the_verified_install_commands(self):
+        for page in self.PAGES:
+            text = page.read_text(encoding="utf-8")
+            for command in self.COMMANDS:
+                with self.subTest(page=page.name, command=command):
+                    self.assertIn(command, text)
+            with self.subTest(page=page.name, step="cowork repository"):
+                self.assertIn("Add from a repository", text)
+
+    def test_pages_do_not_point_at_a_raw_catalog_or_unpublished_package(self):
+        marketplace = json.loads((PLUGIN_DIR / "marketplace.json").read_text())
+        relative_source = isinstance(marketplace["plugins"][0]["source"], str)
+        for page in self.PAGES:
+            text = page.read_text(encoding="utf-8")
+            with self.subTest(page=page.name):
+                self.assertNotIn("agent-books[", text)
+                self.assertNotIn("pip install agent-books", text)
+                if relative_source:
+                    self.assertNotIn("raw.githubusercontent.com", text)
+                    self.assertNotRegex(text, r"marketplace add https?://\S*marketplace\.json")
+
+    def test_no_shipped_text_offers_the_unpublished_package(self):
+        shipped = [REPO_ROOT / "README.md", *sorted((REPO_ROOT / "docs").glob("*.md"))]
+        shipped += sorted(SKILLS_DIR.rglob("*.md"))
+        shipped += sorted((REPO_ROOT / "src" / "bookkeeping").rglob("*.py"))
+        for path in shipped:
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path=str(path.relative_to(REPO_ROOT))):
+                self.assertNotRegex(text, r"pip install[^\n]*agent-books")
