@@ -128,12 +128,26 @@ see [docs/connectors.md](docs/connectors.md).
   but it must never clear or rebuild an existing unusable path. Explain how to
   move it to a backup before retrying; permission to install is not permission
   to remove an existing environment.
+- In shell install lines, keep the tilde outside the quotes:
+  `~/slashbooks'[xlsx]'` works in bash, zsh, dash and tcsh. `'~/slashbooks[xlsx]'`
+  stops the shell from expanding `~`, and pip rejects it as "not a valid editable
+  requirement".
+- The README hero (`docs/images/slashbooks-hero.png`, 2114x882) and the site
+  share card (`site/images/og.png`, 1200x630) show real `books` output from the
+  Northstar demo. If you change one, change the other, and update the README alt
+  text and `og:image:alt`/`twitter:image:alt` to match. Public README copy names
+  "your books" or "the books files", never the storage engine.
 - Codex refuses to add a second marketplace source under an existing name;
   local-copy install steps must say `codex plugin marketplace remove slashbooks`
   first. Claude Code switches the source on its own.
 - For local manual testing, use `pip install -e .` and
   `books demo init ~/Documents/books/northstar-demo` from this checkout. The
   demo company must live outside the source repo and can be deleted/recreated.
+- The README demo GIF in `docs/images/demo/` is recorded from real `books`
+  runs by `make_demo.py`; never hand-edit its frames or transcript. When
+  `tests/test_demo_gif.py` fails, the CLI changed under the story: update the
+  story and rebuild per `docs/images/demo/README.md`. `books queue propose
+  --category` does no amount check; only splits are balance-checked.
 - For agent-level local plugin testing, add this checkout as a local marketplace:
   Claude Code uses `/plugin marketplace add /path/to/slashbooks`; Codex uses
   `codex plugin marketplace add /path/to/slashbooks`.
