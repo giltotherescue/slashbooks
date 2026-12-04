@@ -1,6 +1,6 @@
 # Slashbooks
 
-> Slashbooks is a free, open-source tool for keeping your books. Your books stay in files on your own computer.
+> Slashbooks is a free, open-source tool for keeping your books. By default, your books stay in files on your own computer. If you choose to connect an optional online server, the data you send there is handled by that server's operator (see the [privacy page](https://slashbooks.org/privacy/)).
 
 A deterministic engine checks the numbers. The same input gives the same result every time.
 
