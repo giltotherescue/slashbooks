@@ -118,7 +118,8 @@ body {
   text-decoration: none;
 }
 
-.skip-link:focus {
+.skip-link:focus,
+.skip-link:hover {
   left: 0;
   color: #fff;
 }
@@ -823,5 +824,363 @@ pre code {
 
   .comparison td:first-child::before {
     display: none;
+  }
+}
+
+/* Sample report page (/sample-report/) */
+.sample-page ::selection {
+  background: #cfe0d6;
+  color: var(--text);
+}
+
+.sample-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0;
+  margin: 1.75rem 0 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.sample-facts div {
+  padding: 0.7rem 0.9rem 0.7rem 0;
+}
+
+.sample-facts dt {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.sample-facts dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.sample-section {
+  margin: 3.5rem 0 0;
+}
+
+.sample-section > .narrow > h2,
+.sample-section > h2 {
+  margin-top: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.pair-col h3 {
+  margin: 0 0 0.6rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 0 0 1rem;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+.statement {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--border);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.statement caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.statement th,
+.statement td {
+  padding: 0.38rem 0.75rem;
+  border-bottom: 1px solid var(--bg-alt);
+  text-align: left;
+  vertical-align: top;
+}
+
+.statement th[scope="row"] {
+  font-weight: 400;
+}
+
+.statement td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.statement thead th {
+  background: var(--bg-alt);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.statement thead th.num {
+  text-align: right;
+}
+
+.statement tr.section th {
+  padding-top: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom-color: var(--border);
+}
+
+.statement tr.total th,
+.statement tr.total td {
+  font-weight: 600;
+  border-top: 1px solid var(--text-muted);
+}
+
+/* Accountants close a statement with a double rule under the final figure. */
+.statement tr.grand th,
+.statement tr.grand td {
+  background: var(--quote-bg);
+  border-top: 1px solid var(--text);
+  border-bottom: 3px double var(--text);
+}
+
+.statement td.date {
+  text-align: left;
+  color: var(--text-muted);
+}
+
+.statement .meta {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.statement.checks td {
+  vertical-align: middle;
+}
+
+.status {
+  display: inline-block;
+  min-width: 4.2rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.status-pass {
+  color: #24513f;
+  border-color: #a9c8b8;
+  background: #eef5f1;
+}
+
+.status-review,
+.status-warn {
+  color: #7a4a12;
+  border-color: #e0c48f;
+  background: #fbf3e2;
+}
+
+.status-fail {
+  color: #8c2f1c;
+  border-color: #e2b1a5;
+  background: #fbeeea;
+}
+
+.statement.review td.text {
+  text-align: left;
+  white-space: normal;
+}
+
+.statement.review td.text:last-child {
+  min-width: 14rem;
+  color: var(--text-muted);
+}
+
+.cover-notes {
+  list-style: none;
+  padding: 1rem 1.15rem;
+  margin: 0 0 1.25rem;
+  border: 1px solid #e0c48f;
+  border-radius: 6px;
+  background: #fbf6ea;
+  font-size: 0.88rem;
+}
+
+.cover-notes li {
+  margin-bottom: 0.55rem;
+}
+
+.cover-notes li:last-child {
+  margin-bottom: 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid #ead7ad;
+  font-weight: 600;
+}
+
+.cover-notes code {
+  display: block;
+  font-size: 0.72rem;
+  color: #7a4a12;
+}
+
+.downloads {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1rem;
+  border-top: 1px solid var(--border);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.88rem;
+}
+
+.downloads li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.downloads li:first-child a {
+  font-weight: 600;
+}
+
+.downloads .meta {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+pre.say {
+  background: var(--quote-bg);
+}
+
+pre.say code {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 1rem;
+}
+
+@media (max-width: 760px) {
+  /* minmax(0, ...) lets the column shrink below its tables' width, so wide
+     statements scroll inside .table-scroll instead of widening the page. */
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .statement.review thead {
+    display: none;
+  }
+
+  .statement.review,
+  .statement.review tbody,
+  .statement.review tr,
+  .statement.review th,
+  .statement.review td {
+    display: block;
+  }
+
+  .statement.review tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .statement.review th,
+  .statement.review td,
+  .statement.review td.text:last-child {
+    border: 0;
+    padding: 0.15rem 0.75rem;
+    text-align: left;
+    min-width: 0;
+  }
+
+  .statement.review td::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .statement.review th[scope="row"] {
+    font-weight: 600;
+  }
+}
+
+.sample-page pre.wrap code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sample-page h2,
+.sample-page h3 {
+  scroll-margin-top: 5rem;
+}
+
+.sample-page main p,
+.sample-page .cover-notes li {
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+
+@media (max-width: 600px) {
+  .sample-page h2,
+  .sample-page h3 {
+    scroll-margin-top: 9rem;
+  }
+}
+
+.sample-page .trace {
+  margin: 0.5rem 0 0;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--quote-bg);
+  font-size: 0.95rem;
+}
+
+.statement .seg {
+  white-space: nowrap;
+}
+
+.statement.trial td {
+  width: 1%;
+}
+
+@media (min-width: 761px) {
+  .pair-sticky {
+    position: sticky;
+    top: 5rem;
+  }
+}
+
+/* On phones the report comes first, then the input lines behind it. */
+@media (max-width: 760px) {
+  .pair-sticky {
+    order: -1;
   }
 }

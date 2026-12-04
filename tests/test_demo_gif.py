@@ -3,7 +3,9 @@
 docs/images/demo/make_demo.py records the demo by running real commands.
 This test runs the same recording (without drawing images) and checks that
 the engine still refuses the unbalanced split, accepts the fix, repeats the
-report exactly, and accepts a balanced split in a wrong category. If one of
+report exactly, and accepts a balanced split in a wrong category. It records
+on the day the committed transcript names, so the whole transcript (commands,
+dates, counts and totals) must match a fresh recording exactly. If one of
 these fails, the CLI changed: update the story and regenerate the assets.
 """
 
@@ -12,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -21,6 +24,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_DIR = ROOT / "docs" / "images" / "demo"
+TRANSCRIPT = DEMO_DIR / "demo-transcript.md"
+PROVENANCE = re.compile(r"^Recorded with Slashbooks (\S+) on (\d{4}-\d{2}-\d{2})\.", re.M)
+DEMO_AS_OF_ENV = "SLASHBOOKS_DEMO_AS_OF"
 REFUSAL = (
     "Error: Split allocations must total the inverse of the source amount "
     "(1180.00); received 1080.00."
@@ -39,6 +45,15 @@ def load_make_demo():
 class DemoGifStoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.transcript = TRANSCRIPT.read_text()
+        match = PROVENANCE.search(cls.transcript)
+        if not match:
+            raise AssertionError(f"{TRANSCRIPT.name} must say 'Recorded with Slashbooks X on YYYY-MM-DD.'")
+        cls.recorded_version, cls.recorded_on = match.groups()
+        # Replay the committed recording's day: the demo's counts, review dates
+        # and report year all follow it.
+        cls._saved_as_of = os.environ.get(DEMO_AS_OF_ENV)
+        os.environ[DEMO_AS_OF_ENV] = cls.recorded_on
         cls.make_demo = load_make_demo()
         cls.tmp = Path(tempfile.mkdtemp(prefix="slashbooks-demo-test-"))
         cls.recorded = cls.make_demo.record(cls.tmp)
@@ -46,6 +61,10 @@ class DemoGifStoryTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
+        if cls._saved_as_of is None:
+            os.environ.pop(DEMO_AS_OF_ENV, None)
+        else:
+            os.environ[DEMO_AS_OF_ENV] = cls._saved_as_of
 
     def outputs(self, scene: int) -> list[str]:
         return [r.output for r in self.recorded[scene - 1]]
@@ -74,12 +93,25 @@ class DemoGifStoryTests(unittest.TestCase):
         self.assertEqual(proposed, "Proposed split: demo-review-001")
         self.assertRegex(listing, r"\[open\] demo-review-001 .* Split transaction")
 
-    def test_committed_transcript_matches_the_live_story(self):
-        transcript = (DEMO_DIR / "demo-transcript.md").read_text()
-        self.assertIn(REFUSAL, transcript)
-        self.assertIn("Proposed split: demo-review-001", transcript)
-        self.assertIn("No differences", transcript)
-        self.assertNotIn("sqlite", transcript.lower())
+    def test_recording_uses_the_transcript_day(self):
+        self.assertEqual(self.make_demo.RUN_DATE, self.recorded_on)
+        self.assertEqual(self.make_demo.YEAR, int(self.recorded_on[:4]) - 1)
+
+    def test_committed_transcript_matches_a_fresh_recording_exactly(self):
+        # Only the version in the provenance line is taken from the committed
+        # file, so a version bump alone does not force a rebuild. Every
+        # command, caption, date, count and total must match byte for byte.
+        live_version = self.make_demo.VERSION
+        self.make_demo.VERSION = self.recorded_version
+        try:
+            out = self.tmp / "demo-transcript.md"
+            self.make_demo.build_transcript(self.recorded, out)
+        finally:
+            self.make_demo.VERSION = live_version
+        self.maxDiff = None
+        self.assertMultiLineEqual(out.read_text(), self.transcript)
+        self.assertIn(REFUSAL, self.transcript)
+        self.assertNotIn("sqlite", self.transcript.lower())
 
     def test_frames_show_no_storage_internals(self):
         for results in self.recorded:

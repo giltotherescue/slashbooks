@@ -1,0 +1,95 @@
+{
+  "kind": "pnl",
+  "from_date": "2025-01-01",
+  "to_date": "2025-01-31",
+  "sections": [
+    {
+      "label": "Money In",
+      "rows": [
+        {
+          "account": "Income:Consulting",
+          "display_name": "Income \u203a Consulting",
+          "label": "Income \u203a Consulting",
+          "amount": "4200.00",
+          "indent": 1
+        },
+        {
+          "account": "Income:Subscriptions",
+          "display_name": "Income \u203a Subscriptions",
+          "label": "Income \u203a Subscriptions",
+          "amount": "18420.00",
+          "indent": 1
+        }
+      ],
+      "total": "22620.00",
+      "total_label": "Total Revenue"
+    },
+    {
+      "label": "Money Out",
+      "rows": [
+        {
+          "account": "Expenses:Fees",
+          "display_name": "Expenses \u203a Fees",
+          "label": "Expenses \u203a Fees",
+          "amount": "15.00",
+          "indent": 1
+        },
+        {
+          "account": "Expenses:Hosting",
+          "display_name": "Expenses \u203a Hosting",
+          "label": "Expenses \u203a Hosting",
+          "amount": "840.00",
+          "indent": 1
+        },
+        {
+          "account": "Expenses:Meals",
+          "display_name": "Expenses \u203a Meals",
+          "label": "Expenses \u203a Meals",
+          "amount": "42.80",
+          "indent": 1
+        },
+        {
+          "account": "Expenses:Office",
+          "display_name": "Expenses \u203a Office",
+          "label": "Expenses \u203a Office",
+          "amount": "73.44",
+          "indent": 1
+        },
+        {
+          "account": "Expenses:Payment-Fees",
+          "display_name": "Expenses \u203a Payment-Fees",
+          "label": "Expenses \u203a Payment-Fees",
+          "amount": "534.18",
+          "indent": 1
+        },
+        {
+          "account": "Expenses:Software",
+          "display_name": "Expenses \u203a Software",
+          "label": "Expenses \u203a Software",
+          "amount": "558.99",
+          "indent": 1
+        },
+        {
+          "account": "Expenses:Subcontractors",
+          "display_name": "Expenses \u203a Subcontractors",
+          "label": "Expenses \u203a Subcontractors",
+          "amount": "2240.00",
+          "indent": 1
+        }
+      ],
+      "total": "4304.41",
+      "total_label": "Total Expenses"
+    }
+  ],
+  "totals": {
+    "net_income": "18315.59"
+  },
+  "meta": {
+    "basis": "cash",
+    "currency": "USD",
+    "coverage": null,
+    "requested_from": "2025-01-01",
+    "requested_to": "2025-01-31",
+    "unresolved_issues": []
+  }
+}

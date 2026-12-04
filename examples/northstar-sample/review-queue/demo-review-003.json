@@ -1,0 +1,22 @@
+{
+  "amount": "-249.00",
+  "confirmed_category": null,
+  "context": "Seeded fictional demo review item.",
+  "corrected_at": null,
+  "counterparty": "LUMENFORGE AI",
+  "created_at": "2026-12-04T12:00:00Z",
+  "date": "2026-03-19",
+  "delta": null,
+  "description": "LumenForge AI",
+  "original_amount": "-249.00",
+  "proposed_category": "Expenses:Software",
+  "reasoning": "Unfamiliar AI tool subscription; owner should confirm whether it is software or a personal charge.",
+  "requires_human_review": false,
+  "session_summary_id": null,
+  "source_hashes": {
+    "demo-review-003": "d5ba535c7eb325a2b6e9f67cebfcbc486af802cc97f499a1c8606ddcdf7e0ce4"
+  },
+  "source_id": "demo-review-003",
+  "status": "open",
+  "updated_at": "2026-12-04T12:00:00Z"
+}

@@ -58,6 +58,18 @@ The Python package is in `src/bookkeeping/`:
   is set up, it should use Cloudflare Pages and publish `site/`.
 - Storage claims in site copy (including `site/llms.txt`) must match the
   privacy page: books stay local by default, with an opt-in online server.
+- `site/sample-report/` and `examples/northstar-sample/` hold real demo output
+  made by `scripts/build-northstar-sample` (it pins `books demo init --as-of`).
+  Edit page copy only outside the `<!-- sample:NAME -->` markers, and rerun the
+  script (with a Python that has XlsxWriter) after any change to the demo data,
+  reports, or export. `tests/test_northstar_sample.py` fails when the sample is
+  stale; it compares the workbook's contents only when XlsxWriter is
+  installed (CI does not install it), so run it with that Python before
+  handoff. Keep the `--override` note visible: that workbook is a draft.
+- A grid column that holds a wide table needs `minmax(0, 1fr)`, not `1fr`;
+  otherwise the column grows to the table's width and the whole page scrolls
+  sideways on phones. When checking CSS edits under a local server, open a
+  fresh browser session: a reload can keep the old stylesheet.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external
@@ -135,7 +147,10 @@ see [docs/connectors.md](docs/connectors.md).
 - The README demo GIF in `docs/images/demo/` is recorded from real `books`
   runs by `make_demo.py`; never hand-edit its frames or transcript. When
   `tests/test_demo_gif.py` fails, the CLI changed under the story: update the
-  story and rebuild per `docs/images/demo/README.md`. `books queue propose
+  story and rebuild per `docs/images/demo/README.md`. The test replays the
+  transcript's "Recorded ... on" day through `SLASHBOOKS_DEMO_AS_OF` and
+  compares the whole transcript exactly; do not loosen it to phrase checks.
+  `books queue propose
   --category` does no amount check; only splits are balance-checked.
 - For agent-level local plugin testing, add this checkout as a local marketplace:
   Claude Code uses `/plugin marketplace add /path/to/slashbooks`; Codex uses

@@ -44,13 +44,18 @@ SLASHBOOKS_DEMO_FONT_DIRS=/path/to/dejavu \
 Pillow only draws the images; Slashbooks itself does not need it. The script
 runs each command in one real bash session through `scripts/books` and stops
 if an exit code is not the one the story expects. `tests/test_demo_gif.py`
-runs the same recording in CI, so a CLI change that breaks the story fails a
-test instead of leaving a stale GIF.
+runs the same recording in CI and compares the whole committed transcript
+(commands, captions, dates, counts and totals) with a fresh one, so a CLI
+change that alters the story fails a test instead of leaving a stale GIF.
 
 The demo company covers last year and this year to date. Its entry count
 and some review dates change as the months pass, and the report step uses
-last year's dates. Rebuild after a CLI change and at least once a year in
-January so the frames match a fresh demo.
+last year's dates. `SLASHBOOKS_DEMO_AS_OF=YYYY-MM-DD` pins that day for both
+the script and `books demo init`; the test uses the day in the transcript's
+"Recorded with Slashbooks X on YYYY-MM-DD." line, so it passes on any
+calendar day. Only that line's version is allowed to lag the engine. Rebuild
+after a CLI change, and at least once a year in January so the frames match
+a fresh demo.
 
 ## Caption rules
 
