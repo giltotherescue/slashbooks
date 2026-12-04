@@ -626,7 +626,7 @@ hr {
   background: var(--white);
   border: 1px solid var(--rule-strong);
   border-top: 3px solid var(--ink);
-  border-radius: 2px;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -1339,7 +1339,7 @@ hr {
 
   .report-command {
     padding: 0.55rem 0.75rem;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
   }
 
   .agent-links {
