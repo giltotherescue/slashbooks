@@ -113,6 +113,11 @@ see [docs/connectors.md](docs/connectors.md).
 - For local manual testing, use `pip install -e .` and
   `books demo init ~/Documents/books/northstar-demo` from this checkout. The
   demo company must live outside the source repo and can be deleted/recreated.
+- The README demo GIF in `docs/images/demo/` is recorded from real `books`
+  runs by `make_demo.py`; never hand-edit its frames or transcript. When
+  `tests/test_demo_gif.py` fails, the CLI changed under the story: update the
+  story and rebuild per `docs/images/demo/README.md`. `books queue propose
+  --category` does no amount check; only splits are balance-checked.
 - For agent-level local plugin testing, add this checkout as a local marketplace:
   Claude Code uses `/plugin marketplace add /path/to/slashbooks`; Codex uses
   `codex plugin marketplace add /path/to/slashbooks`.
