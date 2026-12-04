@@ -1,0 +1,20 @@
+Category,Account,Amount
+Money In,,
+,Income › Consulting,46900.00
+,Income › Subscriptions,321390.00
+,Total Revenue,368290.00
+
+Money Out,,
+,Expenses › Fees,180.00
+,Expenses › Hosting,10080.00
+,Expenses › Meals,513.60
+,Expenses › Office,881.28
+,Expenses › Payment-Fees,9320.31
+,Expenses › Software,6707.88
+,Expenses › Subcontractors,64380.00
+,Expenses › Taxes,1200.00
+,Expenses › Travel,2681.10
+,Total Expenses,95944.17
+
+Summary totals,,
+,Net Income,272345.83

@@ -62,12 +62,32 @@ def add_parser(subparsers: Any) -> None:
         help="Initialise a populated fictional company directory",
     )
     init_parser.add_argument("path", type=Path, help="Path to create for the demo company")
+    init_parser.add_argument(
+        "--as-of",
+        type=_as_of_arg,
+        default=None,
+        help=(
+            "Treat this date (YYYY-MM-DD) as today: the demo covers the year before it "
+            "plus that year to date. Default: today. Fixing it makes repeat runs give "
+            "the same books."
+        ),
+    )
+
+
+def _as_of_arg(value: str) -> date:
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("expected YYYY-MM-DD") from exc
+    if not 1901 <= parsed.year <= 2200:
+        raise argparse.ArgumentTypeError("expected a year from 1901 to 2200")
+    return parsed
 
 
 def run(args: argparse.Namespace) -> int:
     if args.demo_command == "init":
         try:
-            result = init_demo(args.path)
+            result = init_demo(args.path, as_of=getattr(args, "as_of", None))
         except SystemExit:
             return 1
 

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sample books and reports for a demo company | Slashbooks</title>
+  <meta name="description" content="See the reports Slashbooks makes for Northstar Metrics LLC, a made-up company: the bank lines that went in, the 2025 profit and loss, balance sheet, trial balance, and the accountant workbook. Nothing to install.">
+  <link rel="canonical" href="https://slashbooks.org/sample-report/">
+  <meta property="og:title" content="Sample books and reports for a demo company">
+  <meta property="og:description" content="The bank lines that went in and the reports that came out, for a made-up company. Download the workbook and CSVs.">
+  <meta property="og:url" content="https://slashbooks.org/sample-report/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="sample-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Main">
+      <a class="site-logo" href="../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../">Home</a></li>
+        <li><a href="./" aria-current="page">Sample report</a></li>
+        <li><a href="../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../#install">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <h1>Sample books for a made-up company</h1>
+      <p class="lead">Northstar Metrics LLC is a fictional software company that comes with Slashbooks as a demo. This page shows its bank and card lines for 2025 and the reports Slashbooks made from them. You do not need to install anything to look.</p>
+      <p>Code does the math, so the same input always gives the same numbers. When you use Slashbooks for your own company, your books stay in files on your own computer by default.</p>
+      <dl class="sample-facts">
+        <div><dt>Company</dt><dd>Northstar Metrics LLC, fictional</dd></div>
+        <div><dt>Period</dt><dd>January 1 to December 31, 2025</dd></div>
+        <div><dt>Basis</dt><dd>Cash</dd></div>
+        <div><dt>Input</dt><dd>Bank and card lines, all made up</dd></div>
+<!-- sample:made-with -->
+<div><dt>Made with</dt><dd>Slashbooks 0.9.2</dd></div>
+<!-- /sample:made-with -->
+      </dl>
+    </div>
+
+    <section class="sample-section" aria-labelledby="in-out-title">
+      <div class="narrow">
+        <h2 id="in-out-title">From bank lines to reports</h2>
+        <p>The first table is January 2025 as it came from the bank and the card. Under each line is the account it was posted to. The second is the profit and loss for the whole year. Lines that need a person stay out of the reports until someone decides.</p>
+      </div>
+      <div class="pair">
+        <div class="pair-col">
+          <h3>Input: January 2025</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Bank and card lines, January 2025">
+<!-- sample:input -->
+<table class="statement input">
+  <caption>Bank and card lines, January 2025</caption>
+  <thead><tr><th scope="col">Date</th><th scope="col">Line</th><th scope="col" class="num">Amount</th></tr></thead>
+  <tbody>
+    <tr><td class="date">01-01</td><th scope="row">Owner Contribution<span class="meta">Operating Checking <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Equity › Owner-Contributions</span></th><td>25,000.00</td></tr>
+    <tr><td class="date">01-03</td><th scope="row">Stripe Payout Jan<span class="meta">Operating Checking <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Income › Subscriptions</span></th><td>18,420.00</td></tr>
+    <tr><td class="date">01-03</td><th scope="row">Stripe Fees Jan<span class="meta">Operating Checking <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Payment-Fees</span></th><td>-534.18</td></tr>
+    <tr><td class="date">01-05</td><th scope="row">AWS<span class="meta">Operating Checking <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Hosting</span></th><td>-840.00</td></tr>
+    <tr><td class="date">01-06</td><th scope="row">Google Workspace<span class="meta">Business Card <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Software</span></th><td>-144.00</td></tr>
+    <tr><td class="date">01-07</td><th scope="row">GitHub<span class="meta">Business Card <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Software</span></th><td>-96.00</td></tr>
+    <tr><td class="date">01-09</td><th scope="row">Figma<span class="meta">Business Card <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Software</span></th><td>-180.00</td></tr>
+    <tr><td class="date">01-10</td><th scope="row">Notion<span class="meta">Business Card <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Software</span></th><td>-48.00</td></tr>
+    <tr><td class="date">01-11</td><th scope="row">Zoom<span class="meta">Business Card <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Software</span></th><td>-54.99</td></tr>
+    <tr><td class="date">01-14</td><th scope="row">Contractor - Maya Chen<span class="meta">Operating Checking <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Subcontractors</span></th><td>-2,240.00</td></tr>
+    <tr><td class="date">01-16</td><th scope="row">Blue Bottle Coffee<span class="meta">Business Card <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Meals</span></th><td>-42.80</td></tr>
+    <tr><td class="date">01-18</td><th scope="row">Office Depot<span class="meta">Business Card <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Office</span></th><td>-73.44</td></tr>
+    <tr><td class="date">01-20</td><th scope="row">Brightlane Studios<span class="meta">Operating Checking <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Income › Consulting</span></th><td>4,200.00</td></tr>
+    <tr><td class="date">01-21</td><th scope="row">Coda<span class="meta">Business Card <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Software</span></th><td>-36.00</td></tr>
+    <tr><td class="date">01-24</td><th scope="row">Mercury Bank Fee<span class="meta">Operating Checking <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Expenses › Fees</span></th><td>-15.00</td></tr>
+    <tr><td class="date">01-25</td><th scope="row">Owner Draw<span class="meta">Operating Checking <span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> Equity › Owner-Draws</span></th><td>-3,500.00</td></tr>
+  </tbody>
+</table>
+<!-- /sample:input -->
+          </div>
+          <p class="note">The other eleven months follow the same pattern. <a href="files/demo-transactions.csv" download>Download every input line</a> (CSV).</p>
+        </div>
+        <div class="pair-col pair-sticky">
+          <h3>Output: profit and loss, 2025</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Profit and loss, 2025">
+<!-- sample:pnl -->
+<table class="statement">
+  <caption>Profit and loss, 2025, cash basis</caption>
+  <tbody>
+    <tr class="section"><th colspan="2" scope="rowgroup">Money In</th></tr>
+    <tr><th scope="row"><span class="seg">Income</span> › <span class="seg">Consulting</span></th><td>46,900.00</td></tr>
+    <tr><th scope="row"><span class="seg">Income</span> › <span class="seg">Subscriptions</span></th><td>321,390.00</td></tr>
+    <tr class="total"><th scope="row"><span class="seg">Total Revenue</span></th><td>368,290.00</td></tr>
+    <tr class="section"><th colspan="2" scope="rowgroup">Money Out</th></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Fees</span></th><td>180.00</td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Hosting</span></th><td>10,080.00</td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Meals</span></th><td>513.60</td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Office</span></th><td>881.28</td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Payment-Fees</span></th><td>9,320.31</td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Software</span></th><td>6,707.88</td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Subcontractors</span></th><td>64,380.00</td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Taxes</span></th><td>1,200.00</td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Travel</span></th><td>2,681.10</td></tr>
+    <tr class="total"><th scope="row"><span class="seg">Total Expenses</span></th><td>95,944.17</td></tr>
+    <tr class="total grand"><th scope="row"><span class="seg">Net Income</span></th><td>272,345.83</td></tr>
+  </tbody>
+</table>
+<!-- /sample:pnl -->
+          </div>
+        </div>
+      </div>
+      <div class="narrow">
+<!-- sample:trace -->
+<p class="trace">Follow one number. In January, six lines were posted to Expenses › Software: Google Workspace 144.00, GitHub 96.00, Figma 180.00, Notion 48.00, Zoom 54.99 and Coda 36.00. Together they make 558.99, the January figure Slashbooks reports for that account. The same lines repeat every month, so the year comes to <strong>6,707.88</strong>, the number in the profit and loss above.</p>
+<!-- /sample:trace -->
+      </div>
+      <div class="pair">
+        <div class="pair-col">
+          <h3>Balance sheet, December 31, 2025</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Balance sheet">
+<!-- sample:balance-sheet -->
+<table class="statement">
+  <caption>Balance sheet as of December 31, 2025</caption>
+  <tbody>
+    <tr class="section"><th colspan="2" scope="rowgroup">Assets</th></tr>
+    <tr><th scope="row"><span class="seg">Assets</span> › <span class="seg">Bank</span> › <span class="seg">Operating-Checking</span></th><td>266,129.69</td></tr>
+    <tr class="total"><th scope="row"><span class="seg">Total Assets</span></th><td>266,129.69</td></tr>
+    <tr class="section"><th colspan="2" scope="rowgroup">Liabilities</th></tr>
+    <tr><th scope="row"><span class="seg">Liabilities</span> › <span class="seg">CreditCard</span> › <span class="seg">Business-Card</span></th><td>10,783.86</td></tr>
+    <tr class="total"><th scope="row"><span class="seg">Total Liabilities</span></th><td>10,783.86</td></tr>
+    <tr class="section"><th colspan="2" scope="rowgroup">Equity</th></tr>
+    <tr><th scope="row"><span class="seg">Equity</span> › <span class="seg">Owner-Contributions</span></th><td>25,000.00</td></tr>
+    <tr><th scope="row"><span class="seg">Equity</span> › <span class="seg">Owner-Draws</span></th><td>-42,000.00</td></tr>
+    <tr><th scope="row"><span class="seg">Net Income (current period)</span></th><td>272,345.83</td></tr>
+    <tr class="total"><th scope="row"><span class="seg">Total Equity</span></th><td>255,345.83</td></tr>
+    <tr class="total grand"><th scope="row"><span class="seg">Total Liabilities And Equity</span></th><td>266,129.69</td></tr>
+  </tbody>
+</table>
+<!-- /sample:balance-sheet -->
+          </div>
+        </div>
+        <div class="pair-col">
+          <h3>Trial balance, December 31, 2025</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Trial balance">
+<!-- sample:trial-balance -->
+<table class="statement trial">
+  <caption>Trial balance as of December 31, 2025</caption>
+  <thead><tr><th scope="col">Account</th><th scope="col" class="num">Debit</th><th scope="col" class="num">Credit</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><span class="seg">Assets</span> › <span class="seg">Bank</span> › <span class="seg">Operating-Checking</span></th><td>266,129.69</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Equity</span> › <span class="seg">Owner-Contributions</span></th><td></td><td>25,000.00</td></tr>
+    <tr><th scope="row"><span class="seg">Equity</span> › <span class="seg">Owner-Draws</span></th><td>42,000.00</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Fees</span></th><td>180.00</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Hosting</span></th><td>10,080.00</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Meals</span></th><td>513.60</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Office</span></th><td>881.28</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Payment-Fees</span></th><td>9,320.31</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Software</span></th><td>6,707.88</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Subcontractors</span></th><td>64,380.00</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Taxes</span></th><td>1,200.00</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Expenses</span> › <span class="seg">Travel</span></th><td>2,681.10</td><td></td></tr>
+    <tr><th scope="row"><span class="seg">Income</span> › <span class="seg">Consulting</span></th><td></td><td>46,900.00</td></tr>
+    <tr><th scope="row"><span class="seg">Income</span> › <span class="seg">Subscriptions</span></th><td></td><td>321,390.00</td></tr>
+    <tr><th scope="row"><span class="seg">Liabilities</span> › <span class="seg">CreditCard</span> › <span class="seg">Business-Card</span></th><td></td><td>10,783.86</td></tr>
+    <tr class="total grand"><th scope="row"><span class="seg">Totals</span></th><td>404,073.86</td><td>404,073.86</td></tr>
+  </tbody>
+</table>
+<!-- /sample:trial-balance -->
+          </div>
+          <p class="note">Debit and credit totals match to the cent.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sample-section narrow" aria-labelledby="workbook-title">
+      <h2 id="workbook-title">The accountant workbook</h2>
+      <p>The workbook is the file you give your accountant at year end. It has the reports above, the full general ledger, and a sheet of checks. The three statements above and the Checks sheet below come from it.</p>
+      <p>Slashbooks would not make the final workbook for Northstar at first. Three lines were still waiting for a person, and no account had been matched to a bank statement. This is what it said:</p>
+<!-- sample:refusal -->
+<pre class="wrap"><code>Error: Sanity checks have failures. Fix them before generating the export, or run with --override to proceed anyway.
+  [FAIL] queue_empty: There are 3 item(s) waiting for review in the queue. Review and confirm all items before generating the final export, or use --override to proceed anyway.
+  [FAIL] reconciliation_clean: No reconciliation records were found. Reconcile each source account before generating the final export.</code></pre>
+<!-- /sample:refusal -->
+      <p>We made this copy anyway with the <code>--override</code> option, so you can see a full workbook. Slashbooks writes that choice into the workbook, where your accountant will see it. The cover sheet lists what did not pass:</p>
+<!-- sample:cover -->
+<ul class="cover-notes">
+  <li><code>yoy_pnl_variance</code> [WARN] No prior-year P&amp;L transaction history is available in Slashbooks for year-over-year comparison. QuickBooks reference exports or opening balance snapshots may still exist, but this check only compares Slashbooks ledger activity.</li>
+  <li><code>queue_empty</code> [FAIL] There are 3 item(s) waiting for review in the queue. Review and confirm all items before generating the final export, or use --override to proceed anyway.</li>
+  <li><code>reconciliation_clean</code> [FAIL] No reconciliation records were found. Reconcile each source account before generating the final export.</li>
+  <li><code>Note</code> This export was generated with --override. One or more sanity checks did not pass. Review the checks above before delivering.</li>
+</ul>
+<!-- /sample:cover -->
+      <p>The Checks sheet tests that the books add up:</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Checks sheet">
+<!-- sample:checks -->
+<table class="statement checks">
+  <caption>Checks sheet</caption>
+  <thead><tr><th scope="col">Check</th><th scope="col" class="num">Difference or count</th><th scope="col" class="num">Result</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Trial balance debits equal credits</th><td>0.00</td><td><span class="status status-pass">PASS</span></td></tr>
+    <tr><th scope="row">Balance sheet balances</th><td>0.00</td><td><span class="status status-pass">PASS</span></td></tr>
+    <tr><th scope="row">P&amp;L net income agrees to balance sheet net-income movement</th><td>0.00</td><td><span class="status status-pass">PASS</span></td></tr>
+    <tr><th scope="row">Open question count</th><td>0</td><td><span class="status status-pass">PASS</span></td></tr>
+    <tr><th scope="row">Open reconciliation item count</th><td>1</td><td><span class="status status-review">REVIEW</span></td></tr>
+    <tr><th scope="row">1099 candidate count</th><td>0</td><td><span class="status status-pass">PASS</span></td></tr>
+  </tbody>
+</table>
+<!-- /sample:checks -->
+      </div>
+      <p>Open questions are a separate list of notes for your accountant, and Northstar has none. The three review lines are counted on the cover sheet above, where that check failed. REVIEW on the reconciliation row means nobody has entered a bank statement balance to compare with. In real books you would enter the balance from your statement. The final workbook waits for that step and for the three open lines.</p>
+
+      <h3 id="downloads">Download the files</h3>
+      <p>The same workbook and its sheets as CSV files. The time on the cover sheet changes each time the workbook is made. The numbers do not.</p>
+<!-- sample:downloads -->
+<ul class="downloads">
+  <li><a href="files/accountant-export-2025-01-01_2025-12-31.xlsx" download>Accountant workbook (Excel, 12 sheets)</a> <span class="meta">accountant-export-2025-01-01_2025-12-31.xlsx, 39 KB</span></li>
+  <li><a href="files/csv/P-and-L.csv" download>Profit and loss</a> <span class="meta">P-and-L.csv, 499 bytes</span></li>
+  <li><a href="files/csv/Balance-Sheet.csv" download>Balance sheet</a> <span class="meta">Balance-Sheet.csv, 453 bytes</span></li>
+  <li><a href="files/csv/Trial-Balance.csv" download>Trial balance</a> <span class="meta">Trial-Balance.csv, 587 bytes</span></li>
+  <li><a href="files/csv/General-Ledger.csv" download>General ledger, every posted line</a> <span class="meta">General-Ledger.csv, 46 KB</span></li>
+  <li><a href="files/csv/Checks.csv" download>Checks</a> <span class="meta">Checks.csv, 270 bytes</span></li>
+  <li><a href="files/csv/Cover.csv" download>Cover, with the override note</a> <span class="meta">Cover.csv, 2 KB</span></li>
+  <li><a href="files/csv/Summary.csv" download>Summary</a> <span class="meta">Summary.csv, 717 bytes</span></li>
+  <li><a href="files/csv/Reconciliations.csv" download>Reconciliations</a> <span class="meta">Reconciliations.csv, 160 bytes</span></li>
+  <li><a href="files/csv/Source-Index.csv" download>Source index</a> <span class="meta">Source-Index.csv, 167 bytes</span></li>
+  <li><a href="files/csv/Vendor-1099.csv" download>Vendor 1099</a> <span class="meta">Vendor-1099.csv, 146 bytes</span></li>
+  <li><a href="files/csv/Adjustment-Log.csv" download>Adjustment log</a> <span class="meta">Adjustment-Log.csv, 223 bytes</span></li>
+  <li><a href="files/csv/Open-Questions.csv" download>Open questions</a> <span class="meta">Open-Questions.csv, 146 bytes</span></li>
+  <li><a href="files/demo-transactions.csv" download>All input lines, 2025 and 2026 to date</a> <span class="meta">demo-transactions.csv, 26 KB</span></li>
+</ul>
+<!-- /sample:downloads -->
+    </section>
+
+    <section class="sample-section narrow" aria-labelledby="review-title">
+      <h2 id="review-title">What waits for a person</h2>
+      <p>Slashbooks found three lines it could not place with confidence, two from 2025 and one from 2026. For each one it wrote down a best guess and the reason it was unsure, then stopped. These lines stay out of the reports until you confirm or change them.</p>
+      <div class="table-scroll review-scroll" tabindex="0" role="region" aria-label="Open review items">
+<!-- sample:review -->
+<table class="statement review">
+  <caption>Open review items</caption>
+  <thead><tr><th scope="col">Date</th><th scope="col">Line</th><th scope="col" class="num">Amount</th><th scope="col">Best guess</th><th scope="col">Why it waits</th></tr></thead>
+  <tbody>
+    <tr><td class="date" data-label="Date">2025-06-27</td><th scope="row" data-label="Line">North Pier Event Space</th><td data-label="Amount">-1,180.00</td><td class="text" data-label="Best guess">Expenses › Meals</td><td class="text" data-label="Why it waits">Could be a customer event or travel-related venue cost; owner should confirm.</td></tr>
+    <tr><td class="date" data-label="Date">2025-09-28</td><th scope="row" data-label="Line">Wire Transfer - Aster Labs</th><td data-label="Amount">2,800.00</td><td class="text" data-label="Best guess">Income › Consulting</td><td class="text" data-label="Why it waits">Incoming wire looks like project revenue, but the payer is new in the demo books.</td></tr>
+    <tr><td class="date" data-label="Date">2026-03-19</td><th scope="row" data-label="Line">LumenForge AI</th><td data-label="Amount">-249.00</td><td class="text" data-label="Best guess">Expenses › Software</td><td class="text" data-label="Why it waits">Unfamiliar AI tool subscription; owner should confirm whether it is software or a personal charge.</td></tr>
+  </tbody>
+</table>
+<!-- /sample:review -->
+      </div>
+    </section>
+
+    <section class="sample-section narrow" aria-labelledby="try-title">
+      <h2 id="try-title">Try it on your computer</h2>
+      <p>The demo company makes these same books on your own machine. In Claude Code, add the plugin with these two lines, one at a time:</p>
+      <pre><code>/plugin marketplace add giltotherescue/slashbooks
+/plugin install slashbooks@slashbooks</code></pre>
+      <p>Start a new session, open a folder for your books, and say:</p>
+      <pre class="say"><code>Let's setup the books for the demo company.</code></pre>
+      <p>Steps for Claude Cowork and Codex are in the <a href="../#install">install guide</a>. If you set up the <code>books</code> command in a terminal (<a href="https://github.com/giltotherescue/slashbooks#use-the-books-command-yourself-optional">steps on GitHub</a>), you can make the demo with:</p>
+      <pre><code>books demo init ~/Documents/books/northstar-demo
+cd ~/Documents/books/northstar-demo
+books queue list --entity .</code></pre>
+      <p>The demo covers last year in full plus this year so far, with the same amounts each year. Its full-year totals will match this page.</p>
+    </section>
+
+    <section class="sample-section narrow" aria-labelledby="limits-title">
+      <h2 id="limits-title">What the checks can tell you</h2>
+      <p>A PASS means the numbers balance. Debits equal credits, the balance sheet adds up, and the profit and loss agrees with it. A PASS does not tell you that every line is in the right category. A wrong category can still balance.</p>
+      <p>That is why Slashbooks stops and asks about unclear lines, and why your accountant should still review the books before anything is filed.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="../#install">Install Slashbooks</a>
+        <a class="btn btn-secondary" href="https://github.com/giltotherescue/slashbooks">Read the code on GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice. Northstar Metrics LLC and every name and number on this page are made up.</p>
+    <p>Questions? Email <a href="mailto:gilhildebrand@gmail.com">gilhildebrand@gmail.com</a>, find Gil on <a href="https://x.com/gilhildebrand">X</a>, or open an issue on <a href="https://github.com/giltotherescue/slashbooks">GitHub</a>.</p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI. Claude is a trademark of Anthropic, PBC.</p>
+  </footer>
+</body>
+</html>

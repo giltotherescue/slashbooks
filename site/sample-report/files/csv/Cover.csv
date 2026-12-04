@@ -1,0 +1,30 @@
+Field,Value
+Business,Northstar Metrics LLC
+Period start,2025-01-01
+Period end,2025-12-31
+Generated,2026-12-04 20:22 UTC
+Source,.
+Accounting basis,Cash basis
+
+Sheet index,
+1. Cover,This sheet
+2. P&L,Revenue and expenses for the period
+3. Balance Sheet,"Assets, liabilities, and equity as of the period end"
+4. Trial Balance,All account balances as of the period end
+5. General Ledger,Every posted transaction in the period
+6. Reconciliations,Account reconciliation status
+7. Vendor 1099,Vendor totals and potential 1099 candidates
+8. Adjustment Log,Corrected and reversed entries
+9. Open Questions,Structured questions and owner responses for accountant review
+
+Sanity checks,
+entity_metadata,"[PASS] Entity jurisdiction context is present: US / US, currency USD."
+indirect_tax_scope,[PASS] No VAT/GST/sales-tax registration is marked in entity.json.
+currency_scope,[PASS] All inspected ledger postings use the operating currency USD.
+payroll_reports,[PASS] Payroll is not marked as enabled in entity.json.
+yoy_pnl_variance,"[WARN] No prior-year P&L transaction history is available in Slashbooks for year-over-year comparison. QuickBooks reference exports or opening balance snapshots may still exist, but this check only compares Slashbooks ledger activity."
+equity_reconciliation,"[PASS] The balance sheet is in balance as of 2025-12-31: assets equal liabilities plus equity (266,129.69)."
+queue_empty,"[FAIL] There are 3 item(s) waiting for review in the queue. Review and confirm all items before generating the final export, or use --override to proceed anyway."
+reconciliation_clean,[FAIL] No reconciliation records were found. Reconcile each source account before generating the final export.
+
+Note,This export was generated with --override. One or more sanity checks did not pass. Review the checks above before delivering.

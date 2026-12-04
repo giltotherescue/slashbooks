@@ -1,0 +1,585 @@
+#!/usr/bin/env python3
+"""Rebuild the Northstar Metrics sample report from `books demo init`.
+
+The sample lives in two places:
+
+- examples/northstar-sample/   the input, the reports, the workbook and the CSVs
+- site/sample-report/          the web page, its Markdown twin, and the files
+                               the page offers for download
+
+Every number comes from the books CLI. This script only runs the CLI, copies
+its output, and pastes tables into the marked regions of the page
+(<!-- sample:NAME --> ... <!-- /sample:NAME -->). Hand-written copy outside
+those regions is left alone.
+
+Usage (from a checkout, with a Python 3.11+ that has XlsxWriter):
+
+    python3 scripts/build-northstar-sample          # rebuild everything
+    python3 scripts/build-northstar-sample --check  # fail if the sample is stale
+
+--check rebuilds into a temporary folder and compares everything except the
+workbook itself and the "Generated" time, which change on every run.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import html
+import importlib.util
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLE_DIR = ROOT / "examples" / "northstar-sample"
+SITE_DIR = ROOT / "site" / "sample-report"
+PAGE = SITE_DIR / "index.html"
+TWIN = SITE_DIR / "index.md"
+
+AS_OF = "2026-12-04"
+PERIOD_FROM = "2025-01-01"
+PERIOD_TO = "2025-12-31"
+SLICE_MONTH = "2025-01"
+WORKBOOK = f"accountant-export-{PERIOD_FROM}_{PERIOD_TO}.xlsx"
+GENERATED_PARTS = ("input", "reports", "review-queue", "export")
+GENERATED_RE = re.compile(r"^Generated,.*$", re.MULTILINE)
+
+
+# ── Running the CLI ───────────────────────────────────────────────────────────
+
+def books(*args: str, cwd: Path, ok_codes: tuple[int, ...] = (0,)) -> str:
+    env = dict(os.environ)
+    src = str(ROOT / "src")
+    env["PYTHONPATH"] = src + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["BOOKKEEPING_TEMPLATES_DIR"] = str(ROOT / "skills" / "books-onboard" / "templates")
+    proc = subprocess.run(
+        [sys.executable, "-m", "bookkeeping.cli", *args],
+        cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8",
+    )
+    if proc.returncode not in ok_codes:
+        sys.stderr.write(proc.stdout + proc.stderr)
+        raise SystemExit(f"books {' '.join(args)} exited {proc.returncode}")
+    return proc.stdout + proc.stderr
+
+
+def build_raw(work: Path, out: Path) -> None:
+    """Run the demo and write every sample file into `out` (examples layout)."""
+    company = work / "northstar-demo"
+    books("demo", "init", str(company), "--as-of", AS_OF, cwd=work)
+
+    reports = out / "reports"
+    reports.mkdir(parents=True)
+    (reports / "pnl-2025.txt").write_text(
+        books("report", "pnl", "--entity", ".", "--from", PERIOD_FROM, "--to", PERIOD_TO,
+              "--format", "text", cwd=company), encoding="utf-8", newline="\n")
+    (reports / "pnl-2025-01.json").write_text(
+        books("report", "pnl", "--entity", ".", "--from", f"{SLICE_MONTH}-01", "--to", f"{SLICE_MONTH}-31",
+              "--format", "json", cwd=company), encoding="utf-8", newline="\n")
+    (reports / "balance-sheet-2025-12-31.txt").write_text(
+        books("report", "balance-sheet", "--entity", ".", "--as-of", PERIOD_TO,
+              "--format", "text", cwd=company), encoding="utf-8", newline="\n")
+    (reports / "trial-balance-2025-12-31.txt").write_text(
+        books("report", "trial-balance", "--entity", ".", "--as-of", PERIOD_TO,
+              "--format", "text", cwd=company), encoding="utf-8", newline="\n")
+
+    review = out / "review-queue"
+    review.mkdir()
+    (review / "queue-list.txt").write_text(books("queue", "list", "--entity", ".", cwd=company),
+                                           encoding="utf-8", newline="\n")
+    for item in sorted((company / "review-queue").glob("demo-review-*.json")):
+        shutil.copyfile(item, review / item.name)
+
+    export = out / "export"
+    export.mkdir()
+    # Without --override the export refuses while review items and reconciliation
+    # are open. Keep that message: the page shows it.
+    (export / "export-refused.txt").write_text(
+        books("export", "--entity", ".", "--from", PERIOD_FROM, "--to", PERIOD_TO,
+              cwd=company, ok_codes=(1,)), encoding="utf-8", newline="\n")
+    export_dir = work / "export"
+    books("export", "--entity", ".", "--from", PERIOD_FROM, "--to", PERIOD_TO, "--override",
+          "--output-dir", str(export_dir), cwd=company)
+    shutil.copytree(export_dir / "csv", export / "csv")
+    workbook = export_dir / WORKBOOK
+    if workbook.exists():
+        shutil.copyfile(workbook, export / WORKBOOK)
+
+    inputs = out / "input"
+    inputs.mkdir()
+    raw = json.loads((company / "ingestion" / "demo-normalized-transactions.json").read_text(encoding="utf-8"))
+    rows = sorted(raw["transactions"], key=lambda t: t["date"])  # stable: keeps the demo order within a day
+    fields = ["date", "account", "description", "amount", "id"]
+    with (inputs / "demo-transactions.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(fields)
+        for t in rows:
+            writer.writerow([t["date"], t["accountName"], t["description"], t["amount"], t["id"]])
+
+
+# ── Rendering ─────────────────────────────────────────────────────────────────
+
+def read_csv(path: Path) -> list[list[str]]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        return list(csv.reader(handle))
+
+
+def money(value: str) -> str:
+    if value == "":
+        return ""
+    amount = Decimal(value)
+    text = f"{abs(amount):,.2f}"
+    return f"-{text}" if amount < 0 else text
+
+
+def e(text: str) -> str:
+    return html.escape(text, quote=True)
+
+
+def statement_rows(rows: list[list[str]]) -> list[tuple[str, str, str]]:
+    """Turn an exported P&L or balance sheet CSV into (kind, label, amount) rows.
+
+    The "Summary totals" block becomes the closing lines (kind "grand"). A summary
+    line that repeats a total already shown above is dropped, so each statement
+    ends on one final figure.
+    """
+    out: list[tuple[str, str, str]] = []
+    in_summary = False
+    shown: set[tuple[str, str]] = set()
+    for row in rows[1:]:
+        if not any(row):
+            continue
+        category, account, amount = (row + ["", "", ""])[:3]
+        if category and not account:
+            in_summary = category == "Summary totals"
+            if not in_summary:
+                out.append(("section", category, ""))
+        elif in_summary:
+            if (account, amount) not in shown:
+                out.append(("grand", account, amount))
+        elif account.startswith("Total") or account == "Net Income":
+            out.append(("total", account, amount))
+            shown.add((account, amount))
+        else:
+            out.append(("line", account, amount))
+    return out
+
+
+def label_html(label: str) -> str:
+    """Let account names wrap only between their parts."""
+    return " › ".join(f'<span class="seg">{e(part)}</span>' for part in label.split(" › "))
+
+
+def html_statement(rows: list[list[str]], caption: str) -> str:
+    parts = [f'<table class="statement">\n  <caption>{e(caption)}</caption>\n  <tbody>']
+    for kind, label, amount in statement_rows(rows):
+        if kind == "section":
+            parts.append(f'    <tr class="section"><th colspan="2" scope="rowgroup">{e(label)}</th></tr>')
+            continue
+        css = {"grand": "total grand", "total": "total"}.get(kind, "")
+        cls = f' class="{css}"' if css else ""
+        parts.append(f'    <tr{cls}><th scope="row">{label_html(label)}</th><td>{money(amount)}</td></tr>')
+    parts.append("  </tbody>\n</table>")
+    return "\n".join(parts)
+
+
+def html_trial_balance(rows: list[list[str]]) -> str:
+    parts = ['<table class="statement trial">\n  <caption>Trial balance as of December 31, 2025</caption>',
+             '  <thead><tr><th scope="col">Account</th><th scope="col" class="num">Debit</th><th scope="col" class="num">Credit</th></tr></thead>',
+             "  <tbody>"]
+    for row in rows[1:]:
+        if not any(row):
+            continue
+        account, debit, credit = (row + ["", "", ""])[:3]
+        cls = ' class="total grand"' if account == "Totals" else ""
+        parts.append(f'    <tr{cls}><th scope="row">{label_html(account)}</th><td>{money(debit)}</td><td>{money(credit)}</td></tr>')
+    parts.append("  </tbody>\n</table>")
+    return "\n".join(parts)
+
+
+def posted_to(gl_rows: list[list[str]]) -> dict[str, str]:
+    """Map each source ID to the account on the other side of the bank or card line."""
+    header = gl_rows[0]
+    idx_account = header.index("Account")
+    idx_source = header.index("Source ID")
+    by_source: dict[str, list[str]] = {}
+    for row in gl_rows[1:]:
+        if len(row) > idx_source and row[idx_source]:
+            by_source.setdefault(row[idx_source], []).append(row[idx_account])
+    result: dict[str, str] = {}
+    for source, accounts in by_source.items():
+        other = [a for a in accounts if not a.startswith(("Assets › Bank", "Liabilities › CreditCard"))]
+        result[source] = other[0] if other else accounts[0]
+    return result
+
+
+def input_slice(raw: Path, gl: Path) -> list[dict[str, str]]:
+    mapping = posted_to(read_csv(gl))
+    rows = read_csv(raw)
+    header = rows[0]
+    out = []
+    for row in rows[1:]:
+        item = dict(zip(header, row))
+        if item["date"].startswith(SLICE_MONTH):
+            item["posted_to"] = mapping.get(item["id"], "Waiting for review")
+            out.append(item)
+    return out
+
+
+def html_input(items: list[dict[str, str]]) -> str:
+    parts = ['<table class="statement input">\n  <caption>Bank and card lines, January 2025</caption>',
+             '  <thead><tr><th scope="col">Date</th><th scope="col">Line</th><th scope="col" class="num">Amount</th></tr></thead>',
+             "  <tbody>"]
+    for item in items:
+        parts.append(
+            "    <tr>"
+            f'<td class="date">{e(item["date"][5:])}</td>'
+            f'<th scope="row">{e(item["description"])}<span class="meta">{e(item["account"])} '
+            f'<span aria-hidden="true">&rarr;</span><span class="visually-hidden">posted to</span> {e(item["posted_to"])}</span></th>'
+            f"<td>{money(item['amount'])}</td></tr>")
+    parts.append("  </tbody>\n</table>")
+    return "\n".join(parts)
+
+
+TRACE_ACCOUNT = "Expenses › Software"
+
+
+def trace(sample: Path) -> tuple[list[dict[str, str]], str]:
+    """The January lines posted to one account, and that account's January P&L amount."""
+    csvs = sample / "export" / "csv"
+    lines = [i for i in input_slice(sample / "input" / "demo-transactions.csv", csvs / "General-Ledger.csv")
+             if i["posted_to"] == TRACE_ACCOUNT]
+    report = json.loads((sample / "reports" / "pnl-2025-01.json").read_text(encoding="utf-8"))
+    amounts = [r["amount"] for sec in report["sections"] for r in sec["rows"]
+               if r["account"] == TRACE_ACCOUNT.replace(" › ", ":")]
+    if len(amounts) != 1 or not lines:
+        raise SystemExit(f"cannot trace {TRACE_ACCOUNT} in the January report")
+    if sum(-Decimal(i["amount"]) for i in lines) != Decimal(amounts[0]):
+        raise SystemExit(f"January {TRACE_ACCOUNT} lines do not add up to the report; pick another account")
+    return lines, amounts[0]
+
+
+def annual_amount(sample: Path, account: str) -> str | None:
+    for row in read_csv(sample / "export" / "csv" / "P-and-L.csv")[1:]:
+        if len(row) >= 3 and row[1] == account:
+            return row[2]
+    return None
+
+
+def trace_sentence(sample: Path, bold: str) -> str:
+    lines, total = trace(sample)
+    words = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+    count = words[len(lines) - 1] if len(lines) <= len(words) else str(len(lines))
+    parts = [f"{i['description']} {money(str(-Decimal(i['amount'])))}" for i in lines]
+    listed = ", ".join(parts[:-1]) + f" and {parts[-1]}" if len(parts) > 1 else parts[0]
+    text = (f"Follow one number. In January, {count} lines were posted to {TRACE_ACCOUNT}: {listed}. "
+            f"Together they make {money(total)}, the January figure Slashbooks reports for that account.")
+    annual = annual_amount(sample, TRACE_ACCOUNT)
+    gl = read_csv(sample / "export" / "csv" / "General-Ledger.csv")
+    idx = {name: i for i, name in enumerate(gl[0])}
+    year_lines = sorted((r[idx["Memo"]], r[idx["Amount"]]) for r in gl[1:] if len(r) == len(gl[0])
+                        and r[idx["Account"]] == TRACE_ACCOUNT and r[idx["Entry Type"]] == "Posted")
+    january = sorted((i["description"], str(-Decimal(i["amount"]))) for i in lines)
+    repeats = year_lines == sorted(january * 12)
+    if repeats and annual is not None and Decimal(annual) == Decimal(total) * 12:
+        text += (f" The same lines repeat every month, so the year comes to {bold}{money(annual)}{bold},"
+                 " the number in the profit and loss above.")
+    return text
+
+
+def made_with() -> str:
+    version = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE)
+    return f"Slashbooks {version.group(1) if version else 'unknown'}"
+
+
+def html_checks(rows: list[list[str]]) -> str:
+    parts = ['<table class="statement checks">\n  <caption>Checks sheet</caption>',
+             '  <thead><tr><th scope="col">Check</th><th scope="col" class="num">Difference or count</th><th scope="col" class="num">Result</th></tr></thead>',
+             "  <tbody>"]
+    for check, tie, status in rows[1:]:
+        parts.append(f'    <tr><th scope="row">{e(check)}</th><td>{e(tie)}</td>'
+                     f'<td><span class="status status-{e(status.lower())}">{e(status)}</span></td></tr>')
+    parts.append("  </tbody>\n</table>")
+    return "\n".join(parts)
+
+
+def cover_lines(rows: list[list[str]]) -> list[tuple[str, str]]:
+    """Return the sanity-check results that did not pass, plus the override note."""
+    out = []
+    for row in rows:
+        if len(row) < 2:
+            continue
+        name, value = row[0], row[1]
+        if value.startswith(("[FAIL]", "[WARN]")) or name == "Note":
+            out.append((name, value))
+    return out
+
+
+def html_cover(rows: list[list[str]]) -> str:
+    parts = ['<ul class="cover-notes">']
+    for name, value in cover_lines(rows):
+        parts.append(f"  <li><code>{e(name)}</code> {e(value)}</li>")
+    parts.append("</ul>")
+    return "\n".join(parts)
+
+
+def review_items(review_dir: Path) -> list[dict[str, str]]:
+    items = []
+    for path in sorted(review_dir.glob("demo-review-*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        items.append({
+            "id": data["source_id"],
+            "date": data["date"],
+            "description": data["description"],
+            "amount": data["amount"],
+            "proposed": data["proposed_category"].replace(":", " › "),
+            "reasoning": data["reasoning"],
+        })
+    return items
+
+
+def html_review(items: list[dict[str, str]]) -> str:
+    parts = ['<table class="statement review">\n  <caption>Open review items</caption>',
+             '  <thead><tr><th scope="col">Date</th><th scope="col">Line</th><th scope="col" class="num">Amount</th>'
+             '<th scope="col">Best guess</th><th scope="col">Why it waits</th></tr></thead>',
+             "  <tbody>"]
+    for item in items:
+        parts.append(
+            f'    <tr><td class="date" data-label="Date">{e(item["date"])}</td>'
+            f'<th scope="row" data-label="Line">{e(item["description"])}</th>'
+            f'<td data-label="Amount">{money(item["amount"])}</td>'
+            f'<td class="text" data-label="Best guess">{e(item["proposed"])}</td>'
+            f'<td class="text" data-label="Why it waits">{e(item["reasoning"])}</td></tr>')
+    parts.append("  </tbody>\n</table>")
+    return "\n".join(parts)
+
+
+def pretty_size(size: int) -> str:
+    return f"{size / 1024:.0f} KB" if size >= 1024 else f"{size} bytes"
+
+
+CSV_LABELS = {
+    "P-and-L.csv": "Profit and loss",
+    "Balance-Sheet.csv": "Balance sheet",
+    "Trial-Balance.csv": "Trial balance",
+    "General-Ledger.csv": "General ledger, every posted line",
+    "Checks.csv": "Checks",
+    "Cover.csv": "Cover, with the override note",
+    "Summary.csv": "Summary",
+    "Reconciliations.csv": "Reconciliations",
+    "Source-Index.csv": "Source index",
+    "Vendor-1099.csv": "Vendor 1099",
+    "Adjustment-Log.csv": "Adjustment log",
+    "Open-Questions.csv": "Open questions",
+}
+
+
+def download_list(files_dir: Path) -> list[tuple[str, str, int]]:
+    out: list[tuple[str, str, int]] = []
+    workbook = files_dir / WORKBOOK
+    if workbook.exists():
+        out.append((WORKBOOK, "Accountant workbook (Excel, 12 sheets)", workbook.stat().st_size))
+    for name in CSV_LABELS:
+        path = files_dir / "csv" / name
+        if path.exists():
+            out.append((f"csv/{name}", CSV_LABELS[name], path.stat().st_size))
+    path = files_dir / "demo-transactions.csv"
+    if path.exists():
+        out.append(("demo-transactions.csv", "All input lines, 2025 and 2026 to date", path.stat().st_size))
+    return out
+
+
+def html_downloads(files_dir: Path) -> str:
+    parts = ['<ul class="downloads">']
+    for rel, label, size in download_list(files_dir):
+        parts.append(f'  <li><a href="files/{e(rel)}" download>{e(label)}</a>'
+                     f' <span class="meta">{e(Path(rel).name)}, {pretty_size(size)}</span></li>')
+    parts.append("</ul>")
+    return "\n".join(parts)
+
+
+# Markdown twin ----------------------------------------------------------------
+
+def md_table(header: list[str], rows: list[list[str]], right: set[int] = frozenset()) -> str:
+    def cell(text: str) -> str:
+        return text.replace("|", "\\|")
+    lines = ["| " + " | ".join(header) + " |",
+             "| " + " | ".join("---:" if i in right else "---" for i in range(len(header))) + " |"]
+    lines += ["| " + " | ".join(cell(c) for c in row) + " |" for row in rows]
+    return "\n".join(lines)
+
+
+def md_statement(rows: list[list[str]]) -> str:
+    body: list[list[str]] = []
+    for kind, label, amount in statement_rows(rows):
+        if kind == "section":
+            body.append([f"**{label}**", ""])
+        elif kind in ("total", "grand"):
+            body.append([f"**{label}**", f"**{money(amount)}**"])
+        else:
+            body.append([label, money(amount)])
+    return md_table(["Account", "Amount"], body, right={1})
+
+
+def md_regions(files: Path, raw_inputs: Path) -> dict[str, str]:
+    csvs = files / "export" / "csv"
+    items = input_slice(raw_inputs, csvs / "General-Ledger.csv")
+    tb = []
+    for row in read_csv(csvs / "Trial-Balance.csv")[1:]:
+        if any(row):
+            account, debit, credit = (row + ["", "", ""])[:3]
+            tb.append([account, money(debit), money(credit)])
+    return {
+        "input": md_table(["Date", "Line", "Account", "Posted to", "Amount"],
+                          [[i["date"], i["description"], i["account"], i["posted_to"], money(i["amount"])] for i in items],
+                          right={4}),
+        "pnl": md_statement(read_csv(csvs / "P-and-L.csv")),
+        "balance-sheet": md_statement(read_csv(csvs / "Balance-Sheet.csv")),
+        "trial-balance": md_table(["Account", "Debit", "Credit"], tb, right={1, 2}),
+        "refusal": "```text\n" + (files / "export" / "export-refused.txt").read_text(encoding="utf-8").rstrip() + "\n```",
+        "checks": md_table(["Check", "Difference or count", "Result"], read_csv(csvs / "Checks.csv")[1:]),
+        "cover": "\n".join(f"- `{n}` {v}" for n, v in cover_lines(read_csv(csvs / "Cover.csv"))),
+        "review": md_table(["Date", "Line", "Amount", "Best guess", "Why it waits"],
+                           [[i["date"], i["description"], money(i["amount"]), i["proposed"], i["reasoning"]]
+                            for i in review_items(files / "review-queue")], right={2}),
+        "trace": trace_sentence(files, "**"),
+        "made-with": f"- Made with: {made_with()}",
+        "downloads": "\n".join(f"- [{label}](https://slashbooks.org/sample-report/files/{rel}) ({Path(rel).name}, {pretty_size(size)})"
+                               for rel, label, size in download_list(SITE_DIR / "files")),
+    }
+
+
+def html_regions(files: Path) -> dict[str, str]:
+    csvs = files / "export" / "csv"
+    return {
+        "input": html_input(input_slice(files / "input" / "demo-transactions.csv", csvs / "General-Ledger.csv")),
+        "pnl": html_statement(read_csv(csvs / "P-and-L.csv"), "Profit and loss, 2025, cash basis"),
+        "balance-sheet": html_statement(read_csv(csvs / "Balance-Sheet.csv"), "Balance sheet as of December 31, 2025"),
+        "trial-balance": html_trial_balance(read_csv(csvs / "Trial-Balance.csv")),
+        "refusal": "<pre class=\"wrap\"><code>" + e((files / "export" / "export-refused.txt").read_text(encoding="utf-8").rstrip()) + "</code></pre>",
+        "checks": html_checks(read_csv(csvs / "Checks.csv")),
+        "cover": html_cover(read_csv(csvs / "Cover.csv")),
+        "review": html_review(review_items(files / "review-queue")),
+        "trace": f'<p class="trace">{e(trace_sentence(files, "@@")).replace("@@", "<strong>", 1).replace("@@", "</strong>", 1)}</p>',
+        "made-with": f"<div><dt>Made with</dt><dd>{e(made_with())}</dd></div>",
+        "downloads": html_downloads(SITE_DIR / "files"),
+    }
+
+
+def fill(text: str, regions: dict[str, str], name: str) -> str:
+    for key, body in regions.items():
+        pattern = re.compile(
+            rf"(<!-- sample:{re.escape(key)} -->\n)(.*?)(\n[ \t]*<!-- /sample:{re.escape(key)} -->)", re.DOTALL)
+        if not pattern.search(text):
+            raise SystemExit(f"{name}: missing region <!-- sample:{key} -->")
+        text = pattern.sub(lambda m: m.group(1) + body + m.group(3), text, count=1)
+    return text
+
+
+# ── Build and check ───────────────────────────────────────────────────────────
+
+def snapshot(directory: Path, skip_suffixes: tuple[str, ...] = (".xlsx",)) -> dict[str, str]:
+    out = {}
+    for path in sorted(directory.rglob("*")):
+        if path.is_file() and not path.name.endswith(skip_suffixes):
+            out[path.relative_to(directory).as_posix()] = GENERATED_RE.sub("Generated,<time>", path.read_text(encoding="utf-8"))
+    return out
+
+
+def site_file_sources(sample: Path) -> dict[str, Path]:
+    """Map each download under site/sample-report/files/ to its source in the sample."""
+    out = {f"csv/{p.name}": p for p in sorted((sample / "export" / "csv").glob("*.csv"))}
+    workbook = sample / "export" / WORKBOOK
+    if workbook.exists():
+        out[WORKBOOK] = workbook
+    out["demo-transactions.csv"] = sample / "input" / "demo-transactions.csv"
+    return out
+
+
+def publish_site_files(sample: Path) -> None:
+    files = SITE_DIR / "files"
+    if files.exists():
+        shutil.rmtree(files)
+    for rel, source in site_file_sources(sample).items():
+        (files / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, files / rel)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--check", action="store_true",
+                        help="Rebuild in a temporary folder and fail if the committed sample differs")
+    args = parser.parse_args(argv)
+
+    if not args.check and importlib.util.find_spec("xlsxwriter") is None:
+        print("XlsxWriter is not installed for this Python, so the workbook cannot be built.\n"
+              "Run `books xlsx-status` to see how to add it, then run this script with that Python.",
+              file=sys.stderr)
+        return 1
+
+    with tempfile.TemporaryDirectory(prefix="northstar-sample-") as tmp:
+        work = Path(tmp)
+        fresh = work / "sample"
+        build_raw(work, fresh)
+
+        if args.check:
+            problems = []
+            want = snapshot(fresh)
+            have = snapshot(EXAMPLE_DIR, skip_suffixes=(".xlsx", "README.md"))
+            if want != have:
+                for key in sorted(set(want) | set(have)):
+                    if want.get(key) != have.get(key):
+                        problems.append(f"examples/northstar-sample/{key} differs from a fresh run")
+            for page, regions in ((PAGE, html_regions(fresh)), (TWIN, md_regions(fresh, fresh / "input" / "demo-transactions.csv"))):
+                # The version line changes with every release; a rebuild refreshes it.
+                regions.pop("made-with")
+                current = page.read_text(encoding="utf-8")
+                if fill(current, regions, page.name) != current:
+                    problems.append(f"{page.relative_to(ROOT)} tables differ from a fresh run")
+            site_files = SITE_DIR / "files"
+            expected = site_file_sources(EXAMPLE_DIR)
+            present = {p.relative_to(site_files).as_posix() for p in site_files.rglob("*") if p.is_file()} \
+                if site_files.exists() else set()
+            for rel in sorted(present - set(expected)):
+                problems.append(f"site/sample-report/files/{rel} is not part of the sample")
+            for rel, source in sorted(expected.items()):
+                copy = site_files / rel
+                if not copy.exists() or copy.read_bytes() != source.read_bytes():
+                    problems.append(f"site/sample-report/files/{rel} is missing or differs from examples/")
+            if WORKBOOK not in present:
+                problems.append(f"site/sample-report/files/{WORKBOOK} is missing")
+            for problem in problems:
+                print(problem, file=sys.stderr)
+            if problems:
+                print("Run: python3 scripts/build-northstar-sample", file=sys.stderr)
+                return 1
+            print("Northstar sample matches a fresh run.")
+            return 0
+
+        # Replace only the folders this script makes; hand-written files such as
+        # README.md stay.
+        EXAMPLE_DIR.mkdir(parents=True, exist_ok=True)
+        for part in GENERATED_PARTS:
+            target = EXAMPLE_DIR / part
+            if target.exists():
+                shutil.rmtree(target)
+            shutil.copytree(fresh / part, target)
+
+    publish_site_files(EXAMPLE_DIR)
+    PAGE.write_text(fill(PAGE.read_text(encoding="utf-8"), html_regions(EXAMPLE_DIR), PAGE.name), encoding="utf-8", newline="\n")
+    TWIN.write_text(fill(TWIN.read_text(encoding="utf-8"),
+                         md_regions(EXAMPLE_DIR, EXAMPLE_DIR / "input" / "demo-transactions.csv"), TWIN.name),
+                    encoding="utf-8", newline="\n")
+    print(f"Rebuilt {EXAMPLE_DIR.relative_to(ROOT)} and {SITE_DIR.relative_to(ROOT)}.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

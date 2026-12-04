@@ -1,0 +1,25 @@
+Profit and Loss  2025-01-01  through  2025-12-31
+================================================
+Accounting basis: cash
+
+Money In
+----------------------------------------
+  Income › Consulting                           46,900.00
+  Income › Subscriptions                       321,390.00
+  Total Revenue                                368,290.00
+
+Money Out
+----------------------------------------
+  Expenses › Fees                                  180.00
+  Expenses › Hosting                            10,080.00
+  Expenses › Meals                                 513.60
+  Expenses › Office                                881.28
+  Expenses › Payment-Fees                        9,320.31
+  Expenses › Software                            6,707.88
+  Expenses › Subcontractors                     64,380.00
+  Expenses › Taxes                               1,200.00
+  Expenses › Travel                              2,681.10
+  Total Expenses                                95,944.17
+
+--------------------------------------------------------
+Net Income                                     272,345.83
