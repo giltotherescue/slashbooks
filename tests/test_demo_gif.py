@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEMO_DIR = ROOT / "docs" / "images" / "demo"
 REFUSAL = (
     "Error: Split allocations must total the inverse of the source amount "
-    "(1180.00); received -1080.00."
+    "(1180.00); received 1080.00."
 )
 
 
@@ -68,9 +68,8 @@ class DemoGifStoryTests(unittest.TestCase):
 
     def test_wrong_but_balanced_category_is_accepted_and_left_open(self):
         proposed, listing = self.outputs(5)
-        self.assertIn("Proposed: demo-review-001 → Expenses:Software", proposed)
-        self.assertIn("Status: open", proposed)
-        self.assertIn("[open] demo-review-001", listing)
+        self.assertEqual(proposed, "Proposed split: demo-review-001")
+        self.assertRegex(listing, r"\[open\] demo-review-001 .* Split transaction")
 
     def test_committed_transcript_matches_the_live_story(self):
         transcript = (DEMO_DIR / "demo-transcript.md").read_text()

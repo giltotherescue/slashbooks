@@ -33,9 +33,10 @@ if an exit code is not the one the story expects. `tests/test_demo_gif.py`
 runs the same recording in CI, so a CLI change that breaks the story fails a
 test instead of leaving a stale GIF.
 
-The demo company covers last year and this year to date, so the report step
-uses last year's dates and the review item dates change each January.
-Rebuild in January to keep the dates current.
+The demo company covers last year and this year to date. Its entry count
+and some review dates change as the months pass, and the report step uses
+last year's dates. Rebuild after a CLI change and at least once a year in
+January so the frames match a fresh demo.
 
 ## Caption rules
 

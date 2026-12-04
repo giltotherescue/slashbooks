@@ -3,9 +3,9 @@
 This is the full terminal text shown in `demo.gif`. It comes from a real run
 against the fictional Northstar Metrics LLC demo company. The output is
 copied as printed. Lines that start with `#` are captions typed as shell
-comments. Regenerate it with `python docs/images/demo/make_demo.py`.
+comments. To rebuild it, follow `README.md` in this folder.
 
-**The agent proposes. The engine checks the math.** Real commands and real output from the fictional Northstar Metrics demo. Your books are files in a folder on your computer.
+**The agent proposes. The engine checks the math.** Real commands and real output from the fictional Northstar Metrics demo. By default, your books are files in a folder on your computer.
 
 ## 1. Make a demo company in a local folder
 
@@ -30,15 +30,15 @@ The engine refuses the entry and nothing is saved.
 # Agent: split this charge into meals and travel
 $ books queue propose-split --entity . \
     --source-id demo-review-001 \
-    --posting "Expenses:Meals=-900.00" \
-    --posting "Expenses:Travel=-180.00" \
+    --posting "Expenses:Meals=900.00" \
+    --posting "Expenses:Travel=180.00" \
     --reasoning "Split venue charge"
-Error: Split allocations must total the inverse of the source amount (1180.00); received -1080.00.
+Error: Split allocations must total the inverse of the source amount (1180.00); received 1080.00.
 $ echo "exit code $?"
 exit code 1
 ```
 
-The command exits with code 1. The engine saves nothing.
+The command exits with code 1 and the engine saves nothing. The parts add up to $1,080, and the charge was $1,180.
 
 ## 3. The agent fixes the split so it adds up to $1,180.
 
@@ -85,17 +85,17 @@ You confirm each item in the review queue. Your accountant reviews the books.
 
 ```console
 # Agent: file the whole $1,180 under Software
-$ books queue propose --entity . \
+$ books queue propose-split --entity . \
     --source-id demo-review-001 \
-    --category Expenses:Software --reasoning "Venue charge"
-Proposed: demo-review-001 → Expenses:Software
-  Status: open
+    --posting "Expenses:Software=1180.00" \
+    --reasoning "Venue charge"
+Proposed split: demo-review-001
 $ books queue list --entity .
-  [open] demo-review-001  2025-06-27  Expenses:Software
+  [open] demo-review-001  2025-06-27  Split transaction
   [open] demo-review-002  2025-09-28  Income:Consulting
   [open] demo-review-003  2026-03-19  Expenses:Software
 ```
 
-The engine accepts this entry because the amount still adds up. It does not know a venue from a software bill. The item stays open in the review queue: you confirm or fix each one there, and your accountant reviews the books. This step replaced the split proposed in step 3; nothing was posted in this demo.
+The engine accepts this split because its one part adds up to $1,180. It cannot tell a venue from a software bill. The item stays open in the review queue: you confirm or fix each one there, and your accountant reviews the books. This step replaced the split proposed in step 3. Nothing from this review item was posted.
 
 In step 1 the output of `books demo init` goes through `grep` so the frame shows only the entry and review counts. `books queue show` prints the whole review item as JSON; `grep` keeps the two lines that matter here.
