@@ -23,11 +23,19 @@ import site_jsonld  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 ORIGIN = "https://slashbooks.org"
-HTML_PAGES = ["", "setup/", "contact/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/"]
+# The per-agent setup guides, in the order of the build spec.
+AGENT_SLUGS = [
+    "claude-cowork", "claude-code", "codex", "cursor", "grok-bot", "copilot-cli", "gemini-cli",
+    "dots", "windsurf", "cline", "roo-code", "opencode", "amp", "goose", "openclaw", "hermes",
+    "antigravity", "aider",
+]
+AGENT_PAGES = [f"setup/{slug}/" for slug in AGENT_SLUGS]
+HTML_PAGES = ["", "setup/", "contact/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/", *AGENT_PAGES]
 INNER_PAGES = HTML_PAGES[1:]
 # Prose files written for agents and people in this change; held to the copy rules.
 NEW_COPY = ["setup/index.html", "setup/index.md", "contact/index.html", "contact/index.md",
-            "404.html", "404.md", "index.md", "llms.txt"]
+            "404.html", "404.md", "index.md", "llms.txt",
+            *[page + "index.html" for page in AGENT_PAGES], *[page + "index.md" for page in AGENT_PAGES]]
 
 
 def site_file_for(url: str) -> Path | None:
@@ -270,6 +278,184 @@ class CopyRuleTests(unittest.TestCase):
             text = (SITE / rel).read_text(encoding="utf-8")
             self.assertNotIn("—", text, rel)
             self.assertNotIn("&mdash;", text, rel)
+
+
+UNTESTED = "Not tested end to end yet"
+# Real terminal captures from the build spec. Each one must be committed and used.
+CAPTURED_SHOTS = [
+    "books-cli/01-install-books-cli-and-demo", "claude-code/01-plugin-install-cli",
+    "codex/01-plugin-install-cli", "copilot-cli/01-plugin-marketplace-install",
+    "antigravity/01-plugin-install-cli", "gemini-cli/01-skills-install-user",
+    "cline/01-skill-add-local-clone", "opencode/01-debug-skill-discovers-books",
+    "goose/01-layout-and-skills-list", "openclaw/02-extradirs-skills",
+    "hermes/01-external-dirs-skills-list",
+]
+
+
+class _Figures(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.imgs: list[dict] = []
+        self.sources: list[str] = []
+        self.placeholders: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "img":
+            self.imgs.append(a)
+        if tag == "source" and a.get("srcset"):
+            self.sources.append(a["srcset"])
+        if tag == "figure" and "shot-placeholder" in (a.get("class") or ""):
+            self.placeholders.append(a.get("data-shot", ""))
+
+
+def figures(rel: str) -> _Figures:
+    parser = _Figures()
+    parser.feed((SITE / rel).read_text(encoding="utf-8"))
+    return parser
+
+
+def setup_copy() -> dict[str, str]:
+    files = ["setup/index.html", "setup/index.md", "llms.txt"]
+    files += [page + name for page in AGENT_PAGES for name in ("index.html", "index.md")]
+    return {rel: (SITE / rel).read_text(encoding="utf-8") for rel in files}
+
+
+class SetupGuideTests(unittest.TestCase):
+    def test_every_agent_has_an_html_page_and_a_markdown_twin(self):
+        self.assertEqual(len(AGENT_SLUGS), 18)
+        for page in AGENT_PAGES:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            self.assertIn("<h1>Set up Slashbooks in ", html, page)
+            self.assertTrue(md.startswith("# Set up Slashbooks in "), page)
+            self.assertEqual(parse(page + "index.html").links.get("alternate"), f"{ORIGIN}/{page}index.md")
+
+    def test_worker_maps_every_guide_to_its_markdown_twin(self):
+        worker = (SITE / "_worker.js").read_text(encoding="utf-8")
+        for page in AGENT_PAGES:
+            self.assertIn(f'"/{page}": "/{page}index.md",', worker, page)
+
+    def test_llms_txt_lists_every_guide_and_its_markdown(self):
+        text = (SITE / "llms.txt").read_text(encoding="utf-8")
+        for page in AGENT_PAGES:
+            self.assertIn(f"({ORIGIN}/{page})", text, page)
+            self.assertIn(f"({ORIGIN}/{page}index.md)", text, page)
+
+    def test_setup_index_links_every_guide_with_a_status_label(self):
+        html = (SITE / "setup" / "index.html").read_text(encoding="utf-8")
+        md = (SITE / "setup" / "index.md").read_text(encoding="utf-8")
+        for slug in AGENT_SLUGS:
+            self.assertRegex(html, rf'<a href="{slug}/">[^<]+</a> <span class="status-label">[^<]+</span>', slug)
+            self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\) \((Works|Partial)", slug)
+        for anchor in ('id="pick-your-agent"', 'id="skill-layout"', 'id="demo"', 'id="cli"'):
+            self.assertIn(anchor, html)
+
+    def test_every_setup_page_says_it_is_not_tested_end_to_end(self):
+        for rel, text in setup_copy().items():
+            self.assertIn(UNTESTED, text, rel)
+        for page in AGENT_PAGES:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            status = html[html.index('class="setup-status"'):html.index('class="lead"')]
+            self.assertIn(UNTESTED, status, f"{page}: status line must sit at the top")
+
+    def test_no_claims_of_testing_or_support(self):
+        for rel, text in setup_copy().items():
+            text = text.replace(UNTESTED, "").replace("tested end to end yet", "")
+            self.assertNotRegex(text, r"(?i)\b(tested|supported|verified)\b", rel)
+
+    def test_windsurf_is_always_named_with_devin_desktop(self):
+        for path in SITE.rglob("*"):
+            if path.suffix in (".html", ".md", ".txt"):
+                text = path.read_text(encoding="utf-8")
+                self.assertNotRegex(text, r"Windsurf(?! \(now Devin Desktop\))", path.relative_to(SITE))
+
+    def test_roo_code_says_it_shut_down(self):
+        for name in ("index.html", "index.md"):
+            text = (SITE / "setup" / "roo-code" / name).read_text(encoding="utf-8")
+            self.assertIn("shut down on May 15, 2026", text)
+            self.assertIn("https://github.com/RooCodeInc/Roo-Code-Docs/blob/main/docs/sunset.md", text)
+
+    def test_aider_uses_read_and_run(self):
+        text = (SITE / "setup" / "aider" / "index.md").read_text(encoding="utf-8")
+        self.assertIn("aider --read ", text)
+        self.assertIn("/run books ", text)
+
+    def test_each_guide_cites_its_own_official_docs(self):
+        seen: dict[str, str] = {}
+        for page in AGENT_PAGES:
+            hrefs = parse(page + "index.html").hrefs
+            docs = [h for h in hrefs if h.startswith("https://") and "slashbooks" not in h
+                    and "python.org" not in h]
+            self.assertTrue(docs, page)
+            first = docs[0]
+            self.assertNotIn(first, seen, f"{page} shares its docs link with {seen.get(first)}")
+            seen[first] = page
+
+    def test_guides_are_not_clones_of_each_other(self):
+        import difflib
+        from collections import Counter
+        # Compare the prose only. Shared command blocks and the footer lines
+        # every guide carries are allowed to repeat.
+        bodies = {}
+        for page in AGENT_PAGES:
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            prose, in_code = [], False
+            for line in md.splitlines():
+                if line.strip().startswith("```"):
+                    in_code = not in_code
+                elif line.strip() and not in_code:
+                    prose.append(line.strip())
+            bodies[page] = prose
+        common = Counter(line for prose in bodies.values() for line in set(prose))
+        shared = {line for line, count in common.items() if count > len(bodies) // 2}
+        bodies = {page: [line for line in prose if line not in shared] for page, prose in bodies.items()}
+        pages = list(bodies)
+        for i, a in enumerate(pages):
+            for b in pages[i + 1:]:
+                ratio = difflib.SequenceMatcher(None, bodies[a], bodies[b]).ratio()
+                self.assertLess(ratio, 0.5, f"{a} and {b} are {ratio:.0%} the same")
+
+    def test_captured_screenshots_are_committed_small_and_used(self):
+        used = set()
+        for page in AGENT_PAGES + ["setup/"]:
+            for img in figures(page + "index.html").imgs:
+                used.add(img["src"].split("images/setup/", 1)[-1].rsplit(".", 1)[0])
+        for shot in CAPTURED_SHOTS:
+            png = SITE / "images" / "setup" / f"{shot}.png"
+            webp = SITE / "images" / "setup" / f"{shot}.webp"
+            self.assertTrue(png.is_file(), shot)
+            self.assertTrue(webp.is_file(), shot)
+            self.assertLess(png.stat().st_size, 100_000, shot)
+            self.assertLess(webp.stat().st_size, png.stat().st_size, shot)
+            self.assertIn(shot, used, f"{shot} is not used on any setup page")
+
+    def test_images_have_real_files_sizes_and_alt_text(self):
+        for page in AGENT_PAGES + ["setup/"]:
+            found = figures(page + "index.html")
+            base = f"{ORIGIN}/{page}"
+            for img in found.imgs:
+                self.assertIsNotNone(site_file_for(urljoin(base, img["src"])), f"{page}: {img['src']}")
+                self.assertGreater(len(img.get("alt", "")), 30, f"{page}: {img['src']} needs alt text")
+                self.assertTrue(img.get("width") and img.get("height"), f"{page}: {img['src']}")
+            for src in found.sources:
+                self.assertIsNotNone(site_file_for(urljoin(base, src)), f"{page}: {src}")
+
+    def test_missing_gui_shots_are_marked_placeholders(self):
+        placeholders = []
+        for page in AGENT_PAGES:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            shots = figures(page + "index.html").placeholders
+            self.assertEqual(html.count("Screenshot needed."), len(shots), page)
+            for shot in shots:
+                self.assertTrue(shot.startswith(f"images/setup/{page.split('/')[1]}/"), shot)
+                self.assertFalse((SITE / shot).exists(), f"{shot} exists; swap the placeholder for the image")
+            placeholders += shots
+        self.assertGreaterEqual(len(placeholders), 11)
+
+    def test_setup_copy_avoids_not_x_but_y(self):
+        for rel, text in setup_copy().items():
+            self.assertNotRegex(text, r"(?i)\bnot\b[^.\n]{0,60}\bbut\b", rel)
 
 
 if __name__ == "__main__":

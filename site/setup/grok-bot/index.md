@@ -1,0 +1,52 @@
+# Set up Slashbooks in Grok Bot
+
+Status: Partial. **Not tested end to end yet.** We have not tried these steps yet. They follow the Grok Bot docs.
+
+Why partial: Grok Bot works from a cloud computer. It reaches your own computer only through the desktop app. Its skills are saved inside the app, and its docs do not show a way to load Slashbooks skill folders.
+
+Grok Bot can run commands on your own Mac or Windows computer through its desktop app. That lets it run the `books` command where your books live. The `books` command does the math.
+
+## Before you start
+
+You need:
+
+- The Grok Bot desktop app on a Mac or Windows computer.
+- git.
+- [Python 3.11 or newer](https://www.python.org/downloads/).
+- A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
+
+## Set it up
+
+1. On your computer, get Slashbooks and install the `books` command:
+
+   ```
+   git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
+   cd ~/slashbooks
+   pip install -e '.[xlsx]'
+   ```
+
+2. In the Grok Bot desktop app, open **Settings**, then **Computer**, then **Your computer**.
+3. Set **Execution on this computer** to **Ask every time** (the default) or **Always allow**.
+4. Optional: paste the text of [the main books skill](https://github.com/giltotherescue/slashbooks/blob/main/skills/books/SKILL.md) into a chat, and ask the Bot to save it as a private skill named "books".
+5. Ask the Bot to use your computer to set up the demo company in `~/Documents/books/`.
+
+> Screenshot needed: Grok Bot settings at Computer, then Your computer, showing the Execution on this computer choice.
+
+> Screenshot needed: Grok Bot asking for approval before it runs a books command on your computer.
+
+## Things to know
+
+- By default, the Bot asks before each command it runs on your computer.
+- All your Bots share one cloud computer. Keep your books on your own computer, and do not keep the only copy in the cloud.
+- On Windows, run the `pip` line in a terminal where Python is on your PATH.
+
+## Official docs
+
+- [Grok Bot docs: Approvals, security, and privacy](https://docs.grok.com/grok-bot/approvals-security-and-privacy)
+- [Grok Bot docs: Skills, routines, and automations](https://docs.grok.com/grok-bot/skills-routines-and-automations)
+
+## If it does not work
+
+[Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
+
+See all setup guides: https://slashbooks.org/setup/

@@ -736,6 +736,132 @@ pre code {
   color: var(--accent);
 }
 
+/* Setup guides */
+.crumb {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.85rem;
+  margin: 0 0 0.5rem;
+}
+
+.setup-status {
+  border: 1px solid #d4c9a8;
+  background: #faf6ed;
+  border-radius: 4px;
+  padding: 0.85rem 1.1rem;
+  margin: 0 0 1.5rem;
+  font-size: 0.92rem;
+}
+
+.setup-status p {
+  margin: 0 0 0.5rem;
+}
+
+.setup-status p:last-child {
+  margin-bottom: 0;
+}
+
+.status-label {
+  display: inline-block;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--quote-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.1rem 0.45rem;
+  margin-right: 0.35rem;
+  white-space: nowrap;
+}
+
+.status-untested {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.85rem;
+  color: #6b5a1e;
+}
+
+.agent-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.agent-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.agent-list a {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 600;
+}
+
+.agent-list .status-label {
+  margin-right: 0;
+}
+
+.agent-list p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.shot {
+  margin: 1rem 0 1.75rem;
+}
+
+.shot-frame {
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.shot-frame:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+.shot img {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+.shot figcaption {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+}
+
+.shot-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  padding: 1.25rem;
+  border: 2px dashed var(--border);
+  border-radius: 4px;
+  background: var(--bg-alt);
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.shot-missing p {
+  max-width: 28rem;
+  margin: 0;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);

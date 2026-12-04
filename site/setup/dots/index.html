@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Dots</title>
+  <meta name="description" content="How a ChatGPT dot can work with Slashbooks on a connected computer through Codex.">
+  <link rel="canonical" href="https://slashbooks.org/setup/dots/">
+  <meta property="og:title" content="Set up Slashbooks in Dots">
+  <meta property="og:description" content="How a ChatGPT dot can work with Slashbooks on a connected computer through Codex.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/dots/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/dots/index.md" title="Set up Slashbooks in Dots in Markdown">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Dots</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Partial</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>We have not tried these steps yet. They follow the Dots docs.</p>
+        <p><strong>Why partial:</strong> The Dots docs say a dot can start local Codex tasks. They do not say a dot loads Codex plugins itself. So the dot hands the work to Codex on your computer.</p>
+      </div>
+      <p class="lead">A dot lives in the cloud. To work on books that stay on your computer, you connect that computer and let the dot start a local Codex task there. Codex runs the Slashbooks plugin, and code does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>The ChatGPT desktop app on the computer that holds your books.</li>
+        <li>The Slashbooks Codex plugin on that computer. See the <a href="../../setup/codex/">Codex guide</a>.</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="set-it-up">Set it up</h2>
+      <ol>
+        <li>On the computer that holds your books, install the Slashbooks plugin for Codex with the <a href="../../setup/codex/">Codex guide</a>.</li>
+        <li>In the ChatGPT desktop app on that computer, open your dot's profile and go to <strong>Computers</strong>.</li>
+        <li>Select <strong>Allow</strong>, then <strong>Allow access</strong>.</li>
+        <li>Keep that computer online with the ChatGPT app open.</li>
+        <li>Ask your dot to start a local Codex task in <code>~/Documents/books</code> to set up the demo company.</li>
+      </ol>
+      <figure class="shot shot-placeholder" data-shot="images/setup/dots/01-computers-allow-access.png">
+        <div class="shot-missing">
+          <p><strong>Screenshot needed.</strong> A dot's profile in the ChatGPT desktop app, on Computers, with the Allow access confirmation.</p>
+        </div>
+        <figcaption>No real screenshot yet. We will add one after someone runs this step.</figcaption>
+      </figure>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>Your dot has its own cloud computer. Books kept only there do not stay on your computer.</li>
+        <li>Letting a dot use your computer is a separate permission from Codex and from Work Sync.</li>
+        <li>The dot can only reach your computer while it is online and the app is open.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://learn.chatgpt.com/docs/dots">Dots docs</a></li>
+        <li><a href="https://learn.chatgpt.com/docs/dots/computers-and-apps">Dots docs: Computers and apps</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+  </footer>
+</body>
+</html>

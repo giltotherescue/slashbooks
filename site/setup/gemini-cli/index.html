@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Gemini CLI</title>
+  <meta name="description" content="How to add the Slashbooks skills to Gemini CLI, plus the link the copied skills need.">
+  <link rel="canonical" href="https://slashbooks.org/setup/gemini-cli/">
+  <meta property="og:title" content="Set up Slashbooks in Gemini CLI">
+  <meta property="og:description" content="How to add the Slashbooks skills to Gemini CLI, plus the link the copied skills need.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/gemini-cli/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/gemini-cli/index.md" title="Set up Slashbooks in Gemini CLI in Markdown">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Gemini CLI</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Partial</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>On a test computer, we checked the install, that Gemini CLI finds the skills, and that the <code>books</code> command starts. No Gemini CLI session has run the books from start to finish yet.</p>
+        <p><strong>Why partial:</strong> The install copies each skill on its own. Without the extra link in step 2, the skills cannot start the <code>books</code> command.</p>
+      </div>
+      <p class="lead">Gemini CLI can install the Slashbooks skills from GitHub. It copies each skill into <code>~/.gemini/skills/</code>, so the skills need one extra link to find the <code>books</code> command. Gemini follows the steps, and code does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>Gemini CLI.</li>
+        <li>git.</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="install-the-skills">Install the skills</h2>
+      <ol>
+        <li>Install the skills for your user:
+          <pre><code>gemini skills install https://github.com/giltotherescue/slashbooks --path skills</code></pre>
+        </li>
+        <li>Get a copy of Slashbooks and link its <code>books</code> command where the copied skills look for it:
+          <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
+mkdir -p ~/.gemini/scripts
+ln -s ~/slashbooks/scripts/books ~/.gemini/scripts/books</code></pre>
+        </li>
+        <li>Check that <strong>books</strong> shows as <strong>Enabled</strong>:
+          <pre><code>gemini skills list</code></pre>
+        </li>
+      </ol>
+      <figure class="shot">
+        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
+          <picture>
+            <source srcset="../../images/setup/gemini-cli/01-skills-install-user.webp" type="image/webp">
+            <img src="../../images/setup/gemini-cli/01-skills-install-user.png" width="906" height="420" alt="Terminal showing gemini skills install with --path skills installing 13 books skills into ~/.gemini/skills, then gemini skills list showing books as Enabled." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption>The user install on our test computer. With the link from step 2 in place, the skills could start books. Scroll sideways to read the long lines. <a href="../../images/setup/gemini-cli/01-skills-install-user.png">Open full size</a>.</figcaption>
+      </figure>
+      <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <p>Simpler option: skip the link, install the <code>books</code> command with pip, and tell Gemini to use <code>books</code>:</p>
+      <pre><code>cd ~/slashbooks
+pip install -e '.[xlsx]'</code></pre>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>Gemini skips skills in a project's <code>.gemini/skills/</code> folder until you trust that folder. In an untrusted folder, <code>gemini skills list</code> said "No skills discovered." Install for your user as shown, or trust the folder.</li>
+        <li><code>gemini skills link</code> links one skill at a time and asks you to confirm each one.</li>
+        <li><code>gemini extensions install</code> does not work for Slashbooks. Slashbooks is not a Gemini extension.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Gemini CLI and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://geminicli.com/docs/cli/skills/">Gemini CLI docs: Skills</a></li>
+        <li><a href="https://geminicli.com/docs/extensions/">Gemini CLI docs: Extensions</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+  </footer>
+</body>
+</html>

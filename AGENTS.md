@@ -67,6 +67,18 @@ The Python package is in `src/bookkeeping/`:
   page's prose changes, update its Markdown twin too. Run
   `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
 - Public site copy never names engine internals such as SQLite.
+- Each agent has a setup guide at `site/setup/<slug>/` (HTML plus `index.md`,
+  listed in `MARKDOWN_PAGES`, `sitemap.xml`, `llms.txt`, and the `/setup/`
+  index). Every guide shows "Not tested end to end yet" until a recorded full
+  agent run exists; do not write "tested", "supported", or "verified".
+  Name Windsurf as "Windsurf (now Devin Desktop)". To add a missing GUI
+  screenshot, replace the matching `shot-placeholder` figure (its `data-shot`
+  names the file) with a `shot` figure; `tests/test_site.py` fails if a
+  placeholder's file already exists.
+- `.agents/skills/<skill>` and `.agents/scripts/books` are relative links that
+  let copied skill folders find `scripts/books` (the skill launcher walks three
+  folders up and does not resolve links). Add a link when you add a skill;
+  `tests/test_agents_layout.py` fails otherwise.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Claude Code</title>
+  <meta name="description" content="How to install the Slashbooks plugin in Claude Code with two commands.">
+  <link rel="canonical" href="https://slashbooks.org/setup/claude-code/">
+  <meta property="og:title" content="Set up Slashbooks in Claude Code">
+  <meta property="og:description" content="How to install the Slashbooks plugin in Claude Code with two commands.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/claude-code/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/claude-code/index.md" title="Set up Slashbooks in Claude Code in Markdown">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Claude Code</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Works (plugin)</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>On a test computer, we checked the install, that Claude Code finds the skills, and that the <code>books</code> command starts. No Claude Code session has run the books from start to finish yet.</p>
+      </div>
+      <p class="lead">In Claude Code, Slashbooks is a plugin you add with two commands. The plugin brings its own <code>books</code> command, so you do not need a separate install. Claude Code follows the steps, and code does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>Claude Code.</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="install-the-plugin">Install the plugin</h2>
+      <p>Type these two lines in Claude Code, one at a time:</p>
+      <pre><code>/plugin marketplace add giltotherescue/slashbooks
+/plugin install slashbooks@slashbooks</code></pre>
+      <p>Then start a new session so the plugin loads.</p>
+      <figure class="shot shot-placeholder" data-shot="images/setup/claude-code/02-plugin-panel-scope.png">
+        <div class="shot-missing">
+          <p><strong>Screenshot needed.</strong> The /plugin panel in a Claude Code session, with the choice of where to install Slashbooks.</p>
+        </div>
+        <figcaption>No real screenshot yet. We will add one after someone runs this step.</figcaption>
+      </figure>
+      <h3>From your terminal</h3>
+      <p>You can run the same steps from your terminal, outside a session:</p>
+      <pre><code>claude plugin marketplace add giltotherescue/slashbooks
+claude plugin install slashbooks@slashbooks</code></pre>
+      <figure class="shot">
+        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
+          <picture>
+            <source srcset="../../images/setup/claude-code/01-plugin-install-cli.webp" type="image/webp">
+            <img src="../../images/setup/claude-code/01-plugin-install-cli.png" width="981" height="249" alt="Terminal showing claude plugin marketplace add giltotherescue/slashbooks adding the slashbooks marketplace, then claude plugin install slashbooks@slashbooks reporting a successful install for the user scope." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption>The terminal install on our test computer. Scroll sideways to read the long lines. <a href="../../images/setup/claude-code/01-plugin-install-cli.png">Open full size</a>.</figcaption>
+      </figure>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>In a session, <code>/plugin install</code> opens the plugin details so you can pick where it applies. Pick <strong>Install for you</strong> to use it in all your projects.</li>
+        <li>Start a new session after you install. The plugin does not load in the session you installed it from.</li>
+        <li>You can also install from a copy on your computer. See <a href="../../setup/#local-copy">Install from a copy on your computer</a>.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Claude Code and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://code.claude.com/docs/en/plugins/install">Claude Code docs: Discover and install plugins</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+  </footer>
+</body>
+</html>

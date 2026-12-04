@@ -2,6 +2,24 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://slashbooks.org/</loc></url>
   <url><loc>https://slashbooks.org/setup/</loc></url>
+  <url><loc>https://slashbooks.org/setup/claude-cowork/</loc></url>
+  <url><loc>https://slashbooks.org/setup/claude-code/</loc></url>
+  <url><loc>https://slashbooks.org/setup/codex/</loc></url>
+  <url><loc>https://slashbooks.org/setup/copilot-cli/</loc></url>
+  <url><loc>https://slashbooks.org/setup/antigravity/</loc></url>
+  <url><loc>https://slashbooks.org/setup/cursor/</loc></url>
+  <url><loc>https://slashbooks.org/setup/windsurf/</loc></url>
+  <url><loc>https://slashbooks.org/setup/cline/</loc></url>
+  <url><loc>https://slashbooks.org/setup/opencode/</loc></url>
+  <url><loc>https://slashbooks.org/setup/amp/</loc></url>
+  <url><loc>https://slashbooks.org/setup/goose/</loc></url>
+  <url><loc>https://slashbooks.org/setup/openclaw/</loc></url>
+  <url><loc>https://slashbooks.org/setup/hermes/</loc></url>
+  <url><loc>https://slashbooks.org/setup/gemini-cli/</loc></url>
+  <url><loc>https://slashbooks.org/setup/grok-bot/</loc></url>
+  <url><loc>https://slashbooks.org/setup/dots/</loc></url>
+  <url><loc>https://slashbooks.org/setup/aider/</loc></url>
+  <url><loc>https://slashbooks.org/setup/roo-code/</loc></url>
   <url><loc>https://slashbooks.org/contact/</loc></url>
   <url><loc>https://slashbooks.org/privacy/</loc></url>
   <url><loc>https://slashbooks.org/terms/</loc></url>

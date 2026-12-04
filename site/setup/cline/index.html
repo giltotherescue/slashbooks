@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Cline</title>
+  <meta name="description" content="How to add the Slashbooks skills to Cline with cline skill add, plus the link the copies need.">
+  <link rel="canonical" href="https://slashbooks.org/setup/cline/">
+  <meta property="og:title" content="Set up Slashbooks in Cline">
+  <meta property="og:description" content="How to add the Slashbooks skills to Cline with cline skill add, plus the link the copies need.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/cline/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/cline/index.md" title="Set up Slashbooks in Cline in Markdown">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Cline</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Works (skills)</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>On a test computer, we checked the install, that Cline finds the skills, and that the <code>books</code> command starts. No Cline session has run the books from start to finish yet.</p>
+      </div>
+      <p class="lead">Cline copies skills into your project with one command. The copies need a link to the <code>books</code> command next to them, so you add that first. Cline follows the steps, and code does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>Cline (the VS Code extension or the CLI).</li>
+        <li>git.</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="get-slashbooks-and-add-the-link">Get Slashbooks and add the link</h2>
+      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks
+mkdir -p .agents/scripts
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
+      <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <h2 id="add-the-skills">Add the skills</h2>
+      <pre><code>cline skill add ~/Documents/books/.slashbooks</code></pre>
+      <p>Cline finds the 13 skills and copies them into <code>.agents/skills/</code>. Each copy then finds the <code>books</code> command through the link.</p>
+      <figure class="shot">
+        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
+          <picture>
+            <source srcset="../../images/setup/cline/01-skill-add-local-clone.webp" type="image/webp">
+            <img src="../../images/setup/cline/01-skill-add-local-clone.png" width="444" height="439" alt="Terminal showing cline skill add ~/Documents/books/.slashbooks finding 13 skills and copying them into .agents/skills, then the books skill launcher printing the books demo help." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption>The skill copy on our test computer. The last command shows a copied skill can run books. <a href="../../images/setup/cline/01-skill-add-local-clone.png">Open full size</a>.</figcaption>
+      </figure>
+      <h2 id="check-in-vs-code">Check in VS Code</h2>
+      <ol>
+        <li>Open <code>~/Documents/books</code> in VS Code.</li>
+        <li>In the Cline panel, click the scale icon at the bottom to open the menu, then the <strong>Skills</strong> tab.</li>
+        <li>Check that <strong>books</strong> is there.</li>
+      </ol>
+      <figure class="shot shot-placeholder" data-shot="images/setup/cline/02-vscode-skills-tab.png">
+        <div class="shot-missing">
+          <p><strong>Screenshot needed.</strong> The Skills tab in the Cline panel in VS Code, with the books skills listed.</p>
+        </div>
+        <figcaption>No real screenshot yet. We will add one after someone runs this step.</figcaption>
+      </figure>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li><code>cline skill add</code> makes copies. After you update Slashbooks with <code>git -C .slashbooks pull</code>, run it again.</li>
+        <li>Cline's docs suggest <code>.cline/skills/</code>. The CLI put the skills in <code>.agents/skills/</code>. Cline reads both. Keep one set to avoid doubles.</li>
+        <li>Without the <code>.agents/scripts/books</code> link, the copied skills cannot find the <code>books</code> command.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Cline and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://docs.cline.bot/customization/skills">Cline docs: Skills</a></li>
+        <li><a href="https://docs.cline.bot/cli/cli-reference">Cline docs: CLI reference</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+  </footer>
+</body>
+</html>

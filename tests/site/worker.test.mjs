@@ -209,3 +209,55 @@ test("prefersMarkdown reads q-values", () => {
   assert.equal(prefersMarkdown(""), false);
   assert.equal(prefersMarkdown(null), false);
 });
+
+// One setup guide per agent, each with a Markdown twin.
+const AGENT_SLUGS = [
+  "claude-cowork", "claude-code", "codex", "cursor", "grok-bot", "copilot-cli", "gemini-cli",
+  "dots", "windsurf", "cline", "roo-code", "opencode", "amp", "goose", "openclaw", "hermes",
+  "antigravity", "aider",
+];
+
+test("every agent setup guide negotiates Markdown", async () => {
+  const { MARKDOWN_PAGES } = await import(path.join(SITE, "_worker.js"));
+  for (const slug of AGENT_SLUGS) {
+    const page = `/setup/${slug}/`;
+    assert.equal(MARKDOWN_PAGES[page], `${page}index.md`, page);
+    const md = await get(page, "text/markdown");
+    assert.equal(md.status, 200, page);
+    assert.match(md.headers.get("Content-Type"), /^text\/markdown\b/, page);
+    assert.match(md.headers.get("Vary"), /\bAccept\b/, page);
+    assert.equal(md.headers.get("Content-Location"), `${page}index.md`, page);
+    const body = await md.text();
+    assert.equal(body, await readFile(path.join(SITE, "setup", slug, "index.md"), "utf8"), page);
+    assert.match(body, /^# Set up Slashbooks in /, page);
+    assert.match(body, /Not tested end to end yet/, page);
+
+    const html = await get(page, BROWSER);
+    assert.equal(html.status, 200, page);
+    assert.match(html.headers.get("Content-Type"), /^text\/html\b/, page);
+    assert.equal(html.headers.get("Link"), `<${page}index.md>; rel="alternate"; type="text/markdown"`, page);
+    assert.match(await html.text(), /Not tested end to end yet/, page);
+
+    const direct = await get(`${page}index.md`, BROWSER);
+    assert.match(direct.headers.get("Content-Type"), /^text\/markdown\b/, page);
+  }
+});
+
+test("agent guides keep the Pages slash redirect and unknown agents 404", async () => {
+  const redirect = await get("/setup/cursor", BROWSER);
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.headers.get("Location"), "/setup/cursor/");
+  for (const missing of ["/setup/not-an-agent/", "/setup/windsurf/extra/", "/setup/cursor/missing.md"]) {
+    const html = await get(missing, BROWSER);
+    assert.equal(html.status, 404, missing);
+    const md = await get(missing, "text/markdown");
+    assert.equal(md.status, 404, missing);
+    assert.match(md.headers.get("Content-Type"), /^text\/markdown\b/, missing);
+  }
+});
+
+test("setup screenshots are static files, untouched by negotiation", async () => {
+  const res = await get("/images/setup/codex/01-plugin-install-cli.png", "text/markdown");
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Content-Type"), "image/png");
+});

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Grok Bot</title>
+  <meta name="description" content="How Grok Bot can run Slashbooks on your own computer through the desktop app, and what it cannot do yet.">
+  <link rel="canonical" href="https://slashbooks.org/setup/grok-bot/">
+  <meta property="og:title" content="Set up Slashbooks in Grok Bot">
+  <meta property="og:description" content="How Grok Bot can run Slashbooks on your own computer through the desktop app, and what it cannot do yet.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/grok-bot/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/grok-bot/index.md" title="Set up Slashbooks in Grok Bot in Markdown">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Grok Bot</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Partial</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>We have not tried these steps yet. They follow the Grok Bot docs.</p>
+        <p><strong>Why partial:</strong> Grok Bot works from a cloud computer. It reaches your own computer only through the desktop app. Its skills are saved inside the app, and its docs do not show a way to load Slashbooks skill folders.</p>
+      </div>
+      <p class="lead">Grok Bot can run commands on your own Mac or Windows computer through its desktop app. That lets it run the <code>books</code> command where your books live. The <code>books</code> command does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>The Grok Bot desktop app on a Mac or Windows computer.</li>
+        <li>git.</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="set-it-up">Set it up</h2>
+      <ol>
+        <li>On your computer, get Slashbooks and install the <code>books</code> command:
+          <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
+cd ~/slashbooks
+pip install -e '.[xlsx]'</code></pre>
+        </li>
+        <li>In the Grok Bot desktop app, open <strong>Settings</strong>, then <strong>Computer</strong>, then <strong>Your computer</strong>.</li>
+        <li>Set <strong>Execution on this computer</strong> to <strong>Ask every time</strong> (the default) or <strong>Always allow</strong>.</li>
+        <li>Optional: paste the text of <a href="https://github.com/giltotherescue/slashbooks/blob/main/skills/books/SKILL.md">the main books skill</a> into a chat, and ask the Bot to save it as a private skill named "books".</li>
+        <li>Ask the Bot to use your computer to set up the demo company in <code>~/Documents/books/</code>.</li>
+      </ol>
+      <figure class="shot shot-placeholder" data-shot="images/setup/grok-bot/01-execution-setting.png">
+        <div class="shot-missing">
+          <p><strong>Screenshot needed.</strong> Grok Bot settings at Computer, then Your computer, showing the Execution on this computer choice.</p>
+        </div>
+        <figcaption>No real screenshot yet. We will add one after someone runs this step.</figcaption>
+      </figure>
+      <figure class="shot shot-placeholder" data-shot="images/setup/grok-bot/02-approval-prompt.png">
+        <div class="shot-missing">
+          <p><strong>Screenshot needed.</strong> Grok Bot asking for approval before it runs a books command on your computer.</p>
+        </div>
+        <figcaption>No real screenshot yet. We will add one after someone runs this step.</figcaption>
+      </figure>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>By default, the Bot asks before each command it runs on your computer.</li>
+        <li>All your Bots share one cloud computer. Keep your books on your own computer, and do not keep the only copy in the cloud.</li>
+        <li>On Windows, run the <code>pip</code> line in a terminal where Python is on your PATH.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://docs.grok.com/grok-bot/approvals-security-and-privacy">Grok Bot docs: Approvals, security, and privacy</a></li>
+        <li><a href="https://docs.grok.com/grok-bot/skills-routines-and-automations">Grok Bot docs: Skills, routines, and automations</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+  </footer>
+</body>
+</html>

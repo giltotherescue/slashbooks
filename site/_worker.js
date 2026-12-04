@@ -20,6 +20,25 @@ export const MARKDOWN_PAGES = {
   "/": "/index.md",
   "/setup/": "/setup/index.md",
   "/contact/": "/contact/index.md",
+  // One setup guide per agent.
+  "/setup/claude-cowork/": "/setup/claude-cowork/index.md",
+  "/setup/claude-code/": "/setup/claude-code/index.md",
+  "/setup/codex/": "/setup/codex/index.md",
+  "/setup/copilot-cli/": "/setup/copilot-cli/index.md",
+  "/setup/antigravity/": "/setup/antigravity/index.md",
+  "/setup/cursor/": "/setup/cursor/index.md",
+  "/setup/windsurf/": "/setup/windsurf/index.md",
+  "/setup/cline/": "/setup/cline/index.md",
+  "/setup/opencode/": "/setup/opencode/index.md",
+  "/setup/amp/": "/setup/amp/index.md",
+  "/setup/goose/": "/setup/goose/index.md",
+  "/setup/openclaw/": "/setup/openclaw/index.md",
+  "/setup/hermes/": "/setup/hermes/index.md",
+  "/setup/gemini-cli/": "/setup/gemini-cli/index.md",
+  "/setup/grok-bot/": "/setup/grok-bot/index.md",
+  "/setup/dots/": "/setup/dots/index.md",
+  "/setup/aider/": "/setup/aider/index.md",
+  "/setup/roo-code/": "/setup/roo-code/index.md",
 };
 
 const NOT_FOUND_MARKDOWN = "/404.md";
