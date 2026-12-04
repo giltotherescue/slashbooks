@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "artifacts/image-source/card.html"
+        ],
+        "createdAt": "2026-12-04T20:18:23.272Z",
+        "reason": "worker (Opus) decision: card.html is a render source captured at 2x device scale; the 11px CSS text ships as 22px in the 2114x882 PNG, the og variant uses 13-14px at 1x"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "artifacts/image-source/card.html"
+        ],
+        "createdAt": "2026-12-04T20:18:23.290Z",
+        "reason": "worker (Opus) decision: card.html is a render source captured at 2x device scale; the 11px CSS text ships as 22px in the 2114x882 PNG, the og variant uses 13-14px at 1x"
+      }
+    ]
+  }
+}
