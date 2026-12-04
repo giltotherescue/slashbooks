@@ -105,6 +105,12 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
+If Codex says `slashbooks` is already added from a different source, remove that entry, then run the two Codex lines again:
+
+```
+codex plugin marketplace remove slashbooks
+```
+
 Still stuck? [Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues) with a screenshot of the error.
 
 ## Try the demo company

@@ -46,6 +46,8 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
+If Codex says `slashbooks` is already added from a different source, run `codex plugin marketplace remove slashbooks`, then the two Codex lines again.
+
 The `books` command line installs from a git clone. It is not on PyPI.
 
 ```

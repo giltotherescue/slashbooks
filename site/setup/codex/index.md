@@ -39,6 +39,7 @@ Run `codex plugin list` to check. Slashbooks should say **installed, enabled**. 
 - The Codex IDE extension does not run plugins. Use the CLI or the app.
 - If the marketplace does not show up in the Codex app, the [README](https://github.com/giltotherescue/slashbooks#for-developers) has a link that opens the Slashbooks plugin page directly.
 - Start a new session after you install.
+- If Codex says `slashbooks` is already added from a different source, run `codex plugin marketplace remove slashbooks`, then the two install lines again.
 
 ## Try the demo company
 
