@@ -841,6 +841,36 @@ class PublicInstallDocsTests(unittest.TestCase):
             self.assertEqual(result.stdout, "")
             self.assertEqual(result.returncode, 1, result.stderr)
 
+    def test_readme_demo_leaves_the_shell_ready_for_the_queue_command(self):
+        import tempfile
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        follow_up = re.search(r"waiting for review, run `([^`]+)`", readme)
+        self.assertIsNotNone(follow_up)
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / "pip.py").touch()
+            launcher = home / "books"
+            launcher.write_text('#!/bin/sh\nexec "${0%/*}/python" -m bookkeeping.cli "$@"\n',
+                                encoding="utf-8")
+            launcher.chmod(0o700)
+            shell = """git() { mkdir "$3"; }
+python3() {
+    if [ "$1" = -m ]; then
+        "$TEST_PYTHON" -m venv --without-pip "$3" && cp "$HOME/books" "$3/bin/books"
+    else
+        "$TEST_PYTHON" "$@"
+    fi
+}
+""" + self._readme_demo_terminal_block() + '\ntest "$?" -eq 0 || exit 1\n' + follow_up.group(1)
+            shell += ' && test . -ef "$HOME/Documents/books/northstar-demo"\n'
+            result = subprocess.run(
+                ["/bin/bash", "-c", shell], cwd=home, capture_output=True, text=True, timeout=30,
+                env={"HOME": str(home), "PATH": os.defpath, "TEST_PYTHON": sys.executable,
+                     "PYTHONPATH": os.pathsep.join((str(home), str(REPO_ROOT / "src")))},
+            )
+            self.assertIn("Profit and Loss", result.stdout)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_pages_do_not_point_at_a_raw_catalog_or_unpublished_package(self):
         marketplace = json.loads((PLUGIN_DIR / "marketplace.json").read_text())
         relative_source = isinstance(marketplace["plugins"][0]["source"], str)
