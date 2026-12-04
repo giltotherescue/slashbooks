@@ -8,7 +8,7 @@ The agent in the Zed editor loads skills from `.agents/skills/` in your project,
 
 You need:
 
-- Zed, and a model for its agent. Signing in to Zed is optional. You can add your own API key instead.
+- Zed, and a model for its agent. Signing in to Zed is optional.
 - git.
 - [Python 3.11 or newer](https://www.python.org/downloads/).
 - A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
