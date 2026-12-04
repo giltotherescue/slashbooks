@@ -5,7 +5,7 @@ Every command below really runs against a fresh copy of the fictional
 Northstar Metrics demo company, using the `books` launcher in this checkout.
 The script captures each command's real output and exit code, then draws:
 
-  demo.gif             animated terminal, about 35 seconds
+  demo.gif             animated terminal, about 30 seconds
   demo-still.png       refusal and correction side by side
   demo-transcript.md   the full terminal text, for screen readers and agents
 
@@ -89,8 +89,8 @@ PNL = (
 SCENES = [
     Scene(
         1,
-        "Make a demo company in a local folder",
-        "One review item is a $1,180 charge from North Pier Event Space.",
+        "Make a demo company",
+        "One item waiting for review is a $1,180 charge.",
         [
             Step(
                 'books demo init northstar-demo | grep -E "Posted|Queued"',
@@ -100,14 +100,14 @@ SCENES = [
             Step(
                 "books queue show --entity . --item demo-review-001 \\\n"
                 "    | grep -E '\"(description|amount)\"'",
-                hold=1.8,
+                hold=1.5,
             ),
         ],
     ),
     Scene(
         2,
-        "The agent splits the charge. The parts add up to $1,080.",
-        "The engine refuses the entry and nothing is saved.",
+        "Agent proposes a split",
+        "The parts add up to $1,080. The engine refuses it.",
         [
             Step(
                 "books queue propose-split --entity . \\\n"
@@ -119,13 +119,13 @@ SCENES = [
                 comment="Agent: split this charge into meals and travel",
                 hold=0.9,
             ),
-            Step('echo "exit code $?"', hold=2.4),
+            Step('echo "exit code $?"', hold=2.0),
         ],
     ),
     Scene(
         3,
-        "The agent fixes the split so it adds up to $1,180.",
-        "The engine accepts it as a proposal. A person still confirms it.",
+        "Agent fixes the split",
+        "The parts add up to $1,180. The engine accepts the proposal.",
         [
             Step(
                 "books queue propose-split --entity . \\\n"
@@ -134,25 +134,25 @@ SCENES = [
                 '    --posting "Expenses:Travel=180.00" \\\n'
                 '    --reasoning "Split venue charge"',
                 comment="Agent: try again with parts that add up",
-                hold=2.0,
+                hold=1.8,
             ),
         ],
     ),
     Scene(
         4,
-        "Run the same report twice. Get the same totals.",
-        "Code does the math, so the answer does not change between runs.",
+        "Same report, run twice",
+        "Both runs print the same totals.",
         [
             Step(PNL + " > run1.txt", comment=f"Profit and loss for {YEAR}, two times", hold=0.1),
             Step(PNL + " > run2.txt", hold=0.1),
-            Step('grep -E "Total|Net Income" run1.txt run2.txt', hold=1.4),
-            Step('diff run1.txt run2.txt && echo "No differences"', hold=2.2),
+            Step('grep -E "Total|Net Income" run1.txt run2.txt', hold=1.2),
+            Step('diff run1.txt run2.txt && echo "No differences"', hold=2.0),
         ],
     ),
     Scene(
         5,
-        "What it can't catch: a wrong category that adds up.",
-        "You confirm each item in the review queue. Your accountant reviews the books.",
+        "What it can't catch",
+        "A wrong category that adds up is accepted. It stays open for a person.",
         [
             Step(
                 "books queue propose-split --entity . \\\n"
@@ -163,7 +163,7 @@ SCENES = [
                 hold=1.0,
                 accepted=False,  # accepted, but wrong: do not paint it as a win
             ),
-            Step("books queue list --entity .", hold=5.0, warn="demo-review-001"),
+            Step("books queue list --entity .", hold=4.0, warn="demo-review-001"),
         ],
         end_hold=0.3,
     ),
@@ -173,6 +173,22 @@ STILL_CAPTION = "The engine refuses a split that doesn't match the charge."
 STILL_FOOTNOTE = (
     "Matching totals do not mean the category is right. You confirm each item "
     "in the review queue, and your accountant reviews the books."
+)
+
+
+def _version() -> str:
+    import tomllib
+
+    with open(REPO / "pyproject.toml", "rb") as fh:
+        return tomllib.load(fh)["project"]["version"]
+
+
+# Pin the version and run date on every frame: the demo's numbers depend on both.
+RUN_DATE = date.today().isoformat()
+PROVENANCE = f"Fictional demo data, Slashbooks {_version()}, recorded {RUN_DATE}"
+STILL_SOURCE = (
+    f"Fictional Northstar Metrics demo. Real output from Slashbooks {_version()} on {RUN_DATE}, "
+    "recorded by make_demo.py."
 )
 
 # --------------------------------------------------------------------------
@@ -420,7 +436,7 @@ class Term:
 
     def panel(self, d: ImageDraw.ImageDraw, top: int, bottom: int) -> None:
         d.rounded_rectangle([INSET, top, WIDTH - INSET, bottom], radius=12, fill=TERM_BG)
-        tag = "Fictional demo data"
+        tag = PROVENANCE
         tw = self.tag_font.getlength(tag)
         d.text((WIDTH - INSET - PAD - tw, bottom - PAD - 6), tag, font=self.tag_font, fill=TERM_DIM)
 
@@ -488,7 +504,7 @@ def build_gif(recorded: list[list[Result]], out: Path, fps: int = 12) -> float:
         frames.append(img)
         durations.append(max(20, int(round(seconds * 1000))))
 
-    add(term.title_card(), 2.2)
+    add(term.title_card(), 2.0)
     tick = 1.0 / fps
     for scene, results in zip(SCENES, recorded):
         lines: list[Line] = []
@@ -572,24 +588,28 @@ def build_still(recorded: list[list[Result]], out: Path) -> None:
     heights = [PAD + 34 + len(rows) * LINE_H + PAD - 6 for rows, _, _ in panels]
     heights[-1] += tag_room
     foot = textwrap.wrap(STILL_FOOTNOTE, 86)
+    source = textwrap.wrap(STILL_SOURCE, 92)
     top = margin + 44
-    height = top + sum(heights) + gap + 20 + len(foot) * 28 + margin
+    height = top + sum(heights) + gap + 20 + len(foot) * 28 + 12 + len(source) * 24 + margin
     img = Image.new("RGB", (WIDTH, height), PAPER)
     d = ImageDraw.Draw(img)
     d.text((margin, margin + 30), STILL_CAPTION, font=cap_f, fill=INK, anchor="ls")
     y = top
-    for (rows, label, colr), h in zip(panels, heights):
-        if h == heights[-1]:
+    for i, ((rows, label, colr), h) in enumerate(zip(panels, heights)):
+        if i == len(panels) - 1:
             term.panel(d, y, y + h)
         else:
             d.rounded_rectangle([INSET, y, WIDTH - INSET, y + h], radius=12, fill=TERM_BG)
         d.text((INSET + PAD, y + PAD - 6), label, font=label_f, fill=colr)
         term.draw_lines(d, rows, y + PAD + 28, cursor=False)
         y += h + gap
-    y += 0
     for f in foot:
         d.text((margin, y), f, font=foot_f, fill=MUTED)
         y += 28
+    y += 12
+    for f in source:
+        d.text((margin, y), f, font=term.tag_font, fill=MUTED)
+        y += 24
     img.save(out, optimize=True)
 
 
@@ -601,6 +621,9 @@ def build_transcript(recorded: list[list[Result]], out: Path) -> None:
         "against the fictional Northstar Metrics LLC demo company. The output is",
         "copied as printed. Lines that start with `#` are captions typed as shell",
         "comments. To rebuild it, follow `README.md` in this folder.",
+        "",
+        f"Recorded with Slashbooks {_version()} on {RUN_DATE}. The demo company covers",
+        "last year plus this year to date, so its counts and dates depend on that day.",
         "",
         f"**{TITLE}** {SUBTITLE}",
         "",

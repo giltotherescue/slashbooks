@@ -5,15 +5,15 @@ entries for the fictional Northstar Metrics demo company, and the `books`
 engine decides:
 
 1. A split whose parts add up to $1,080 for a $1,180 charge is refused.
-2. The fixed split that adds up to $1,180 is accepted.
+2. The fixed split that adds up to $1,180 is accepted as a proposal.
 3. The same profit and loss report, run twice, prints the same totals.
 4. A wrong category that still adds up is accepted. A person confirms each
    item in the review queue, and the accountant reviews the books.
 
 | File | What it is |
 | --- | --- |
-| `demo.gif` | The animated terminal, about 35 seconds |
-| `demo-still.png` | The refusal and the fix side by side |
+| `demo.gif` | The animated terminal, about 30 seconds |
+| `demo-still.png` | The refusal above the fix, with a one-line caption |
 | `demo-transcript.md` | Every command and its output as text |
 | `make_demo.py` | Runs the commands for real and draws the files above |
 
@@ -53,6 +53,15 @@ last year's dates. Rebuild after a CLI change and at least once a year in
 January so the frames match a fresh demo.
 
 ## Caption rules
+
+These follow the Slashbooks winning-formats reference (Dec 4, 2026):
+short step captions in a fixed spot (lazygit), the script that made the GIF
+linked next to it (VHS), and a still with a one-line caption (uv, Ruff).
+
+- Each step caption is 2 to 5 words. The line under it names only what the
+  frame shows.
+- Every frame carries the version and the run date, because the demo's
+  numbers depend on both.
 
 - Use real recorded output only. Never edit output or stage a failure.
 - Lead with the engine doing the math and the books being local files.

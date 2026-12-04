@@ -9,8 +9,11 @@ these fails, the CLI changed: update the story and regenerate the assets.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -82,6 +85,39 @@ class DemoGifStoryTests(unittest.TestCase):
         for results in self.recorded:
             for result in results:
                 self.assertNotIn("sqlite", result.output.lower())
+
+
+def folder_fingerprint(root: Path) -> dict[str, str]:
+    return {
+        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+@unittest.skipUnless(shutil.which("bash"), "the books launcher is a shell script")
+class RefusedSplitSavesNothingTests(unittest.TestCase):
+    """The transcript says the refused split saves nothing. Check every file."""
+
+    def test_refused_split_leaves_company_folder_byte_identical(self):
+        env = dict(os.environ, PATH=f"{ROOT / 'scripts'}{os.pathsep}{os.environ.get('PATH', '')}")
+        with tempfile.TemporaryDirectory(prefix="slashbooks-demo-refusal-") as tmp:
+            env["HOME"] = tmp
+            company = Path(tmp) / "northstar-demo"
+            subprocess.run(["bash", "-c", f"books demo init '{company}' >/dev/null"], env=env, check=True)
+            before = folder_fingerprint(company)
+            refused = subprocess.run(
+                [
+                    "bash", "-c",
+                    "books queue propose-split --entity . --source-id demo-review-001 "
+                    '--posting "Expenses:Meals=900.00" --posting "Expenses:Travel=180.00" '
+                    '--reasoning "Split venue charge"',
+                ],
+                cwd=company, env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(refused.returncode, 1)
+            self.assertIn(REFUSAL, refused.stdout + refused.stderr)
+            self.assertEqual(folder_fingerprint(company), before)
 
 
 if __name__ == "__main__":

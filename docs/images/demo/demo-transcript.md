@@ -5,11 +5,14 @@ against the fictional Northstar Metrics LLC demo company. The output is
 copied as printed. Lines that start with `#` are captions typed as shell
 comments. To rebuild it, follow `README.md` in this folder.
 
+Recorded with Slashbooks 0.9.2 on 2026-12-04. The demo company covers
+last year plus this year to date, so its counts and dates depend on that day.
+
 **The agent proposes. The engine checks the math.** Real commands and real output from the fictional Northstar Metrics demo. By default, your books are files in a folder on your computer.
 
-## 1. Make a demo company in a local folder
+## 1. Make a demo company
 
-One review item is a $1,180 charge from North Pier Event Space.
+One item waiting for review is a $1,180 charge.
 
 ```console
 $ books demo init northstar-demo | grep -E "Posted|Queued"
@@ -22,9 +25,9 @@ $ books queue show --entity . --item demo-review-001 \
   "description": "North Pier Event Space",
 ```
 
-## 2. The agent splits the charge. The parts add up to $1,080.
+## 2. Agent proposes a split
 
-The engine refuses the entry and nothing is saved.
+The parts add up to $1,080. The engine refuses it.
 
 ```console
 # Agent: split this charge into meals and travel
@@ -40,9 +43,9 @@ exit code 1
 
 The command exits with code 1 and the engine saves nothing. The parts add up to $1,080, and the charge was $1,180.
 
-## 3. The agent fixes the split so it adds up to $1,180.
+## 3. Agent fixes the split
 
-The engine accepts it as a proposal. A person still confirms it.
+The parts add up to $1,180. The engine accepts the proposal.
 
 ```console
 # Agent: try again with parts that add up
@@ -56,9 +59,9 @@ Proposed split: demo-review-001
 
 The command exits with code 0. The split waits in the review queue until a person confirms it.
 
-## 4. Run the same report twice. Get the same totals.
+## 4. Same report, run twice
 
-Code does the math, so the answer does not change between runs.
+Both runs print the same totals.
 
 ```console
 # Profit and loss for 2025, two times
@@ -79,9 +82,9 @@ No differences
 
 Both runs print the same totals, and `diff` finds no differences between the two files.
 
-## 5. What it can't catch: a wrong category that adds up.
+## 5. What it can't catch
 
-You confirm each item in the review queue. Your accountant reviews the books.
+A wrong category that adds up is accepted. It stays open for a person.
 
 ```console
 # Agent: file the whole $1,180 under Software
