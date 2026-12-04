@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "aphoristic-cadence",
+        "value": "*",
+        "files": [
+          "site/setup/claude-cowork/index.html"
+        ],
+        "createdAt": "2026-12-04T18:45:55.785Z",
+        "reason": "agent triage: matches are the screenshot placeholder labels, not marketing copy"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "site/setup/**/*.html"
+        ],
+        "createdAt": "2026-12-04T18:46:01.578Z",
+        "reason": "agent triage: flagged line is the shared nav-cta, whose text is #fff !important; hover is white on #3d6b58"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/setup/**/*.html"
+        ],
+        "createdAt": "2026-12-04T18:46:01.594Z",
+        "reason": "agent triage: the existing site blockquote style, used for the demo prompt; predates this change"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/css/style.css"
+        ],
+        "createdAt": "2026-12-04T18:46:01.611Z",
+        "reason": "agent triage: flagged rules are the existing blockquote and .difference styles, not new CSS"
+      }
+    ]
+  }
+}
