@@ -192,12 +192,26 @@ def guide_nav(path: str) -> str:
 
 HEADER_RE = re.compile(r'<header class="site-header">.*?</header>', re.DOTALL)
 FOOTER_RE = re.compile(r'<footer class="site-footer">.*?</footer>', re.DOTALL)
-GUIDE_NAV_RE = re.compile(r'\n?\s*<nav class="guide-nav".*?</nav>', re.DOTALL)
-MAIN_RE = re.compile(r"<main\b[^>]*>")
+GUIDE_NAV_RE = re.compile(r'\n?[ \t]*<nav class="guide-nav".*?</nav>', re.DOTALL)
+MAIN_RE = re.compile(r'<main\b([^>]*)>')
+CONTENT_RE = re.compile(r'(<main\b[^>]*>)(\s*\n)([ \t]*)<div class="narrow">')
+# Only the shared asset lines; a page's own extra stylesheet or preload stays.
 ASSET_LINE_RE = re.compile(
-    r'^\s*(<link rel="(?:icon|apple-touch-icon|stylesheet|preload)"[^>]*>|<script src="[^"]*site\.js"[^>]*></script>)\s*\n',
+    r'^[ \t]*(<link rel="icon" href="[^"]*favicon\.svg"[^>]*>'
+    r'|<link rel="apple-touch-icon" href="[^"]*apple-touch-icon\.png"[^>]*>'
+    r'|<link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin\.woff2"[^>]*>'
+    r'|<link rel="stylesheet" href="[^"]*css/style\.css"[^>]*>'
+    r'|<script src="[^"]*js/site\.js"[^>]*></script>)[ \t]*\n',
     re.MULTILINE,
 )
+
+
+def main_tag(attrs: str, is_guide: bool) -> str:
+    """Keep the tag's own attributes; set id="main" and the doc-layout class on guides."""
+    attrs = re.sub(r'\s(?:id|class)="[^"]*"', "", attrs)
+    extra = ' class="doc-layout"' if is_guide else ""
+    return f'<main id="main"{extra}{attrs}>'
+
 
 
 def render(page: Path, html: str) -> str:
@@ -208,10 +222,16 @@ def render(page: Path, html: str) -> str:
     html = HEADER_RE.sub(lambda _: header(path), html, count=1)
     html = FOOTER_RE.sub(lambda _: footer(path, has_md), html, count=1)
     is_guide = path.startswith("/setup/")
-    html = MAIN_RE.sub('<main id="main" class="doc-layout">' if is_guide else '<main id="main">', html, count=1)
+    html = MAIN_RE.sub(lambda m: main_tag(m.group(1), is_guide), html, count=1)
     html = GUIDE_NAV_RE.sub("", html)
     if is_guide:
-        html = html.replace("\n  </main>", "\n      " + guide_nav(path) + "\n  </main>", 1)
+        # The sidebar comes first in reading order, before the page's own content.
+        html, found = CONTENT_RE.subn(
+            lambda m: f"{m.group(1)}{m.group(2)}{m.group(3)}{guide_nav(path)}\n{m.group(3)}<div class=\"narrow\">",
+            html, count=1,
+        )
+        if not found:
+            raise ValueError(f"{path}: no <div class=\"narrow\"> right after <main> for the guide sidebar")
     return html
 
 
@@ -231,7 +251,11 @@ def main(argv: list[str]) -> int:
             if needed not in html:
                 print(f"{page.relative_to(ROOT)}: missing {needed}", file=sys.stderr)
                 return 1
-        updated = render(page, html)
+        try:
+            updated = render(page, html)
+        except ValueError as err:
+            print(err, file=sys.stderr)
+            return 1
         if updated != html:
             stale.append(page)
             if not check:

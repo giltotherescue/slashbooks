@@ -2,23 +2,25 @@
 
 This is what the Slashbooks engine makes. Northstar Metrics LLC is a made-up company with a year of sample activity. You do not need to install anything to read it.
 
-**Short preview.** A fuller sample page is on the way, with the balance sheet, the trial balance, every input line, and the accountant workbook to download. For now, this page shows the 2025 profit and loss.
+**Short preview.** This page shows one report: the 2025 profit and loss. Make the demo company yourself to see the balance sheet, the trial balance, every input line, and the accountant workbook.
 
 ## Profit and loss, 2025
 
-Made up. Slashbooks 0.9.2, run on December 4, 2026, from a fresh `books demo init`. Columns narrowed to fit.
+Command: `books report pnl --entity . --from 2025-01-01 --to 2025-12-31 --format text`
 
 ```
-$ books report pnl --entity . --from 2025-01-01 --to 2025-12-31 --format text
 Profit and Loss  2025-01-01  through  2025-12-31
+================================================
 Accounting basis: cash
 
 Money In
+----------------------------------------
   Income › Consulting                 46,900.00
   Income › Subscriptions             321,390.00
   Total Revenue                      368,290.00
 
 Money Out
+----------------------------------------
   Expenses › Fees                        180.00
   Expenses › Hosting                  10,080.00
   Expenses › Meals                       513.60
@@ -30,8 +32,11 @@ Money Out
   Expenses › Travel                    2,681.10
   Total Expenses                      95,944.17
 
+----------------------------------------------
 Net Income                           272,345.83
 ```
+
+Made up. Slashbooks 0.9.2, run on December 4, 2026, from a fresh `books demo init`. Columns narrowed to fit.
 
 ## How this was made
 

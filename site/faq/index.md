@@ -26,7 +26,7 @@ Slashbooks is built for a small business. Its accounts, reports, and accountant 
 
 ### Which AI agents can use it?
 
-Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Windsurf (now Devin Desktop), Cline, OpenCode, Amp, Goose, OpenClaw, Hermes, Kilo Code, Qwen Code, Crush, and Zed read its skills folder. Gemini CLI, Grok Bot, Dots, and Aider work with extra steps.
+Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Windsurf (now Devin Desktop), Cline, OpenCode, Amp, Goose, OpenClaw, Hermes, Kilo Code, Qwen Code, Crush, and Zed read its skills folder. Gemini CLI, Grok Bot, Dots, and Aider need extra steps.
 
 Each agent has its own setup guide. No agent has run the books from start to finish in a recorded test yet, and each guide says what we checked.
 
@@ -50,7 +50,7 @@ By default, each company's books are files in a folder on your computer. You can
 
 ### What if I stop using it?
 
-Your books are files on your computer, and they stay yours. You can also export them as Excel, CSV, or plain text. Books kept on an online server can be exported too. Keep your receipts and backups with them.
+Your books are files on your computer, and they stay yours. You can also export them as Excel, CSV, or Beancount-style plain text. Books kept on an online server can be exported too. Keep your receipts and backups with them.
 
 ## Accounting
 
@@ -64,9 +64,9 @@ Cash books are the default. You can turn on accrual books for one company, in on
 
 Slashbooks does not calculate payroll, taxes, tax depreciation, inventory costs, or complex revenue contracts. Accruals are easy to get wrong, so have your accountant review them.
 
-### I use QuickBooks. How do I switch?
+### I already use QuickBooks. Can I bring my history over?
 
-There is no one-click move. Bring over your QuickBooks history first and keep the same basis, cash or accrual. Match your opening balances. Then compare Slashbooks with your QuickBooks reports for the same months before you rely on it. Slashbooks does not sync back to QuickBooks.
+Yes, with some care. There is no one-click move. Bring over your QuickBooks history first and keep the same basis, cash or accrual. Match your opening balances. Then compare Slashbooks with your QuickBooks reports for the same months before you rely on it. Slashbooks does not sync back to QuickBooks.
 
 ### How does my bank activity get in?
 

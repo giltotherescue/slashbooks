@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T20:58:50+00:00",
+  "title": "Design System: Slashbooks",
+  "extensions": {
+    "colorMeta": {
+      "ledger-green": {
+        "role": "primary",
+        "displayName": "Ledger Green",
+        "canonical": "#24493b",
+        "cssVar": "--green",
+        "tonalRamp": [
+          "#15201c",
+          "#1b2f27",
+          "#203d32",
+          "#24493b",
+          "#647e74",
+          "#9aaba4",
+          "#cbd4cf",
+          "#ebefec"
+        ]
+      },
+      "ledger-green-light": {
+        "role": "primary",
+        "displayName": "Ledger Green Light",
+        "canonical": "#2f6150",
+        "cssVar": "--green-2",
+        "tonalRamp": [
+          "#192822",
+          "#213c33",
+          "#295143",
+          "#2f6150",
+          "#6c8f83",
+          "#9fb6ad",
+          "#cdd9d4",
+          "#ecf0ed"
+        ]
+      },
+      "green-wash": {
+        "role": "primary",
+        "displayName": "Green Wash",
+        "canonical": "#e4eee8",
+        "cssVar": "--green-wash",
+        "tonalRamp": [
+          "#4f5250",
+          "#848a86",
+          "#b9c1bd",
+          "#e4eee8",
+          "#ebf2ed",
+          "#f0f5f1",
+          "#f5f8f5",
+          "#f8faf8"
+        ]
+      },
+      "held-amber": {
+        "role": "secondary",
+        "displayName": "Held Amber",
+        "canonical": "#7a5a12",
+        "cssVar": "--amber",
+        "tonalRamp": [
+          "#2f2610",
+          "#4a3811",
+          "#654b11",
+          "#7a5a12",
+          "#a08a57",
+          "#c0b391",
+          "#ded8c6",
+          "#f1f0e9"
+        ]
+      },
+      "amber-wash": {
+        "role": "secondary",
+        "displayName": "Amber Wash",
+        "canonical": "#fbf3df",
+        "cssVar": "--amber-wash",
+        "tonalRamp": [
+          "#56534d",
+          "#918c81",
+          "#ccc5b5",
+          "#fbf3df",
+          "#fbf5e7",
+          "#faf7ed",
+          "#faf9f3",
+          "#fafaf7"
+        ]
+      },
+      "amber-rule": {
+        "role": "secondary",
+        "displayName": "Amber Rule",
+        "canonical": "#e2cf9d",
+        "cssVar": "--amber-rule",
+        "tonalRamp": [
+          "#4e493a",
+          "#83795d",
+          "#b8a981",
+          "#e2cf9d",
+          "#e9dcb9",
+          "#efe7d0",
+          "#f5f1e5",
+          "#f8f8f3"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f7f8f6",
+        "cssVar": "--paper",
+        "tonalRamp": [
+          "#555554",
+          "#8f8f8e",
+          "#c9c9c8",
+          "#f7f8f6",
+          "#f8f9f7",
+          "#f9faf8",
+          "#f9faf8",
+          "#fafbf9"
+        ]
+      },
+      "paper-shade": {
+        "role": "neutral",
+        "displayName": "Paper Shade",
+        "canonical": "#eef1ed",
+        "cssVar": "--paper-2",
+        "tonalRamp": [
+          "#525352",
+          "#8a8b89",
+          "#c1c4c1",
+          "#eef1ed",
+          "#f2f4f1",
+          "#f5f6f4",
+          "#f7f9f6",
+          "#f9faf8"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "cssVar": "--white",
+        "tonalRamp": [
+          "#575757",
+          "#939393",
+          "#cfcfcf",
+          "#ffffff",
+          "#fefefd",
+          "#fcfdfc",
+          "#fbfcfa",
+          "#fafbf9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17201b",
+        "cssVar": "--ink",
+        "tonalRamp": [
+          "#111413",
+          "#131816",
+          "#151d19",
+          "#17201b",
+          "#5b625e",
+          "#949895",
+          "#c8cbc8",
+          "#eaece9"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#47524b",
+        "cssVar": "--ink-2",
+        "tonalRamp": [
+          "#202321",
+          "#2e3430",
+          "#3c453f",
+          "#47524b",
+          "#7d857f",
+          "#a9afab",
+          "#d3d6d3",
+          "#edefed"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#5f6b63",
+        "cssVar": "--ink-3",
+        "tonalRamp": [
+          "#272b28",
+          "#3b423d",
+          "#4f5952",
+          "#5f6b63",
+          "#8e9690",
+          "#b4bab6",
+          "#d8dbd8",
+          "#eff1ee"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#d5dcd5",
+        "cssVar": "--rule",
+        "tonalRamp": [
+          "#4a4c4a",
+          "#7c807c",
+          "#adb3ad",
+          "#d5dcd5",
+          "#e0e5e0",
+          "#e9ede9",
+          "#f2f4f1",
+          "#f7f9f6"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Rule Strong",
+        "canonical": "#b8c3ba",
+        "cssVar": "--rule-strong",
+        "tonalRamp": [
+          "#424542",
+          "#6c726d",
+          "#969f98",
+          "#b8c3ba",
+          "#ccd4cd",
+          "#dce2dd",
+          "#ebefeb",
+          "#f5f7f5"
+        ]
+      },
+      "green-rule": {
+        "role": "primary",
+        "displayName": "Green Rule",
+        "canonical": "#c3d6ca",
+        "cssVar": "--green-rule"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One h1 per page; home hero runs clamp(2.1rem, 4.4vw, 3.15rem)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section h2s."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h3s and column heads above ruled lists."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The paragraph under each page h1, in Ink Soft."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text in the 44rem column; root 17px, 16px under 640px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sidebar heads, On this page, status chips. Sentence case."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Commands and engine output only; reports at 0.8rem, inline code 0.88em."
+      }
+    },
+    "shadows": [
+      {
+        "name": "button-lift",
+        "value": "0 4px 12px rgba(23, 49, 39, 0.18)",
+        "purpose": "Primary button hover only, when reduced motion is not requested."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "0.16s ease-out",
+        "purpose": "Color, border, background, and shadow on buttons, nav links, and the GitHub link; gated behind prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "smooth-scroll",
+        "value": "scroll-behavior: smooth",
+        "purpose": "Anchor jumps, only without reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "980px"
+      },
+      {
+        "name": "nav-wrap",
+        "value": "860px"
+      },
+      {
+        "name": "single-column",
+        "value": "640px"
+      },
+      {
+        "name": "table-cards",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one ledger-green action per view, such as Set up in your agent.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Set up in your agent</a>",
+      "css": ":host{--paper:#f7f8f6;--paper-2:#eef1ed;--white:#ffffff;--ink:#17201b;--ink-2:#47524b;--ink-3:#5f6b63;--rule:#d5dcd5;--rule-strong:#b8c3ba;--green:#24493b;--green-2:#2f6150;--green-wash:#e4eee8;--green-rule:#c3d6ca;--amber:#7a5a12;--amber-wash:#fbf3df;--amber-rule:#e2cf9d;--font:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,monospace;--radius:6px} .ds-btn{display:inline-flex;align-items:center;padding:0.62rem 1.1rem;border:1px solid transparent;border-radius:var(--radius);font-family:var(--font);font-size:0.95rem;font-weight:600;line-height:1.2;text-decoration:none;transition:background-color .16s ease-out,border-color .16s ease-out,color .16s ease-out,box-shadow .16s ease-out} .ds-btn:focus-visible{outline:2px solid var(--green-2);outline-offset:2px} .ds-btn-primary{background:var(--green);border-color:var(--green);color:#fff} .ds-btn-primary:hover{background:var(--green-2);border-color:var(--green-2);box-shadow:0 4px 12px rgba(23,49,39,0.18)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White sheet button beside the primary, such as See a sample report.",
+      "html": "<a class=\"ds-btn ds-btn-secondary\" href=\"#\">See a sample report</a>",
+      "css": ":host{--paper:#f7f8f6;--paper-2:#eef1ed;--white:#ffffff;--ink:#17201b;--ink-2:#47524b;--ink-3:#5f6b63;--rule:#d5dcd5;--rule-strong:#b8c3ba;--green:#24493b;--green-2:#2f6150;--green-wash:#e4eee8;--green-rule:#c3d6ca;--amber:#7a5a12;--amber-wash:#fbf3df;--amber-rule:#e2cf9d;--font:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,monospace;--radius:6px} .ds-btn{display:inline-flex;align-items:center;padding:0.62rem 1.1rem;border:1px solid transparent;border-radius:var(--radius);font-family:var(--font);font-size:0.95rem;font-weight:600;line-height:1.2;text-decoration:none;transition:background-color .16s ease-out,border-color .16s ease-out,color .16s ease-out,box-shadow .16s ease-out} .ds-btn:focus-visible{outline:2px solid var(--green-2);outline-offset:2px} .ds-btn-secondary{background:var(--white);border-color:var(--rule-strong);color:var(--ink)} .ds-btn-secondary:hover{border-color:var(--green-2);color:var(--green)}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Sticky translucent top bar with slash wordmark, page links, and the GitHub link.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-logo\" href=\"#\"><span>/</span>Slashbooks</a><ul><li><a href=\"#\">How it works</a></li><li><a href=\"#\" aria-current=\"page\">Setup guides</a></li><li><a href=\"#\">FAQ</a></li></ul><a class=\"ds-gh\" href=\"#\">GitHub</a></nav>",
+      "css": ":host{--paper:#f7f8f6;--paper-2:#eef1ed;--white:#ffffff;--ink:#17201b;--ink-2:#47524b;--ink-3:#5f6b63;--rule:#d5dcd5;--rule-strong:#b8c3ba;--green:#24493b;--green-2:#2f6150;--green-wash:#e4eee8;--green-rule:#c3d6ca;--amber:#7a5a12;--amber-wash:#fbf3df;--amber-rule:#e2cf9d;--font:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,monospace;--radius:6px} .ds-nav{display:flex;align-items:center;gap:0.75rem 2rem;padding:0.6rem 1rem;background:rgba(247,248,246,0.94);border-bottom:1px solid var(--rule);font-family:var(--font)} .ds-logo{font-weight:700;font-size:1.08rem;color:var(--ink);text-decoration:none} .ds-logo span{color:var(--green-2);font-family:var(--mono)} .ds-nav ul{display:flex;gap:0.15rem;list-style:none;margin:0;padding:0;flex:1;font-size:0.9rem} .ds-nav ul a{display:block;padding:0.35rem 0.6rem;border-radius:var(--radius);color:var(--ink-2);text-decoration:none} .ds-nav ul a:hover{color:var(--ink);background:var(--paper-2)} .ds-nav ul a[aria-current]{color:var(--green);background:var(--green-wash);font-weight:600} .ds-nav a:focus-visible{outline:2px solid var(--green-2);outline-offset:2px} .ds-gh{padding:0.32rem 0.7rem;border:1px solid var(--rule-strong);border-radius:var(--radius);background:var(--white);color:var(--ink);font-size:0.86rem;font-weight:600;text-decoration:none} .ds-gh:hover{border-color:var(--green-2);color:var(--green)}"
+    },
+    {
+      "name": "Printed Report",
+      "kind": "custom",
+      "refersTo": "report",
+      "description": "Real engine output as ledger paper: command on top, tabular mono output, provenance caption.",
+      "html": "<figure class=\"ds-report\"><p class=\"ds-cmd\">books report pnl --from 2025-01-01 --to 2025-01-31</p><pre>Money In\n  Income \u203a Subscriptions   18,420.00\n  Total Revenue            22,620.00\n---------------------------------\nNet Income               18,315.59</pre><figcaption>Real engine output for a made-up demo company.</figcaption></figure>",
+      "css": ":host{--paper:#f7f8f6;--paper-2:#eef1ed;--white:#ffffff;--ink:#17201b;--ink-2:#47524b;--ink-3:#5f6b63;--rule:#d5dcd5;--rule-strong:#b8c3ba;--green:#24493b;--green-2:#2f6150;--green-wash:#e4eee8;--green-rule:#c3d6ca;--amber:#7a5a12;--amber-wash:#fbf3df;--amber-rule:#e2cf9d;--font:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,monospace;--radius:6px} .ds-report{margin:0;background:var(--white);border:1px solid var(--rule-strong);border-top:3px solid var(--ink);border-radius:2px;overflow:hidden;font-family:var(--font)} .ds-cmd{margin:0;padding:0.6rem 1rem;background:var(--paper-2);border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:0.78rem;color:var(--ink-2)} .ds-cmd::before{content:'$ ';color:var(--green-2);font-weight:700} .ds-report pre{margin:0;padding:1rem 1.1rem;font-family:var(--mono);font-size:0.8rem;line-height:1.55;font-variant-numeric:tabular-nums} .ds-report figcaption{padding:0.6rem 1rem;border-top:1px solid var(--rule);font-size:0.82rem;color:var(--ink-3);background:var(--paper)}"
+    },
+    {
+      "name": "Setup Status Panel",
+      "kind": "card",
+      "refersTo": "status-panel",
+      "description": "Amber panel atop each guide with a green support chip and the test status.",
+      "html": "<div class=\"ds-status\"><p><span class=\"ds-chip\">Works (skills)</span> Reads the skills folder.</p><p class=\"ds-untested\">Not tested end to end yet.</p></div>",
+      "css": ":host{--paper:#f7f8f6;--paper-2:#eef1ed;--white:#ffffff;--ink:#17201b;--ink-2:#47524b;--ink-3:#5f6b63;--rule:#d5dcd5;--rule-strong:#b8c3ba;--green:#24493b;--green-2:#2f6150;--green-wash:#e4eee8;--green-rule:#c3d6ca;--amber:#7a5a12;--amber-wash:#fbf3df;--amber-rule:#e2cf9d;--font:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,monospace;--radius:6px} .ds-status{padding:0.85rem 1.1rem;background:var(--amber-wash);border:1px solid var(--amber-rule);border-radius:var(--radius);font-family:var(--font);font-size:0.93rem;color:var(--ink)} .ds-status p{margin:0 0 0.45rem} .ds-status p:last-child{margin:0} .ds-chip{display:inline-block;padding:0.08rem 0.45rem;margin-right:0.35rem;background:var(--green-wash);border:1px solid var(--green-rule);border-radius:4px;color:var(--green);font-size:0.78rem;font-weight:700} .ds-untested{color:var(--amber);font-size:0.88rem;font-weight:700}"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "White sheet for install commands; scrolls rather than wraps.",
+      "html": "<pre class=\"ds-pre\"><code>claude plugin marketplace add giltotherescue/slashbooks</code></pre>",
+      "css": ":host{--paper:#f7f8f6;--paper-2:#eef1ed;--white:#ffffff;--ink:#17201b;--ink-2:#47524b;--ink-3:#5f6b63;--rule:#d5dcd5;--rule-strong:#b8c3ba;--green:#24493b;--green-2:#2f6150;--green-wash:#e4eee8;--green-rule:#c3d6ca;--amber:#7a5a12;--amber-wash:#fbf3df;--amber-rule:#e2cf9d;--font:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,monospace;--radius:6px} .ds-pre{margin:0;padding:0.9rem 1rem;overflow-x:auto;background:var(--white);border:1px solid var(--rule);border-radius:var(--radius);font-family:var(--mono);font-size:0.84rem;line-height:1.6;color:var(--ink)}"
+    },
+    {
+      "name": "Ledger List",
+      "kind": "custom",
+      "description": "Rule-opened list: 2px ink top rule, hairline rows, green on hover. Agent directory pattern.",
+      "html": "<div class=\"ds-ledger\"><h3>Plugin</h3><ul><li><a href=\"#\">Claude Code <span>Guide</span></a></li><li><a href=\"#\">Codex <span>Guide</span></a></li></ul></div>",
+      "css": ":host{--paper:#f7f8f6;--paper-2:#eef1ed;--white:#ffffff;--ink:#17201b;--ink-2:#47524b;--ink-3:#5f6b63;--rule:#d5dcd5;--rule-strong:#b8c3ba;--green:#24493b;--green-2:#2f6150;--green-wash:#e4eee8;--green-rule:#c3d6ca;--amber:#7a5a12;--amber-wash:#fbf3df;--amber-rule:#e2cf9d;--font:'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,monospace;--radius:6px} .ds-ledger{font-family:var(--font)} .ds-ledger h3{margin:0;padding-bottom:0.4rem;font-size:0.95rem;border-bottom:2px solid var(--ink);color:var(--ink)} .ds-ledger ul{list-style:none;margin:0;padding:0} .ds-ledger li{border-bottom:1px solid var(--rule)} .ds-ledger a{display:flex;justify-content:space-between;padding:0.42rem 0;color:var(--ink);font-weight:600;font-size:0.95rem;text-decoration:none} .ds-ledger a span{font-weight:400;font-size:0.82rem;color:var(--ink-3)} .ds-ledger a:hover{color:var(--green)} .ds-ledger a:hover span{color:var(--green-2);text-decoration:underline} .ds-ledger a:focus-visible{outline:2px solid var(--green-2);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Printed Ledger",
+    "overview": "The site proves the engine with its own output. Where other project sites put a hero picture, this one prints a real report from the engine, with the command that made it on top and a caption saying when it ran. Everything else follows the ledger book: ledger-green ink on cool paper white, greys tinted toward green, hairline rules between rows, and a heavy ink rule opening each group. Few boxes.\n\nIt is an open source docs site in shape: a sticky top bar with a GitHub star link, a reading column, a sticky sidebar on setup guides, an \"On this page\" list on long pages, and a footer of link columns. Density is calm and readable. One amber marks \"held\" and \"not tested\" states and nothing else.\n\nEvery page is a finished HTML file. There is no build step, and no content depends on JavaScript: `site/js/site.js` only fills in the GitHub star count, which stays hidden until a real number arrives.",
+    "keyCharacteristics": [
+      "Real engine output in monospace with tabular numbers, set as printed ledger paper.",
+      "Hairline rules (1px) between rows; a 2px ink rule opens each list, table, or section group.",
+      "One typeface family: Atkinson Hyperlegible Next for words, its Mono for commands and output only.",
+      "Ledger green is the only action color; amber is reserved for status.",
+      "Flat surfaces; depth comes from paper tones, not shadows."
+    ],
+    "rules": [
+      {
+        "name": "The One Amber Rule",
+        "body": "Amber means held, partial, or not tested. It never decorates and never marks an action.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Grey Rule",
+        "body": "Every grey leans green. Do not introduce neutral or blue greys.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Means Machine Rule",
+        "body": "Monospace is for things a person types or the engine prints. Prose, labels, and headings never use it. The one exception is the slash in the wordmark.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Any figure that sits in a column (reports, the trace table, review items, star count) uses tabular numbers.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rules Not Boxes Rule",
+        "body": "Group content with a 2px ink rule on top and 1px hairlines between rows. Reach for a bordered box only for code, printed output, status panels, and callouts.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put real engine output where an illustration would go, with its command above and its provenance below.",
+      "Do open every list, table, or grouped section with a 2px Ink rule and separate rows with 1px hairlines.",
+      "Do keep Ledger Green as the only action color and Amber only for held or not-tested status.",
+      "Do use tabular numbers for any column of figures, and close totals with a 3px double rule.",
+      "Do edit the shared top bar, footer, head links, and guide sidebar only through `scripts/site-chrome`, then run `scripts/site-chrome --check`.",
+      "Do keep every page a finished static file: no build step, no dependencies, and no content that needs JavaScript to appear.",
+      "Do keep page copy free of em dashes, and give every page its Markdown twin."
+    ],
+    "donts": [
+      "Don't build a hero illustration with three feature cards; the facts row is three ruled columns, not cards.",
+      "Don't set prose, headings, or labels in the Mono face.",
+      "Don't add drop shadows to cards or panels; the primary-button hover lift is the only shadow.",
+      "Don't introduce a second typeface, a neutral or blue grey, or a second accent color.",
+      "Don't add uppercase eyebrow labels above headings; labels are sentence case at 0.78rem bold."
+    ]
+  }
+}

@@ -273,14 +273,55 @@ class ChromeTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_nav_reaches_the_main_pages_and_footer_the_rest(self):
+    def _hrefs(self, html: str) -> list[str]:
+        parser = _Links()
+        parser.feed(html)
+        return parser.hrefs
+
+    def test_top_bar_reaches_the_main_pages_and_footer_the_rest(self):
         for page in HTML_PAGES + ["404.html"]:
             rel = page if page.endswith(".html") else page + "index.html"
-            hrefs = parse(rel).hrefs
+            html = (SITE / rel).read_text(encoding="utf-8")
+            header = html[html.index('<header class="site-header">'):html.index("</header>")]
+            footer = html[html.index('<footer class="site-footer">'):html.index("</footer>")]
             for target in ("/", "/how-it-works/", "/setup/", "/sample-report/", "/faq/", "/vs-quickbooks/",
-                           "/contact/", "/privacy/", "/terms/", "/vs-bench/", "/llms.txt", "/sitemap.xml",
-                           "https://github.com/giltotherescue/slashbooks"):
-                self.assertIn(target, hrefs, f"{rel} lacks {target}")
+                           "/contact/", "https://github.com/giltotherescue/slashbooks"):
+                self.assertIn(target, self._hrefs(header), f"{rel} top bar lacks {target}")
+            for target in ("/privacy/", "/terms/", "/vs-bench/", "/llms.txt", "/sitemap.xml"):
+                self.assertIn(target, self._hrefs(footer), f"{rel} footer lacks {target}")
+
+    def test_every_setup_page_has_the_guide_sidebar_first(self):
+        for page in ["setup/", *AGENT_PAGES]:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(html.count('class="guide-nav"'), 1, page)
+            self.assertLess(html.index('class="guide-nav"'), html.index('<div class="narrow">'), page)
+            for slug in AGENT_SLUGS:
+                self.assertIn(f'href="/setup/{slug}/"', html, f"{page} sidebar lacks {slug}")
+
+    def test_same_site_anchors_exist(self):
+        ids_cache: dict[str, str] = {}
+        for page in HTML_PAGES:
+            for href in parse(page + "index.html").hrefs:
+                url = urljoin(f"{ORIGIN}/{page}", href)
+                if not url.startswith(ORIGIN) or "#" not in url:
+                    continue
+                target, frag = url.split("#", 1)
+                file = site_file_for(target)
+                self.assertIsNotNone(file, f"{page}: {href}")
+                html = ids_cache.setdefault(str(file), file.read_text(encoding="utf-8"))
+                self.assertIn(f'id="{frag}"', html, f"{page}: {href} has no #{frag} target")
+
+    def test_static_assets_skip_the_worker(self):
+        routes = json.loads((SITE / "_routes.json").read_text(encoding="utf-8"))
+        for prefix in ("/css/*", "/fonts/*", "/js/*", "/images/*"):
+            self.assertIn(prefix, routes["exclude"])
+
+    def test_new_pages_follow_the_copy_rules(self):
+        for page in ["", *DOC_PAGES, "vs-quickbooks/", "vs-bench/"]:
+            for name in ("index.html", "index.md"):
+                text = (SITE / page / name).read_text(encoding="utf-8")
+                self.assertNotRegex(text, r"(?i)\bnot\b[^.\n<]{0,60}\bbut\b", page + name)
+                self.assertNotRegex(text, r"(?i)replac\w* (?:quickbooks|your (?:outsourced )?bookkeep)", page + name)
 
     def test_star_count_is_never_hardcoded(self):
         for page in HTML_PAGES:
@@ -292,7 +333,7 @@ class ChromeTests(unittest.TestCase):
         worker = (SITE / "_worker.js").read_text(encoding="utf-8")
         for page in HTML_PAGES:
             self.assertTrue((SITE / page / "index.md").is_file(), page)
-            self.assertIn(f'"/{page}": "/{page}index.md",', worker, page)
+            self.assertRegex(worker, rf'(?m)^\s*"/{re.escape(page)}": "/{re.escape(page)}index\.md",$', page)
             self.assertEqual(parse(page + "index.html").links.get("alternate"), f"{ORIGIN}/{page}index.md", page)
 
     def test_no_replacement_framing_in_titles_headlines_or_alt_text(self):

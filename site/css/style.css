@@ -52,6 +52,7 @@
   --green: #24493b;
   --green-2: #2f6150;
   --green-wash: #e4eee8;
+  --green-rule: #c3d6ca;
   --amber: #7a5a12;
   --amber-wash: #fbf3df;
   --amber-rule: #e2cf9d;
@@ -638,7 +639,8 @@ hr {
   font-family: var(--mono);
   font-size: 0.78rem;
   color: var(--ink-2);
-  overflow-wrap: anywhere;
+  white-space: normal;
+  overflow-wrap: normal;
 }
 
 .report-command::before {
@@ -947,7 +949,7 @@ hr {
   padding: 0.08rem 0.45rem;
   margin-right: 0.35rem;
   background: var(--green-wash);
-  border: 1px solid #c3d6ca;
+  border: 1px solid var(--green-rule);
   border-radius: 4px;
   color: var(--green);
   font-size: 0.78rem;
@@ -1333,8 +1335,8 @@ hr {
   }
 
   .report pre {
-    font-size: 0.64rem;
-    padding: 0.8rem 0.75rem 0.9rem;
+    font-size: 0.7rem;
+    padding: 0.8rem 0.7rem 0.9rem;
   }
 
   .report-command {

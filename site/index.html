@@ -83,7 +83,7 @@
             "name": "Which AI agents can use it?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the books command line. Each agent has its own setup guide. None of them has run the books from start to finish in a recorded test yet."
+              "text": "Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the books command line. Each agent has its own setup guide. No agent has run the books from start to finish in a recorded test yet."
             }
           },
           {
@@ -96,10 +96,10 @@
           },
           {
             "@type": "Question",
-            "name": "I use QuickBooks. How do I switch?",
+            "name": "I already use QuickBooks. Can I bring my history over?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "There is no one-click move. Bring over your QuickBooks history first and keep the same basis, cash or accrual. Match your opening balances. Then compare Slashbooks with your QuickBooks reports for the same months before you rely on it. The QuickBooks page explains the steps."
+              "text": "Yes, with some care. There is no one-click move. Bring over your QuickBooks history first and keep the same basis, cash or accrual. Match your opening balances. Then compare Slashbooks with your QuickBooks reports for the same months before you rely on it. The QuickBooks page explains the steps."
             }
           }
         ]
@@ -147,8 +147,8 @@
         <p class="trust-line">Free and open source under Apache-2.0. Beta software. Try it on a made-up company before you connect real accounts.</p>
       </div>
       <figure class="report">
-        <p class="report-command">books report pnl --from 2025-01-01 --to 2025-01-31</p>
-        <pre aria-label="Profit and loss report for January 2025"><code>Profit and Loss  2025-01-01  through  2025-01-31
+        <p class="report-command">books report pnl --entity . --from 2025-01-01 --to 2025-01-31 --format text</p>
+        <pre role="region" tabindex="0" aria-label="Profit and loss report for January 2025"><code>Profit and Loss  2025-01-01  through  2025-01-31
 ================================================
 Accounting basis: cash
 
@@ -192,7 +192,7 @@ Net Income                           18,315.59</code></pre>
 
     <section class="section" aria-labelledby="agents-title">
       <div class="section-head">
-        <h2 id="agents-title">Works in the agent you already use</h2>
+        <h2 id="agents-title">Find your agent&rsquo;s setup guide</h2>
         <p>Each agent has its own setup guide, based on that agent's own docs. Pick yours.</p>
       </div>
       <div class="agent-groups">
@@ -289,7 +289,7 @@ Net Income                           18,315.59</code></pre>
         <p><a href="/how-it-works/">Read how it works</a> or <a href="/sample-report/">see the sample report</a>.</p>
       </div>
       <figure class="report">
-        <p class="report-command">books report register --account Expenses:Software --from 2025-01-01 --to 2025-01-31</p>
+        <p class="report-command">books report register --entity . --account Expenses:Software --from 2025-01-01 --to 2025-01-31 --format text</p>
         <table class="trace">
           <caption class="visually-hidden">Software expenses for January 2025 in the demo company</caption>
           <thead>
@@ -348,7 +348,7 @@ Net Income                           18,315.59</code></pre>
         <p>The agent fills in the setup questions for Northstar Metrics LLC, a made-up company. Then it builds a year and more of sample books and leaves three transactions for you to review. Nothing touches your real accounts.</p>
       </div>
       <figure class="report">
-        <p class="report-command">books queue show --item demo-review-001</p>
+        <p class="report-command">books queue show --entity . --item demo-review-001</p>
         <dl class="review-item">
           <div><dt>Date</dt><dd>2025-06-27</dd></div>
           <div><dt>Payee</dt><dd>North Pier Event Space</dd></div>
@@ -415,7 +415,7 @@ codex plugin add slashbooks@slashbooks</code></pre>
         <h2 id="faq-title">Common questions</h2>
         <p>More answers are on the <a href="/faq/">FAQ page</a>.</p>
       </div>
-      <section class="faq narrow" aria-label="Common questions">
+      <section class="faq narrow">
         <details>
           <summary>Does the AI do the math?</summary>
           <p>No. Code does the math. The Slashbooks engine posts entries, checks balances, and builds reports. The same entries always give the same totals. The AI agent runs the steps, suggests categories, and asks you about anything unclear.</p>
@@ -431,15 +431,15 @@ codex plugin add slashbooks@slashbooks</code></pre>
         </details>
         <details>
           <summary>Which AI agents can use it?</summary>
-          <p>Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the <code>books</code> command line. Each agent has its own <a href="/setup/">setup guide</a>. None of them has run the books from start to finish in a recorded test yet.</p>
+          <p>Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the <code>books</code> command line. Each agent has its own <a href="/setup/">setup guide</a>. No agent has run the books from start to finish in a recorded test yet.</p>
         </details>
         <details>
           <summary>Can I hand my books to my accountant at year end?</summary>
           <p>Yes. Slashbooks exports the Excel workbook and CSV files accountants usually ask for. It can also export a trial balance grouped by tax form line. Your accountant still reviews the books, and we cannot promise they will sign off. Slashbooks is not tax advice.</p>
         </details>
         <details>
-          <summary>I use QuickBooks. How do I switch?</summary>
-          <p>There is no one-click move. Bring over your QuickBooks history first and keep the same basis, cash or accrual. Match your opening balances. Then compare Slashbooks with your QuickBooks reports for the same months before you rely on it. The <a href="/vs-quickbooks/">QuickBooks page</a> explains the steps.</p>
+          <summary>I already use QuickBooks. Can I bring my history over?</summary>
+          <p>Yes, with some care. There is no one-click move. Bring over your QuickBooks history first and keep the same basis, cash or accrual. Match your opening balances. Then compare Slashbooks with your QuickBooks reports for the same months before you rely on it. The <a href="/vs-quickbooks/">QuickBooks page</a> explains the steps.</p>
         </details>
       </section>
     </section>

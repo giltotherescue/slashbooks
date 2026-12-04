@@ -16,17 +16,21 @@ Slashbooks keeps the books for a small SaaS or service business. Your agent does
 
 This is the January 2025 profit and loss for Northstar Metrics LLC, a made-up demo company. Slashbooks 0.9.2 made it on December 4, 2026. Columns are narrowed to fit.
 
+Command: `books report pnl --entity . --from 2025-01-01 --to 2025-01-31 --format text`
+
 ```
-$ books report pnl --from 2025-01-01 --to 2025-01-31
 Profit and Loss  2025-01-01  through  2025-01-31
+================================================
 Accounting basis: cash
 
 Money In
+----------------------------------------
   Income › Consulting                 4,200.00
   Income › Subscriptions             18,420.00
   Total Revenue                      22,620.00
 
 Money Out
+----------------------------------------
   Expenses › Fees                        15.00
   Expenses › Hosting                    840.00
   Expenses › Meals                       42.80
@@ -36,12 +40,13 @@ Money Out
   Expenses › Subcontractors           2,240.00
   Total Expenses                      4,304.41
 
+----------------------------------------------
 Net Income                           18,315.59
 ```
 
 Software at 558.99 is six card charges: 144.00 + 96.00 + 180.00 + 48.00 + 54.99 + 36.00. Run the same report on a fresh copy of the demo company and you get the same numbers.
 
-## Works in the agent you already use
+## Find your agent's setup guide
 
 Each agent has its own setup guide. Not tested end to end yet. We checked install steps on a test computer. No agent has run the books from start to finish in a recorded test.
 
@@ -120,6 +125,46 @@ pip install -e '.[xlsx]'
 ## Try the demo company
 
 Open your books folder in your agent and say "Let's setup the books for the demo company." It uses a made-up company and leaves three transactions for you to review, so you can try it before you connect real accounts.
+
+One of them, from `books queue show --entity . --item demo-review-001`:
+
+- Date: 2025-06-27
+- Payee: North Pier Event Space
+- Amount: 1,180.00
+- Best guess: Meals
+- Why it asks: "Could be a customer event or travel-related venue cost; owner should confirm."
+
+The engine posts nothing for it until you answer.
+
+## Common questions
+
+### Does the AI do the math?
+
+No. Code does the math. The Slashbooks engine posts entries, checks balances, and builds reports. The same entries always give the same totals. The AI agent runs the steps, suggests categories, and asks you about anything unclear.
+
+New or unclear transactions wait for your answer. A log records every change to your books.
+
+### What does it cost?
+
+Slashbooks is free and open source under Apache-2.0. Your AI app and any data services you connect, such as a bank feed, have their own costs.
+
+### Where do my books live?
+
+By default, each company's books are files in a folder on your computer. You can choose to link a folder to an online server, and then the shared books live on that server. Your AI app and the connections you turn on see the data they need for their work. Read the [privacy page](https://slashbooks.org/privacy/).
+
+### Which AI agents can use it?
+
+Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the `books` command line. Each agent has its own [setup guide](https://slashbooks.org/setup/). No agent has run the books from start to finish in a recorded test yet.
+
+### Can I hand my books to my accountant at year end?
+
+Yes. Slashbooks exports the Excel workbook and CSV files accountants usually ask for. It can also export a trial balance grouped by tax form line. Your accountant still reviews the books, and we cannot promise they will sign off. Slashbooks is not tax advice.
+
+### I already use QuickBooks. Can I bring my history over?
+
+Yes, with some care. There is no one-click move. Bring over your QuickBooks history first and keep the same basis, cash or accrual. Match your opening balances. Then compare Slashbooks with your QuickBooks reports for the same months before you rely on it. The [QuickBooks page](https://slashbooks.org/vs-quickbooks/) explains the steps.
+
+More answers: [FAQ](https://slashbooks.org/faq/)
 
 ## Links
 

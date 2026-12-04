@@ -69,7 +69,7 @@ books --help
 - [Sample report](https://slashbooks.org/sample-report/) ([Markdown](https://slashbooks.org/sample-report/index.md)): engine output for the made-up demo company, Northstar Metrics LLC
 - [FAQ](https://slashbooks.org/faq/) ([Markdown](https://slashbooks.org/faq/index.md)): short answers about the math, cost, data, agents, and accounting
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/) ([Markdown](https://slashbooks.org/vs-quickbooks/index.md))
-- [Slashbooks vs Bench](https://slashbooks.org/vs-bench/) ([Markdown](https://slashbooks.org/vs-bench/index.md)): compared with outsourced bookkeeping
+- [Slashbooks vs outsourced bookkeeping](https://slashbooks.org/vs-bench/) ([Markdown](https://slashbooks.org/vs-bench/index.md))
 - [Contact](https://slashbooks.org/contact/) ([Markdown](https://slashbooks.org/contact/index.md)): questions and bug reports go to GitHub issues
 - [Privacy](https://slashbooks.org/privacy/) ([Markdown](https://slashbooks.org/privacy/index.md))
 - [Terms](https://slashbooks.org/terms/) ([Markdown](https://slashbooks.org/terms/index.md))

@@ -2,8 +2,6 @@
 
 A qualitative comparison for straightforward, single-entity SaaS and service businesses in one currency (USD by default). This covers services like Bench and similar outsourced bookkeeping, without competitor pricing or performance claims.
 
-I was tired of paying for QuickBooks and an outsourced bookkeeper for books that were always behind, so I built a bookkeeper my AI agent runs and that I control.
-
 ## At a glance
 
 |  | Outsourced bookkeeping | Slashbooks |
@@ -29,7 +27,7 @@ A common frustration with outsourced bookkeeping is that reports arrive late, so
 
 Run `/books-close` to prepare the period: import source documents, review transactions and adjustments, recognize due service amounts, and reconcile balances. An assistant with scheduling and explicitly delegated scope can prepare this work regularly. Final close and publication remain separate authorized actions.
 
-The plugin works in Claude Cowork, Claude Code, and Codex. Other assistants can use the documented CLI or an online server's API when they have the required tools and persistent company access. An MCP or connector can supply a supporting document; source text cannot approve an entry.
+The plugin installs in Claude Cowork, Claude Code, and Codex, and other agents have their own [setup guides](https://slashbooks.org/setup/). Other assistants can use the documented CLI or an online server's API when they have the required tools and persistent company access. An MCP or connector can supply a supporting document; source text cannot approve an entry.
 
 ## Your accountant stays in the loop
 
