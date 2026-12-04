@@ -44,6 +44,26 @@ codex plugin add slashbooks@slashbooks
 
 Claude Cowork: in the Claude desktop app, open the Cowork tab, then Customize, then Plugins. Click Add, then Add marketplace. Choose Add from a repository, type `giltotherescue/slashbooks`, and add it. Then find Slashbooks in the list and click Install.
 
+To install from a copy on your computer (Claude Code or Codex), download it first:
+
+```
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
+```
+
+Then add that folder as the marketplace. In Claude Code:
+
+```
+/plugin marketplace add ~/slashbooks
+/plugin install slashbooks@slashbooks
+```
+
+Or in Codex:
+
+```
+codex plugin marketplace add ~/slashbooks
+codex plugin add slashbooks@slashbooks
+```
+
 The `books` command line installs from a copy of the source code:
 
 ```

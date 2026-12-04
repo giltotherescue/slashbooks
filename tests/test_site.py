@@ -214,6 +214,10 @@ class InstallCopyTests(unittest.TestCase):
             "codex plugin marketplace add ~/slashbooks\ncodex plugin add slashbooks@slashbooks",
             "https://github.com/giltotherescue/slashbooks/issues",
         )
+        for rel in ("index.html", "setup/index.html", "setup/index.md", "llms.txt", "index.md"):
+            text = (SITE / rel).read_text(encoding="utf-8")
+            for snippet in local[:3]:
+                self.assertIn(snippet, text, f"{rel}: {snippet}")
         for rel in ("index.html", "setup/index.html", "setup/index.md"):
             text = (SITE / rel).read_text(encoding="utf-8")
             for snippet in local:

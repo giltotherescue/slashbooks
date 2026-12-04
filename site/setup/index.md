@@ -2,9 +2,9 @@
 
 Slashbooks keeps your books with a deterministic engine. The same records always give the same totals. Your books stay in files on your computer by default.
 
-Install the plugin once. Then keep your books in their own folder, such as `~/Documents/books/`, with one folder for each company. Keep that folder outside the Slashbooks source code.
-
 Slashbooks is a free plugin for your AI app. It is not listed in an app store, so you add it from GitHub. It takes a couple of minutes.
+
+Install the plugin once. Then keep your books in their own folder, such as `~/Documents/books/`, with one folder for each company. Keep that folder outside the Slashbooks source code.
 
 You need [Python 3.11 or newer](https://www.python.org/downloads/) on your computer and one of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude plan), Claude Code, or Codex.
 

@@ -26,7 +26,25 @@ codex plugin add slashbooks@slashbooks
 
 Start a new session after you install so the plugin loads.
 
-If those steps do not work, the [setup guide](https://slashbooks.org/setup/) shows how to install from a copy on your computer.
+If those steps do not work, install from a copy on your computer. This works in Claude Code and Codex. Download a copy first:
+
+```
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
+```
+
+Then add that folder as the marketplace. In Claude Code:
+
+```
+/plugin marketplace add ~/slashbooks
+/plugin install slashbooks@slashbooks
+```
+
+Or in Codex:
+
+```
+codex plugin marketplace add ~/slashbooks
+codex plugin add slashbooks@slashbooks
+```
 
 The `books` command line installs from a git clone. It is not on PyPI.
 
