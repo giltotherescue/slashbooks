@@ -49,6 +49,8 @@ You can skip the links and point OpenCode at the skills inside the Slashbooks co
 { "skills": ["/Users/you/Documents/books/.slashbooks/skills"] }
 ```
 
+> Screenshot needed: opencode debug skill listing the books skills found through the skills path in opencode.json.
+
 ## Things to know
 
 - Do not copy the skill folders into `.opencode/skills/`. Copies lose track of the `books` command.
