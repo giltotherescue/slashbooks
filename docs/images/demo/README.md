@@ -1,0 +1,47 @@
+# Demo: the engine refuses a bad entry
+
+A short terminal demo for the Slashbooks README and site. An agent proposes
+entries for the fictional Northstar Metrics demo company, and the `books`
+engine decides:
+
+1. A split whose parts add up to $1,080 for a $1,180 charge is refused.
+2. The fixed split that adds up to $1,180 is accepted.
+3. The same profit and loss report, run twice, prints the same totals.
+4. A wrong category that still adds up is accepted. A person confirms each
+   item in the review queue, and the accountant reviews the books.
+
+| File | What it is |
+| --- | --- |
+| `demo.gif` | The animated terminal, about 35 seconds |
+| `demo-still.png` | The refusal and the fix side by side |
+| `demo-transcript.md` | Every command and its output as text |
+| `make_demo.py` | Runs the commands for real and draws the files above |
+
+## Rebuild
+
+Run this from the repository root after a CLI change:
+
+```sh
+python3 -m venv /tmp/demo-venv
+/tmp/demo-venv/bin/pip install pillow
+/tmp/demo-venv/bin/python docs/images/demo/make_demo.py
+```
+
+Pillow only draws the images; Slashbooks itself does not need it. The script
+runs each command in one real bash session through `scripts/books` and stops
+if an exit code is not the one the story expects. `tests/test_demo_gif.py`
+runs the same recording in CI, so a CLI change that breaks the story fails a
+test instead of leaving a stale GIF.
+
+The demo company covers last year and this year to date, so the report step
+uses last year's dates and the review item dates change each January.
+Rebuild in January to keep the dates current.
+
+## Caption rules
+
+- Use real recorded output only. Never edit output or stage a failure.
+- Lead with the engine doing the math and the books being local files.
+- Plain words, short sentences, no em dashes.
+- Do not show storage internals. If a command prints a storage file name,
+  filter it with a visible `grep` or leave the command out.
+- Do not say the checks prove the books are correct. Say who reviews them.
