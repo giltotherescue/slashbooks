@@ -1,0 +1,67 @@
+# Slashbooks
+
+Slashbooks is free, open-source bookkeeping that your AI agent runs and you control.
+
+- **A deterministic engine does the math.** It imports transactions, posts entries, checks balances, and builds reports. The same records always give the same totals. The AI agent runs the steps and explains the results.
+- **Your books are files you own.** By default, each company has its own folder on your computer. You can choose to link a folder to an optional online server. See the [privacy page](https://slashbooks.org/privacy/).
+- **You review what is new.** Unfamiliar transactions wait for your decision, and a log records every change to your books.
+
+Slashbooks is beta software under the Apache-2.0 license. It is not tax, legal, or accounting advice.
+
+## Who it is for
+
+Slashbooks keeps cash books, or opt-in accrual books, for a straightforward SaaS or service business with one company in one currency (USD by default).
+
+It does not cover retail, ecommerce, inventory, job costing, multi-currency, payroll, filing taxes, sending invoices, or moving money. Your accountant still reviews the books.
+
+## What you can do
+
+- Start books for a company in an empty folder.
+- Bring in activity from Stripe, Mercury, bank feeds, CSV files, or other documents your agent can read.
+- Review unfamiliar transactions before they become trusted rules.
+- Reconcile accounts, review each month, and close it when you are ready.
+- Ask questions about your books and get reports.
+- Compare with QuickBooks exports when you move your books.
+- Export the Excel workbook and CSV files your accountant asks for.
+
+## Install
+
+The `/books` plugin works in Claude Cowork, Claude Code, and Codex. Other agents can use the `books` command line. Full steps are in the [setup guide](https://slashbooks.org/setup/).
+
+Claude Code:
+
+```
+/plugin marketplace add giltotherescue/slashbooks
+/plugin install slashbooks@slashbooks
+```
+
+Codex:
+
+```
+codex plugin marketplace add giltotherescue/slashbooks
+codex plugin add slashbooks@slashbooks
+```
+
+Claude Cowork: in Customize, then Plugins, add the marketplace `giltotherescue/slashbooks`, sync, then install or enable `/books`.
+
+The `books` command line installs from a copy of the source code:
+
+```
+git clone https://github.com/giltotherescue/slashbooks slashbooks
+cd slashbooks
+pip install -e '.[xlsx]'
+```
+
+## Try the demo company
+
+Open your books folder in your agent app and say "Let's setup the books for the demo company." It uses a made-up company, so you can try it before you connect real accounts.
+
+## Links
+
+- [Setup guide](https://slashbooks.org/setup/)
+- [How to do your books with Slashbooks](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md)
+- [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/)
+- [Slashbooks vs outsourced bookkeeping](https://slashbooks.org/vs-bench/)
+- [Source code on GitHub](https://github.com/giltotherescue/slashbooks)
+- [Contact](https://slashbooks.org/contact/)
+- [Privacy](https://slashbooks.org/privacy/)

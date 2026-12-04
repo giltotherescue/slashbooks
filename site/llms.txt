@@ -2,13 +2,46 @@
 
 > Slashbooks is a free, open-source tool for keeping your books. By default, your books stay in files on your own computer. If you choose to connect an optional online server, the data you send there is handled by that server's operator (see the [privacy page](https://slashbooks.org/privacy/)).
 
-A deterministic engine checks the numbers. The same input gives the same result every time.
+A deterministic engine checks the numbers. The same input gives the same result every time. The AI agent runs the steps and explains the results. Each company keeps its books in its own folder that you own.
 
-Slashbooks comes as a /books plugin for Claude Code, Cowork, and Codex.
+Slashbooks comes as a /books plugin for Claude Cowork, Claude Code, and Codex. Other agents can use the `books` command line. Slashbooks fits a straightforward SaaS or service business with one company in one currency. It is beta software under the Apache-2.0 license.
+
+## Install
+
+Claude Code:
+
+```
+/plugin marketplace add giltotherescue/slashbooks
+/plugin install slashbooks@slashbooks
+```
+
+Claude Cowork: open Customize, then Plugins. Add the GitHub marketplace `giltotherescue/slashbooks` and sync. Then install or enable `/books`.
+
+Codex:
+
+```
+codex plugin marketplace add giltotherescue/slashbooks
+codex plugin add slashbooks@slashbooks
+```
+
+You can also restart Codex, open the plugin directory, choose the Slashbooks marketplace, and install the plugin there.
+
+The `books` command line installs from a git clone. It is not on PyPI.
+
+```
+git clone https://github.com/giltotherescue/slashbooks slashbooks
+cd slashbooks
+pip install -e '.[xlsx]'
+books --help
+```
 
 ## Links
 
 - [Site](https://slashbooks.org/)
+- [Setup guide](https://slashbooks.org/setup/): install steps for each app and the CLI ([Markdown](https://slashbooks.org/setup/index.md))
+- [How to do your books](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md): the monthly routine, from setup to tax time
 - [Source code](https://github.com/giltotherescue/slashbooks)
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/)
 - [Slashbooks vs Bench](https://slashbooks.org/vs-bench/)
+- [Contact](https://slashbooks.org/contact/): questions and bug reports go to GitHub issues
+- [Privacy](https://slashbooks.org/privacy/)

@@ -52,6 +52,15 @@ The Python package is in `src/bookkeeping/`:
   is set up, it should use Cloudflare Pages and publish `site/`.
 - Storage claims in site copy (including `site/llms.txt`) must match the
   privacy page: books stay local by default, with an opt-in online server.
+- `site/_worker.js` (Pages advanced mode) serves Markdown twins such as
+  `site/index.md` when `Accept` prefers `text/markdown`, and Markdown 404s.
+  Keep `site/404.html`: without it Pages answers unknown paths with the
+  homepage and status 200. Never add a `_redirects` rewrite to `/index.html`.
+- After editing the homepage FAQ, run `python3 tests/site_jsonld.py --write`
+  so the FAQPage JSON-LD matches the visible questions word for word. When a
+  page's prose changes, update its Markdown twin too. Run
+  `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
+- Public site copy never names engine internals such as SQLite.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external

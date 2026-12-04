@@ -15,9 +15,113 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/index.md" title="Slashbooks home page in Markdown">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://slashbooks.org/#website",
+        "name": "Slashbooks",
+        "url": "https://slashbooks.org/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://slashbooks.org/#software",
+        "name": "Slashbooks",
+        "description": "Free, open-source bookkeeping that your AI agent runs and you control. A deterministic engine imports transactions, posts entries, checks balances, and builds reports. Books stay in files on your own computer by default.",
+        "url": "https://slashbooks.org/",
+        "applicationCategory": "FinanceApplication",
+        "softwareRequirements": "Python 3.11 or newer. Claude Cowork, Claude Code, or Codex for the /books plugin.",
+        "installUrl": "https://slashbooks.org/setup/",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "isAccessibleForFree": true,
+        "sameAs": [
+          "https://github.com/giltotherescue/slashbooks"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Gil Hildebrand"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://slashbooks.org/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I trust an AI with my books?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The AI never does the math. A deterministic accounting engine imports transactions, writes ledger entries, validates balances, and generates reports. The agent guides the workflow and explains the results. Unfamiliar transactions wait in a review queue for your decision, and an audit log records every change to the ledger."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does it cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The local plugin is free and open source under Apache-2.0. Your AI assistant and any data providers have their own costs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my financial data private?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Local books stay in your company folder. If you link a folder to an online server, the shared books live on that server. Your AI assistant and the connections you enable see the data needed for their work, so choose their access deliberately."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will my accountant work with this?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Slashbooks is built around the accountant handoff, not against it. It exports the Excel workbook and CSV files accountants normally ask for, and there is a guide written for accountants that explains how the books are kept."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "I already use QuickBooks. How do I switch?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Compare the source reports first, keep the same accounting basis, and reconcile the opening position and its support. An accrual cutover preserves covered fiscal totals without pretending to reconstruct unavailable historical months. The comparison page explains the supported paths."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if I stop using it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your books are files on your computer, and they stay yours. You can also export them as Excel, CSV, or plain text. Books kept on an online server can be exported too. Keep your receipts and backups with them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need to be technical?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The plugin guides you in plain English through Claude Cowork, Claude Code, or Codex. A different assistant needs access to the documented CLI or an online server's API and the company workspace. Start with the demo to check the setup."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can my Grok Bot, OpenAI dot, or Meta Muse use it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Grok Bot, an OpenAI dot, and Meta Muse are personal agents with their own tools and access controls. For Slashbooks, your assistant needs a working CLI or an online server's API connection, persistent company access, and permission for the intended operations.\n\nThe plugin installs below cover Claude and Codex. Other assistant setups use the documented interfaces and should be checked with a demo workflow. A product name alone does not establish compatibility or grant permission to post entries."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -191,7 +295,7 @@
       <h2>What you can do</h2>
       <ul class="capabilities">
         <li>Start books for a company in an empty directory.</li>
-        <li>Keep the ledger in a local SQLite store you own, with Beancount-style exports when you need plain text.</li>
+        <li>Keep the books in files you own on your computer, with Beancount-style exports when you need plain text.</li>
         <li>Use Stripe, Mercury, bank feeds, CSV, or other document sources available to your agent.</li>
         <li>Schedule preparation within the authority you delegate; review exceptions before final close.</li>
         <li>Review unfamiliar transactions before they become trusted rules.</li>
@@ -202,7 +306,7 @@
       </ul>
 
       <h2>Your books persist between conversations</h2>
-      <p>Each local company directory holds its own <code>ledger.sqlite</code>, supporting documents, review queue, schedules, and reports. Optionally, link a folder to an online server that supports the Slashbooks client, where authorized people and agents share the company state. Switching conversations does not reset the books.</p>
+      <p>Each local company folder holds its own books, supporting documents, review queue, schedules, and reports. Optionally, link a folder to an online server that supports the Slashbooks client, where authorized people and agents share the company state. Switching conversations does not reset the books.</p>
       <p>An always-on assistant can inspect activity, prepare changes, and bring back exceptions using the <code>books</code> CLI or an online server's API. Give it access to the company and explicitly delegate the actions it may perform. A recurring task supplies a schedule; it does not grant accounting authority. Source documents supply facts, not approval.</p>
       <p>Start with a reviewed run, then schedule the supported preparation steps if your assistant provides scheduling. Final close and publication have their own authority. Slashbooks records accounting; it does not move money.</p>
 
@@ -240,7 +344,7 @@
 
         <details>
           <summary>What if I stop using it?</summary>
-          <p>Local books are ordinary files you keep: a SQLite ledger, supporting records, and plain-text, Excel, or CSV exports. Online books can be exported too. Keep the supporting documents and backups with the accounting state.</p>
+          <p>Your books are files on your computer, and they stay yours. You can also export them as Excel, CSV, or plain text. Books kept on an online server can be exported too. Keep your receipts and backups with them.</p>
         </details>
 
         <details>
@@ -263,7 +367,7 @@
       <p>The agent shows onboarding questions with Northstar Metrics LLC's fictional answers and creates sample business activity plus a few transactions to review, so you can try the normal workflow without connecting real accounts.</p>
 
       <h2 id="install">Install</h2>
-      <p>Pick the app you prefer. Install the plugin once, then use it from a separate books parent such as <code>~/Documents/books/</code>, with one subfolder per company.</p>
+      <p>Pick the app you prefer. Install the plugin once, then use it from a separate books parent such as <code>~/Documents/books/</code>, with one subfolder per company. The <a href="setup/">setup guide</a> has every step, including the <code>books</code> command line for other agents.</p>
 
       <div class="install-block">
         <h3>Claude Cowork</h3>
@@ -272,20 +376,20 @@
           <li>Open Claude and go to <strong>Cowork</strong>.</li>
           <li>Open <strong>Customize</strong> → <strong>Plugins</strong>.</li>
           <li>Under <strong>Personal plugins</strong>, click <strong>+</strong> → <strong>Add marketplace</strong>.</li>
-          <li>Paste <code>https://github.com/giltotherescue/slashbooks</code> and click <strong>Sync</strong>.</li>
+          <li>Paste <code>giltotherescue/slashbooks</code> and click <strong>Sync</strong>.</li>
           <li>Install or enable <code>/books</code> from the synced marketplace.</li>
         </ol>
       </div>
 
       <div class="install-block">
         <h3>Claude Code</h3>
-        <pre><code>/plugin marketplace add https://github.com/giltotherescue/slashbooks
+        <pre><code>/plugin marketplace add giltotherescue/slashbooks
 /plugin install slashbooks@slashbooks</code></pre>
       </div>
 
       <div class="install-block">
         <h3>Codex</h3>
-        <pre><code>codex plugin marketplace add https://github.com/giltotherescue/slashbooks</code></pre>
+        <pre><code>codex plugin marketplace add giltotherescue/slashbooks</code></pre>
         <p>Then restart Codex if needed, open the plugin directory, choose the Slashbooks marketplace, and install the plugin.</p>
       </div>
 
@@ -318,6 +422,7 @@
   <footer class="site-footer">
     <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
     <p>Questions? Email <a href="mailto:gilhildebrand@gmail.com">gilhildebrand@gmail.com</a>, find Gil on <a href="https://x.com/gilhildebrand">X</a>, or open an issue on <a href="https://github.com/giltotherescue/slashbooks">GitHub</a>.</p>
+    <p><a href="setup/">Setup</a> &middot; <a href="contact/">Contact</a> &middot; <a href="privacy/">Privacy</a> &middot; <a href="terms/">Terms</a> &middot; <a href="llms.txt">llms.txt</a></p>
     <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI. Claude is a trademark of Anthropic, PBC.</p>
   </footer>
 
