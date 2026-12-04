@@ -56,6 +56,8 @@ The Python package is in `src/bookkeeping/`:
   change is live unless the Pages deployment has also been updated.
 - Do not restore the removed GitHub Pages workflow. When deployment automation
   is set up, it should use Cloudflare Pages and publish `site/`.
+- Storage claims in site copy (including `site/llms.txt`) must match the
+  privacy page: books stay local by default, with an opt-in online server.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external

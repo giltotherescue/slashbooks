@@ -1,0 +1,14 @@
+# Slashbooks
+
+> Slashbooks is a free, open-source tool for keeping your books. By default, your books stay in files on your own computer. If you choose to connect an optional online server, the data you send there is handled by that server's operator (see the [privacy page](https://slashbooks.org/privacy/)).
+
+A deterministic engine checks the numbers. The same input gives the same result every time.
+
+Slashbooks comes as a /books plugin for Claude Code, Cowork, and Codex.
+
+## Links
+
+- [Site](https://slashbooks.org/)
+- [Source code](https://github.com/giltotherescue/slashbooks)
+- [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/)
+- [Slashbooks vs Bench](https://slashbooks.org/vs-bench/)
