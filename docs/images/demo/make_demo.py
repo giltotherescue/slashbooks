@@ -281,7 +281,7 @@ FONT_DIRS = [
 SERIF_BOLD = ("P052-Bold.otf", "palab.ttf", "Palatino Linotype Bold.ttf", "DejaVuSerif-Bold.ttf")
 FONT_HELP = (
     "The demo needs the DejaVu fonts (DejaVuSans, DejaVuSansMono, DejaVuSerif). "
-    "Debian/Ubuntu: apt install fonts-dejavu-core. Fedora: dnf install dejavu-sans-fonts "
+    "Debian/Ubuntu: apt install fonts-dejavu. Fedora: dnf install dejavu-sans-fonts "
     "dejavu-sans-mono-fonts dejavu-serif-fonts. macOS: brew install --cask font-dejavu. "
     "Or download them from dejavu-fonts.github.io and point SLASHBOOKS_DEMO_FONT_DIRS at the folder."
 )

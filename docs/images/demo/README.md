@@ -28,7 +28,7 @@ python3 -m venv /tmp/demo-venv
 ```
 
 The images also need the DejaVu fonts (Sans, Sans Mono and Serif). Most
-Linux desktops have them. Otherwise install `fonts-dejavu-core` (Debian,
+Linux desktops have them. Otherwise install `fonts-dejavu` (Debian,
 Ubuntu), `dejavu-sans-fonts dejavu-sans-mono-fonts dejavu-serif-fonts`
 (Fedora) or `brew install --cask font-dejavu` (macOS). Headings use a
 Palatino-style serif when one is installed and DejaVu Serif when not; they
