@@ -30,10 +30,6 @@ You need:
 4. Optional: paste the text of [the main books skill](https://github.com/giltotherescue/slashbooks/blob/main/skills/books/SKILL.md) into a chat, and ask the Bot to save it as a private skill named "books".
 5. Ask the Bot to use your computer to set up the demo company in `~/Documents/books/`.
 
-> Screenshot needed: Grok Bot settings at Computer, then Your computer, showing the Execution on this computer choice.
-
-> Screenshot needed: Grok Bot asking for approval before it runs a books command on your computer.
-
 ## Things to know
 
 - By default, the Bot asks before each command it runs on your computer.

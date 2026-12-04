@@ -38,8 +38,6 @@ You need:
    /run books demo init northstar-demo
    ```
 
-> Screenshot needed: An Aider session with the books skill loaded through --read and a /run books command in the chat.
-
 ## Things to know
 
 - Load the skill with `--read` (or `/read` in the chat). Aider then treats it as reference and does not edit it.

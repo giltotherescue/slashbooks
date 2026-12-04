@@ -37,6 +37,7 @@ These apps read skill folders. You point them at the Slashbooks skills, or set u
 - [Kilo Code](https://slashbooks.org/setup/kilo-code/): Works (skills). Kilo reads `.agents/skills/` by default. Set up the shared layout and check with `kilo debug skill`.
 - [Qwen Code](https://slashbooks.org/setup/qwen-code/): Works (skills). Qwen Code reads `.agents/skills/`. Set up the shared layout, then type `/books`.
 - [Crush](https://slashbooks.org/setup/crush/): Works (skills). Crush loads skills from `.agents/skills/` in your project. Set up the shared layout.
+- [Zed](https://slashbooks.org/setup/zed/): Works (skills). Zed's agent reads `.agents/skills/`. Set up the shared layout and trust the folder.
 
 ### Partial
 

@@ -36,8 +36,6 @@ Start Amp in `~/Documents/books` and ask:
 
 > List the skills available in this thread and where each one came from.
 
-> Screenshot needed: An Amp thread listing the books skills and the .agents/skills folder they came from.
-
 ## Things to know
 
 - `amp skill add` from GitHub copies skill folders, and copies lose track of the `books` command. Use the folder layout above.

@@ -39,11 +39,13 @@ These commands are for macOS and Linux. The links need Developer Mode on Windows
 
 ## Check that Qwen sees the skills
 
-1. Start Qwen Code in `~/Documents/books`.
+1. Run `qwen` in `~/Documents/books`.
 2. Type `/skills` to open the skills panel. The books skills should be there.
 3. Type `/books` to start the main books skill.
 
-> Screenshot needed: Qwen Code's debug log finding 13 entries in .agents/skills and reading all 13 books skills.
+![Terminal in ~/Documents/books showing a Qwen Code debug log that loads project skills, finds 13 entries in .agents/skills and parses each books skill, then the books skill launcher printing its usage line.](https://slashbooks.org/images/setup/qwen-code/01-debug-skills-loaded.png)
+
+*The Qwen Code debug log on our test computer, trimmed to the skill lines.*
 
 ## Things to know
 

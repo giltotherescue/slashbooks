@@ -214,7 +214,7 @@ test("prefersMarkdown reads q-values", () => {
 const AGENT_SLUGS = [
   "claude-cowork", "claude-code", "codex", "cursor", "grok-bot", "copilot-cli", "gemini-cli",
   "dots", "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
-  "antigravity", "aider", "kilo-code", "qwen-code", "crush",
+  "antigravity", "aider", "kilo-code", "qwen-code", "crush", "zed",
 ];
 
 test("every agent setup guide negotiates Markdown", async () => {

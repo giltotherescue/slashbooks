@@ -29,8 +29,6 @@ The list should show **slashbooks (enabled)** with 13 skills. Then start `agy` i
 
 The app and the CLI share the same plugins, so a CLI install should show up in the app too. Nobody has checked this in the app yet. Look under **Customizations**, then **Installed**.
 
-> Screenshot needed: The Customizations screen in the Antigravity app, on the Installed view, listing Slashbooks.
-
 ## Things to know
 
 - `agy plugin validate` says the repo looks like a Claude Code plugin and will not load as is. You can ignore that. `agy plugin install` converts it, and the install worked.

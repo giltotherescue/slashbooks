@@ -23,8 +23,6 @@ You need:
 4. Keep that computer online with the ChatGPT app open.
 5. Ask your dot to start a local Codex task in `~/Documents/books` to set up the demo company.
 
-> Screenshot needed: A dot's profile in the ChatGPT desktop app, on Computers, with the Allow access confirmation.
-
 ## Things to know
 
 - Your dot has its own cloud computer. Books kept only there do not stay on your computer.

@@ -21,12 +21,6 @@ You need:
 5. Find **Slashbooks** in the list and click **Install**.
 6. Open your books folder in Cowork.
 
-> Screenshot needed: The Plugins screen in Cowork, with the Add menu open and Add marketplace showing.
-
-> Screenshot needed: The Add from a repository field with giltotherescue/slashbooks typed in.
-
-> Screenshot needed: Slashbooks in the plugin list with its Install button.
-
 Claude may offer to sync updates and ask for access to GitHub. You can skip that. To get a new version later, open the Slashbooks marketplace and click **Check for updates**.
 
 ## Things to know

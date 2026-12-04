@@ -8,11 +8,19 @@ Crush loads skills from `.agents/skills/` in your project. Set up that folder in
 
 You need:
 
-- Crush, from its [installation page](https://crush.charm.land/installation/).
+- Crush.
 - An account with a model provider.
 - git.
 - [Python 3.11 or newer](https://www.python.org/downloads/).
 - A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
+
+## Install Crush
+
+Use npm, or get a Linux package or binary from Crush's GitHub releases. The [installation page](https://crush.charm.land/installation/) lists every option.
+
+```
+npm install -g @charmland/crush
+```
 
 ## Set up the skills folder
 
@@ -38,9 +46,11 @@ cd ~/Documents/books
 crush
 ```
 
-The first time, Crush asks you to pick a model provider. Its log then shows a line like `Successfully loaded skill name=books` for each books skill.
+The first time, Crush asks you to pick a model provider. Skills marked for the menu show in the command palette (Ctrl+P). You can also ask: "What skills do you have?" To check from the terminal, `crush logs` shows a line like `Successfully loaded skill name=books` for each books skill.
 
-> Screenshot needed: Crush's log showing Successfully loaded skill name=books, and the same line for the other 12 skills in .agents/skills.
+![Terminal in ~/Documents/books showing Crush log lines that say Successfully loaded skill for books and the other 12 books skills in .agents/skills, then the books skill launcher printing its usage line.](https://slashbooks.org/images/setup/crush/01-logs-skills-loaded.png)
+
+*The Crush log on our test computer, trimmed to the skill lines.*
 
 ## Things to know
 

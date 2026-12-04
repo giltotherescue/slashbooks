@@ -23,8 +23,6 @@ Type these two lines in Claude Code, one at a time:
 
 Then start a new session so the plugin loads.
 
-> Screenshot needed: The /plugin panel in a Claude Code session, with the choice of where to install Slashbooks.
-
 ### From your terminal
 
 You can run the same steps from your terminal, outside a session:

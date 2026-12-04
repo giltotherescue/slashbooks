@@ -47,7 +47,9 @@ kilo debug skill
 
 The list should show the 13 books skills. Then run `kilo` in the same folder.
 
-> Screenshot needed: kilo debug skill listing the 13 books skills from .agents/skills, plus Kilo's own kilo-config skill.
+![Terminal in ~/Documents/books showing kilo debug skill listing Kilo's built-in kilo-config skill and the 13 books skills from .agents/skills, then the books skill launcher printing its usage line.](https://slashbooks.org/images/setup/kilo-code/01-debug-skill-discovers-books.png)
+
+*Kilo finding the skills on our test computer. The output was trimmed to each skill's name and location.*
 
 ## Things to know
 

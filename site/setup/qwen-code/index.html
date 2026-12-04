@@ -71,15 +71,18 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books
       <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
       <h2 id="check-that-qwen-sees-the-skills">Check that Qwen sees the skills</h2>
       <ol>
-        <li>Start Qwen Code in <code>~/Documents/books</code>.</li>
+        <li>Run <code>qwen</code> in <code>~/Documents/books</code>.</li>
         <li>Type <code>/skills</code> to open the skills panel. The books skills should be there.</li>
         <li>Type <code>/books</code> to start the main books skill.</li>
       </ol>
-      <figure class="shot shot-placeholder shot-placeholder-terminal" data-shot="images/setup/qwen-code/01-skills-found.png">
-        <div class="shot-missing">
-          <p><strong>Screenshot needed.</strong> Qwen Code's debug log finding 13 entries in .agents/skills and reading all 13 books skills.</p>
+      <figure class="shot">
+        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
+          <picture>
+            <source srcset="../../images/setup/qwen-code/01-debug-skills-loaded.webp" type="image/webp">
+            <img src="../../images/setup/qwen-code/01-debug-skills-loaded.png" width="1141" height="477" alt="Terminal in ~/Documents/books showing a Qwen Code debug log that loads project skills, finds 13 entries in .agents/skills and parses each books skill, then the books skill launcher printing its usage line." loading="lazy" decoding="async">
+          </picture>
         </div>
-        <figcaption>The terminal capture from our test computer will go here.</figcaption>
+        <figcaption>The Qwen Code debug log on our test computer, trimmed to the skill lines. Scroll sideways to read the long lines. <a href="../../images/setup/qwen-code/01-debug-skills-loaded.png">Open full size</a>.</figcaption>
       </figure>
       <h2 id="things-to-know">Things to know</h2>
       <ul>

@@ -32,8 +32,6 @@ Run `codex plugin list` to check. Slashbooks should say **installed, enabled**. 
 3. Open the plugin directory and choose the **Slashbooks** marketplace.
 4. Install **Slashbooks**.
 
-> Screenshot needed: The plugin directory in the Codex app with the Slashbooks marketplace selected.
-
 ## Things to know
 
 - The Codex IDE extension does not run plugins. Use the CLI or the app.

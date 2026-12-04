@@ -819,6 +819,8 @@ pre code {
 }
 
 .shot-frame {
+  width: fit-content;
+  max-width: 100%;
   background: #000;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -843,34 +845,8 @@ pre code {
   margin-top: 0.4rem;
 }
 
-.shot-missing {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 16 / 10;
-  padding: 1.25rem;
-  border: 2px dashed var(--border);
-  border-radius: 4px;
-  background: var(--bg-alt);
-  text-align: center;
-  font-size: 0.92rem;
-  color: var(--text-muted);
-}
 
-.shot-placeholder-terminal .shot-missing {
-  aspect-ratio: 16 / 5;
-  min-height: 8rem;
-  border-color: #3a3a38;
-  background: #111;
-  color: #d8d6d0;
-  font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;
-  font-size: 0.8rem;
-}
 
-.shot-missing p {
-  max-width: 28rem;
-  margin: 0;
-}
 
 /* Footer */
 .site-footer {

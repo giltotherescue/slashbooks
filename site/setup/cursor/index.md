@@ -44,10 +44,6 @@ These commands are for macOS and Linux. The links need Developer Mode on Windows
 2. In Agent chat, type `/` and look for **books**.
 3. You can also open **Customize**, then **Skills**.
 
-> Screenshot needed: The / menu in Cursor Agent chat, listing the books skills.
-
-> Screenshot needed: Cursor's Customize screen on the Skills tab, with books in the list.
-
 ## Things to know
 
 - Cursor also reads `~/.agents/skills/` in your home folder. This guide keeps the skills in your books folder, so they show up when you open that folder.

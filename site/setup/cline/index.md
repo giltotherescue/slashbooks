@@ -42,8 +42,6 @@ Cline finds the 13 skills and copies them into `.agents/skills/`. Each copy then
 2. In the Cline panel, click the scale icon at the bottom to open the menu, then the **Skills** tab.
 3. Check that **books** is there.
 
-> Screenshot needed: The Skills tab in the Cline panel in VS Code, with the books skills listed.
-
 ## Things to know
 
 - `cline skill add` makes copies. After you update Slashbooks with `git -C .slashbooks pull`, run it again.

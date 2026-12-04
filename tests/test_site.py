@@ -27,7 +27,7 @@ ORIGIN = "https://slashbooks.org"
 AGENT_SLUGS = [
     "claude-cowork", "claude-code", "codex", "cursor", "grok-bot", "copilot-cli", "gemini-cli",
     "dots", "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
-    "antigravity", "aider", "kilo-code", "qwen-code", "crush",
+    "antigravity", "aider", "kilo-code", "qwen-code", "crush", "zed",
 ]
 # Dropped on purpose: no guides for discontinued products.
 DROPPED_SLUGS = ["roo-code"]
@@ -291,7 +291,11 @@ CAPTURED_SHOTS = [
     "cline/01-skill-add-local-clone", "opencode/01-debug-skill-discovers-books",
     "goose/01-layout-and-skills-list", "openclaw/02-extradirs-skills",
     "hermes/01-external-dirs-skills-list",
+    "kilo-code/01-debug-skill-discovers-books", "qwen-code/01-debug-skills-loaded",
+    "crush/01-logs-skills-loaded", "zed/01-agent-slash-menu", "zed/02-project-tree",
 ]
+# Gil declined to sign in to these apps, so their guides carry no app screenshots.
+NO_GUI_SHOTS = ["claude-cowork", "cursor", "grok-bot", "dots"]
 
 
 class _Figures(HTMLParser):
@@ -325,7 +329,7 @@ def setup_copy() -> dict[str, str]:
 
 class SetupGuideTests(unittest.TestCase):
     def test_every_agent_has_an_html_page_and_a_markdown_twin(self):
-        self.assertEqual(len(AGENT_SLUGS), 20)
+        self.assertEqual(len(AGENT_SLUGS), 21)
         for page in AGENT_PAGES:
             html = (SITE / page / "index.html").read_text(encoding="utf-8")
             md = (SITE / page / "index.md").read_text(encoding="utf-8")
@@ -443,17 +447,18 @@ class SetupGuideTests(unittest.TestCase):
             for src in found.sources:
                 self.assertIsNotNone(site_file_for(urljoin(base, src)), f"{page}: {src}")
 
-    def test_missing_gui_shots_are_marked_placeholders(self):
-        placeholders = []
-        for page in AGENT_PAGES:
+    def test_no_screenshot_placeholders_are_left(self):
+        for page in AGENT_PAGES + ["setup/"]:
             html = (SITE / page / "index.html").read_text(encoding="utf-8")
-            shots = figures(page + "index.html").placeholders
-            self.assertEqual(html.count("Screenshot needed."), len(shots), page)
-            for shot in shots:
-                self.assertTrue(shot.startswith(f"images/setup/{page.split('/')[1]}/"), shot)
-                self.assertFalse((SITE / shot).exists(), f"{shot} exists; swap the placeholder for the image")
-            placeholders += shots
-        self.assertGreaterEqual(len(placeholders), 11)
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            self.assertEqual(figures(page + "index.html").placeholders, [], page)
+            for text in (html, md):
+                self.assertNotIn("Screenshot needed", text, page)
+
+    def test_no_app_screenshots_where_gil_declined_sign_in(self):
+        for slug in NO_GUI_SHOTS:
+            self.assertEqual(figures(f"setup/{slug}/index.html").imgs, [], slug)
+            self.assertFalse((SITE / "images" / "setup" / slug).exists(), slug)
 
     # The key commands each guide must carry, in both the HTML page and its twin.
     KEY_COMMANDS = {
@@ -476,9 +481,10 @@ class SetupGuideTests(unittest.TestCase):
         "dots": ["Allow access", "/setup/codex/"],
         "kilo-code": ["npm install -g @kilocode/cli", "kilo debug skill"],
         "qwen-code": ["npm install -g @qwen-code/qwen-code@latest", "/books"],
-        "crush": ["https://crush.charm.land/installation/", "Successfully loaded skill name=books"],
+        "crush": ["npm install -g @charmland/crush", "crush logs", "Successfully loaded skill name=books"],
+        "zed": ["https://zed.dev/docs/ai/skills", "trust the folder"],
     }
-    LAYOUT_PAGES = ["cursor", "windsurf", "amp", "goose", "opencode", "kilo-code", "qwen-code", "crush"]
+    LAYOUT_PAGES = ["cursor", "windsurf", "amp", "goose", "opencode", "kilo-code", "qwen-code", "crush", "zed"]
     LAYOUT_LINK = "ln -s ../../.slashbooks/scripts/books .agents/scripts/books"
 
     def test_each_guide_carries_its_commands_in_both_twins(self):

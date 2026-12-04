@@ -44,8 +44,6 @@ These commands are for macOS and Linux. The links need Developer Mode on Windows
 2. Open **Customize** in the agent sidebar, then **Skills**.
 3. Check that **books** is in the list.
 
-> Screenshot needed: The Customize panel in Windsurf (now Devin Desktop), on the Skills tab, with books in the list.
-
 ## Things to know
 
 - The Windsurf (now Devin Desktop) docs moved to the Devin docs site. There the local agent is called Devin Local, and Cascade is listed as the older name.

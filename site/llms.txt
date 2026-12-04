@@ -88,6 +88,7 @@ Each guide has a Markdown copy. Status for every guide: Not tested end to end ye
 - [Kilo Code](https://slashbooks.org/setup/kilo-code/) ([Markdown](https://slashbooks.org/setup/kilo-code/index.md)): Works (skills). Kilo reads `.agents/skills/` by default. Set up the shared layout and check with `kilo debug skill`.
 - [Qwen Code](https://slashbooks.org/setup/qwen-code/) ([Markdown](https://slashbooks.org/setup/qwen-code/index.md)): Works (skills). Qwen Code reads `.agents/skills/`. Set up the shared layout, then type `/books`.
 - [Crush](https://slashbooks.org/setup/crush/) ([Markdown](https://slashbooks.org/setup/crush/index.md)): Works (skills). Crush loads skills from `.agents/skills/` in your project. Set up the shared layout.
+- [Zed](https://slashbooks.org/setup/zed/) ([Markdown](https://slashbooks.org/setup/zed/index.md)): Works (skills). Zed's agent reads `.agents/skills/`. Set up the shared layout and trust the folder.
 - [Gemini CLI](https://slashbooks.org/setup/gemini-cli/) ([Markdown](https://slashbooks.org/setup/gemini-cli/index.md)): Partial. Installs the skills as copies. Add one link so they find the books command.
 - [Grok Bot](https://slashbooks.org/setup/grok-bot/) ([Markdown](https://slashbooks.org/setup/grok-bot/index.md)): Partial. Runs commands on your Mac or Windows computer through the desktop app.
 - [Dots](https://slashbooks.org/setup/dots/) ([Markdown](https://slashbooks.org/setup/dots/index.md)): Partial. A dot can start a local Codex task on a computer you connect.

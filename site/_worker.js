@@ -37,6 +37,7 @@ export const MARKDOWN_PAGES = {
   "/setup/kilo-code/": "/setup/kilo-code/index.md",
   "/setup/qwen-code/": "/setup/qwen-code/index.md",
   "/setup/crush/": "/setup/crush/index.md",
+  "/setup/zed/": "/setup/zed/index.md",
   "/setup/gemini-cli/": "/setup/gemini-cli/index.md",
   "/setup/grok-bot/": "/setup/grok-bot/index.md",
   "/setup/dots/": "/setup/dots/index.md",
