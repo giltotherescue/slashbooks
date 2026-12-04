@@ -118,7 +118,7 @@ If that command fails, explain that CSV exports will still be generated, but the
 is:
 
 ```
-python -m pip install "agent-books[xlsx]"
+python -m pip install "xlsxwriter==3.2.9"
 ```
 
 For a development checkout of this repo, use:
@@ -192,7 +192,7 @@ server path or metadata-only listing. Do not claim delivery before bytes arrive:
   includes an audit-log tab showing the hash-chained write history." Only if the
   result reports a missing workbook dependency, say: "The CSV export was created,
   but Excel support is not installed in the engine." For local books, use
-  `python -m pip install "agent-books[xlsx]"` and generate the export again if
+  `python -m pip install "xlsxwriter==3.2.9"` and generate the export again if
   you want the `.xlsx` file. For remote books, report the engine dependency gap.
 - **CSV exports** — "Each tab is also saved as a separate spreadsheet file in case
   your accountant prefers CSV format or wants to import into their own software."

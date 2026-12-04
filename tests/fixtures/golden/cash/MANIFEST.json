@@ -211,7 +211,7 @@
       "--override"
     ],
     "exit": 0,
-    "stdout_sha256": "9ac01094cf3cbddef77bb21ddddf2ef92a42ec895a9abcd2966427ead1c1bb29"
+    "stdout_sha256": "e7bf7da95e475c977e1afae21e0eacb5fa31ad8aa7f9fd1e154109ef9bdc72ed"
   },
   "export/2026-01-01_2026-03-31_command.txt": {
     "argv": [
@@ -243,7 +243,7 @@
       "--override"
     ],
     "exit": 0,
-    "stdout_sha256": "28f757a0438a13a6c744173d670ee9d1bb904a16374e49fcf09ad08a3689c4a1"
+    "stdout_sha256": "a9360cc90e5947e2f3c024a031ed80b32a4d1a5c4014af7865febb7550e27003"
   },
   "export/sanity_check.json": {
     "argv": [
@@ -927,7 +927,7 @@
       "<WORK>/tax-cash"
     ],
     "exit": 0,
-    "stdout_sha256": "1dc722106297dd29281d8ebfb0c30127525ea0cad01f0db6a942c95a6fb275e7"
+    "stdout_sha256": "3d862df623f54056dc3755df0c7a32e6254ee16d74319e42afeac131fc142a2c"
   },
   "tax/map_json.json": {
     "argv": [

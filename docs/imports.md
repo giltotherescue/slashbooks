@@ -1052,8 +1052,9 @@ books backtest run \
 
 Generated accountant exports also include per-sheet CSV files, even when the
 optional Excel workbook dependency is not installed. To enable `.xlsx` output,
-install the extra with `python -m pip install "agent-books[xlsx]"` or, from a
-development checkout, `python -m pip install -e ".[xlsx]"`.
+install XlsxWriter with `python -m pip install "xlsxwriter==3.2.9"` or, from a
+development checkout, `python -m pip install -e ".[xlsx]"`. Slashbooks itself is not
+published on PyPI.
 
 ## Bank statements and manual downloads
 

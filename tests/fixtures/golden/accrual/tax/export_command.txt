@@ -8,4 +8,4 @@ Tax handoff for Form 1120-S written to: <WORK>/tax-accrual
   unmapped-accounts-1120s-2026-01-01_2026-03-31.csv
   Debits 49970.00, credits 49970.00
   1 unmapped account(s): Expenses:Bonus
-  Install the xlsx extra to also get the Excel workbook: pip install 'agent-books[xlsx]'
+  Install XlsxWriter to also get the Excel workbook: python3 -m pip install 'xlsxwriter==3.2.9'
