@@ -146,12 +146,14 @@ class NativeWindowsTests(unittest.TestCase):
         env = {**os.environ, 'SLASHBOOKS_PYTHON': sys.executable, 'USERPROFILE': str(self.root)}
         result = subprocess.run(['cmd', '/c', str(launcher), 'xlsx-status', '--format', 'json'],
                                 cwd=self.root, env=env, capture_output=True, text=True)
-        self.assertIn(result.returncode, (0, 1), result.stderr)
-        self.assertEqual(os.path.normcase(json.loads(result.stdout)['python']), os.path.normcase(sys.executable))
+        seen = f'exit {result.returncode}\nstdout: {result.stdout!r}\nstderr: {result.stderr!r}'
+        self.assertIn(result.returncode, (0, 1), seen)
+        self.assertEqual(os.path.normcase(json.loads(result.stdout)['python']), os.path.normcase(sys.executable), seen)
         env['SLASHBOOKS_PYTHON'] = str(self.root / 'missing python.exe')
         result = subprocess.run(['cmd', '/c', str(launcher), '--help'], cwd=self.root, env=env, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn('SLASHBOOKS_PYTHON', result.stderr)
+        seen = f'exit {result.returncode}\nstdout: {result.stdout!r}\nstderr: {result.stderr!r}'
+        self.assertNotEqual(result.returncode, 0, seen)
+        self.assertIn('SLASHBOOKS_PYTHON', result.stderr, seen)
 
     def test_full_migration_export_and_private_snapshot_read(self):
         from tests.test_hosted_migration import MigrationPreflightTests

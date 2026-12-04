@@ -122,10 +122,14 @@ def xlsx_venv_steps() -> list[str]:
     ]
 
 
+# No interpreter path here: this text lands in export output and the tax manifest, which
+# are shared and must not carry a home folder or differ between machines. ``books
+# xlsx-status`` prints the exact command for the Python that runs books.
 XLSX_EXTRA_MESSAGE = (
     "Install XlsxWriter to also get the Excel workbook: "
-    f"{xlsx_install_command()} "
-    "(if pip says externally-managed-environment, run `books xlsx-status` for virtual environment steps)"
+    f'pip install "{XLSXWRITER_REQUIREMENT}" into the Python that runs books. '
+    "Run `books xlsx-status` for the exact command, and for virtual environment steps "
+    "if pip says externally-managed-environment."
 )
 
 

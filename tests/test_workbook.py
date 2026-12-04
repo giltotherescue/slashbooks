@@ -1355,14 +1355,16 @@ class TestXlsxwriterAbsent(unittest.TestCase):
         self.assertIn(f'pip install "{extra[0]}"', wb_mod.XLSX_EXTRA_MESSAGE)
 
     def test_install_command_targets_the_python_running_books(self):
-        """The hint installs into sys.executable, the interpreter the export runs in.
+        """The install command targets sys.executable, the interpreter the export runs in.
 
         The launcher may pick python3, python, py -3, a configured SLASHBOOKS_PYTHON or
         the Slashbooks venv, so a bare ``python -m pip`` could miss it.
         """
         from src.bookkeeping.reports import workbook as wb_mod
 
-        self.assertIn(sys.executable, wb_mod.XLSX_EXTRA_MESSAGE)
+        # The export message is shared output: no machine path in it. xlsx-status has it.
+        self.assertNotIn(sys.executable, wb_mod.XLSX_EXTRA_MESSAGE)
+        self.assertIn(sys.executable, wb_mod.xlsx_install_command())
         self.assertIn("externally-managed-environment", wb_mod.XLSX_EXTRA_MESSAGE)
         self.assertIn("books xlsx-status", wb_mod.XLSX_EXTRA_MESSAGE)
         spaced = "/Applications/My Python/bin/python3"
