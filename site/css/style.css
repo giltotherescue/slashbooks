@@ -313,7 +313,7 @@ main {
   line-height: 1.45;
 }
 
-.guide-nav h2 {
+.guide-nav-head {
   margin: 1.1rem 0 0.35rem;
   font-size: 0.78rem;
   font-weight: 700;
@@ -321,7 +321,7 @@ main {
   color: var(--ink-3);
 }
 
-.guide-nav h2:first-child {
+.guide-nav-head:first-child {
   margin-top: 0;
 }
 
@@ -415,6 +415,12 @@ h3 {
   font-family: var(--font);
   color: var(--ink);
   text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
 }
 
 h1 {
@@ -1314,6 +1320,12 @@ hr {
 @media (max-width: 640px) {
   html {
     font-size: 16px;
+    scroll-padding-top: 1rem;
+  }
+
+  /* The wrapped top bar is two or three rows tall here; let it scroll away. */
+  .site-header {
+    position: static;
   }
 
   main {
@@ -1452,4 +1464,11 @@ hr {
 }
 .cap-grid-single {
   grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 380px) {
+  .report pre {
+    font-size: 0.6rem;
+    padding-inline: 0.5rem;
+  }
 }

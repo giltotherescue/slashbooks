@@ -71,6 +71,7 @@ STAR_ICON = (
 HEAD_ASSETS = """  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
   <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <script src="/js/site.js" defer></script>
 """
@@ -175,7 +176,7 @@ def guide_nav(path: str) -> str:
 
     parts = [
         '<nav class="guide-nav" aria-label="Setup guides">',
-        "        <h2>Start here</h2>",
+        "        <p class=\"guide-nav-head\">Start here</p>",
         "        <ul>",
         link("/setup/", "All setup guides"),
         link("/setup/#cli", "The books command"),
@@ -183,7 +184,7 @@ def guide_nav(path: str) -> str:
         "        </ul>",
     ]
     for title, guides in GUIDES:
-        parts += [f"        <h2>{title}</h2>", "        <ul>"]
+        parts += [f"        <p class=\"guide-nav-head\">{title}</p>", "        <ul>"]
         parts += [link(f"/setup/{slug}/", name) for slug, name in guides]
         parts.append("        </ul>")
     parts.append("      </nav>")
@@ -199,7 +200,7 @@ CONTENT_RE = re.compile(r'(<main\b[^>]*>)(\s*\n)([ \t]*)<div class="narrow">')
 ASSET_LINE_RE = re.compile(
     r'^[ \t]*(<link rel="icon" href="[^"]*favicon\.svg"[^>]*>'
     r'|<link rel="apple-touch-icon" href="[^"]*apple-touch-icon\.png"[^>]*>'
-    r'|<link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin\.woff2"[^>]*>'
+    r'|<link rel="preload" href="/fonts/atkinson-hyperlegible-(?:next|mono)-latin\.woff2"[^>]*>'
     r'|<link rel="stylesheet" href="[^"]*css/style\.css"[^>]*>'
     r'|<script src="[^"]*js/site\.js"[^>]*></script>)[ \t]*\n',
     re.MULTILINE,
