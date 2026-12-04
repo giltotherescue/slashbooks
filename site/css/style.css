@@ -643,6 +643,10 @@ hr {
   overflow-wrap: normal;
 }
 
+.report-command .arg {
+  white-space: nowrap;
+}
+
 .report-command::before {
   content: "$ ";
   color: var(--green-2);

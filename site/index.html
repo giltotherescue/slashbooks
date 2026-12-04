@@ -147,7 +147,7 @@
         <p class="trust-line">Free and open source under Apache-2.0. Beta software. Try it on a made-up company before you connect real accounts.</p>
       </div>
       <figure class="report">
-        <p class="report-command">books report pnl --entity . --from 2025-01-01 --to 2025-01-31 --format text</p>
+        <p class="report-command">books report pnl <span class="arg">--entity .</span> <span class="arg">--from 2025-01-01</span> <span class="arg">--to 2025-01-31</span> <span class="arg">--format text</span></p>
         <pre role="region" tabindex="0" aria-label="Profit and loss report for January 2025"><code>Profit and Loss  2025-01-01  through  2025-01-31
 ================================================
 Accounting basis: cash
@@ -289,7 +289,7 @@ Net Income                           18,315.59</code></pre>
         <p><a href="/how-it-works/">Read how it works</a> or <a href="/sample-report/">see the sample report</a>.</p>
       </div>
       <figure class="report">
-        <p class="report-command">books report register --entity . --account Expenses:Software --from 2025-01-01 --to 2025-01-31 --format text</p>
+        <p class="report-command">books report register <span class="arg">--entity .</span> <span class="arg">--account Expenses:Software</span> <span class="arg">--from 2025-01-01</span> <span class="arg">--to 2025-01-31</span> <span class="arg">--format text</span></p>
         <table class="trace">
           <caption class="visually-hidden">Software expenses for January 2025 in the demo company</caption>
           <thead>
@@ -348,7 +348,7 @@ Net Income                           18,315.59</code></pre>
         <p>The agent fills in the setup questions for Northstar Metrics LLC, a made-up company. Then it builds a year and more of sample books and leaves three transactions for you to review. Nothing touches your real accounts.</p>
       </div>
       <figure class="report">
-        <p class="report-command">books queue show --entity . --item demo-review-001</p>
+        <p class="report-command">books queue show <span class="arg">--entity .</span> <span class="arg">--item demo-review-001</span></p>
         <dl class="review-item">
           <div><dt>Date</dt><dd>2025-06-27</dd></div>
           <div><dt>Payee</dt><dd>North Pier Event Space</dd></div>
