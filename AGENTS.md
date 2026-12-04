@@ -107,6 +107,15 @@ see [docs/connectors.md](docs/connectors.md).
   but it must never clear or rebuild an existing unusable path. Explain how to
   move it to a backup before retrying; permission to install is not permission
   to remove an existing environment.
+- In shell install lines, keep the tilde outside the quotes:
+  `~/slashbooks'[xlsx]'` works in bash, zsh, dash and tcsh. `'~/slashbooks[xlsx]'`
+  stops the shell from expanding `~`, and pip rejects it as "not a valid editable
+  requirement".
+- The README hero (`docs/images/slashbooks-hero.png`, 2114x882) and the site
+  share card (`site/images/og.png`, 1200x630) show real `books` output from the
+  Northstar demo. If you change one, change the other, and update the README alt
+  text and `og:image:alt`/`twitter:image:alt` to match. Public README copy names
+  "your books" or "the books files", never the storage engine.
 - Codex refuses to add a second marketplace source under an existing name;
   local-copy install steps must say `codex plugin marketplace remove slashbooks`
   first. Claude Code switches the source on its own.
