@@ -164,6 +164,26 @@ class DemoInitTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertTrue((target / "ledger.sqlite").exists())
 
+    def test_cli_demo_init_as_of_fixes_the_period(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "northstar-demo"
+
+            rc = main(["demo", "init", str(target), "--as-of", "2026-12-04"])
+
+            self.assertEqual(rc, 0)
+            entity = json.loads((target / "entity.json").read_text(encoding="utf-8"))
+            self.assertEqual(entity["cutover_date"], "2025-01-01")
+            third = json.loads((target / "review-queue" / "demo-review-003.json").read_text(encoding="utf-8"))
+            self.assertEqual(third["date"], "2026-03-19")
+
+    def test_cli_demo_init_rejects_bad_as_of(self) -> None:
+        for value in ("12/04/2026", "0001-01-01"):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as tmp, \
+                    self.assertRaises(SystemExit) as raised:
+                main(["demo", "init", str(Path(tmp) / "northstar-demo"), "--as-of", value])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertFalse((Path(tmp) / "northstar-demo").exists())
+
     def test_cli_demo_init_honors_pinned_date(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
             os.environ, {DEMO_AS_OF_ENV: "2026-06-26"}

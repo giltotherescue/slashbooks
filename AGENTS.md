@@ -58,6 +58,12 @@ The Python package is in `src/bookkeeping/`:
   is set up, it should use Cloudflare Pages and publish `site/`.
 - Storage claims in site copy (including `site/llms.txt`) must match the
   privacy page: books stay local by default, with an opt-in online server.
+- `site/sample-report/` and `examples/northstar-sample/` hold real demo output
+  made by `scripts/build-northstar-sample` (it pins `books demo init --as-of`).
+  Edit page copy only outside the `<!-- sample:NAME -->` markers, and rerun the
+  script (with a Python that has XlsxWriter) after any change to the demo data,
+  reports, or export. `tests/test_northstar_sample.py` fails when the sample is
+  stale. Keep the `--override` note visible: that workbook is a draft.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external

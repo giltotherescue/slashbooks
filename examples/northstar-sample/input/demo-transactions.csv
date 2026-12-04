@@ -1,0 +1,377 @@
+date,account,description,amount,id
+2025-01-01,Operating Checking,Owner Contribution,25000.00,demo-2025-opening-contribution
+2025-01-03,Operating Checking,Stripe Payout Jan,18420.00,demo-2025-01-stripe-payout
+2025-01-03,Operating Checking,Stripe Fees Jan,-534.18,demo-2025-01-stripe-fees
+2025-01-05,Operating Checking,AWS,-840.00,demo-2025-01-aws
+2025-01-06,Business Card,Google Workspace,-144.00,demo-2025-01-google-workspace
+2025-01-07,Business Card,GitHub,-96.00,demo-2025-01-github
+2025-01-09,Business Card,Figma,-180.00,demo-2025-01-figma
+2025-01-10,Business Card,Notion,-48.00,demo-2025-01-notion
+2025-01-11,Business Card,Zoom,-54.99,demo-2025-01-zoom
+2025-01-14,Operating Checking,Contractor - Maya Chen,-2240.00,demo-2025-01-contractor-maya
+2025-01-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-01-meals
+2025-01-18,Business Card,Office Depot,-73.44,demo-2025-01-office
+2025-01-20,Operating Checking,Brightlane Studios,4200.00,demo-2025-01-consulting
+2025-01-21,Business Card,Coda,-36.00,demo-2025-01-coda
+2025-01-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-01-bank-fee
+2025-01-25,Operating Checking,Owner Draw,-3500.00,demo-2025-01-owner-draw
+2025-02-03,Operating Checking,Stripe Payout Feb,19680.00,demo-2025-02-stripe-payout
+2025-02-03,Operating Checking,Stripe Fees Feb,-570.72,demo-2025-02-stripe-fees
+2025-02-05,Operating Checking,AWS,-840.00,demo-2025-02-aws
+2025-02-06,Business Card,Google Workspace,-144.00,demo-2025-02-google-workspace
+2025-02-07,Business Card,GitHub,-96.00,demo-2025-02-github
+2025-02-09,Business Card,Figma,-180.00,demo-2025-02-figma
+2025-02-10,Business Card,Notion,-48.00,demo-2025-02-notion
+2025-02-11,Business Card,Zoom,-54.99,demo-2025-02-zoom
+2025-02-14,Operating Checking,Contractor - Maya Chen,-2480.00,demo-2025-02-contractor-maya
+2025-02-15,Operating Checking,Contractor - Priya Shah,-1250.00,demo-2025-02-contractor-priya
+2025-02-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-02-meals
+2025-02-18,Business Card,Office Depot,-73.44,demo-2025-02-office
+2025-02-21,Business Card,Coda,-36.00,demo-2025-02-coda
+2025-02-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-02-bank-fee
+2025-02-25,Operating Checking,Owner Draw,-3500.00,demo-2025-02-owner-draw
+2025-03-01,Operating Checking,Delaware Franchise Tax,-300.00,demo-2025-q1-franchise-tax
+2025-03-03,Operating Checking,Stripe Payout Mar,21350.00,demo-2025-03-stripe-payout
+2025-03-03,Operating Checking,Stripe Fees Mar,-619.15,demo-2025-03-stripe-fees
+2025-03-05,Operating Checking,AWS,-840.00,demo-2025-03-aws
+2025-03-06,Business Card,Google Workspace,-144.00,demo-2025-03-google-workspace
+2025-03-07,Business Card,GitHub,-96.00,demo-2025-03-github
+2025-03-09,Business Card,Figma,-180.00,demo-2025-03-figma
+2025-03-10,Business Card,Notion,-48.00,demo-2025-03-notion
+2025-03-11,Business Card,Zoom,-54.99,demo-2025-03-zoom
+2025-03-14,Operating Checking,Contractor - Maya Chen,-2750.00,demo-2025-03-contractor-maya
+2025-03-15,Operating Checking,Contractor - Priya Shah,-1250.00,demo-2025-03-contractor-priya
+2025-03-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-03-meals
+2025-03-18,Business Card,Office Depot,-73.44,demo-2025-03-office
+2025-03-20,Operating Checking,Brightlane Studios,6300.00,demo-2025-03-consulting
+2025-03-21,Business Card,Coda,-36.00,demo-2025-03-coda
+2025-03-22,Business Card,Delta Air Lines,-612.40,demo-2025-03-travel
+2025-03-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-03-bank-fee
+2025-03-25,Operating Checking,Owner Draw,-3500.00,demo-2025-03-owner-draw
+2025-04-03,Operating Checking,Stripe Payout Apr,22910.00,demo-2025-04-stripe-payout
+2025-04-03,Operating Checking,Stripe Fees Apr,-664.39,demo-2025-04-stripe-fees
+2025-04-05,Operating Checking,AWS,-840.00,demo-2025-04-aws
+2025-04-06,Business Card,Google Workspace,-144.00,demo-2025-04-google-workspace
+2025-04-07,Business Card,GitHub,-96.00,demo-2025-04-github
+2025-04-09,Business Card,Figma,-180.00,demo-2025-04-figma
+2025-04-10,Business Card,Notion,-48.00,demo-2025-04-notion
+2025-04-11,Business Card,Zoom,-54.99,demo-2025-04-zoom
+2025-04-14,Operating Checking,Contractor - Maya Chen,-3100.00,demo-2025-04-contractor-maya
+2025-04-15,Operating Checking,Contractor - Priya Shah,-1800.00,demo-2025-04-contractor-priya
+2025-04-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-04-meals
+2025-04-18,Business Card,Office Depot,-73.44,demo-2025-04-office
+2025-04-21,Business Card,Coda,-36.00,demo-2025-04-coda
+2025-04-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-04-bank-fee
+2025-04-25,Operating Checking,Owner Draw,-3500.00,demo-2025-04-owner-draw
+2025-05-03,Operating Checking,Stripe Payout May,24480.00,demo-2025-05-stripe-payout
+2025-05-03,Operating Checking,Stripe Fees May,-709.92,demo-2025-05-stripe-fees
+2025-05-05,Operating Checking,AWS,-840.00,demo-2025-05-aws
+2025-05-06,Business Card,Google Workspace,-144.00,demo-2025-05-google-workspace
+2025-05-07,Business Card,GitHub,-96.00,demo-2025-05-github
+2025-05-09,Business Card,Figma,-180.00,demo-2025-05-figma
+2025-05-10,Business Card,Notion,-48.00,demo-2025-05-notion
+2025-05-11,Business Card,Zoom,-54.99,demo-2025-05-zoom
+2025-05-14,Operating Checking,Contractor - Maya Chen,-3250.00,demo-2025-05-contractor-maya
+2025-05-15,Operating Checking,Contractor - Priya Shah,-1800.00,demo-2025-05-contractor-priya
+2025-05-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-05-meals
+2025-05-18,Business Card,Office Depot,-73.44,demo-2025-05-office
+2025-05-20,Operating Checking,Brightlane Studios,7200.00,demo-2025-05-consulting
+2025-05-21,Business Card,Coda,-36.00,demo-2025-05-coda
+2025-05-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-05-bank-fee
+2025-05-25,Operating Checking,Owner Draw,-3500.00,demo-2025-05-owner-draw
+2025-06-01,Operating Checking,Delaware Franchise Tax,-300.00,demo-2025-q2-franchise-tax
+2025-06-03,Operating Checking,Stripe Payout Jun,26340.00,demo-2025-06-stripe-payout
+2025-06-03,Operating Checking,Stripe Fees Jun,-763.86,demo-2025-06-stripe-fees
+2025-06-05,Operating Checking,AWS,-840.00,demo-2025-06-aws
+2025-06-06,Business Card,Google Workspace,-144.00,demo-2025-06-google-workspace
+2025-06-07,Business Card,GitHub,-96.00,demo-2025-06-github
+2025-06-09,Business Card,Figma,-180.00,demo-2025-06-figma
+2025-06-10,Business Card,Notion,-48.00,demo-2025-06-notion
+2025-06-11,Business Card,Zoom,-54.99,demo-2025-06-zoom
+2025-06-14,Operating Checking,Contractor - Maya Chen,-3490.00,demo-2025-06-contractor-maya
+2025-06-15,Operating Checking,Contractor - Priya Shah,-1800.00,demo-2025-06-contractor-priya
+2025-06-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-06-meals
+2025-06-18,Business Card,Office Depot,-73.44,demo-2025-06-office
+2025-06-21,Business Card,Coda,-36.00,demo-2025-06-coda
+2025-06-22,Business Card,United Airlines,-728.15,demo-2025-06-travel
+2025-06-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-06-bank-fee
+2025-06-25,Operating Checking,Owner Draw,-3500.00,demo-2025-06-owner-draw
+2025-06-27,Business Card,North Pier Event Space,-1180.00,demo-review-001
+2025-07-03,Operating Checking,Stripe Payout Jul,27920.00,demo-2025-07-stripe-payout
+2025-07-03,Operating Checking,Stripe Fees Jul,-809.68,demo-2025-07-stripe-fees
+2025-07-05,Operating Checking,AWS,-840.00,demo-2025-07-aws
+2025-07-06,Business Card,Google Workspace,-144.00,demo-2025-07-google-workspace
+2025-07-07,Business Card,GitHub,-96.00,demo-2025-07-github
+2025-07-09,Business Card,Figma,-180.00,demo-2025-07-figma
+2025-07-10,Business Card,Notion,-48.00,demo-2025-07-notion
+2025-07-11,Business Card,Zoom,-54.99,demo-2025-07-zoom
+2025-07-14,Operating Checking,Contractor - Maya Chen,-3725.00,demo-2025-07-contractor-maya
+2025-07-15,Operating Checking,Contractor - Priya Shah,-2100.00,demo-2025-07-contractor-priya
+2025-07-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-07-meals
+2025-07-18,Business Card,Office Depot,-73.44,demo-2025-07-office
+2025-07-20,Operating Checking,Brightlane Studios,8400.00,demo-2025-07-consulting
+2025-07-21,Business Card,Coda,-36.00,demo-2025-07-coda
+2025-07-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-07-bank-fee
+2025-07-25,Operating Checking,Owner Draw,-3500.00,demo-2025-07-owner-draw
+2025-08-03,Operating Checking,Stripe Payout Aug,28650.00,demo-2025-08-stripe-payout
+2025-08-03,Operating Checking,Stripe Fees Aug,-830.85,demo-2025-08-stripe-fees
+2025-08-05,Operating Checking,AWS,-840.00,demo-2025-08-aws
+2025-08-06,Business Card,Google Workspace,-144.00,demo-2025-08-google-workspace
+2025-08-07,Business Card,GitHub,-96.00,demo-2025-08-github
+2025-08-09,Business Card,Figma,-180.00,demo-2025-08-figma
+2025-08-10,Business Card,Notion,-48.00,demo-2025-08-notion
+2025-08-11,Business Card,Zoom,-54.99,demo-2025-08-zoom
+2025-08-14,Operating Checking,Contractor - Maya Chen,-3890.00,demo-2025-08-contractor-maya
+2025-08-15,Operating Checking,Contractor - Priya Shah,-2100.00,demo-2025-08-contractor-priya
+2025-08-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-08-meals
+2025-08-18,Business Card,Office Depot,-73.44,demo-2025-08-office
+2025-08-21,Business Card,Coda,-36.00,demo-2025-08-coda
+2025-08-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-08-bank-fee
+2025-08-25,Operating Checking,Owner Draw,-3500.00,demo-2025-08-owner-draw
+2025-09-01,Operating Checking,Delaware Franchise Tax,-300.00,demo-2025-q3-franchise-tax
+2025-09-03,Operating Checking,Stripe Payout Sep,30110.00,demo-2025-09-stripe-payout
+2025-09-03,Operating Checking,Stripe Fees Sep,-873.19,demo-2025-09-stripe-fees
+2025-09-05,Operating Checking,AWS,-840.00,demo-2025-09-aws
+2025-09-06,Business Card,Google Workspace,-144.00,demo-2025-09-google-workspace
+2025-09-07,Business Card,GitHub,-96.00,demo-2025-09-github
+2025-09-09,Business Card,Figma,-180.00,demo-2025-09-figma
+2025-09-10,Business Card,Notion,-48.00,demo-2025-09-notion
+2025-09-11,Business Card,Zoom,-54.99,demo-2025-09-zoom
+2025-09-14,Operating Checking,Contractor - Maya Chen,-4100.00,demo-2025-09-contractor-maya
+2025-09-15,Operating Checking,Contractor - Priya Shah,-2100.00,demo-2025-09-contractor-priya
+2025-09-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-09-meals
+2025-09-18,Business Card,Office Depot,-73.44,demo-2025-09-office
+2025-09-20,Operating Checking,Brightlane Studios,9600.00,demo-2025-09-consulting
+2025-09-21,Business Card,Coda,-36.00,demo-2025-09-coda
+2025-09-22,Business Card,Delta Air Lines,-612.40,demo-2025-09-travel
+2025-09-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-09-bank-fee
+2025-09-25,Operating Checking,Owner Draw,-3500.00,demo-2025-09-owner-draw
+2025-09-28,Operating Checking,Wire Transfer - Aster Labs,2800.00,demo-review-002
+2025-10-03,Operating Checking,Stripe Payout Oct,31840.00,demo-2025-10-stripe-payout
+2025-10-03,Operating Checking,Stripe Fees Oct,-923.36,demo-2025-10-stripe-fees
+2025-10-05,Operating Checking,AWS,-840.00,demo-2025-10-aws
+2025-10-06,Business Card,Google Workspace,-144.00,demo-2025-10-google-workspace
+2025-10-07,Business Card,GitHub,-96.00,demo-2025-10-github
+2025-10-09,Business Card,Figma,-180.00,demo-2025-10-figma
+2025-10-10,Business Card,Notion,-48.00,demo-2025-10-notion
+2025-10-11,Business Card,Zoom,-54.99,demo-2025-10-zoom
+2025-10-14,Operating Checking,Contractor - Maya Chen,-4350.00,demo-2025-10-contractor-maya
+2025-10-15,Operating Checking,Contractor - Priya Shah,-2400.00,demo-2025-10-contractor-priya
+2025-10-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-10-meals
+2025-10-18,Business Card,Office Depot,-73.44,demo-2025-10-office
+2025-10-21,Business Card,Coda,-36.00,demo-2025-10-coda
+2025-10-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-10-bank-fee
+2025-10-25,Operating Checking,Owner Draw,-3500.00,demo-2025-10-owner-draw
+2025-11-03,Operating Checking,Stripe Payout Nov,33570.00,demo-2025-11-stripe-payout
+2025-11-03,Operating Checking,Stripe Fees Nov,-973.53,demo-2025-11-stripe-fees
+2025-11-05,Operating Checking,AWS,-840.00,demo-2025-11-aws
+2025-11-06,Business Card,Google Workspace,-144.00,demo-2025-11-google-workspace
+2025-11-07,Business Card,GitHub,-96.00,demo-2025-11-github
+2025-11-09,Business Card,Figma,-180.00,demo-2025-11-figma
+2025-11-10,Business Card,Notion,-48.00,demo-2025-11-notion
+2025-11-11,Business Card,Zoom,-54.99,demo-2025-11-zoom
+2025-11-14,Operating Checking,Contractor - Maya Chen,-4625.00,demo-2025-11-contractor-maya
+2025-11-15,Operating Checking,Contractor - Priya Shah,-2400.00,demo-2025-11-contractor-priya
+2025-11-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-11-meals
+2025-11-18,Business Card,Office Depot,-73.44,demo-2025-11-office
+2025-11-20,Operating Checking,Brightlane Studios,11200.00,demo-2025-11-consulting
+2025-11-21,Business Card,Coda,-36.00,demo-2025-11-coda
+2025-11-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-11-bank-fee
+2025-11-25,Operating Checking,Owner Draw,-3500.00,demo-2025-11-owner-draw
+2025-12-01,Operating Checking,Delaware Franchise Tax,-300.00,demo-2025-q4-franchise-tax
+2025-12-03,Operating Checking,Stripe Payout Dec,36120.00,demo-2025-12-stripe-payout
+2025-12-03,Operating Checking,Stripe Fees Dec,-1047.48,demo-2025-12-stripe-fees
+2025-12-05,Operating Checking,AWS,-840.00,demo-2025-12-aws
+2025-12-06,Business Card,Google Workspace,-144.00,demo-2025-12-google-workspace
+2025-12-07,Business Card,GitHub,-96.00,demo-2025-12-github
+2025-12-09,Business Card,Figma,-180.00,demo-2025-12-figma
+2025-12-10,Business Card,Notion,-48.00,demo-2025-12-notion
+2025-12-11,Business Card,Zoom,-54.99,demo-2025-12-zoom
+2025-12-14,Operating Checking,Contractor - Maya Chen,-4980.00,demo-2025-12-contractor-maya
+2025-12-15,Operating Checking,Contractor - Priya Shah,-2400.00,demo-2025-12-contractor-priya
+2025-12-16,Business Card,Blue Bottle Coffee,-42.80,demo-2025-12-meals
+2025-12-18,Business Card,Office Depot,-73.44,demo-2025-12-office
+2025-12-21,Business Card,Coda,-36.00,demo-2025-12-coda
+2025-12-22,Business Card,United Airlines,-728.15,demo-2025-12-travel
+2025-12-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2025-12-bank-fee
+2025-12-25,Operating Checking,Owner Draw,-3500.00,demo-2025-12-owner-draw
+2026-01-03,Operating Checking,Stripe Payout Jan,18420.00,demo-2026-01-stripe-payout
+2026-01-03,Operating Checking,Stripe Fees Jan,-534.18,demo-2026-01-stripe-fees
+2026-01-05,Operating Checking,AWS,-840.00,demo-2026-01-aws
+2026-01-06,Business Card,Google Workspace,-144.00,demo-2026-01-google-workspace
+2026-01-07,Business Card,GitHub,-96.00,demo-2026-01-github
+2026-01-09,Business Card,Figma,-180.00,demo-2026-01-figma
+2026-01-10,Business Card,Notion,-48.00,demo-2026-01-notion
+2026-01-11,Business Card,Zoom,-54.99,demo-2026-01-zoom
+2026-01-14,Operating Checking,Contractor - Maya Chen,-2240.00,demo-2026-01-contractor-maya
+2026-01-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-01-meals
+2026-01-18,Business Card,Office Depot,-73.44,demo-2026-01-office
+2026-01-20,Operating Checking,Brightlane Studios,4200.00,demo-2026-01-consulting
+2026-01-21,Business Card,Coda,-36.00,demo-2026-01-coda
+2026-01-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-01-bank-fee
+2026-01-25,Operating Checking,Owner Draw,-3500.00,demo-2026-01-owner-draw
+2026-02-03,Operating Checking,Stripe Payout Feb,19680.00,demo-2026-02-stripe-payout
+2026-02-03,Operating Checking,Stripe Fees Feb,-570.72,demo-2026-02-stripe-fees
+2026-02-05,Operating Checking,AWS,-840.00,demo-2026-02-aws
+2026-02-06,Business Card,Google Workspace,-144.00,demo-2026-02-google-workspace
+2026-02-07,Business Card,GitHub,-96.00,demo-2026-02-github
+2026-02-09,Business Card,Figma,-180.00,demo-2026-02-figma
+2026-02-10,Business Card,Notion,-48.00,demo-2026-02-notion
+2026-02-11,Business Card,Zoom,-54.99,demo-2026-02-zoom
+2026-02-14,Operating Checking,Contractor - Maya Chen,-2480.00,demo-2026-02-contractor-maya
+2026-02-15,Operating Checking,Contractor - Priya Shah,-1250.00,demo-2026-02-contractor-priya
+2026-02-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-02-meals
+2026-02-18,Business Card,Office Depot,-73.44,demo-2026-02-office
+2026-02-21,Business Card,Coda,-36.00,demo-2026-02-coda
+2026-02-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-02-bank-fee
+2026-02-25,Operating Checking,Owner Draw,-3500.00,demo-2026-02-owner-draw
+2026-03-01,Operating Checking,Delaware Franchise Tax,-300.00,demo-2026-q1-franchise-tax
+2026-03-03,Operating Checking,Stripe Payout Mar,21350.00,demo-2026-03-stripe-payout
+2026-03-03,Operating Checking,Stripe Fees Mar,-619.15,demo-2026-03-stripe-fees
+2026-03-05,Operating Checking,AWS,-840.00,demo-2026-03-aws
+2026-03-06,Business Card,Google Workspace,-144.00,demo-2026-03-google-workspace
+2026-03-07,Business Card,GitHub,-96.00,demo-2026-03-github
+2026-03-09,Business Card,Figma,-180.00,demo-2026-03-figma
+2026-03-10,Business Card,Notion,-48.00,demo-2026-03-notion
+2026-03-11,Business Card,Zoom,-54.99,demo-2026-03-zoom
+2026-03-14,Operating Checking,Contractor - Maya Chen,-2750.00,demo-2026-03-contractor-maya
+2026-03-15,Operating Checking,Contractor - Priya Shah,-1250.00,demo-2026-03-contractor-priya
+2026-03-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-03-meals
+2026-03-18,Business Card,Office Depot,-73.44,demo-2026-03-office
+2026-03-19,Business Card,LumenForge AI,-249.00,demo-review-003
+2026-03-20,Operating Checking,Brightlane Studios,6300.00,demo-2026-03-consulting
+2026-03-21,Business Card,Coda,-36.00,demo-2026-03-coda
+2026-03-22,Business Card,Delta Air Lines,-612.40,demo-2026-03-travel
+2026-03-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-03-bank-fee
+2026-03-25,Operating Checking,Owner Draw,-3500.00,demo-2026-03-owner-draw
+2026-04-03,Operating Checking,Stripe Payout Apr,22910.00,demo-2026-04-stripe-payout
+2026-04-03,Operating Checking,Stripe Fees Apr,-664.39,demo-2026-04-stripe-fees
+2026-04-05,Operating Checking,AWS,-840.00,demo-2026-04-aws
+2026-04-06,Business Card,Google Workspace,-144.00,demo-2026-04-google-workspace
+2026-04-07,Business Card,GitHub,-96.00,demo-2026-04-github
+2026-04-09,Business Card,Figma,-180.00,demo-2026-04-figma
+2026-04-10,Business Card,Notion,-48.00,demo-2026-04-notion
+2026-04-11,Business Card,Zoom,-54.99,demo-2026-04-zoom
+2026-04-14,Operating Checking,Contractor - Maya Chen,-3100.00,demo-2026-04-contractor-maya
+2026-04-15,Operating Checking,Contractor - Priya Shah,-1800.00,demo-2026-04-contractor-priya
+2026-04-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-04-meals
+2026-04-18,Business Card,Office Depot,-73.44,demo-2026-04-office
+2026-04-21,Business Card,Coda,-36.00,demo-2026-04-coda
+2026-04-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-04-bank-fee
+2026-04-25,Operating Checking,Owner Draw,-3500.00,demo-2026-04-owner-draw
+2026-05-03,Operating Checking,Stripe Payout May,24480.00,demo-2026-05-stripe-payout
+2026-05-03,Operating Checking,Stripe Fees May,-709.92,demo-2026-05-stripe-fees
+2026-05-05,Operating Checking,AWS,-840.00,demo-2026-05-aws
+2026-05-06,Business Card,Google Workspace,-144.00,demo-2026-05-google-workspace
+2026-05-07,Business Card,GitHub,-96.00,demo-2026-05-github
+2026-05-09,Business Card,Figma,-180.00,demo-2026-05-figma
+2026-05-10,Business Card,Notion,-48.00,demo-2026-05-notion
+2026-05-11,Business Card,Zoom,-54.99,demo-2026-05-zoom
+2026-05-14,Operating Checking,Contractor - Maya Chen,-3250.00,demo-2026-05-contractor-maya
+2026-05-15,Operating Checking,Contractor - Priya Shah,-1800.00,demo-2026-05-contractor-priya
+2026-05-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-05-meals
+2026-05-18,Business Card,Office Depot,-73.44,demo-2026-05-office
+2026-05-20,Operating Checking,Brightlane Studios,7200.00,demo-2026-05-consulting
+2026-05-21,Business Card,Coda,-36.00,demo-2026-05-coda
+2026-05-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-05-bank-fee
+2026-05-25,Operating Checking,Owner Draw,-3500.00,demo-2026-05-owner-draw
+2026-06-01,Operating Checking,Delaware Franchise Tax,-300.00,demo-2026-q2-franchise-tax
+2026-06-03,Operating Checking,Stripe Payout Jun,26340.00,demo-2026-06-stripe-payout
+2026-06-03,Operating Checking,Stripe Fees Jun,-763.86,demo-2026-06-stripe-fees
+2026-06-05,Operating Checking,AWS,-840.00,demo-2026-06-aws
+2026-06-06,Business Card,Google Workspace,-144.00,demo-2026-06-google-workspace
+2026-06-07,Business Card,GitHub,-96.00,demo-2026-06-github
+2026-06-09,Business Card,Figma,-180.00,demo-2026-06-figma
+2026-06-10,Business Card,Notion,-48.00,demo-2026-06-notion
+2026-06-11,Business Card,Zoom,-54.99,demo-2026-06-zoom
+2026-06-14,Operating Checking,Contractor - Maya Chen,-3490.00,demo-2026-06-contractor-maya
+2026-06-15,Operating Checking,Contractor - Priya Shah,-1800.00,demo-2026-06-contractor-priya
+2026-06-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-06-meals
+2026-06-18,Business Card,Office Depot,-73.44,demo-2026-06-office
+2026-06-21,Business Card,Coda,-36.00,demo-2026-06-coda
+2026-06-22,Business Card,United Airlines,-728.15,demo-2026-06-travel
+2026-06-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-06-bank-fee
+2026-06-25,Operating Checking,Owner Draw,-3500.00,demo-2026-06-owner-draw
+2026-07-03,Operating Checking,Stripe Payout Jul,27920.00,demo-2026-07-stripe-payout
+2026-07-03,Operating Checking,Stripe Fees Jul,-809.68,demo-2026-07-stripe-fees
+2026-07-05,Operating Checking,AWS,-840.00,demo-2026-07-aws
+2026-07-06,Business Card,Google Workspace,-144.00,demo-2026-07-google-workspace
+2026-07-07,Business Card,GitHub,-96.00,demo-2026-07-github
+2026-07-09,Business Card,Figma,-180.00,demo-2026-07-figma
+2026-07-10,Business Card,Notion,-48.00,demo-2026-07-notion
+2026-07-11,Business Card,Zoom,-54.99,demo-2026-07-zoom
+2026-07-14,Operating Checking,Contractor - Maya Chen,-3725.00,demo-2026-07-contractor-maya
+2026-07-15,Operating Checking,Contractor - Priya Shah,-2100.00,demo-2026-07-contractor-priya
+2026-07-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-07-meals
+2026-07-18,Business Card,Office Depot,-73.44,demo-2026-07-office
+2026-07-20,Operating Checking,Brightlane Studios,8400.00,demo-2026-07-consulting
+2026-07-21,Business Card,Coda,-36.00,demo-2026-07-coda
+2026-07-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-07-bank-fee
+2026-07-25,Operating Checking,Owner Draw,-3500.00,demo-2026-07-owner-draw
+2026-08-03,Operating Checking,Stripe Payout Aug,28650.00,demo-2026-08-stripe-payout
+2026-08-03,Operating Checking,Stripe Fees Aug,-830.85,demo-2026-08-stripe-fees
+2026-08-05,Operating Checking,AWS,-840.00,demo-2026-08-aws
+2026-08-06,Business Card,Google Workspace,-144.00,demo-2026-08-google-workspace
+2026-08-07,Business Card,GitHub,-96.00,demo-2026-08-github
+2026-08-09,Business Card,Figma,-180.00,demo-2026-08-figma
+2026-08-10,Business Card,Notion,-48.00,demo-2026-08-notion
+2026-08-11,Business Card,Zoom,-54.99,demo-2026-08-zoom
+2026-08-14,Operating Checking,Contractor - Maya Chen,-3890.00,demo-2026-08-contractor-maya
+2026-08-15,Operating Checking,Contractor - Priya Shah,-2100.00,demo-2026-08-contractor-priya
+2026-08-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-08-meals
+2026-08-18,Business Card,Office Depot,-73.44,demo-2026-08-office
+2026-08-21,Business Card,Coda,-36.00,demo-2026-08-coda
+2026-08-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-08-bank-fee
+2026-08-25,Operating Checking,Owner Draw,-3500.00,demo-2026-08-owner-draw
+2026-09-01,Operating Checking,Delaware Franchise Tax,-300.00,demo-2026-q3-franchise-tax
+2026-09-03,Operating Checking,Stripe Payout Sep,30110.00,demo-2026-09-stripe-payout
+2026-09-03,Operating Checking,Stripe Fees Sep,-873.19,demo-2026-09-stripe-fees
+2026-09-05,Operating Checking,AWS,-840.00,demo-2026-09-aws
+2026-09-06,Business Card,Google Workspace,-144.00,demo-2026-09-google-workspace
+2026-09-07,Business Card,GitHub,-96.00,demo-2026-09-github
+2026-09-09,Business Card,Figma,-180.00,demo-2026-09-figma
+2026-09-10,Business Card,Notion,-48.00,demo-2026-09-notion
+2026-09-11,Business Card,Zoom,-54.99,demo-2026-09-zoom
+2026-09-14,Operating Checking,Contractor - Maya Chen,-4100.00,demo-2026-09-contractor-maya
+2026-09-15,Operating Checking,Contractor - Priya Shah,-2100.00,demo-2026-09-contractor-priya
+2026-09-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-09-meals
+2026-09-18,Business Card,Office Depot,-73.44,demo-2026-09-office
+2026-09-20,Operating Checking,Brightlane Studios,9600.00,demo-2026-09-consulting
+2026-09-21,Business Card,Coda,-36.00,demo-2026-09-coda
+2026-09-22,Business Card,Delta Air Lines,-612.40,demo-2026-09-travel
+2026-09-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-09-bank-fee
+2026-09-25,Operating Checking,Owner Draw,-3500.00,demo-2026-09-owner-draw
+2026-10-03,Operating Checking,Stripe Payout Oct,31840.00,demo-2026-10-stripe-payout
+2026-10-03,Operating Checking,Stripe Fees Oct,-923.36,demo-2026-10-stripe-fees
+2026-10-05,Operating Checking,AWS,-840.00,demo-2026-10-aws
+2026-10-06,Business Card,Google Workspace,-144.00,demo-2026-10-google-workspace
+2026-10-07,Business Card,GitHub,-96.00,demo-2026-10-github
+2026-10-09,Business Card,Figma,-180.00,demo-2026-10-figma
+2026-10-10,Business Card,Notion,-48.00,demo-2026-10-notion
+2026-10-11,Business Card,Zoom,-54.99,demo-2026-10-zoom
+2026-10-14,Operating Checking,Contractor - Maya Chen,-4350.00,demo-2026-10-contractor-maya
+2026-10-15,Operating Checking,Contractor - Priya Shah,-2400.00,demo-2026-10-contractor-priya
+2026-10-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-10-meals
+2026-10-18,Business Card,Office Depot,-73.44,demo-2026-10-office
+2026-10-21,Business Card,Coda,-36.00,demo-2026-10-coda
+2026-10-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-10-bank-fee
+2026-10-25,Operating Checking,Owner Draw,-3500.00,demo-2026-10-owner-draw
+2026-11-03,Operating Checking,Stripe Payout Nov,33570.00,demo-2026-11-stripe-payout
+2026-11-03,Operating Checking,Stripe Fees Nov,-973.53,demo-2026-11-stripe-fees
+2026-11-05,Operating Checking,AWS,-840.00,demo-2026-11-aws
+2026-11-06,Business Card,Google Workspace,-144.00,demo-2026-11-google-workspace
+2026-11-07,Business Card,GitHub,-96.00,demo-2026-11-github
+2026-11-09,Business Card,Figma,-180.00,demo-2026-11-figma
+2026-11-10,Business Card,Notion,-48.00,demo-2026-11-notion
+2026-11-11,Business Card,Zoom,-54.99,demo-2026-11-zoom
+2026-11-14,Operating Checking,Contractor - Maya Chen,-4625.00,demo-2026-11-contractor-maya
+2026-11-15,Operating Checking,Contractor - Priya Shah,-2400.00,demo-2026-11-contractor-priya
+2026-11-16,Business Card,Blue Bottle Coffee,-42.80,demo-2026-11-meals
+2026-11-18,Business Card,Office Depot,-73.44,demo-2026-11-office
+2026-11-20,Operating Checking,Brightlane Studios,11200.00,demo-2026-11-consulting
+2026-11-21,Business Card,Coda,-36.00,demo-2026-11-coda
+2026-11-24,Operating Checking,Mercury Bank Fee,-15.00,demo-2026-11-bank-fee
+2026-11-25,Operating Checking,Owner Draw,-3500.00,demo-2026-11-owner-draw
+2026-12-01,Operating Checking,Delaware Franchise Tax,-300.00,demo-2026-q4-franchise-tax
+2026-12-03,Operating Checking,Stripe Payout Dec,36120.00,demo-2026-12-stripe-payout
+2026-12-03,Operating Checking,Stripe Fees Dec,-1047.48,demo-2026-12-stripe-fees
