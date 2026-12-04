@@ -92,6 +92,16 @@ see [docs/connectors.md](docs/connectors.md).
 - `unittest`-based; each `tests/test_<module>.py` mirrors a source module.
 - Put sample inputs and expected golden outputs under `tests/fixtures/<area>/`
   and assert against them.
+- Run tests after `python -m pip install -e .` in an activated `.venv`, as CI
+  does; `tests/test_plugin.py` imports the installed `bookkeeping` package.
+- Never tell users to `pip install` into a bare system Python: Homebrew and some
+  Linux Pythons refuse it (`externally-managed-environment`). Install hints for
+  the plugin go through `books xlsx-status`, which names the interpreter the
+  launcher actually runs; `scripts/books` honors `SLASHBOOKS_PYTHON`, then
+  `~/.slashbooks/venv`, then `python3`/`python`/`py -3`.
+- Codex refuses to add a second marketplace source under an existing name;
+  local-copy install steps must say `codex plugin marketplace remove slashbooks`
+  first. Claude Code switches the source on its own.
 - For local manual testing, use `pip install -e .` and
   `books demo init ~/Documents/books/northstar-demo` from this checkout. The
   demo company must live outside the source repo and can be deleted/recreated.

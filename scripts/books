@@ -45,6 +45,28 @@ case "$(uname -s)" in
 esac
 
 # ── Hand off to the CLI ────────────────────────────────────────────────────────
+_python_ok() {
+  "$@" -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1
+}
+
+# SLASHBOOKS_PYTHON picks the interpreter outright, e.g. a virtual environment that
+# has XlsxWriter. Fail loudly rather than run a different Python than the owner chose.
+if [ -n "$SLASHBOOKS_PYTHON" ]; then
+  if _python_ok "$SLASHBOOKS_PYTHON"; then
+    exec "$SLASHBOOKS_PYTHON" -m bookkeeping.cli "$@"
+  fi
+  printf '%s\n' "SLASHBOOKS_PYTHON is set to $SLASHBOOKS_PYTHON, which is not a working Python 3.11 or newer." >&2
+  exit 1
+fi
+
+# The Slashbooks virtual environment (see `books xlsx-status`) is used when it works.
+# Managed Pythons such as Homebrew refuse pip installs, so optional extras go here.
+# A venv broken by a Python upgrade fails the probe and books falls back below.
+_venv_python="$HOME/.slashbooks/venv/bin/python"
+if [ -n "$HOME" ] && [ -x "$_venv_python" ] && _python_ok "$_venv_python"; then
+  exec "$_venv_python" -m bookkeeping.cli "$@"
+fi
+
 # Probe the interpreter: Windows Store aliases can exist but not run Python.
 for _python in python3 python; do
   if command -v "$_python" >/dev/null 2>&1 && "$_python" -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1; then

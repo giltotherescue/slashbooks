@@ -16,8 +16,11 @@ Covers:
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import importlib.util
+import io
+from contextlib import redirect_stdout
 import json
 import sys
 import tempfile
@@ -1350,6 +1353,50 @@ class TestXlsxwriterAbsent(unittest.TestCase):
             extra = tomllib.load(fh)["project"]["optional-dependencies"]["xlsx"]
         self.assertEqual(len(extra), 1)
         self.assertIn(f'pip install "{extra[0]}"', wb_mod.XLSX_EXTRA_MESSAGE)
+
+    def test_install_command_targets_the_python_running_books(self):
+        """The hint installs into sys.executable, the interpreter the export runs in.
+
+        The launcher may pick python3, python, py -3, a configured SLASHBOOKS_PYTHON or
+        the Slashbooks venv, so a bare ``python -m pip`` could miss it.
+        """
+        from src.bookkeeping.reports import workbook as wb_mod
+
+        self.assertIn(sys.executable, wb_mod.XLSX_EXTRA_MESSAGE)
+        self.assertIn("externally-managed-environment", wb_mod.XLSX_EXTRA_MESSAGE)
+        self.assertIn("books xlsx-status", wb_mod.XLSX_EXTRA_MESSAGE)
+        spaced = "/Applications/My Python/bin/python3"
+        command = wb_mod.xlsx_install_command(spaced)
+        self.assertTrue(command.endswith(' -m pip install "xlsxwriter==3.2.9"'), command)
+        self.assertNotEqual(command.split(" -m pip")[0], spaced, "a path with a space must be quoted")
+
+    def test_xlsx_status_reports_interpreter_and_managed_python_steps(self):
+        from src.bookkeeping.reports import workbook as wb_mod
+
+        for available in (False, True):
+            with self.subTest(available=available), \
+                    patch.object(wb_mod, "_xlsxwriter_available", return_value=available):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    code = wb_mod.run(argparse.Namespace(command="xlsx-status", format="json"))
+                status = json.loads(out.getvalue())
+                self.assertEqual(code, 0 if available else 1)
+                self.assertEqual(status["python"], sys.executable)
+                self.assertIs(status["xlsxwriter_available"], available)
+                self.assertTrue(status["csv_export_available"])
+                self.assertEqual(status["install_command"], wb_mod.xlsx_install_command())
+                steps = "\n".join(status["managed_python_steps"])
+                self.assertIn("-m venv", steps)
+                self.assertIn('pip install "xlsxwriter==3.2.9"', steps)
+
+        with patch.object(wb_mod, "_xlsxwriter_available", return_value=False):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                wb_mod.run(argparse.Namespace(command="xlsx-status", format="text"))
+        text = out.getvalue()
+        for phrase in ("CSV export still works", "externally-managed-environment", "SLASHBOOKS_PYTHON",
+                       wb_mod.xlsx_install_command()):
+            self.assertIn(phrase, text)
 
     def test_no_xlsx_file_created_when_absent(self):
         """No .xlsx file in output when xlsxwriter absent."""

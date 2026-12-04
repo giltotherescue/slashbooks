@@ -140,6 +140,19 @@ class NativeWindowsTests(unittest.TestCase):
                                 env={**os.environ, 'PYTHONPATH': str(repo / 'src')}, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_native_launcher_honors_slashbooks_python(self):
+        repo = Path(__file__).resolve().parents[1]
+        launcher = repo / 'scripts/books.cmd'
+        env = {**os.environ, 'SLASHBOOKS_PYTHON': sys.executable, 'USERPROFILE': str(self.root)}
+        result = subprocess.run(['cmd', '/c', str(launcher), 'xlsx-status', '--format', 'json'],
+                                cwd=self.root, env=env, capture_output=True, text=True)
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        self.assertEqual(os.path.normcase(json.loads(result.stdout)['python']), os.path.normcase(sys.executable))
+        env['SLASHBOOKS_PYTHON'] = str(self.root / 'missing python.exe')
+        result = subprocess.run(['cmd', '/c', str(launcher), '--help'], cwd=self.root, env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('SLASHBOOKS_PYTHON', result.stderr)
+
     def test_full_migration_export_and_private_snapshot_read(self):
         from tests.test_hosted_migration import MigrationPreflightTests
         fixture = MigrationPreflightTests()

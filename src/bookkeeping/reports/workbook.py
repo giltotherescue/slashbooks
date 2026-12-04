@@ -14,7 +14,7 @@ run_sanity_checks(entity_path, from_date, to_date) -> SanityResult
     Run the sanity-check suite and return a machine-readable result.
 
 add_parser(subparsers) / run(args) — CLI surface.
-    Commands: ``sanity-check`` and ``export``.
+    Commands: ``sanity-check``, ``export`` and ``xlsx-status``.
 
 XlsxWriter guard
 ----------------
@@ -47,6 +47,9 @@ from .. import chart_presentation
 import csv
 import importlib.util
 import json
+import os
+import shlex
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
@@ -77,10 +80,99 @@ from ..brand import product_name, is_default_name
 
 # Slashbooks is not published on PyPI, so name the extra's one package directly. Keep this
 # pin equal to the ``xlsx`` extra in pyproject.toml; tests/test_workbook.py checks that.
+XLSXWRITER_REQUIREMENT = "xlsxwriter==3.2.9"
+
+# A virtual environment the ``scripts/books`` launcher uses on its own when it exists.
+# Homebrew and some Linux Pythons refuse ``pip install`` (PEP 668,
+# "externally-managed-environment"); a venv here gives books a Python that accepts it.
+SLASHBOOKS_VENV_POSIX = "~/.slashbooks/venv"
+SLASHBOOKS_VENV_WINDOWS = r"%USERPROFILE%\.slashbooks\venv"
+
+
+def _quote_path(path: str) -> str:
+    """Quote an interpreter path for the shell the current platform uses."""
+    if os.name == "nt":
+        return subprocess.list2cmdline([path])
+    return shlex.quote(path)
+
+
+def xlsx_install_command(python: Optional[str] = None) -> str:
+    """The pip command that installs XlsxWriter into the Python that runs books.
+
+    ``books`` may run under ``python3``, ``python``, ``py -3`` or a configured venv, so
+    a bare ``python -m pip`` can install into a different interpreter than the export
+    uses. ``sys.executable`` is the interpreter running this process.
+    """
+    # Double quotes keep ``==`` literal in sh, zsh, cmd and PowerShell alike.
+    return f'{_quote_path(python or sys.executable)} -m pip install "{XLSXWRITER_REQUIREMENT}"'
+
+
+def xlsx_venv_steps() -> list[str]:
+    """Commands that create the launcher's venv and install XlsxWriter into it."""
+    if os.name == "nt":
+        python = SLASHBOOKS_VENV_WINDOWS + r"\Scripts\python.exe"
+        return [
+            f"py -3 -m venv {SLASHBOOKS_VENV_WINDOWS}",
+            f'{python} -m pip install "{XLSXWRITER_REQUIREMENT}"',
+        ]
+    return [
+        f"python3 -m venv {SLASHBOOKS_VENV_POSIX}",
+        f'{SLASHBOOKS_VENV_POSIX}/bin/python -m pip install "{XLSXWRITER_REQUIREMENT}"',
+    ]
+
+
 XLSX_EXTRA_MESSAGE = (
     "Install XlsxWriter to also get the Excel workbook: "
-    'python3 -m pip install "xlsxwriter==3.2.9" (use the Python that runs books)'
+    f"{xlsx_install_command()} "
+    "(if pip says externally-managed-environment, run `books xlsx-status` for virtual environment steps)"
 )
+
+
+def xlsx_status() -> dict[str, Any]:
+    """Report the interpreter running books and whether it can write the workbook."""
+    available = _xlsxwriter_available()
+    version = None
+    if available:
+        try:
+            from importlib.metadata import version as _dist_version
+
+            version = _dist_version("xlsxwriter")
+        except Exception:
+            version = None
+    return {
+        "python": sys.executable,
+        "python_version": ".".join(str(part) for part in sys.version_info[:3]),
+        "xlsxwriter_available": available,
+        "xlsxwriter_version": version,
+        "install_command": xlsx_install_command(),
+        "managed_python_steps": xlsx_venv_steps(),
+        "venv": SLASHBOOKS_VENV_WINDOWS if os.name == "nt" else SLASHBOOKS_VENV_POSIX,
+        "csv_export_available": True,
+    }
+
+
+def _format_xlsx_status(status: dict[str, Any]) -> str:
+    lines = [f"Python running books: {status['python']} ({status['python_version']})"]
+    if status["xlsxwriter_available"]:
+        found = status["xlsxwriter_version"] or "installed"
+        lines.append(f"Excel workbook: available (XlsxWriter {found})")
+        return "\n".join(lines)
+    lines += [
+        "Excel workbook: not available. CSV export still works.",
+        "",
+        "To add it, install XlsxWriter into that same Python:",
+        f"  {status['install_command']}",
+        "",
+        "If pip stops with externally-managed-environment (Homebrew and some Linux",
+        "Pythons), create the Slashbooks virtual environment instead. books uses it",
+        "automatically when it exists:",
+        *(f"  {step}" for step in status["managed_python_steps"]),
+        "",
+        "Or point books at any Python 3.11+ that has XlsxWriter by setting SLASHBOOKS_PYTHON",
+        "to its path. Then run `books xlsx-status` again to confirm.",
+    ]
+    return "\n".join(lines)
+
 
 _ACCT_NUM_FMT = "#,##0.00;(#,##0.00)"
 _HEADER_BG_COLOR = "#D9E1F2"
@@ -2438,7 +2530,13 @@ def generate_accountant_package(
 
 
 def add_parser(subparsers: Any) -> None:
-    """Register ``sanity-check`` and ``export`` subcommands."""
+    """Register ``sanity-check``, ``export`` and ``xlsx-status`` subcommands."""
+    xs_p = subparsers.add_parser(
+        "xlsx-status",
+        help="Show which Python runs books and whether it can write the Excel workbook",
+    )
+    xs_p.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
+
     # sanity-check
     sc_p = subparsers.add_parser(
         "sanity-check",
@@ -2501,6 +2599,14 @@ def add_parser(subparsers: Any) -> None:
 def run(args: Any) -> int:
     """Dispatch workbook CLI commands."""
     cmd = getattr(args, "command", None)
+
+    if cmd == "xlsx-status":
+        status = xlsx_status()
+        if args.format == "json":
+            print(json.dumps(status, indent=2))
+        else:
+            print(_format_xlsx_status(status))
+        return 0 if status["xlsxwriter_available"] else 1
 
     if cmd == "sanity-check":
         entity = Path(args.entity)
