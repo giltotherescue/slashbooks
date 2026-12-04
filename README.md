@@ -317,10 +317,10 @@ open "codex://plugins/slashbooks?marketplacePath=${MARKETPLACE_URL}"
 
 **Does the AI do the math?**
 No. Code does the math. The `books` program posts entries, checks balances, and
-builds reports. The AI agent runs the steps, asks you about unclear items, and
-explains the results. The same input gives the same numbers every time. So you
-do not need to lower the model's temperature to get steady numbers. See
-[For accountants](docs/for-accountants.md).
+builds reports. The same entries always give the same totals. The AI agent runs
+the steps, suggests categories, and asks you about anything unclear. The model's
+temperature does not touch the math, so lowering it is not needed for steady
+numbers. See [For accountants](docs/for-accountants.md).
 
 **Can I use it for personal finances?**
 Slashbooks is built for a small business. Its accounts, reports, and accountant

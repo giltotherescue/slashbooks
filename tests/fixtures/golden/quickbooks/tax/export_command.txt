@@ -8,4 +8,4 @@ Tax handoff for Form 1065 written to: <WORK>/tax-quickbooks
   unmapped-accounts-1065-2026-01-01_2026-07-31.csv
   Debits 22640.00, credits 22640.00
   1 unmapped account(s): Expenses:Operating-Costs
-  Install XlsxWriter to also get the Excel workbook: python3 -m pip install 'xlsxwriter==3.2.9'
+  Install XlsxWriter to also get the Excel workbook: python3 -m pip install "xlsxwriter==3.2.9" (use the Python that runs books)

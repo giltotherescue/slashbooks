@@ -1349,7 +1349,7 @@ class TestXlsxwriterAbsent(unittest.TestCase):
         with open(Path(__file__).resolve().parent.parent / "pyproject.toml", "rb") as fh:
             extra = tomllib.load(fh)["project"]["optional-dependencies"]["xlsx"]
         self.assertEqual(len(extra), 1)
-        self.assertIn(f"pip install '{extra[0]}'", wb_mod.XLSX_EXTRA_MESSAGE)
+        self.assertIn(f'pip install "{extra[0]}"', wb_mod.XLSX_EXTRA_MESSAGE)
 
     def test_no_xlsx_file_created_when_absent(self):
         """No .xlsx file in output when xlsxwriter absent."""

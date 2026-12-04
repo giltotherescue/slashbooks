@@ -66,5 +66,5 @@
     "difference": "0.00"
   },
   "unmapped": [],
-  "xlsx_note": "Install XlsxWriter to also get the Excel workbook: python3 -m pip install 'xlsxwriter==3.2.9'"
+  "xlsx_note": "Install XlsxWriter to also get the Excel workbook: python3 -m pip install \"xlsxwriter==3.2.9\" (use the Python that runs books)"
 }
