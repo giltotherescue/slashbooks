@@ -308,7 +308,8 @@ main {
   max-height: calc(100vh - 6rem);
   overflow-y: auto;
   padding: 0.25rem 0.5rem 1rem 0;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
 .guide-nav h2 {
@@ -335,7 +336,7 @@ main {
 
 .guide-nav a {
   display: block;
-  padding: 0.18rem 0.6rem;
+  padding: 0.12rem 0.6rem;
   border-left: 2px solid var(--rule);
   color: var(--ink-2);
   text-decoration: none;
@@ -350,6 +351,60 @@ main {
   color: var(--green);
   border-left-color: var(--green);
   font-weight: 600;
+}
+
+/* Right-hand "On this page" list on long reading pages */
+.with-toc {
+  display: grid;
+  grid-template-columns: minmax(0, var(--read)) 13rem;
+  gap: 4rem;
+  align-items: start;
+}
+
+.page-toc {
+  position: sticky;
+  top: 4.6rem;
+  padding-top: 0.4rem;
+  font-size: 0.86rem;
+}
+
+.page-toc h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  color: var(--ink-3);
+}
+
+.page-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.page-toc li {
+  margin: 0;
+}
+
+.page-toc a {
+  display: block;
+  padding: 0.16rem 0 0.16rem 0.7rem;
+  border-left: 2px solid var(--rule);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.page-toc a:hover {
+  color: var(--green);
+  border-left-color: var(--green-2);
+}
+
+@media (max-width: 980px) {
+  .with-toc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-toc {
+    display: none;
+  }
 }
 
 /* Type */
@@ -600,9 +655,7 @@ hr {
   padding: 1rem 1.1rem 1.1rem;
   font-size: 0.8rem;
   line-height: 1.55;
-  background:
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.55em - 1px), #eef2ee calc(1.55em - 1px), #eef2ee 1.55em) 0 1rem / 100% calc(100% - 2.1rem) no-repeat,
-    var(--white);
+  background: var(--white);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1284,7 +1337,24 @@ hr {
   }
 
   .report pre {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
+  }
+
+  .agent-links {
+    columns: 2;
+    column-gap: 1.25rem;
+  }
+
+  .agent-links li {
+    break-inside: avoid;
+  }
+
+  .agent-links a::after {
+    content: none;
+  }
+
+  .agent-links a {
+    font-size: 0.9rem;
   }
 
   .comparison {

@@ -43,7 +43,7 @@ Software at 558.99 is six card charges: 144.00 + 96.00 + 180.00 + 48.00 + 54.99 
 
 ## Works in the agent you already use
 
-Each agent has its own setup guide. Not tested end to end yet: we checked install steps on a test computer, and no agent has run the books from start to finish in a recorded test.
+Each agent has its own setup guide. Not tested end to end yet. We checked install steps on a test computer. No agent has run the books from start to finish in a recorded test.
 
 - Install as a plugin: [Claude Cowork](https://slashbooks.org/setup/claude-cowork/), [Claude Code](https://slashbooks.org/setup/claude-code/), [Codex](https://slashbooks.org/setup/codex/), [GitHub Copilot CLI](https://slashbooks.org/setup/copilot-cli/), [Antigravity](https://slashbooks.org/setup/antigravity/)
 - Add the skills folder: [Cursor](https://slashbooks.org/setup/cursor/), [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/), [Cline](https://slashbooks.org/setup/cline/), [OpenCode](https://slashbooks.org/setup/opencode/), [Amp](https://slashbooks.org/setup/amp/), [Goose](https://slashbooks.org/setup/goose/), [OpenClaw](https://slashbooks.org/setup/openclaw/), [Hermes](https://slashbooks.org/setup/hermes/), [Kilo Code](https://slashbooks.org/setup/kilo-code/), [Qwen Code](https://slashbooks.org/setup/qwen-code/), [Crush](https://slashbooks.org/setup/crush/), [Zed](https://slashbooks.org/setup/zed/)
@@ -63,7 +63,7 @@ Each agent has its own setup guide. Not tested end to end yet: we checked instal
 
 ## Is it for you?
 
-A good fit if you run a straightforward SaaS or service business in one currency (USD by default), freelance, run a side business, or own a single-member LLC, and your accountant reviews the books before tax filing.
+It fits a straightforward SaaS or service business in one currency (USD by default). It also fits if you freelance, run a side business, or own a single-member LLC. Your accountant should review the books before tax filing.
 
 It does not cover retail, ecommerce, inventory, job costing, more than one currency, payroll, filing taxes, sending invoices, moving money, or household budgets.
 

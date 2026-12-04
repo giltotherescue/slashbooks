@@ -67,6 +67,17 @@ The Python package is in `src/bookkeeping/`:
   page's prose changes, update its Markdown twin too. Run
   `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
 - Public site copy never names engine internals such as SQLite.
+- Every page shares one top bar, footer and (under `/setup/`) guide sidebar.
+  `scripts/site-chrome` writes them into each HTML file; edit the lists in that
+  script, never the chrome inside a page, then run it. `tests/test_site.py`
+  runs `scripts/site-chrome --check`. A new page needs an `index.md` twin, a
+  `MARKDOWN_PAGES` entry, a `sitemap.xml` line, and an `llms.txt` line; the
+  tests fail on any one missing. The `/faq/` page has its own FAQPage JSON-LD,
+  kept in step by the same `tests/site_jsonld.py --write`.
+- The GitHub star count in the top bar is filled in by `site/js/site.js` from
+  the GitHub API and stays hidden until a real number arrives. Never write a
+  star count into a page. Report numbers on the site come from a real `books`
+  run; say which version and date made them.
 - Each agent has a setup guide at `site/setup/<slug>/` (HTML plus `index.md`,
   listed in `MARKDOWN_PAGES`, `sitemap.xml`, `llms.txt`, and the `/setup/`
   index). Every guide shows "Not tested end to end yet" until a recorded full
