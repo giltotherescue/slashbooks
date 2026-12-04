@@ -62,9 +62,13 @@ fi
 # The Slashbooks virtual environment (see `books xlsx-status`) is used when it works.
 # Managed Pythons such as Homebrew refuse pip installs, so optional extras go here.
 # A venv broken by a Python upgrade fails the probe and books falls back below.
-_venv_python="$HOME/.slashbooks/venv/bin/python"
-if [ -n "$HOME" ] && [ -x "$_venv_python" ] && _python_ok "$_venv_python"; then
-  exec "$_venv_python" -m bookkeeping.cli "$@"
+# Git Bash on Windows: a Windows venv keeps python.exe under Scripts/.
+if [ -n "$HOME" ]; then
+  for _venv_python in "$HOME/.slashbooks/venv/bin/python" "$HOME/.slashbooks/venv/Scripts/python.exe"; do
+    if [ -x "$_venv_python" ] && _python_ok "$_venv_python"; then
+      exec "$_venv_python" -m bookkeeping.cli "$@"
+    fi
+  done
 fi
 
 # Probe the interpreter: Windows Store aliases can exist but not run Python.

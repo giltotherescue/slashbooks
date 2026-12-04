@@ -265,8 +265,8 @@ python3 -m venv ~/.slashbooks/venv
 ~/.slashbooks/venv/bin/books --help
 ```
 
-On Windows, use `py -3 -m venv %USERPROFILE%\.slashbooks\venv`, then
-`%USERPROFILE%\.slashbooks\venv\Scripts\python.exe -m pip install -e "%USERPROFILE%\slashbooks[xlsx]"`.
+On Windows (Command Prompt), use `py -3 -m venv "%USERPROFILE%\.slashbooks\venv"`, then
+`"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]"`.
 Add the environment's `bin` (Windows: `Scripts`) folder to your `PATH` to type
 `books` alone.
 

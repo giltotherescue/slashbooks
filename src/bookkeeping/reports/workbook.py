@@ -110,10 +110,11 @@ def xlsx_install_command(python: Optional[str] = None) -> str:
 def xlsx_venv_steps() -> list[str]:
     """Commands that create the launcher's venv and install XlsxWriter into it."""
     if os.name == "nt":
+        # Quoted: a Windows user name can contain a space. These are cmd commands.
         python = SLASHBOOKS_VENV_WINDOWS + r"\Scripts\python.exe"
         return [
-            f"py -3 -m venv {SLASHBOOKS_VENV_WINDOWS}",
-            f'{python} -m pip install "{XLSXWRITER_REQUIREMENT}"',
+            f'py -3 -m venv "{SLASHBOOKS_VENV_WINDOWS}"',
+            f'"{python}" -m pip install "{XLSXWRITER_REQUIREMENT}"',
         ]
     return [
         f"python3 -m venv {SLASHBOOKS_VENV_POSIX}",
