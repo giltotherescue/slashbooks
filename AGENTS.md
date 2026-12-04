@@ -125,7 +125,10 @@ see [docs/connectors.md](docs/connectors.md).
 - The README demo GIF in `docs/images/demo/` is recorded from real `books`
   runs by `make_demo.py`; never hand-edit its frames or transcript. When
   `tests/test_demo_gif.py` fails, the CLI changed under the story: update the
-  story and rebuild per `docs/images/demo/README.md`. `books queue propose
+  story and rebuild per `docs/images/demo/README.md`. The test replays the
+  transcript's "Recorded ... on" day through `SLASHBOOKS_DEMO_AS_OF` and
+  compares the whole transcript exactly; do not loosen it to phrase checks.
+  `books queue propose
   --category` does no amount check; only splits are balance-checked.
 - For agent-level local plugin testing, add this checkout as a local marketplace:
   Claude Code uses `/plugin marketplace add /path/to/slashbooks`; Codex uses
