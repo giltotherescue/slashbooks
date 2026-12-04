@@ -88,7 +88,11 @@ SUBTITLE = (
 # replayed exactly; tests/test_demo_gif.py replays the committed transcript's
 # date. Unset means today.
 DEMO_AS_OF_ENV = "SLASHBOOKS_DEMO_AS_OF"
-AS_OF = date.fromisoformat(os.environ.get(DEMO_AS_OF_ENV, "").strip() or date.today().isoformat())
+_as_of_raw = os.environ.get(DEMO_AS_OF_ENV, "").strip()
+try:
+    AS_OF = date.fromisoformat(_as_of_raw) if _as_of_raw else date.today()
+except ValueError:
+    sys.exit(f"{DEMO_AS_OF_ENV} must be a date like 2026-12-04; got {_as_of_raw!r}.")
 # The full year in the report is always last year.
 YEAR = AS_OF.year - 1
 PNL = (
