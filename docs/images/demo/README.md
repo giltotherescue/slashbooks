@@ -54,17 +54,12 @@ January so the frames match a fresh demo.
 
 ## Caption rules
 
-These follow the Slashbooks winning-formats reference (Dec 4, 2026):
-short step captions in a fixed spot (lazygit), the script that made the GIF
-linked next to it (VHS), and a still with a one-line caption (uv, Ruff).
-
-- Each step caption is 2 to 5 words. The line under it names only what the
-  frame shows.
-- Every frame carries the version and the run date, because the demo's
-  numbers depend on both.
-
 - Use real recorded output only. Never edit output or stage a failure.
 - Lead with the engine doing the math and the books being local files.
+- Each step caption is 2 to 5 words. The line under it states a result, so
+  it appears only once that result is on screen.
+- Every frame shows the Slashbooks version and the day it was recorded,
+  because the demo's numbers depend on both.
 - Plain words, short sentences, no em dashes.
 - Do not show storage internals. If a command prints a storage file name,
   filter it with a visible `grep` or leave the command out.

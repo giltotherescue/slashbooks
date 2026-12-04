@@ -100,25 +100,26 @@ class RefusedSplitSavesNothingTests(unittest.TestCase):
     """The transcript says the refused split saves nothing. Check every file."""
 
     def test_refused_split_leaves_company_folder_byte_identical(self):
+        # Use the exact command the GIF shows, so the test follows the story.
+        refused_step = load_make_demo().SCENES[1].steps[0]
+        self.assertEqual(refused_step.expect, 1)
+        books = str(ROOT / "scripts" / "books")
         env = dict(os.environ, PATH=f"{ROOT / 'scripts'}{os.pathsep}{os.environ.get('PATH', '')}")
+        env.pop("PYTHONPATH", None)
         with tempfile.TemporaryDirectory(prefix="slashbooks-demo-refusal-") as tmp:
             env["HOME"] = tmp
             company = Path(tmp) / "northstar-demo"
-            subprocess.run(["bash", "-c", f"books demo init '{company}' >/dev/null"], env=env, check=True)
+            subprocess.run([books, "demo", "init", str(company)], env=env, check=True, capture_output=True)
             before = folder_fingerprint(company)
+            self.assertIn("entity.json", before)
+            self.assertIn("review-queue/demo-review-001.json", before)
             refused = subprocess.run(
-                [
-                    "bash", "-c",
-                    "books queue propose-split --entity . --source-id demo-review-001 "
-                    '--posting "Expenses:Meals=900.00" --posting "Expenses:Travel=180.00" '
-                    '--reasoning "Split venue charge"',
-                ],
+                ["bash", "-c", refused_step.cmd],
                 cwd=company, env=env, capture_output=True, text=True,
             )
             self.assertEqual(refused.returncode, 1)
             self.assertIn(REFUSAL, refused.stdout + refused.stderr)
             self.assertEqual(folder_fingerprint(company), before)
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,7 @@ Northstar Metrics demo company, using the `books` launcher in this checkout.
 The script captures each command's real output and exit code, then draws:
 
   demo.gif             animated terminal, about 30 seconds
-  demo-still.png       refusal and correction side by side
+  demo-still.png       the refusal above the correction
   demo-transcript.md   the full terminal text, for screen readers and agents
 
 Output text is never edited. Colors are added by the renderer only.
@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -69,6 +70,9 @@ class Scene:
     detail: str
     steps: list[Step] = field(default_factory=list)
     end_hold: float = 0.4
+    # The detail line states a result, so it appears only once the output of
+    # this step is on screen. Every frame then shows what its caption claims.
+    reveal_after: int = 0
 
 
 TITLE_LINES = ("The agent proposes.", "The engine checks the math.")
@@ -103,6 +107,7 @@ SCENES = [
                 hold=1.5,
             ),
         ],
+        reveal_after=2,
     ),
     Scene(
         2,
@@ -148,6 +153,7 @@ SCENES = [
             Step('grep -E "Total|Net Income" run1.txt run2.txt', hold=1.2),
             Step('diff run1.txt run2.txt && echo "No differences"', hold=2.0),
         ],
+        reveal_after=2,
     ),
     Scene(
         5,
@@ -166,6 +172,7 @@ SCENES = [
             Step("books queue list --entity .", hold=4.0, warn="demo-review-001"),
         ],
         end_hold=0.3,
+        reveal_after=1,
     ),
 ]
 
@@ -176,19 +183,22 @@ STILL_FOOTNOTE = (
 )
 
 
-def _version() -> str:
-    import tomllib
-
-    with open(REPO / "pyproject.toml", "rb") as fh:
-        return tomllib.load(fh)["project"]["version"]
+def _engine_version() -> str:
+    """Version of the engine code that scripts/books runs (src/bookkeeping)."""
+    text = (REPO / "src" / "bookkeeping" / "__init__.py").read_text()
+    match = re.search(r'^__version__\s*=\s*"([^"]+)"', text, re.M)
+    if not match:
+        sys.exit("Could not read __version__ from src/bookkeeping/__init__.py")
+    return match.group(1)
 
 
 # Pin the version and run date on every frame: the demo's numbers depend on both.
+VERSION = _engine_version()
 RUN_DATE = date.today().isoformat()
-PROVENANCE = f"Fictional demo data, Slashbooks {_version()}, recorded {RUN_DATE}"
+PROVENANCE = f"Fictional demo data, Slashbooks {VERSION}, recorded {RUN_DATE}"
 STILL_SOURCE = (
-    f"Fictional Northstar Metrics demo. Real output from Slashbooks {_version()} on {RUN_DATE}, "
-    "recorded by make_demo.py."
+    f"Fictional Northstar Metrics demo. Real output from Slashbooks {VERSION} "
+    f"on {RUN_DATE}, recorded by make_demo.py."
 )
 
 # --------------------------------------------------------------------------
@@ -426,16 +436,19 @@ class Term:
         self.rows = rows
         self.height = HEADER_H + PAD + rows * LINE_H + PAD + INSET
 
-    def header(self, d: ImageDraw.ImageDraw, scene: Scene) -> None:
+    def header(self, d: ImageDraw.ImageDraw, scene: Scene, reveal: bool = True) -> None:
         d.rectangle([0, 0, WIDTH, HEADER_H], fill=PAPER)
         x = self.title_x
         d.text((PAD, 46), f"{scene.number}/{len(SCENES)}", font=self.badge_f, fill=ACCENT, anchor="ls")
         d.text((x, 46), scene.title, font=self.title_f, fill=INK, anchor="ls")
-        d.text((x, 62), scene.detail, font=self.sans, fill=MUTED)
+        if reveal:
+            d.text((x, 62), scene.detail, font=self.sans, fill=MUTED)
         d.line([0, HEADER_H - 1, WIDTH, HEADER_H - 1], fill=BORDER, width=2)
 
-    def panel(self, d: ImageDraw.ImageDraw, top: int, bottom: int) -> None:
+    def panel(self, d: ImageDraw.ImageDraw, top: int, bottom: int, tag: bool = True) -> None:
         d.rounded_rectangle([INSET, top, WIDTH - INSET, bottom], radius=12, fill=TERM_BG)
+        if not tag:
+            return
         tag = PROVENANCE
         tw = self.tag_font.getlength(tag)
         d.text((WIDTH - INSET - PAD - tw, bottom - PAD - 6), tag, font=self.tag_font, fill=TERM_DIM)
@@ -461,10 +474,12 @@ class Term:
             cx, cy = last_end
             d.rectangle([cx + 2, cy + 3, cx + self.char_w, cy + LINE_H - 6], fill=TERM_DIM)
 
-    def frame(self, scene: Scene, lines: list[Line], cursor: bool = True) -> Image.Image:
+    def frame(
+        self, scene: Scene, lines: list[Line], cursor: bool = True, reveal: bool = False
+    ) -> Image.Image:
         img = Image.new("RGB", (WIDTH, self.height), PAPER)
         d = ImageDraw.Draw(img)
-        self.header(d, scene)
+        self.header(d, scene, reveal)
         top = HEADER_H + INSET
         self.panel(d, top, self.height - INSET)
         self.draw_lines(d, lines[-self.rows :], top + PAD - 6, cursor)
@@ -483,6 +498,8 @@ class Term:
         for part in textwrap.wrap(SUBTITLE, 64):
             d.text((64, y), part, font=sub, fill=MUTED)
             y += 32
+        tw = self.tag_font.getlength(PROVENANCE)
+        d.text((WIDTH - INSET - PAD - tw, self.height - INSET - PAD - 6), PROVENANCE, font=self.tag_font, fill=MUTED)
         return img
 
 
@@ -508,12 +525,13 @@ def build_gif(recorded: list[list[Result]], out: Path, fps: int = 12) -> float:
     tick = 1.0 / fps
     for scene, results in zip(SCENES, recorded):
         lines: list[Line] = []
-        add(term.frame(scene, lines), 0.3)
-        for res in results:
+        shown = False  # has the step that proves the detail line run yet?
+        add(term.frame(scene, lines, reveal=shown), 0.3)
+        for n, res in enumerate(results):
             step = res.step
             if step.comment:
                 lines.append(Line("# " + step.comment, "comment"))
-                add(term.frame(scene, lines), 0.4)
+                add(term.frame(scene, lines, reveal=shown), 0.4)
             cmd_lines = step.cmd.split("\n")
             total = sum(len(c) for c in cmd_lines)
             # Type fast enough that long commands finish in well under a second.
@@ -525,13 +543,14 @@ def build_gif(recorded: list[list[Result]], out: Path, fps: int = 12) -> float:
                 while typed < len(cl):
                     typed = min(len(cl), typed + per_frame)
                     lines[-1] = Line(cl[:typed], kind)
-                    add(term.frame(scene, lines), tick)
-            add(term.frame(scene, lines), 0.2)
+                    add(term.frame(scene, lines, reveal=shown), tick)
+            add(term.frame(scene, lines, reveal=shown), 0.2)
             for o, colr in colored_output(res.output, step, term.cols):
                 lines.append(Line(o, "out", colr))
-            add(term.frame(scene, lines, cursor=False), step.hold)
+            shown = shown or n >= scene.reveal_after
+            add(term.frame(scene, lines, cursor=False, reveal=shown), step.hold)
         lines.append(Line("", "prompt"))
-        add(term.frame(scene, lines), scene.end_hold)
+        add(term.frame(scene, lines, reveal=shown), scene.end_hold)
 
     # One shared palette: the exact brand colors first, then the best matches
     # for the anti-aliased edges. Colors stay steady and the file stays small.
@@ -584,11 +603,9 @@ def build_still(recorded: list[list[Result]], out: Path) -> None:
         (panel_rows(recorded[2]), "Accepted: the parts add up to $1,180", OK),
     ]
     gap = 20
-    tag_room = 24
     heights = [PAD + 34 + len(rows) * LINE_H + PAD - 6 for rows, _, _ in panels]
-    heights[-1] += tag_room
     foot = textwrap.wrap(STILL_FOOTNOTE, 86)
-    source = textwrap.wrap(STILL_SOURCE, 92)
+    source = textwrap.wrap(STILL_SOURCE, 118)
     top = margin + 44
     height = top + sum(heights) + gap + 20 + len(foot) * 28 + 12 + len(source) * 24 + margin
     img = Image.new("RGB", (WIDTH, height), PAPER)
@@ -596,10 +613,7 @@ def build_still(recorded: list[list[Result]], out: Path) -> None:
     d.text((margin, margin + 30), STILL_CAPTION, font=cap_f, fill=INK, anchor="ls")
     y = top
     for i, ((rows, label, colr), h) in enumerate(zip(panels, heights)):
-        if i == len(panels) - 1:
-            term.panel(d, y, y + h)
-        else:
-            d.rounded_rectangle([INSET, y, WIDTH - INSET, y + h], radius=12, fill=TERM_BG)
+        term.panel(d, y, y + h, tag=False)  # the source line below carries it
         d.text((INSET + PAD, y + PAD - 6), label, font=label_f, fill=colr)
         term.draw_lines(d, rows, y + PAD + 28, cursor=False)
         y += h + gap
@@ -622,7 +636,7 @@ def build_transcript(recorded: list[list[Result]], out: Path) -> None:
         "copied as printed. Lines that start with `#` are captions typed as shell",
         "comments. To rebuild it, follow `README.md` in this folder.",
         "",
-        f"Recorded with Slashbooks {_version()} on {RUN_DATE}. The demo company covers",
+        f"Recorded with Slashbooks {VERSION} on {RUN_DATE}. The demo company covers",
         "last year plus this year to date, so its counts and dates depend on that day.",
         "",
         f"**{TITLE}** {SUBTITLE}",
