@@ -63,7 +63,13 @@ The Python package is in `src/bookkeeping/`:
   Edit page copy only outside the `<!-- sample:NAME -->` markers, and rerun the
   script (with a Python that has XlsxWriter) after any change to the demo data,
   reports, or export. `tests/test_northstar_sample.py` fails when the sample is
-  stale. Keep the `--override` note visible: that workbook is a draft.
+  stale; it compares the workbook's contents only when XlsxWriter is
+  installed (CI does not install it), so run it with that Python before
+  handoff. Keep the `--override` note visible: that workbook is a draft.
+- A grid column that holds a wide table needs `minmax(0, 1fr)`, not `1fr`;
+  otherwise the column grows to the table's width and the whole page scrolls
+  sideways on phones. When checking CSS edits under a local server, open a
+  fresh browser session: a reload can keep the old stylesheet.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external
