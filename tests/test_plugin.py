@@ -744,6 +744,40 @@ class PublicInstallDocsTests(unittest.TestCase):
             with self.subTest(line=match.group(0)):
                 self.assertIn("-m venv", before[fence:] + match.group(0))
 
+    def _readme_demo_terminal_block(self):
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        section = readme[readme.index("## Try the demo"):readme.index("## Install")]
+        start = section.index("```sh", section.index("**In a terminal.**")) + len("```sh")
+        return section[start:section.index("```", start)]
+
+    def test_readme_demo_uses_its_own_environment_and_a_checked_python(self):
+        # Rebuilding the launcher's preferred ~/.slashbooks/venv with another Python
+        # can leave pyvenv.cfg and bin/python on different versions.
+        block = self._readme_demo_terminal_block()
+        self.assertNotIn(".slashbooks/venv", block)
+        venv_lines = [line for line in block.splitlines() if "-m venv" in line]
+        self.assertEqual(len(venv_lines), 1, block)
+        venv_line = venv_lines[0]
+        match = re.fullmatch(
+            r"(\S+) -c '([^']+)' && (\S+) -m venv --clear (~/slashbooks-demo-venv)", venv_line)
+        self.assertIsNotNone(match, venv_line)
+        self.assertEqual(match.group(1), match.group(3), "check and venv must use one interpreter")
+        env = match.group(4)
+        for line in block.splitlines():
+            if "pip install" in line or "activate" in line:
+                with self.subTest(line=line):
+                    self.assertIn(env + "/bin/", line)
+        check = match.group(2)
+        ok = subprocess.run([sys.executable, "-c", check], capture_output=True, text=True)
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        for version in ("(3, 10, 14)", "(3, 9, 6)", "(2, 7, 18)"):
+            with self.subTest(version=version):
+                old = subprocess.run(
+                    [sys.executable, "-c", f"import sys; sys.version_info = {version}\n{check}"],
+                    capture_output=True, text=True)
+                self.assertEqual(old.returncode, 1)
+                self.assertIn("3.11 or newer", old.stderr)
+
     def test_pages_do_not_point_at_a_raw_catalog_or_unpublished_package(self):
         marketplace = json.loads((PLUGIN_DIR / "marketplace.json").read_text())
         relative_source = isinstance(marketplace["plugins"][0]["source"], str)

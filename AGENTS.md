@@ -107,6 +107,10 @@ see [docs/connectors.md](docs/connectors.md).
   but it must never clear or rebuild an existing unusable path. Explain how to
   move it to a backup before retrying; permission to install is not permission
   to remove an existing environment.
+- The README terminal demo builds its own `~/slashbooks-demo-venv` with
+  `--clear`, after a one-line check that the same `python3` is 3.11 or newer.
+  Never point a trial at `~/.slashbooks/venv`: the launcher prefers it, and a
+  `venv` run with another Python over an existing environment mixes versions.
 - In shell install lines, keep the tilde outside the quotes:
   `~/slashbooks'[xlsx]'` works in bash, zsh, dash and tcsh. `'~/slashbooks[xlsx]'`
   stops the shell from expanding `~`, and pip rejects it as "not a valid editable
