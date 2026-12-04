@@ -103,6 +103,10 @@ see [docs/connectors.md](docs/connectors.md).
   Bash strips the backslashes of a Windows path. Give the engine an action flag
   that runs the command itself from an argument list (`books xlsx-status
   --install`, `--setup-venv`).
+- Excel setup may reuse a working virtual environment or create a fresh one,
+  but it must never clear or rebuild an existing unusable path. Explain how to
+  move it to a backup before retrying; permission to install is not permission
+  to remove an existing environment.
 - Codex refuses to add a second marketplace source under an existing name;
   local-copy install steps must say `codex plugin marketplace remove slashbooks`
   first. Claude Code switches the source on its own.

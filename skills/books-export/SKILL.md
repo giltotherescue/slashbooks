@@ -134,7 +134,11 @@ uses automatically once it exists:
 scripts/books xlsx-status --setup-venv --format json
 ```
 
-If that result has a `note` (`SLASHBOOKS_PYTHON` still points elsewhere), tell
+If setup refuses because the virtual environment already exists but is unusable,
+show the owner the backup and retry guidance. Do not move or delete it yourself;
+the export can still run as CSV only.
+
+If the result has a `note` (`SLASHBOOKS_PYTHON` still points elsewhere), tell
 the owner. Then run `scripts/books xlsx-status --format json` again and continue
 only when it reports the workbook as available, or tell the owner the export
 will be CSV only.

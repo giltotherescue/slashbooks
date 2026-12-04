@@ -190,10 +190,22 @@ def setup_xlsx_venv(venv_dir: Optional[Path] = None) -> dict[str, Any]:
     venv_dir = venv_dir or slashbooks_venv_dir()
     python = _venv_python(venv_dir)
     created = False
-    # Rebuild a venv the launcher would skip (missing, broken or older than 3.11).
     if not python.exists() or not _python_ok(python):
         try:
-            venv.EnvBuilder(with_pip=True, clear=python.exists()).create(venv_dir)
+            venv_dir.mkdir(parents=True)
+        except FileExistsError:
+            return {"action": "setup-venv", "ok": False, "venv": str(venv_dir), "python": str(python),
+                    "created": False, "output_tail": [
+                        f"{venv_dir} already exists but does not have a usable Python 3.11 or newer."
+                        " Nothing in that location was changed.",
+                        "Move it to a backup location, then rerun `books xlsx-status --setup-venv`"
+                        " to create a fresh environment.",
+                    ]}
+        except OSError as exc:
+            return {"action": "setup-venv", "ok": False, "venv": str(venv_dir), "python": str(python),
+                    "created": False, "output_tail": [f"Could not create the virtual environment: {exc}"]}
+        try:
+            venv.EnvBuilder(with_pip=True).create(venv_dir)
             created = True
         except Exception as exc:  # ensurepip missing, no permission, ...
             return {"action": "setup-venv", "ok": False, "venv": str(venv_dir), "python": str(python),

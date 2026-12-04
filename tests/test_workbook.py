@@ -1473,29 +1473,41 @@ class TestXlsxwriterAbsent(unittest.TestCase):
         self.assertFalse(again["created"], "an existing venv is reused, not rebuilt")
         self.assertEqual(len(calls), 1)
 
-    def test_setup_venv_rebuilds_a_venv_the_launcher_would_skip(self):
-        import subprocess as sp
+    def test_setup_venv_preserves_an_existing_unusable_environment(self):
         import venv
         from src.bookkeeping.reports import workbook as wb_mod
 
-        venv_dir = self.tmp_path / "old" / "venv"
-        python = wb_mod._venv_python(venv_dir)
-        python.parent.mkdir(parents=True)
-        python.write_text("")
-        builders = []
+        for has_python in (True, False):
+            with self.subTest(has_python=has_python):
+                venv_dir = self.tmp_path / str(has_python) / "venv"
+                python = wb_mod._venv_python(venv_dir)
+                python.parent.mkdir(parents=True)
+                if has_python:
+                    python.write_text("old interpreter")
+                existing_file = venv_dir / "keep.txt"
+                existing_file.write_text("existing data")
 
-        def fake_create(builder, target):
-            builders.append(builder)
-
-        def fake_run(argv, **kwargs):
-            code = 1 if argv[1] == "-c" else 0  # the old Python fails the 3.11 probe
-            return sp.CompletedProcess(argv, code, "", "")
-
-        with patch.object(venv.EnvBuilder, "create", fake_create), \
-                patch.object(wb_mod.subprocess, "run", side_effect=fake_run):
-            result = wb_mod.setup_xlsx_venv(venv_dir)
-        self.assertTrue(result["created"])
-        self.assertTrue(builders[0].clear, "a broken venv is cleared, not reused")
+                output = io.StringIO()
+                with patch.object(wb_mod, "slashbooks_venv_dir", return_value=venv_dir), \
+                        patch.object(wb_mod, "_python_ok", return_value=False), \
+                        patch.object(venv.EnvBuilder, "create") as create, \
+                        patch.object(wb_mod, "install_xlsxwriter", return_value={"ok": False}) as install, \
+                        redirect_stdout(output):
+                    code = wb_mod.run(argparse.Namespace(command="xlsx-status", format="json",
+                                                         install=False, setup_venv=True))
+                self.assertEqual(code, 1)
+                result = json.loads(output.getvalue())
+                self.assertFalse(result["ok"])
+                self.assertFalse(result["created"])
+                self.assertEqual(existing_file.read_text(), "existing data")
+                if has_python:
+                    self.assertEqual(python.read_text(), "old interpreter")
+                create.assert_not_called()
+                install.assert_not_called()
+                guidance = " ".join(result["output_tail"])
+                self.assertIn(str(venv_dir), guidance)
+                self.assertIn("backup", guidance)
+                self.assertIn("books xlsx-status --setup-venv", guidance)
 
     def test_install_reports_a_timeout_instead_of_crashing(self):
         from src.bookkeeping.reports import workbook as wb_mod
