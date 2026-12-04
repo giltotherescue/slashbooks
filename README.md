@@ -77,13 +77,14 @@ Money Out
 Net Income                                     272,345.83
 ```
 
-Build a second demo company and run the same report. You get the same numbers.
-To see the three transactions waiting for review, run `books queue list --entity .`.
+Build a second demo company and run the same report, and you get the same
+numbers. To see the three transactions waiting for review, run `books queue list --entity .`.
 
-`books demo init` prints the demo period. If your current year is not 2026, use
-the full year it shows in place of 2025. On Windows, use the steps in
-[Use the books command yourself](#use-the-books-command-yourself-optional) to set
-up `books` first.
+The demo covers last year in full plus this year so far. If your current year
+is not 2026, use last year in place of 2025. On Windows, download a copy as in
+[Install from a copy on your computer](#install-from-a-copy-on-your-computer),
+then set up `books` with
+[Use the books command yourself](#use-the-books-command-yourself-optional).
 
 ## Install
 
@@ -228,37 +229,6 @@ export too. To check which Python the plugin runs and how to add Excel support
 to it, run `books xlsx-status` or ask your agent. To make the plugin use another
 Python 3.11 or newer, set `SLASHBOOKS_PYTHON` to its path.
 
-### For developers
-
-The command line has no runtime dependencies. The tests import the installed
-package, so install the checkout into a virtual environment first, as CI does:
-
-```sh
-cd ~/slashbooks
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-python -m unittest discover -s tests
-```
-
-The public command is `books`.
-
-To try accrual books locally in a new company folder:
-
-```sh
-books entity init ~/Documents/books/acme --name "Acme" --basis accrual --business-type saas --cutover-date 2026-01-01
-books accrual accounts --entity ~/Documents/books/acme --format text
-books accrual schema
-```
-
-[Accrual recipes](docs/accrual-recipes.md) walks through a request for each pattern,
-from an unpaid bill to the month-end close.
-
-To test your checkout through an agent, add it as a local marketplace with the
-steps in [Install from a copy on your computer](#install-from-a-copy-on-your-computer).
-[CONTRIBUTING.md](CONTRIBUTING.md) covers local demo books, local plugin testing,
-and how to open the plugin page when the Codex app hides a local marketplace.
-
 ## What You Can Do
 
 - Keep cash books (the default), or accrual books that separate income and expenses from their payments. A cash company can turn accrual on later from a date and keep its cash history.
@@ -277,7 +247,7 @@ and how to open the plugin page when the Codex app hides a local marketplace.
 - Ask about recorded income, expenses, unpaid balances, overdue amounts, or what needs attention before close.
 - Get financial statements, supporting schedules, charts, and accountant exports without clicking through an accounting app.
 - Collect and validate the QuickBooks Online reports needed for a migration or backtest.
-- Backtest against QuickBooks exports (prove the numbers match) before trusting a migration.
+- Backtest against QuickBooks exports (see where the numbers match and where they differ) before trusting a migration.
 - Export the workbook and CSV files your accountant needs at tax time. Reconcile each bank account first; export needs a saved reconciliation.
 
 For example, ask your agent:
@@ -417,7 +387,8 @@ See [source-neutral intake and authority](docs/accrual-intake.md).
 
 ## Company Data
 
-Each company folder holds its books and what Slashbooks keeps about that company:
+Each company folder holds the books files and what Slashbooks keeps about that
+company. The main items are:
 
 ```text
 acme-co/
@@ -437,8 +408,42 @@ connect a folder to an online server that supports the Slashbooks client, where 
 accountant share the same books. The plugin, commands and accounting rules are the
 same in both cases. See [Local books and online books](docs/cloud.md).
 
-[Your company folder](docs/company-folder.md) explains each file, where
+Your books are kept in a file in this folder too, so back up the whole folder.
+[Your company folder](docs/company-folder.md) explains each item, where
 credentials go, and how to get a Beancount file.
+
+## Development
+
+### For developers
+
+The command line has no runtime dependencies. The tests import the installed
+package, so install the checkout into a virtual environment first, as CI does:
+
+```sh
+cd ~/slashbooks
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python -m unittest discover -s tests
+```
+
+The public command is `books`.
+
+To try accrual books locally in a new company folder:
+
+```sh
+books entity init ~/Documents/books/acme --name "Acme" --basis accrual --business-type saas --cutover-date 2026-01-01
+books accrual accounts --entity ~/Documents/books/acme --format text
+books accrual schema
+```
+
+[Accrual recipes](docs/accrual-recipes.md) walks through a request for each pattern,
+from an unpaid bill to the month-end close.
+
+To test your checkout through an agent, add it as a local marketplace with the
+steps in [Install from a copy on your computer](#install-from-a-copy-on-your-computer).
+[CONTRIBUTING.md](CONTRIBUTING.md) covers local demo books, local plugin testing,
+and how to open the plugin page when the Codex app hides a local marketplace.
 
 ## Contributing
 

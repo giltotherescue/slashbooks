@@ -1,6 +1,7 @@
 # Your company folder
 
-Each company folder holds its books and what Slashbooks keeps about that company:
+Each company folder holds the books files and what Slashbooks keeps about that
+company. The main items are:
 
 ```text
 acme-co/
@@ -31,6 +32,8 @@ Context and preferences live there too:
 - `learned-context/` records what Slashbooks learns from owner review decisions,
   such as usual categories for counterparties.
 - `review-queue/` holds transactions waiting for owner judgment.
+- The books themselves are kept in a file in this folder too. Back up the whole
+  folder.
 
 Credentials should live in `.env`, your OS credential store, or another local
 ignored secrets file. The `books` command reads `./.env` from the current company
@@ -38,5 +41,12 @@ directory. Do not commit API keys, bank exports, QuickBooks exports, company
 ledgers, generated reports, or entity directories.
 
 When you need a Beancount file to inspect the books or to use with another tool,
-Slashbooks can make one from your books. The file is a snapshot for reading.
-Changes you make to it do not flow back into your books.
+make one from your books:
+
+```sh
+books ledger snapshot --entity ~/Documents/books/acme-co \
+  --output ~/Documents/books/acme-co/books.beancount
+```
+
+The file is a snapshot for reading. Changes you make to it do not flow back into
+your books. See [imports](imports.md) for more.
