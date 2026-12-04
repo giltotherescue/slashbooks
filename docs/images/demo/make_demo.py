@@ -263,27 +263,70 @@ def record(workdir: Path) -> list[list[Result]]:
 # Drawing
 # --------------------------------------------------------------------------
 
+# Font folders, searched recursively. SLASHBOOKS_DEMO_FONT_DIRS (separated by
+# os.pathsep) replaces this list, for example to check the DejaVu-only fallback.
 FONT_DIRS = [
-    "/usr/share/fonts/truetype/dejavu",
-    "/usr/share/fonts/opentype/urw-base35",
-    "/usr/share/fonts/TTF",
-    "/usr/share/fonts/OTF",
+    "/usr/share/fonts",
+    "/usr/local/share/fonts",
+    str(Path.home() / ".local/share/fonts"),
+    str(Path.home() / ".fonts"),
     "/Library/Fonts",
     "/System/Library/Fonts/Supplemental",
     str(Path.home() / "Library/Fonts"),
     "C:/Windows/Fonts",
+    str(Path.home() / "AppData/Local/Microsoft/Windows/Fonts"),
 ]
-# Headings use a Palatino-style serif to match slashbooks.org; DejaVu is the fallback.
+# Headings use a Palatino-style serif to match slashbooks.org. DejaVu Serif is
+# the fallback; headings shrink to fit whichever font is found.
 SERIF_BOLD = ("P052-Bold.otf", "palab.ttf", "Palatino Linotype Bold.ttf", "DejaVuSerif-Bold.ttf")
+FONT_HELP = (
+    "The demo needs the DejaVu fonts (DejaVuSans, DejaVuSansMono, DejaVuSerif). "
+    "Debian/Ubuntu: apt install fonts-dejavu-core. Fedora: dnf install dejavu-sans-fonts "
+    "dejavu-sans-mono-fonts dejavu-serif-fonts. macOS: brew install --cask font-dejavu. "
+    "Or download them from dejavu-fonts.github.io and point SLASHBOOKS_DEMO_FONT_DIRS at the folder."
+)
+_FONT_INDEX: dict[str, Path] | None = None
+
+
+def _font_index() -> dict[str, Path]:
+    global _FONT_INDEX
+    if _FONT_INDEX is None:
+        override = os.environ.get("SLASHBOOKS_DEMO_FONT_DIRS")
+        dirs = override.split(os.pathsep) if override else FONT_DIRS
+        _FONT_INDEX = {}
+        for d in dirs:
+            root = Path(d)
+            if not root.is_dir():
+                continue
+            try:
+                found = sorted(root.rglob("*"))
+            except OSError:  # an unreadable folder should not stop the build
+                continue
+            for path in found:
+                if path.suffix.lower() in (".ttf", ".otf", ".ttc"):
+                    _FONT_INDEX.setdefault(path.name.lower(), path)
+    return _FONT_INDEX
 
 
 def font(names: str | tuple[str, ...], size: int) -> ImageFont.FreeTypeFont:
     for name in (names,) if isinstance(names, str) else names:
-        for d in FONT_DIRS:
-            p = Path(d) / name
-            if p.exists():
-                return ImageFont.truetype(str(p), size)
-    sys.exit(f"None of the fonts {names} were found; install DejaVu fonts")
+        path = _font_index().get(name.lower())
+        if path:
+            return ImageFont.truetype(str(path), size)
+    sys.exit(f"None of the fonts {names} were found. {FONT_HELP}")
+
+
+def fit_font(names: tuple[str, ...], size: int, texts: list[str], width: float, floor: int = 18):
+    """Largest size up to `size` at which every text fits in `width`."""
+    while size > floor:
+        f = font(names, size)
+        if all(f.getlength(t) <= width for t in texts):
+            return f
+        size -= 1
+    f = font(names, floor)
+    if any(f.getlength(t) > width for t in texts):
+        sys.exit(f"Heading too long to fit at {floor}px: shorten {texts}")
+    return f
 
 
 # Palette follows site/css/style.css (warm paper, deep green accent).
@@ -356,8 +399,10 @@ class Term:
     def __init__(self, rows: int = ROWS) -> None:
         self.mono = font("DejaVuSansMono.ttf", MONO_SIZE)
         self.mono_b = font("DejaVuSansMono-Bold.ttf", MONO_SIZE)
-        self.title_f = font(SERIF_BOLD, 30)
         self.badge_f = font("DejaVuSans.ttf", 20)
+        self.title_x = PAD + self.badge_f.getlength("5/5") + 16
+        # One size for every scene title, so the headers match each other.
+        self.title_f = fit_font(SERIF_BOLD, 30, [sc.title for sc in SCENES], WIDTH - PAD - self.title_x)
         self.sans = font("DejaVuSans.ttf", 20)
         self.tag_font = font("DejaVuSans.ttf", 16)
         self.char_w = self.mono.getlength("M")
@@ -367,9 +412,7 @@ class Term:
 
     def header(self, d: ImageDraw.ImageDraw, scene: Scene) -> None:
         d.rectangle([0, 0, WIDTH, HEADER_H], fill=PAPER)
-        x = PAD + self.badge_f.getlength("5/5") + 16
-        if x + self.title_f.getlength(scene.title) > WIDTH - PAD:
-            sys.exit(f"Scene {scene.number} title is too wide for the frame")
+        x = self.title_x
         d.text((PAD, 46), f"{scene.number}/{len(SCENES)}", font=self.badge_f, fill=ACCENT, anchor="ls")
         d.text((x, 46), scene.title, font=self.title_f, fill=INK, anchor="ls")
         d.text((x, 62), scene.detail, font=self.sans, fill=MUTED)
@@ -414,7 +457,7 @@ class Term:
     def title_card(self) -> Image.Image:
         img = Image.new("RGB", (WIDTH, self.height), PAPER)
         d = ImageDraw.Draw(img)
-        big = font(SERIF_BOLD, 50)
+        big = fit_font(SERIF_BOLD, 50, list(TITLE_LINES), WIDTH - 2 * 64)
         sub = font("DejaVuSans.ttf", 22)
         y = self.height // 2 - 100
         for part in TITLE_LINES:
@@ -509,11 +552,9 @@ def build_still(recorded: list[list[Result]], out: Path) -> None:
     """Refusal above, fix below, at the GIF's width and type sizes."""
     term = Term()
     label_f = font("DejaVuSans-Bold.ttf", 20)
-    cap_f = font(SERIF_BOLD, 30)
     foot_f = font("DejaVuSans.ttf", 20)
     margin = 28
-    if cap_f.getlength(STILL_CAPTION) > WIDTH - 2 * margin:
-        sys.exit("Still caption is wider than the image; shorten it")
+    cap_f = fit_font(SERIF_BOLD, 30, [STILL_CAPTION], WIDTH - 2 * margin)
 
     def panel_rows(res_list: list[Result]) -> list[Line]:
         rows = []

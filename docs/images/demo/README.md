@@ -27,6 +27,20 @@ python3 -m venv /tmp/demo-venv
 /tmp/demo-venv/bin/python docs/images/demo/make_demo.py
 ```
 
+The images also need the DejaVu fonts (Sans, Sans Mono and Serif). Most
+Linux desktops have them. Otherwise install `fonts-dejavu-core` (Debian,
+Ubuntu), `dejavu-sans-fonts dejavu-sans-mono-fonts dejavu-serif-fonts`
+(Fedora) or `brew install --cask font-dejavu` (macOS). Headings use a
+Palatino-style serif when one is installed and DejaVu Serif when not; they
+shrink to fit either way. To use fonts from another folder, or to check the
+DejaVu-only look, set `SLASHBOOKS_DEMO_FONT_DIRS` to that folder and pass
+`--out` with a scratch folder:
+
+```sh
+SLASHBOOKS_DEMO_FONT_DIRS=/path/to/dejavu \
+  /tmp/demo-venv/bin/python docs/images/demo/make_demo.py --out /tmp/demo-check
+```
+
 Pillow only draws the images; Slashbooks itself does not need it. The script
 runs each command in one real bash session through `scripts/books` and stops
 if an exit code is not the one the story expects. `tests/test_demo_gif.py`
