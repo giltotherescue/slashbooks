@@ -13,30 +13,35 @@
   <meta property="og:image" content="https://slashbooks.org/images/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <meta name="twitter:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
   <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/claude-code/index.md" title="Set up Slashbooks in Claude Code in Markdown">
-  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/site.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <nav aria-label="Site">
-      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
       <ul class="site-nav-links">
-        <li><a href="../../">Home</a></li>
-        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
-        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
-        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/setup/" aria-current="true">Setup guides</a></li>
+        <li><a href="/sample-report/">Sample report</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="/contact/">Contact</a></li>
       </ul>
+      <a class="github-link" href="https://github.com/giltotherescue/slashbooks"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><span class="star-count" data-star-count hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .9l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8l-4.4 2.5 1.1-4.9L.9 6l5-.5z"/></svg><span data-star-number></span><span class="visually-hidden"> stars</span></span></a>
     </nav>
   </header>
 
-  <main id="main">
+  <main id="main" class="doc-layout">
     <div class="narrow">
       <p class="crumb"><a href="../">All setup guides</a></p>
       <h1>Set up Slashbooks in Claude Code</h1>
@@ -95,12 +100,99 @@ claude plugin install slashbooks@slashbooks</code></pre>
       <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
       <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
     </div>
+      <nav class="guide-nav" aria-label="Setup guides">
+        <h2>Start here</h2>
+        <ul>
+          <li><a href="/setup/">All setup guides</a></li>
+          <li><a href="/setup/#cli">The books command</a></li>
+          <li><a href="/setup/#demo">Try the demo company</a></li>
+        </ul>
+        <h2>Install as a plugin</h2>
+        <ul>
+          <li><a href="/setup/claude-cowork/">Claude Cowork</a></li>
+          <li><a href="/setup/claude-code/" aria-current="page">Claude Code</a></li>
+          <li><a href="/setup/codex/">Codex</a></li>
+          <li><a href="/setup/copilot-cli/">GitHub Copilot CLI</a></li>
+          <li><a href="/setup/antigravity/">Antigravity</a></li>
+        </ul>
+        <h2>Add the skills folder</h2>
+        <ul>
+          <li><a href="/setup/cursor/">Cursor</a></li>
+          <li><a href="/setup/windsurf/">Windsurf (now Devin Desktop)</a></li>
+          <li><a href="/setup/cline/">Cline</a></li>
+          <li><a href="/setup/opencode/">OpenCode</a></li>
+          <li><a href="/setup/amp/">Amp</a></li>
+          <li><a href="/setup/goose/">Goose</a></li>
+          <li><a href="/setup/openclaw/">OpenClaw</a></li>
+          <li><a href="/setup/hermes/">Hermes</a></li>
+          <li><a href="/setup/kilo-code/">Kilo Code</a></li>
+          <li><a href="/setup/qwen-code/">Qwen Code</a></li>
+          <li><a href="/setup/crush/">Crush</a></li>
+          <li><a href="/setup/zed/">Zed</a></li>
+        </ul>
+        <h2>Partial</h2>
+        <ul>
+          <li><a href="/setup/gemini-cli/">Gemini CLI</a></li>
+          <li><a href="/setup/grok-bot/">Grok Bot</a></li>
+          <li><a href="/setup/dots/">Dots</a></li>
+          <li><a href="/setup/aider/">Aider</a></li>
+        </ul>
+      </nav>
   </main>
 
   <footer class="site-footer">
-    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
-    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
-    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+          <p>A free, open-source bookkeeping engine your AI agent runs. Your books stay in files on your computer by default.</p>
+        </div>
+        <nav aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/sample-report/">Sample report</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">Doing your books</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-setup">
+          <h2 id="footer-setup">Set up</h2>
+          <ul>
+            <li><a href="/setup/">All setup guides</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/#cli">The books command</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <ul>
+            <li><a href="https://github.com/giltotherescue/slashbooks">Source on GitHub</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/issues">Issues</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/LICENSE">License (Apache-2.0)</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-more">
+          <h2 id="footer-more">More</h2>
+          <ul>
+            <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+            <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/llms.txt">llms.txt for AI agents</a></li>
+            <li><a href="/setup/claude-code/index.md">This page in Markdown</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice.</p>
+        <p>Slashbooks is an independent open-source project. It is not affiliated with or endorsed by Anthropic, OpenAI, or the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+      </div>
+    </div>
   </footer>
 </body>
 </html>

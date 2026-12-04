@@ -1,8 +1,9 @@
-"""Keep the homepage FAQPage JSON-LD in step with the visible FAQ.
+"""Keep each page's FAQPage JSON-LD in step with its visible FAQ.
 
-The homepage FAQ lives in `<details>` blocks inside `section.faq`. Search
-engines and agents read the same questions from the FAQPage JSON-LD in the
-page head, so the two must match word for word. After editing the FAQ, run:
+The homepage and /faq/ keep their questions in `<details>` blocks inside
+`section.faq`. Search engines and agents read the same questions from the
+FAQPage JSON-LD in the page head, so the two must match word for word. After
+editing a FAQ, run:
 
     python3 tests/site_jsonld.py --write
 
@@ -18,6 +19,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1] / "site"
 INDEX = SITE / "index.html"
+FAQ_PAGES = [INDEX, SITE / "faq" / "index.html"]
 JSONLD_RE = re.compile(
     r'(<script type="application/ld\+json">\n)(.*?)(\n\s*</script>)', re.DOTALL
 )
@@ -104,8 +106,8 @@ def faq_entities(faq: list[dict[str, str]]) -> list[dict]:
     ]
 
 
-def write_index() -> bool:
-    html = INDEX.read_text(encoding="utf-8")
+def write_index(page: Path = INDEX) -> bool:
+    html = page.read_text(encoding="utf-8")
     match = JSONLD_RE.search(html)
     if not match:
         raise SystemExit("no application/ld+json block in site/index.html")
@@ -117,7 +119,7 @@ def write_index() -> bool:
     body = "\n".join(indent + line for line in json.dumps(data, indent=2, ensure_ascii=False).splitlines())
     updated = html[: match.start(2)] + body + html[match.end(2):]
     if updated != html:
-        INDEX.write_text(updated, encoding="utf-8")
+        page.write_text(updated, encoding="utf-8")
         return True
     return False
 
@@ -125,4 +127,6 @@ def write_index() -> bool:
 if __name__ == "__main__":
     if sys.argv[1:] != ["--write"]:
         raise SystemExit(__doc__)
-    print("updated site/index.html" if write_index() else "site/index.html already in step")
+    for page in FAQ_PAGES:
+        name = page.relative_to(SITE.parent)
+        print(f"updated {name}" if write_index(page) else f"{name} already in step")

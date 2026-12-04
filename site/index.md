@@ -1,32 +1,75 @@
 # Slashbooks
 
-Slashbooks is free, open-source bookkeeping that your AI agent runs and you control.
+A bookkeeping engine your AI agent runs, with your books in files you own.
 
-- **A deterministic engine does the math.** It imports transactions, posts entries, checks balances, and builds reports. The same records always give the same totals. The AI agent runs the steps and explains the results.
-- **Your books are files you own.** By default, each company has its own folder on your computer. You can choose to link a folder to an optional online server. See the [privacy page](https://slashbooks.org/privacy/).
-- **You review what is new.** Unfamiliar transactions wait for your decision, and a log records every change to your books.
+Slashbooks keeps the books for a small SaaS or service business. Your agent does the steps. Code does the math, so the same input always gives the same numbers. It is free and open source under Apache-2.0, and it is beta software.
 
-Slashbooks is beta software under the Apache-2.0 license. It is not tax, legal, or accounting advice.
+[Setup guides](https://slashbooks.org/setup/) · [Sample report](https://slashbooks.org/sample-report/) · [How it works](https://slashbooks.org/how-it-works/) · [FAQ](https://slashbooks.org/faq/) · [Source on GitHub](https://github.com/giltotherescue/slashbooks)
 
-## Who it is for
+## Three things to know
 
-Slashbooks keeps cash books, or opt-in accrual books, for a straightforward SaaS or service business with one company in one currency (USD by default).
+- **Code does the math.** The engine posts entries, checks balances, and builds reports. The AI agent runs the steps and explains the results. It never adds up your numbers.
+- **Your books are files you own.** By default, each company gets its own folder on your computer. You can choose to link a folder to an optional online server. See the [privacy page](https://slashbooks.org/privacy/).
+- **You review what is new.** Unfamiliar transactions wait for your answer. A log records every change to your books, and a change can be undone.
 
-It does not cover retail, ecommerce, inventory, job costing, multi-currency, payroll, filing taxes, sending invoices, or moving money. Your accountant still reviews the books.
+## Real output
 
-## What you can do
+This is the January 2025 profit and loss for Northstar Metrics LLC, a made-up demo company. Slashbooks 0.9.2 made it on December 4, 2026. Columns are narrowed to fit.
 
-- Start books for a company in an empty folder.
-- Bring in activity from Stripe, Mercury, bank feeds, CSV files, or other documents your agent can read.
-- Review unfamiliar transactions before they become trusted rules.
-- Reconcile accounts, review each month, and close it when you are ready.
-- Ask questions about your books and get reports.
-- Compare with QuickBooks exports when you move your books.
-- Export the Excel workbook and CSV files your accountant asks for.
+```
+$ books report pnl --from 2025-01-01 --to 2025-01-31
+Profit and Loss  2025-01-01  through  2025-01-31
+Accounting basis: cash
+
+Money In
+  Income › Consulting                 4,200.00
+  Income › Subscriptions             18,420.00
+  Total Revenue                      22,620.00
+
+Money Out
+  Expenses › Fees                        15.00
+  Expenses › Hosting                    840.00
+  Expenses › Meals                       42.80
+  Expenses › Office                      73.44
+  Expenses › Payment-Fees               534.18
+  Expenses › Software                   558.99
+  Expenses › Subcontractors           2,240.00
+  Total Expenses                      4,304.41
+
+Net Income                           18,315.59
+```
+
+Software at 558.99 is six card charges: 144.00 + 96.00 + 180.00 + 48.00 + 54.99 + 36.00. Run the same report on a fresh copy of the demo company and you get the same numbers.
+
+## Works in the agent you already use
+
+Each agent has its own setup guide. Not tested end to end yet: we checked install steps on a test computer, and no agent has run the books from start to finish in a recorded test.
+
+- Install as a plugin: [Claude Cowork](https://slashbooks.org/setup/claude-cowork/), [Claude Code](https://slashbooks.org/setup/claude-code/), [Codex](https://slashbooks.org/setup/codex/), [GitHub Copilot CLI](https://slashbooks.org/setup/copilot-cli/), [Antigravity](https://slashbooks.org/setup/antigravity/)
+- Add the skills folder: [Cursor](https://slashbooks.org/setup/cursor/), [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/), [Cline](https://slashbooks.org/setup/cline/), [OpenCode](https://slashbooks.org/setup/opencode/), [Amp](https://slashbooks.org/setup/amp/), [Goose](https://slashbooks.org/setup/goose/), [OpenClaw](https://slashbooks.org/setup/openclaw/), [Hermes](https://slashbooks.org/setup/hermes/), [Kilo Code](https://slashbooks.org/setup/kilo-code/), [Qwen Code](https://slashbooks.org/setup/qwen-code/), [Crush](https://slashbooks.org/setup/crush/), [Zed](https://slashbooks.org/setup/zed/)
+- Partial: [Gemini CLI](https://slashbooks.org/setup/gemini-cli/), [Grok Bot](https://slashbooks.org/setup/grok-bot/), [Dots](https://slashbooks.org/setup/dots/), [Aider](https://slashbooks.org/setup/aider/)
+- Any other agent that can run commands can use the [books command line](https://slashbooks.org/setup/#cli).
+
+## What it does
+
+- **Bring in bank and card activity** from bank feeds through BankSync, Stripe, Mercury, or statement files (CSV, OFX, QFX, and QBO).
+- **Sort and review transactions.** Repeat transactions get sorted for you. New or unclear ones wait in a review queue with the engine's best guess.
+- **Check against your statements.** If a statement's closing balance differs from the books, the month is not marked ready.
+- **Count a card payment once** when it shows up in both the bank file and the card file.
+- **Bring over QuickBooks history.** Collect your QuickBooks Online reports, import the history, and compare the numbers before you rely on them. Bank rows that might be copies are held for you to decide.
+- **Reports and answers:** profit and loss, balance sheet, cash flow, trial balance, general ledger, and account registers. Ask questions in plain English.
+- **Hand off to your accountant** with the Excel workbook and CSV files, plus a trial balance grouped by tax form line.
+- **Cash or accrual.** Cash is the default. Accrual tracks unpaid bills and invoices, prepaid costs, and depreciation.
+
+## Is it for you?
+
+A good fit if you run a straightforward SaaS or service business in one currency (USD by default), freelance, run a side business, or own a single-member LLC, and your accountant reviews the books before tax filing.
+
+It does not cover retail, ecommerce, inventory, job costing, more than one currency, payroll, filing taxes, sending invoices, moving money, or household budgets.
 
 ## Install
 
-The `/books` plugin works in Claude Cowork, Claude Code, and Codex. Other agents can use the `books` command line. Full steps are in the [setup guide](https://slashbooks.org/setup/).
+You need Python 3.11 or newer and an AI agent. Install the plugin once. Keep your books in a separate folder, such as `~/Documents/books/`, with one subfolder for each company. Other agents: see the [setup guides](https://slashbooks.org/setup/).
 
 Claude Code:
 
@@ -64,7 +107,9 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
-The `books` command line installs from a copy of the source code:
+If Codex says `slashbooks` is already added from a different source, run `codex plugin marketplace remove slashbooks`, then the two Codex lines again.
+
+The `books` command line installs from a copy of the source code. It is not on PyPI.
 
 ```
 git clone https://github.com/giltotherescue/slashbooks slashbooks
@@ -74,14 +119,18 @@ pip install -e '.[xlsx]'
 
 ## Try the demo company
 
-Open your books folder in your agent app and say "Let's setup the books for the demo company." It uses a made-up company, so you can try it before you connect real accounts.
+Open your books folder in your agent and say "Let's setup the books for the demo company." It uses a made-up company and leaves three transactions for you to review, so you can try it before you connect real accounts.
 
 ## Links
 
-- [Setup guide](https://slashbooks.org/setup/)
+- [How it works](https://slashbooks.org/how-it-works/)
+- [Setup guides](https://slashbooks.org/setup/)
+- [Sample report](https://slashbooks.org/sample-report/)
+- [FAQ](https://slashbooks.org/faq/)
 - [How to do your books with Slashbooks](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md)
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/)
 - [Slashbooks vs outsourced bookkeeping](https://slashbooks.org/vs-bench/)
 - [Source code on GitHub](https://github.com/giltotherescue/slashbooks)
 - [Contact](https://slashbooks.org/contact/)
 - [Privacy](https://slashbooks.org/privacy/)
+- [Terms](https://slashbooks.org/terms/)

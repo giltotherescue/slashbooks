@@ -13,28 +13,35 @@
   <meta property="og:image" content="https://slashbooks.org/images/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css">
+  <meta name="twitter:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/vs-bench/index.md" title="Slashbooks vs outsourced bookkeeping in Markdown">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/site.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <nav>
-      <a class="site-logo" href="../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+    <nav aria-label="Site">
+      <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
       <ul class="site-nav-links">
-        <li><a href="../">Home</a></li>
-        <li><a href="../vs-quickbooks/">vs QuickBooks</a></li>
-        <li><a href="../vs-bench/" aria-current="page">vs outsourced bookkeeping</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
-        <li><a class="nav-cta" href="../#install">Install</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/setup/">Setup guides</a></li>
+        <li><a href="/sample-report/">Sample report</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="/contact/">Contact</a></li>
       </ul>
+      <a class="github-link" href="https://github.com/giltotherescue/slashbooks"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><span class="star-count" data-star-count hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .9l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8l-4.4 2.5 1.1-4.9L.9 6l5-.5z"/></svg><span data-star-number></span><span class="visually-hidden"> stars</span></span></a>
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <div class="narrow">
       <h1>Slashbooks vs outsourced bookkeeping</h1>
       <p class="lead">A qualitative comparison for straightforward, single-entity SaaS and service businesses in one currency (USD by default). This covers services like Bench and similar outsourced bookkeeping, without competitor pricing or performance claims.</p>
@@ -80,7 +87,7 @@
           </tr>
           <tr>
             <td>Scope</td>
-            <td data-label="Outsourced bookkeeping">Varies by service — some cover payroll, tax prep, or advisory as add-ons.</td>
+            <td data-label="Outsourced bookkeeping">Varies by service. Some add payroll, tax prep, or advice.</td>
             <td data-label="Slashbooks">Cash books and opt-in accrual for straightforward SaaS and services: journals, prepaid, deferred and depreciation schedules, outstanding balances, and settlements.</td>
           </tr>
         </tbody>
@@ -89,20 +96,20 @@
       <h2>You control the agent</h2>
       <p>With outsourced bookkeeping, you hand off transaction categorization and monthly closes to people who work on a schedule. When they have questions, the back-and-forth adds delay.</p>
       <p>With Slashbooks, your agent works from the company state and source documents you make available. You review proposed treatments in plain English. The ledger, support, and decisions persist between conversations.</p>
-      <p>The agent is the interface — it guides setup, close, review, and export. The numbers come from deterministic software that imports transactions, writes ledger entries, validates balances, and generates reports. The AI never invents totals.</p>
+      <p>The agent guides setup, close, review, and export. The numbers come from the engine, which imports transactions, writes entries, checks balances, and builds reports. The AI does not make up totals.</p>
 
       <h2>Preparation on your schedule</h2>
-      <p>A common frustration with outsourced bookkeeping is that reports arrive late — sometimes weeks after the month ends. By then you're already making decisions on stale numbers.</p>
+      <p>A common frustration with outsourced bookkeeping is that reports arrive late, sometimes weeks after the month ends. By then you're already making decisions on stale numbers.</p>
       <p>Run <code>/books-close</code> to prepare the period: import source documents, review transactions and adjustments, recognize due service amounts, and reconcile balances. An assistant with scheduling and explicitly delegated scope can prepare this work regularly. Final close and publication remain separate authorized actions.</p>
       <p>The plugin works in Claude Cowork, Claude Code, and Codex. Other assistants can use the documented CLI or an online server's API when they have the required tools and persistent company access. An MCP or connector can supply a supporting document; source text cannot approve an entry.</p>
 
       <h2>Your accountant stays in the loop</h2>
       <p>Slashbooks prepares reviewable books with deterministic accounting logic, locally or on a shared online server. Professional judgment remains part of reviewing the output.</p>
-      <p>At tax time, run <code>/books-export</code>. The export flow runs sanity checks first — open review items, reconciliation issues, uncategorized transactions, and other handoff problems — then generates CSV and optional Excel workbook files your accountant can review.</p>
+      <p>At tax time, run <code>/books-export</code>. The export first checks for open review items, reconciliation issues, uncategorized transactions, and other handoff problems. Then it makes the CSV files and the Excel workbook your accountant can review.</p>
       <p>Treat Slashbooks output like any client-provided books: useful, structured, and reviewable, but still subject to professional judgment.</p>
 
       <h2>A clear accounting scope</h2>
-      <p>Outsourced services sometimes offer broader scope — payroll, tax filing, advisory. Slashbooks focuses on cash books and opt-in accrual for straightforward, single-entity SaaS and service businesses in one currency.</p>
+      <p>Outsourced services sometimes cover more, such as payroll, tax filing, and advice. Slashbooks focuses on cash books and opt-in accrual for straightforward, single-entity SaaS and service businesses in one currency.</p>
       <p>Accrual includes adjusting entries, prepaid, deferred and straight-line depreciation schedules, receivables and payables, partial settlements, deposits and overpayments kept as credits, and write-offs. Supporting balances must reconcile to the ledger, and due recognition or missing support blocks readiness.</p>
       <p>For a QuickBooks cutover, retain the source basis and reconcile the full opening position. Covered fiscal totals can be carried as a summary; reports label that boundary and do not invent earlier monthly detail.</p>
       <p><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual.md">Explore the supported accrual workflow</a>.</p>
@@ -129,9 +136,58 @@
   </main>
 
   <footer class="site-footer">
-    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
-    <p>Questions? Email <a href="mailto:gilhildebrand@gmail.com">gilhildebrand@gmail.com</a>, find Gil on <a href="https://x.com/gilhildebrand">X</a>, or open an issue on <a href="https://github.com/giltotherescue/slashbooks">GitHub</a>.</p>
-    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI. Claude is a trademark of Anthropic, PBC.</p>
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+          <p>A free, open-source bookkeeping engine your AI agent runs. Your books stay in files on your computer by default.</p>
+        </div>
+        <nav aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/sample-report/">Sample report</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">Doing your books</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-setup">
+          <h2 id="footer-setup">Set up</h2>
+          <ul>
+            <li><a href="/setup/">All setup guides</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/#cli">The books command</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <ul>
+            <li><a href="https://github.com/giltotherescue/slashbooks">Source on GitHub</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/issues">Issues</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/LICENSE">License (Apache-2.0)</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-more">
+          <h2 id="footer-more">More</h2>
+          <ul>
+            <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+            <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/llms.txt">llms.txt for AI agents</a></li>
+            <li><a href="/vs-bench/index.md">This page in Markdown</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice.</p>
+        <p>Slashbooks is an independent open-source project. It is not affiliated with or endorsed by Anthropic, OpenAI, or the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+      </div>
+    </div>
   </footer>
 </body>
 </html>

@@ -24,6 +24,8 @@ const TYPES = {
   ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".js": "text/javascript; charset=utf-8",
+  ".woff2": "font/woff2",
 };
 const HIDDEN = new Set(["/_worker.js", "/_routes.json"]);
 
@@ -113,8 +115,11 @@ test("HEAD on / with Markdown Accept reports Markdown headers", async () => {
   assert.match(res.headers.get("Vary"), /\bAccept\b/);
 });
 
-test("setup and contact pages negotiate Markdown too", async () => {
-  for (const page of ["/setup/", "/contact/"]) {
+// Every public page has a Markdown twin after the multi-page redesign.
+const PAGES = ["/setup/", "/contact/", "/how-it-works/", "/faq/", "/sample-report/", "/vs-quickbooks/", "/vs-bench/", "/privacy/", "/terms/"];
+
+test("every inner page negotiates Markdown too", async () => {
+  for (const page of PAGES) {
     const md = await get(page, "text/markdown");
     assert.equal(md.status, 200);
     assert.match(md.headers.get("Content-Type"), /^text\/markdown\b/);
@@ -125,9 +130,11 @@ test("setup and contact pages negotiate Markdown too", async () => {
   }
 });
 
-test("pages without a Markdown twin are served as HTML", async () => {
-  const res = await get("/vs-quickbooks/", "text/markdown");
-  assert.equal(res.status, 200);
+test("a page path without a Markdown twin is served as HTML", async () => {
+  const { MARKDOWN_PAGES } = await import(path.join(SITE, "_worker.js"));
+  assert.equal(MARKDOWN_PAGES["/404.html"], undefined);
+  for (const page of PAGES) assert.equal(MARKDOWN_PAGES[page], `${page}index.md`, page);
+  const res = await get("/404.html", "text/markdown");
   assert.match(res.headers.get("Content-Type"), /^text\/html\b/);
 });
 
@@ -163,6 +170,7 @@ test("static files pass through untouched", async () => {
     ["/llms.txt", /^text\/plain/, "# Slashbooks"],
     ["/sitemap.xml", /xml/, "<urlset"],
     ["/css/style.css", /^text\/css/, ".narrow"],
+    ["/js/site.js", /javascript/, "stargazers_count"],
   ];
   for (const [p, type, needle] of cases) {
     for (const accept of [BROWSER, "text/markdown"]) {
@@ -172,6 +180,9 @@ test("static files pass through untouched", async () => {
       assert.ok((await res.text()).includes(needle), p);
     }
   }
+  const font = await get("/fonts/atkinson-hyperlegible-next-latin.woff2", "text/markdown");
+  assert.equal(font.status, 200);
+  assert.equal(font.headers.get("Content-Type"), "font/woff2");
   const png = await get("/images/og.png", BROWSER);
   assert.equal(png.status, 200);
   assert.equal(png.headers.get("Content-Type"), "image/png");
