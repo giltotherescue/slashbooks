@@ -1,5 +1,7 @@
 ![Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.](docs/images/slashbooks-hero.png)
 
+*Real `books` output for Northstar Metrics LLC, a made-up demo company: its 2025 profit and loss, and the files in its books folder.*
+
 # Slashbooks
 
 Slashbooks is a free, open-source engine that keeps a small business's books.
@@ -202,6 +204,10 @@ The agent will ask onboarding questions, confirm the company subfolder, and
 create the starter files there. Plugin upgrades should never overwrite company
 books.
 
+To try the made-up demo company first, say this instead:
+
+> Let's setup the books for the demo company.
+
 ### Use the books command yourself (optional)
 
 The plugin brings its own copy of the `books` command, so most people can skip
@@ -228,6 +234,16 @@ The plugin uses this same environment when it exists, so it gains the Excel
 export too. To check which Python the plugin runs and how to add Excel support
 to it, run `books xlsx-status` or ask your agent. To make the plugin use another
 Python 3.11 or newer, set `SLASHBOOKS_PYTHON` to its path.
+
+## Is it for you?
+
+It fits if you run a straightforward SaaS or service business in one currency
+(USD by default), you want current books in your own files, and your accountant
+reviews the output before tax filing.
+
+It is outside the scope if you need retail, ecommerce, inventory, job costing,
+multi-currency, or complex revenue contracts, or if you want it to run payroll,
+file taxes, send invoices, or make payments.
 
 ## What You Can Do
 
@@ -387,30 +403,14 @@ See [source-neutral intake and authority](docs/accrual-intake.md).
 
 ## Company Data
 
-Each company folder holds the books files and what Slashbooks keeps about that
-company. The main items are:
-
-```text
-acme-co/
-├── entity.json
-├── business-profile.md
-├── trust-policy.json
-├── staging/
-├── review-queue/
-├── learned-context/
-├── ingestion/
-└── reports/
-```
+Each company has its own folder. [Your company folder](docs/company-folder.md)
+explains what is in it, where credentials go, and how to get a Beancount file.
 
 By default, Slashbooks stores company data locally in the company directory you
 choose, and the plugin does not host your books. Optionally, during onboarding you can
 connect a folder to an online server that supports the Slashbooks client, where you and your
 accountant share the same books. The plugin, commands and accounting rules are the
 same in both cases. See [Local books and online books](docs/cloud.md).
-
-Your books are kept in a file in this folder too, so back up the whole folder.
-[Your company folder](docs/company-folder.md) explains each item, where
-credentials go, and how to get a Beancount file.
 
 ## Development
 

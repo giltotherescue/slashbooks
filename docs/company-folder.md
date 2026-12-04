@@ -32,8 +32,7 @@ Context and preferences live there too:
 - `learned-context/` records what Slashbooks learns from owner review decisions,
   such as usual categories for counterparties.
 - `review-queue/` holds transactions waiting for owner judgment.
-- The books themselves are kept in a file in this folder too. Back up the whole
-  folder.
+- For local books, the books themselves are kept in a file in this folder too.
 
 Credentials should live in `.env`, your OS credential store, or another local
 ignored secrets file. The `books` command reads `./.env` from the current company
