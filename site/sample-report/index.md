@@ -189,15 +189,19 @@ When you confirm a line or pick a different account, Slashbooks posts it there, 
 
 ## Same input, same numbers
 
-Code does the math, so you can check this page yourself. Build the demo in two new folders, run the 2025 profit and loss in each, and compare. You will get the same report, line for line.
+Code does the math, so you can check this page yourself. Build the demo in two new folders with the same date as this page, run the 2025 profit and loss in each, and compare. `diff` prints nothing because the two reports match line for line, and both match the profit and loss above.
 
 ```sh
-books demo init ~/Documents/books/northstar-demo
-cd ~/Documents/books/northstar-demo
-books report pnl --entity . --from 2025-01-01 --to 2025-12-31 --format text
+books demo init ~/Documents/books/northstar-a --as-of 2026-12-04
+books demo init ~/Documents/books/northstar-b --as-of 2026-12-04
+books report pnl --entity ~/Documents/books/northstar-a --from 2025-01-01 --to 2025-12-31 --format text > a.txt
+books report pnl --entity ~/Documents/books/northstar-b --from 2025-01-01 --to 2025-12-31 --format text > b.txt
+diff a.txt b.txt
 ```
 
-This page is checked the same way. Each time the code changes, a test builds the demo from scratch and compares every report and CSV with the files here. Only the time on the workbook cover is allowed to differ.
+The `--as-of` date fixes the demo to the same days as this page; without it, the demo follows today's date. The option is newer than version 0.9.2, so if `books demo init --help` does not list it, use the latest code from GitHub.
+
+This page is checked the same way. Each time the code changes, a test builds the demo from scratch and compares every report and CSV file with the files here. Only the time line on the cover sheet is allowed to differ.
 
 ## Try it on your computer
 
