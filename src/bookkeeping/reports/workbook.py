@@ -75,9 +75,11 @@ from ..brand import product_name, is_default_name
 # Constants
 # ---------------------------------------------------------------------------
 
+# Slashbooks is not published on PyPI, so name the extra's one package directly. Keep this
+# pin equal to the ``xlsx`` extra in pyproject.toml; tests/test_workbook.py checks that.
 XLSX_EXTRA_MESSAGE = (
-    "Install the xlsx extra to also get the Excel workbook: "
-    "pip install 'agent-books[xlsx]'"
+    "Install XlsxWriter to also get the Excel workbook: "
+    'python3 -m pip install "xlsxwriter==3.2.9" (use the Python that runs books)'
 )
 
 _ACCT_NUM_FMT = "#,##0.00;(#,##0.00)"

@@ -20,6 +20,12 @@ repository root as a company books directory.
 - Keep the root CLI launcher at `scripts/books`. Claude Desktop and Cowork
   reject a plugin with a top-level `bin/` directory, even when Claude Code
   accepts it. Keep the skill-local `scripts/books` wrappers portable too.
+- Public install steps (README `## Install` and `site/index.html` `#install`)
+  use the `giltotherescue/slashbooks` shorthand and commands that were run
+  against the public repo; `tests/test_plugin.py` checks them. The catalog's
+  `"./"` plugin source installs from a repo or local folder only, so never tell
+  users to paste a raw `marketplace.json` URL. The package is not on PyPI, so
+  never print `pip install agent-books`; name `xlsxwriter` directly.
 - Shared skills live in `skills/*/SKILL.md` and should remain portable across
   Claude Code and Codex. Avoid tool-specific skill frontmatter unless both
   validators accept it.
