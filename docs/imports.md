@@ -1052,9 +1052,11 @@ books backtest run \
 
 Generated accountant exports also include per-sheet CSV files, even when the
 optional Excel workbook dependency is not installed. To enable `.xlsx` output,
-install XlsxWriter with `python -m pip install "xlsxwriter==3.2.9"` or, from a
-development checkout, `python -m pip install -e ".[xlsx]"`. Slashbooks itself is not
-published on PyPI.
+run `books xlsx-status`. It names the Python that runs `books` and prints the
+matching `pip install "xlsxwriter==3.2.9"` command, plus virtual environment steps
+for Homebrew and other managed Pythons that refuse `pip install`. From a
+development checkout in an activated virtual environment, `python -m pip install -e ".[xlsx]"`
+also works. Slashbooks itself is not published on PyPI.
 
 ## Bank statements and manual downloads
 

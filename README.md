@@ -240,6 +240,14 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
+If Codex says `slashbooks` is already added from a different source (for
+example, you tried the GitHub steps above first), remove that entry, then run the
+two Codex lines again:
+
+```sh
+codex plugin marketplace remove slashbooks
+```
+
 To update later, run `git -C ~/slashbooks pull`. Then, in Claude Code, run
 `/plugin marketplace update slashbooks` and `/plugin update slashbooks@slashbooks`.
 In Codex, run `codex plugin add slashbooks@slashbooks` again.
@@ -248,24 +256,40 @@ In Codex, run `codex plugin add slashbooks@slashbooks` again.
 
 The plugin brings its own copy of the `books` command, so most people can skip
 this. To run `books` in your own terminal, install it from the copy you
-downloaded:
+downloaded. Use a virtual environment: Homebrew and some Linux Pythons refuse
+`pip install` with `externally-managed-environment`.
 
 ```sh
-cd ~/slashbooks
-pip install -e '.[xlsx]'
+python3 -m venv ~/.slashbooks/venv
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'
+~/.slashbooks/venv/bin/books --help
 ```
+
+On Windows (Command Prompt), use `py -3 -m venv "%USERPROFILE%\.slashbooks\venv"`, then
+`"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]"`.
+Add the environment's `bin` (Windows: `Scripts`) folder to your `PATH` to type
+`books` alone.
 
 The `[xlsx]` part adds the Excel export. Without it, exports come out as CSV
 files. Slashbooks is not on PyPI, so `pip install` with a package name does not
 work. Install from the downloaded copy.
 
+The plugin uses this same environment when it exists, so it gains the Excel
+export too. To check which Python the plugin runs and how to add Excel support
+to it, run `books xlsx-status` or ask your agent. To make the plugin use another
+Python 3.11 or newer, set `SLASHBOOKS_PYTHON` to its path.
+
 ### For developers
 
-The command line has no runtime dependencies. To run the tests:
+The command line has no runtime dependencies. The tests import the installed
+package, so install the checkout into a virtual environment first, as CI does:
 
 ```sh
 cd ~/slashbooks
-python3 -m unittest discover -s tests
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python -m unittest discover -s tests
 ```
 
 The public command is `books`.
