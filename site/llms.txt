@@ -83,8 +83,10 @@ Each guide has a Markdown copy. Status for every guide: Not tested end to end ye
 - [Goose](https://slashbooks.org/setup/goose/) ([Markdown](https://slashbooks.org/setup/goose/index.md)): Works (skills). Link the Slashbooks copy as a Goose plugin, or use the shared layout.
 - [OpenClaw](https://slashbooks.org/setup/openclaw/) ([Markdown](https://slashbooks.org/setup/openclaw/index.md)): Works (skills). Point `skills.load.extraDirs` at the Slashbooks skills folder.
 - [Hermes](https://slashbooks.org/setup/hermes/) ([Markdown](https://slashbooks.org/setup/hermes/index.md)): Works (skills). Add the Slashbooks skills folder to `skills.external_dirs`.
+- [Kilo Code](https://slashbooks.org/setup/kilo-code/) ([Markdown](https://slashbooks.org/setup/kilo-code/index.md)): Works (skills). Kilo reads `.agents/skills/` by default. Set up the shared layout and check with `kilo debug skill`.
+- [Qwen Code](https://slashbooks.org/setup/qwen-code/) ([Markdown](https://slashbooks.org/setup/qwen-code/index.md)): Works (skills). Qwen Code reads `.agents/skills/`. Set up the shared layout, then type `/books`.
+- [Crush](https://slashbooks.org/setup/crush/) ([Markdown](https://slashbooks.org/setup/crush/index.md)): Works (skills). Crush loads skills from `.agents/skills/` in your project. Set up the shared layout.
 - [Gemini CLI](https://slashbooks.org/setup/gemini-cli/) ([Markdown](https://slashbooks.org/setup/gemini-cli/index.md)): Partial. Installs the skills as copies. Add one link so they find the books command.
 - [Grok Bot](https://slashbooks.org/setup/grok-bot/) ([Markdown](https://slashbooks.org/setup/grok-bot/index.md)): Partial. Runs commands on your Mac or Windows computer through the desktop app.
 - [Dots](https://slashbooks.org/setup/dots/) ([Markdown](https://slashbooks.org/setup/dots/index.md)): Partial. A dot can start a local Codex task on a computer you connect.
 - [Aider](https://slashbooks.org/setup/aider/) ([Markdown](https://slashbooks.org/setup/aider/index.md)): Partial. No skills system. Load the main skill with `/read` and run books with `/run`.
-- [Roo Code](https://slashbooks.org/setup/roo-code/) ([Markdown](https://slashbooks.org/setup/roo-code/index.md)): Partial (archived). Shut down May 15, 2026. Old installs may still read `.agents/skills/`.

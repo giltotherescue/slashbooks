@@ -213,8 +213,8 @@ test("prefersMarkdown reads q-values", () => {
 // One setup guide per agent, each with a Markdown twin.
 const AGENT_SLUGS = [
   "claude-cowork", "claude-code", "codex", "cursor", "grok-bot", "copilot-cli", "gemini-cli",
-  "dots", "windsurf", "cline", "roo-code", "opencode", "amp", "goose", "openclaw", "hermes",
-  "antigravity", "aider",
+  "dots", "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
+  "antigravity", "aider", "kilo-code", "qwen-code", "crush",
 ];
 
 test("every agent setup guide negotiates Markdown", async () => {
@@ -247,7 +247,7 @@ test("agent guides keep the Pages slash redirect and unknown agents 404", async 
   const redirect = await get("/setup/cursor", BROWSER);
   assert.equal(redirect.status, 308);
   assert.equal(redirect.headers.get("Location"), "/setup/cursor/");
-  for (const missing of ["/setup/not-an-agent/", "/setup/windsurf/extra/", "/setup/cursor/missing.md"]) {
+  for (const missing of ["/setup/not-an-agent/", "/setup/roo-code/", "/setup/windsurf/extra/", "/setup/cursor/missing.md"]) {
     const html = await get(missing, BROWSER);
     assert.equal(html.status, 404, missing);
     const md = await get(missing, "text/markdown");

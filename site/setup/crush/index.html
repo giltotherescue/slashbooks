@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Set up Slashbooks in Roo Code</title>
-  <meta name="description" content="Roo Code shut down on May 15, 2026. What that means for Slashbooks, and where to go instead.">
-  <link rel="canonical" href="https://slashbooks.org/setup/roo-code/">
-  <meta property="og:title" content="Set up Slashbooks in Roo Code">
-  <meta property="og:description" content="Roo Code shut down on May 15, 2026. What that means for Slashbooks, and where to go instead.">
+  <title>Set up Slashbooks in Crush</title>
+  <meta name="description" content="How to give Crush the Slashbooks skills with a skills folder in your books folder.">
+  <link rel="canonical" href="https://slashbooks.org/setup/crush/">
+  <meta property="og:title" content="Set up Slashbooks in Crush">
+  <meta property="og:description" content="How to give Crush the Slashbooks skills with a skills folder in your books folder.">
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://slashbooks.org/setup/roo-code/">
+  <meta property="og:url" content="https://slashbooks.org/setup/crush/">
   <meta property="og:image" content="https://slashbooks.org/images/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
-  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/roo-code/index.md" title="Set up Slashbooks in Roo Code in Markdown">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/crush/index.md" title="Set up Slashbooks in Crush in Markdown">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
   <link rel="stylesheet" href="../../css/style.css">
@@ -39,25 +39,24 @@
   <main id="main">
     <div class="narrow">
       <p class="crumb"><a href="../">All setup guides</a></p>
-      <h1>Set up Slashbooks in Roo Code</h1>
+      <h1>Set up Slashbooks in Crush</h1>
       <div class="setup-status" role="note">
-        <p><span class="status-label">Partial (archived)</span> <strong class="status-untested">Not tested end to end yet</strong></p>
-        <p>We have not tried these steps, and we will not, because Roo Code has shut down.</p>
-        <p><strong>Why partial:</strong> Roo Code is archived. Nobody fixes it anymore.</p>
+        <p><span class="status-label">Works (skills)</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>On a test computer, we checked that Crush loads all 13 skills and that the <code>books</code> command starts. No Crush session has run the books from start to finish yet.</p>
       </div>
-      <p class="lead">Roo Code shut down on May 15, 2026, and its GitHub repo is archived. It gets no more updates or fixes. If you still have it installed, the skills folder below may still work. For a kept-up option, try <a href="../../setup/cline/">Cline</a> or <a href="../../setup/opencode/">OpenCode</a>.</p>
+      <p class="lead">Crush loads skills from <code>.agents/skills/</code> in your project. Set up that folder in your books folder and start Crush there. Crush follows the steps, and code does the math.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
       <ul>
-        <li>An installed copy of Roo Code.</li>
+        <li>Crush, from its <a href="https://crush.charm.land/installation/">installation page</a>.</li>
+        <li>An account with a model provider.</li>
         <li>git.</li>
         <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
       </ul>
 
-      <h2 id="if-you-still-use-roo-code">If you still use Roo Code</h2>
-      <p>Roo Code read skills from <code>.roo/skills/</code> and <code>.agents/skills/</code>. The shared skills folder layout puts the books skills in <code>.agents/skills/</code>:</p>
+      <h2 id="set-up-the-skills-folder">Set up the skills folder</h2>
       <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
 git clone https://github.com/giltotherescue/slashbooks .slashbooks
 mkdir -p .agents/skills .agents/scripts
@@ -68,17 +67,34 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books
 .agents/skills/books/scripts/books demo init northstar-demo</code></pre>
       <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. The last line makes a demo company to practice on. <a href="../../setup/#skill-layout">Why this layout?</a></p>
       <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <h2 id="start-crush">Start Crush</h2>
+      <pre><code>cd ~/Documents/books
+crush</code></pre>
+      <p>The first time, Crush asks you to pick a model provider. Its log then shows a line like <code>Successfully loaded skill name=books</code> for each books skill.</p>
+      <figure class="shot shot-placeholder shot-placeholder-terminal" data-shot="images/setup/crush/01-skills-loaded.png">
+        <div class="shot-missing">
+          <p><strong>Screenshot needed.</strong> Crush's log showing Successfully loaded skill name=books, and the same line for the other 12 skills in .agents/skills.</p>
+        </div>
+        <figcaption>The terminal capture from our test computer will go here.</figcaption>
+      </figure>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
-        <li>Roo Code is archived. Problems in Roo itself will not get fixed.</li>
-        <li><a href="../../setup/cline/">Cline</a> and <a href="../../setup/opencode/">OpenCode</a> read the same kind of skills folder.</li>
+        <li>Crush also reads <code>.crush/skills/</code>, <code>.claude/skills/</code>, and <code>.cursor/skills/</code>. Keep one copy of the books skills to avoid doubles.</li>
+        <li>To add another skills folder, list it in <code>options.skills_paths</code> in your Crush config.</li>
+        <li>If you set <code>$CRUSH_SKILLS_DIR</code>, it replaces the global skill folders.</li>
       </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Crush and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
 
       <h2 id="official-docs">Official docs</h2>
       <ul>
-        <li><a href="https://github.com/RooCodeInc/Roo-Code-Docs/blob/main/docs/sunset.md">Roo Code sunset notice</a></li>
-        <li><a href="https://github.com/RooCodeInc/Roo-Code">Roo Code repo (archived)</a></li>
-        <li><a href="https://github.com/RooCodeInc/Roo-Code/blob/main/apps/docs/docs/features/skills.mdx">Roo Code skills doc (archived)</a></li>
+        <li><a href="https://crush.charm.land/integrations/skills/">Crush docs: Skills</a></li>
+        <li><a href="https://crush.charm.land/installation/">Crush docs: Installation</a></li>
       </ul>
 
       <h2 id="help">If it does not work</h2>

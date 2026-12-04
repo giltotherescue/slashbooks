@@ -34,11 +34,13 @@ export const MARKDOWN_PAGES = {
   "/setup/goose/": "/setup/goose/index.md",
   "/setup/openclaw/": "/setup/openclaw/index.md",
   "/setup/hermes/": "/setup/hermes/index.md",
+  "/setup/kilo-code/": "/setup/kilo-code/index.md",
+  "/setup/qwen-code/": "/setup/qwen-code/index.md",
+  "/setup/crush/": "/setup/crush/index.md",
   "/setup/gemini-cli/": "/setup/gemini-cli/index.md",
   "/setup/grok-bot/": "/setup/grok-bot/index.md",
   "/setup/dots/": "/setup/dots/index.md",
   "/setup/aider/": "/setup/aider/index.md",
-  "/setup/roo-code/": "/setup/roo-code/index.md",
 };
 
 const NOT_FOUND_MARKDOWN = "/404.md";

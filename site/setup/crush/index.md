@@ -1,23 +1,20 @@
-# Set up Slashbooks in Roo Code
+# Set up Slashbooks in Crush
 
-Status: Partial (archived). **Not tested end to end yet.** We have not tried these steps, and we will not, because Roo Code has shut down.
+Status: Works (skills). **Not tested end to end yet.** On a test computer, we checked that Crush loads all 13 skills and that the `books` command starts. No Crush session has run the books from start to finish yet.
 
-Why partial: Roo Code is archived. Nobody fixes it anymore.
-
-Roo Code shut down on May 15, 2026, and its GitHub repo is archived. It gets no more updates or fixes. If you still have it installed, the skills folder below may still work. For a kept-up option, try [Cline](https://slashbooks.org/setup/cline/) or [OpenCode](https://slashbooks.org/setup/opencode/).
+Crush loads skills from `.agents/skills/` in your project. Set up that folder in your books folder and start Crush there. Crush follows the steps, and code does the math.
 
 ## Before you start
 
 You need:
 
-- An installed copy of Roo Code.
+- Crush, from its [installation page](https://crush.charm.land/installation/).
+- An account with a model provider.
 - git.
 - [Python 3.11 or newer](https://www.python.org/downloads/).
 - A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
 
-## If you still use Roo Code
-
-Roo Code read skills from `.roo/skills/` and `.agents/skills/`. The shared skills folder layout puts the books skills in `.agents/skills/`:
+## Set up the skills folder
 
 ```
 mkdir -p ~/Documents/books && cd ~/Documents/books
@@ -34,16 +31,35 @@ These commands put a copy of Slashbooks in a hidden `.slashbooks` folder and lin
 
 These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
 
+## Start Crush
+
+```
+cd ~/Documents/books
+crush
+```
+
+The first time, Crush asks you to pick a model provider. Its log then shows a line like `Successfully loaded skill name=books` for each books skill.
+
+> Screenshot needed: Crush's log showing Successfully loaded skill name=books, and the same line for the other 12 skills in .agents/skills.
+
 ## Things to know
 
-- Roo Code is archived. Problems in Roo itself will not get fixed.
-- [Cline](https://slashbooks.org/setup/cline/) and [OpenCode](https://slashbooks.org/setup/opencode/) read the same kind of skills folder.
+- Crush also reads `.crush/skills/`, `.claude/skills/`, and `.cursor/skills/`. Keep one copy of the books skills to avoid doubles.
+- To add another skills folder, list it in `options.skills_paths` in your Crush config.
+- If you set `$CRUSH_SKILLS_DIR`, it replaces the global skill folders.
+
+## Try the demo company
+
+Open `~/Documents/books` in Crush and say:
+
+> Let's setup the books for the demo company.
+
+The demo uses a made-up company, so you can learn the steps before you connect real accounts.
 
 ## Official docs
 
-- [Roo Code sunset notice](https://github.com/RooCodeInc/Roo-Code-Docs/blob/main/docs/sunset.md)
-- [Roo Code repo (archived)](https://github.com/RooCodeInc/Roo-Code)
-- [Roo Code skills doc (archived)](https://github.com/RooCodeInc/Roo-Code/blob/main/apps/docs/docs/features/skills.mdx)
+- [Crush docs: Skills](https://crush.charm.land/integrations/skills/)
+- [Crush docs: Installation](https://crush.charm.land/installation/)
 
 ## If it does not work
 

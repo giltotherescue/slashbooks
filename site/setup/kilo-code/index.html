@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Kilo Code</title>
+  <meta name="description" content="How to give Kilo Code the Slashbooks skills with a skills folder in your books folder.">
+  <link rel="canonical" href="https://slashbooks.org/setup/kilo-code/">
+  <meta property="og:title" content="Set up Slashbooks in Kilo Code">
+  <meta property="og:description" content="How to give Kilo Code the Slashbooks skills with a skills folder in your books folder.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/kilo-code/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: replace QuickBooks and your outsourced bookkeeper. A chat where the agent closes the books for May and exports files for the accountant.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/kilo-code/index.md" title="Set up Slashbooks in Kilo Code in Markdown">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Kilo Code</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Works (skills)</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>On a test computer, we checked that Kilo Code finds all 13 skills and that the <code>books</code> command starts. No Kilo Code session has run the books from start to finish yet.</p>
+      </div>
+      <p class="lead">Kilo Code loads skills from <code>.agents/skills/</code> without any setup. Build that folder once in your books folder, and Kilo finds all 13 books skills. Kilo follows the steps, and code does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>The Kilo CLI or the Kilo Code extension for VS Code.</li>
+        <li>git.</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="install-the-kilo-cli">Install the Kilo CLI</h2>
+      <pre><code>npm install -g @kilocode/cli</code></pre>
+      <p>If you use the Kilo Code extension in VS Code, you can skip this. The extension and the CLI read the same skill folders.</p>
+      <h2 id="set-up-the-skills-folder">Set up the skills folder</h2>
+      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks
+mkdir -p .agents/skills .agents/scripts
+for d in .slashbooks/skills/*/; do
+  ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
+done
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books
+.agents/skills/books/scripts/books demo init northstar-demo</code></pre>
+      <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. The last line makes a demo company to practice on. <a href="../../setup/#skill-layout">Why this layout?</a></p>
+      <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <h2 id="check-that-kilo-sees-the-skills">Check that Kilo sees the skills</h2>
+      <pre><code>cd ~/Documents/books
+kilo debug skill</code></pre>
+      <p>The list should show the 13 books skills. Then run <code>kilo</code> in the same folder.</p>
+      <figure class="shot shot-placeholder shot-placeholder-terminal" data-shot="images/setup/kilo-code/01-debug-skill.png">
+        <div class="shot-missing">
+          <p><strong>Screenshot needed.</strong> kilo debug skill listing the 13 books skills from .agents/skills, plus Kilo's own kilo-config skill.</p>
+        </div>
+        <figcaption>The terminal capture from our test computer will go here.</figcaption>
+      </figure>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>Leave the skill folders inside the Slashbooks copy. If you copy them into <code>.kilo/skills/</code>, they lose track of the <code>books</code> command.</li>
+        <li>Kilo's own <strong>kilo-config</strong> skill also shows up in the list. That is normal.</li>
+        <li>Coming from Roo Code? Kilo has a <a href="https://kilo.ai/articles/roo-to-kilo-migration-guide">migration guide</a>.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Kilo Code and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://kilo.ai/docs/customize/skills">Kilo docs: Skills</a></li>
+        <li><a href="https://kilo.ai/docs/code-with-ai/platforms/cli">Kilo docs: CLI</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+  </footer>
+</body>
+</html>

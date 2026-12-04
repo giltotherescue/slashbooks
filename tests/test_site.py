@@ -26,9 +26,11 @@ ORIGIN = "https://slashbooks.org"
 # The per-agent setup guides, in the order of the build spec.
 AGENT_SLUGS = [
     "claude-cowork", "claude-code", "codex", "cursor", "grok-bot", "copilot-cli", "gemini-cli",
-    "dots", "windsurf", "cline", "roo-code", "opencode", "amp", "goose", "openclaw", "hermes",
-    "antigravity", "aider",
+    "dots", "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
+    "antigravity", "aider", "kilo-code", "qwen-code", "crush",
 ]
+# Dropped on purpose: no guides for discontinued products.
+DROPPED_SLUGS = ["roo-code"]
 AGENT_PAGES = [f"setup/{slug}/" for slug in AGENT_SLUGS]
 HTML_PAGES = ["", "setup/", "contact/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/", *AGENT_PAGES]
 INNER_PAGES = HTML_PAGES[1:]
@@ -323,7 +325,7 @@ def setup_copy() -> dict[str, str]:
 
 class SetupGuideTests(unittest.TestCase):
     def test_every_agent_has_an_html_page_and_a_markdown_twin(self):
-        self.assertEqual(len(AGENT_SLUGS), 18)
+        self.assertEqual(len(AGENT_SLUGS), 20)
         for page in AGENT_PAGES:
             html = (SITE / page / "index.html").read_text(encoding="utf-8")
             md = (SITE / page / "index.md").read_text(encoding="utf-8")
@@ -370,11 +372,11 @@ class SetupGuideTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotRegex(text, r"Windsurf(?! \(now Devin Desktop\))", path.relative_to(SITE))
 
-    def test_roo_code_says_it_shut_down(self):
-        for name in ("index.html", "index.md"):
-            text = (SITE / "setup" / "roo-code" / name).read_text(encoding="utf-8")
-            self.assertIn("shut down on May 15, 2026", text)
-            self.assertIn("https://github.com/RooCodeInc/Roo-Code-Docs/blob/main/docs/sunset.md", text)
+    def test_dropped_agents_have_no_pages_or_links(self):
+        for slug in DROPPED_SLUGS:
+            self.assertFalse((SITE / "setup" / slug).exists(), slug)
+            for rel in ("setup/index.html", "setup/index.md", "llms.txt", "sitemap.xml", "_worker.js"):
+                self.assertNotIn(f"/setup/{slug}/", (SITE / rel).read_text(encoding="utf-8"), rel)
 
     def test_aider_uses_read_and_run(self):
         text = (SITE / "setup" / "aider" / "index.md").read_text(encoding="utf-8")
@@ -472,8 +474,11 @@ class SetupGuideTests(unittest.TestCase):
         "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md", "/run books demo init northstar-demo"],
         "grok-bot": ["pip install -e '.[xlsx]'", "Execution on this computer"],
         "dots": ["Allow access", "/setup/codex/"],
+        "kilo-code": ["npm install -g @kilocode/cli", "kilo debug skill"],
+        "qwen-code": ["npm install -g @qwen-code/qwen-code@latest", "/books"],
+        "crush": ["https://crush.charm.land/installation/", "Successfully loaded skill name=books"],
     }
-    LAYOUT_PAGES = ["cursor", "windsurf", "amp", "goose", "opencode", "roo-code"]
+    LAYOUT_PAGES = ["cursor", "windsurf", "amp", "goose", "opencode", "kilo-code", "qwen-code", "crush"]
     LAYOUT_LINK = "ln -s ../../.slashbooks/scripts/books .agents/scripts/books"
 
     def test_each_guide_carries_its_commands_in_both_twins(self):
