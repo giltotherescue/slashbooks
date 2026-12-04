@@ -116,15 +116,28 @@ scripts/books xlsx-status --format json
 
 It exits 0 when `xlsxwriter_available` is true and 1 when it is false. When it is
 false, explain that the CSV exports will still be generated, but the `.xlsx`
-workbook needs the optional XlsxWriter package. With the owner's permission, run
-the `install_command` from that output exactly as given; it installs into the
-same interpreter the export uses. If pip stops with
-`externally-managed-environment` (Homebrew and some Linux Pythons), do not use
-`--break-system-packages`. Instead, with the owner's permission, run the
-`managed_python_steps` in order. They create the Slashbooks virtual environment,
-which `scripts/books` uses automatically once it exists. Then run
-`scripts/books xlsx-status --format json` again and continue only when it reports
-the workbook as available, or tell the owner the export will be CSV only.
+workbook needs the optional XlsxWriter package. With the owner's permission,
+install it through the launcher, which runs pip in the same interpreter the
+export uses, with no shell quoting (Windows paths survive Git Bash):
+
+```
+scripts/books xlsx-status --install --format json
+```
+
+Do not copy `install_command` into a shell; it is for people reading the output.
+If the result has `"externally_managed": true` (Homebrew and some Linux
+Pythons), do not use `--break-system-packages`. Instead, with the owner's
+permission, create the Slashbooks virtual environment, which `scripts/books`
+uses automatically once it exists:
+
+```
+scripts/books xlsx-status --setup-venv --format json
+```
+
+If that result has a `note` (`SLASHBOOKS_PYTHON` still points elsewhere), tell
+the owner. Then run `scripts/books xlsx-status --format json` again and continue
+only when it reports the workbook as available, or tell the owner the export
+will be CSV only.
 
 For remote books, skip local dependency checks/installation. The engine runtime
 needs XLSX support; use its actual export result. If only CSV is delivered, report

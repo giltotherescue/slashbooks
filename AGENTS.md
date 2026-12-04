@@ -99,6 +99,10 @@ see [docs/connectors.md](docs/connectors.md).
   the plugin go through `books xlsx-status`, which names the interpreter the
   launcher actually runs; `scripts/books` honors `SLASHBOOKS_PYTHON`, then
   `~/.slashbooks/venv`, then `python3`/`python`/`py -3`.
+- Skills must not paste interpreter commands from engine output into a shell:
+  Bash strips the backslashes of a Windows path. Give the engine an action flag
+  that runs the command itself from an argument list (`books xlsx-status
+  --install`, `--setup-venv`).
 - Codex refuses to add a second marketplace source under an existing name;
   local-copy install steps must say `codex plugin marketplace remove slashbooks`
   first. Claude Code switches the source on its own.
