@@ -82,9 +82,15 @@ SUBTITLE = (
     "By default, your books are files in a folder on your computer."
 )
 
-# The demo company covers last calendar year plus this year to date, so the
-# full year in the report is always last year.
-YEAR = date.today().year - 1
+# The demo company covers last calendar year plus this year to date, so its
+# counts and dates depend on the day. SLASHBOOKS_DEMO_AS_OF (YYYY-MM-DD) pins
+# that day for both this script and `books demo init`, so a recording can be
+# replayed exactly; tests/test_demo_gif.py replays the committed transcript's
+# date. Unset means today.
+DEMO_AS_OF_ENV = "SLASHBOOKS_DEMO_AS_OF"
+AS_OF = date.fromisoformat(os.environ.get(DEMO_AS_OF_ENV, "").strip() or date.today().isoformat())
+# The full year in the report is always last year.
+YEAR = AS_OF.year - 1
 PNL = (
     f"books report pnl --entity . --from {YEAR}-01-01 --to {YEAR}-12-31 \\\n"
     "    --format text"
@@ -194,7 +200,7 @@ def _engine_version() -> str:
 
 # Pin the version and run date on every frame: the demo's numbers depend on both.
 VERSION = _engine_version()
-RUN_DATE = date.today().isoformat()
+RUN_DATE = AS_OF.isoformat()
 PROVENANCE = f"Fictional demo data, Slashbooks {VERSION}, recorded {RUN_DATE}"
 STILL_SOURCE = (
     f"Fictional Northstar Metrics demo. Real output from Slashbooks {VERSION} "
@@ -227,6 +233,7 @@ def record(workdir: Path) -> list[list[Result]]:
     env["PATH"] = f"{LAUNCHER_DIR}{os.pathsep}{env.get('PATH', '')}"
     env["HOME"] = str(workdir)  # no personal settings leak into the run
     env["NO_COLOR"] = "1"
+    env[DEMO_AS_OF_ENV] = RUN_DATE  # the engine and the captions use the same day
     env.pop("PYTHONPATH", None)
     shell = subprocess.Popen(
         ["bash", "--noprofile", "--norc"],

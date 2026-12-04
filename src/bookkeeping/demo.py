@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from dataclasses import dataclass
 from datetime import date
@@ -18,6 +19,9 @@ from .ledger.store import LedgerStore, default_store_path
 from .queue import propose
 
 DEMO_COMPANY_NAME = "Northstar Metrics LLC"
+# Pins the demo's "today" (YYYY-MM-DD) so a recorded demo can be replayed
+# exactly, for example by tests/test_demo_gif.py. Unset means the real date.
+DEMO_AS_OF_ENV = "SLASHBOOKS_DEMO_AS_OF"
 
 
 @dataclass(frozen=True)
@@ -67,7 +71,12 @@ def add_parser(subparsers: Any) -> None:
 def run(args: argparse.Namespace) -> int:
     if args.demo_command == "init":
         try:
-            result = init_demo(args.path)
+            as_of = demo_as_of_from_env()
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+        try:
+            result = init_demo(args.path, as_of=as_of)
         except SystemExit:
             return 1
 
@@ -90,6 +99,17 @@ def run(args: argparse.Namespace) -> int:
 
     print(f"Unknown demo command: {args.demo_command}", file=sys.stderr)
     return 2
+
+
+def demo_as_of_from_env() -> date | None:
+    """Return the pinned demo date from SLASHBOOKS_DEMO_AS_OF, or None."""
+    raw = os.environ.get(DEMO_AS_OF_ENV, "").strip()
+    if not raw:
+        return None
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        raise ValueError(f"{DEMO_AS_OF_ENV} must be a date like 2026-12-04; got {raw!r}.") from None
 
 
 def _demo_period(as_of: date | None = None) -> DemoPeriod:
