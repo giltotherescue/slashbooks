@@ -625,8 +625,8 @@ hr {
   margin: 0;
   background: var(--white);
   border: 1px solid var(--rule-strong);
-  border-radius: 8px;
-  box-shadow: 0 1px 0 rgba(23, 32, 27, 0.04), 0 14px 32px -12px rgba(23, 49, 39, 0.22);
+  border-top: 3px solid var(--ink);
+  border-radius: 2px;
   overflow: hidden;
 }
 
@@ -638,8 +638,7 @@ hr {
   font-family: var(--mono);
   font-size: 0.78rem;
   color: var(--ink-2);
-  overflow-x: auto;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .report-command::before {
@@ -998,11 +997,9 @@ hr {
 
 /* Install blocks */
 .install-block {
-  margin: 1.5rem 0;
-  padding: 1.1rem 1.25rem 0.4rem;
-  background: var(--white);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
+  margin: 2rem 0;
+  padding: 1rem 0 0;
+  border-top: 2px solid var(--ink);
 }
 
 .install-block h2,
@@ -1011,7 +1008,7 @@ hr {
 }
 
 .install-block pre {
-  background: var(--paper);
+  background: var(--white);
 }
 
 /* Screenshots */
@@ -1265,14 +1262,13 @@ hr {
   .site-nav-links {
     order: 3;
     flex-basis: 100%;
-    overflow-x: auto;
-    margin: 0 calc(var(--gutter) * -1);
-    padding: 0.15rem var(--gutter) 0.3rem;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    margin: 0 -0.6rem;
+    padding: 0 0 0.3rem;
   }
 
-  .site-nav-links::-webkit-scrollbar {
-    display: none;
+  .site-nav-links a {
+    padding: 0.28rem 0.6rem;
   }
 
   .github-link {
@@ -1337,7 +1333,13 @@ hr {
   }
 
   .report pre {
-    font-size: 0.7rem;
+    font-size: 0.64rem;
+    padding: 0.8rem 0.75rem 0.9rem;
+  }
+
+  .report-command {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.72rem;
   }
 
   .agent-links {

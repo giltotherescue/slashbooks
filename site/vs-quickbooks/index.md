@@ -1,6 +1,6 @@
 # Slashbooks vs QuickBooks
 
-A qualitative comparison for straightforward, single-entity SaaS and service businesses in one currency (USD by default). Slashbooks supports cash books and opt-in accrual within that scope.
+A plain comparison for a simple SaaS or service business with one company in one currency (USD by default). Slashbooks keeps cash books, or accrual books if you turn them on.
 
 QuickBooks is the default accounting app for small businesses. Slashbooks is built for owners who want an agent to guide their bookkeeping, with inspectable local files or shared books on an online server.
 
@@ -9,10 +9,10 @@ QuickBooks is the default accounting app for small businesses. Slashbooks is bui
 |  | QuickBooks | Slashbooks |
 |---|---|---|
 | Where your books live | Hosted in Intuit's cloud. You access them through QuickBooks. | A local company folder with its ledger, supporting documents, and reports; or shared books on an online server. |
-| How you work | Click through menus, forms, and reports inside the app. | Use the plugin in Claude Cowork, Claude Code, or Codex, or another agent from the [setup guides](https://slashbooks.org/setup/) through the CLI or an online server's API. Preview changes, review exceptions, and request reports. |
-| Who does the math | QuickBooks calculates totals deterministically inside the product. | The `books` engine does the math. The agent runs the steps and does not make up totals. |
+| How you work | Click through menus, forms, and reports inside the app. | Ask your AI agent in plain English. It can be Claude Cowork, Claude Code, Codex, or another agent from the [setup guides](https://slashbooks.org/setup/). Preview changes, review what is new, and ask for reports. |
+| Who does the math | QuickBooks adds up the totals inside its app. | The `books` engine does the math. The agent runs the steps and does not make up totals. |
 | Scope | Broad platform: invoicing, payroll add-ons, inventory, accrual accounting, multi-user roles, and more. | Cash books and opt-in accrual for straightforward SaaS and services in one currency: journals, prepaid, deferred and depreciation schedules, outstanding balances, settlements, and credits. |
-| Data sources | Bank feeds, manual entry, and integrations within the QuickBooks ecosystem. | BankSync, Stripe, Mercury, CSV, QuickBooks exports, and supporting documents from other connectors or MCPs your agent can access. The engine validates the proposed accounting treatment. |
+| Data sources | Bank feeds, manual entry, and integrations within the QuickBooks ecosystem. | Bank feeds through BankSync, Stripe, Mercury, statement files, QuickBooks exports, and documents your agent can read. The engine checks each entry before it posts. |
 | Accountant handoff | Accountant access through QuickBooks or exported reports. | Financial and supporting reports, Excel/CSV exports, and optional shared access on an online server. QuickBooks comparison uses the same basis and covered period; there is no sync back. |
 
 ## Choose where the books live

@@ -17,6 +17,6 @@ STORY: The visitor reads one sentence, sees a real profit and loss made by the e
 
 FIRST VIEWPORT: Desktop: left column h1, one subline, primary button "Set up in your agent", secondary "See a sample report", a small link row; right column the January 2025 P&L block with its command and caption. Mobile: same order stacked, report block after the buttons.
 
-FORM: OSS docs-style site, shared top bar with GitHub star link, footer columns, sidebar on guide pages. seed: none (pinned) "Keep the current copy voice and visual style where they work".
+FORM: OSS docs-style site, shared top bar with GitHub star link, footer columns, sidebar on guide pages. seed: none (pinned) "Make slashbooks.org look and feel like the site of a popular open source project" ... "Keep the current copy voice and visual style where they work" ... "Lead with the deterministic accounting engine and local-file ownership".
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
