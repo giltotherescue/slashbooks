@@ -109,7 +109,9 @@ see [docs/connectors.md](docs/connectors.md).
   to remove an existing environment.
 - The README terminal demo builds its own `~/slashbooks-demo-venv`, after a
   one-line check that the same `python3` is 3.11 or newer and that the path is
-  free. Never point a trial at `~/.slashbooks/venv`: the launcher prefers it,
+  free. Keep the entire pasteable demo block chained so a failed setup cannot
+  install into, activate, or run commands from a refused environment. Never
+  point a trial at `~/.slashbooks/venv`: the launcher prefers it,
   and a `venv` run with another Python over an existing environment mixes
   versions. Never use `venv --clear` in docs: it empties whatever is at the
   path, including a symlink's target.

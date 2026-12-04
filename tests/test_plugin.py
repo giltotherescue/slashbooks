@@ -750,49 +750,47 @@ class PublicInstallDocsTests(unittest.TestCase):
         start = section.index("```sh", section.index("**In a terminal.**")) + len("```sh")
         return section[start:section.index("```", start)]
 
-    def _demo_venv_line(self):
+    def _demo_venv_commands(self):
         block = self._readme_demo_terminal_block()
-        venv_lines = [line for line in block.splitlines() if "-m venv" in line]
-        self.assertEqual(len(venv_lines), 1, block)
-        match = re.fullmatch(
-            r"(\S+) -c '([^']+)' && (\S+) -m venv (~/slashbooks-demo-venv)", venv_lines[0])
-        self.assertIsNotNone(match, venv_lines[0])
-        return block, match
+        check = re.search(r"^ *(\S+) -c '([^']+)'", block, re.MULTILINE)
+        venv = re.search(r"^ *(\S+) -m venv (~/slashbooks-demo-venv)\b", block, re.MULTILINE)
+        self.assertIsNotNone(check, block)
+        self.assertIsNotNone(venv, block)
+        return block, check, venv
 
     def test_readme_demo_uses_its_own_environment_and_a_checked_python(self):
         # Rebuilding the launcher's preferred ~/.slashbooks/venv with another Python
         # can leave pyvenv.cfg and bin/python on different versions.
-        block, match = self._demo_venv_line()
+        block, check, venv = self._demo_venv_commands()
         self.assertNotIn(".slashbooks/venv", block)
         self.assertNotIn("--clear", block, "venv --clear empties whatever is at the path")
-        self.assertEqual(match.group(1), match.group(3), "check and venv must use one interpreter")
-        env = match.group(4)
+        self.assertEqual(check.group(1), venv.group(1), "check and venv must use one interpreter")
+        env = venv.group(2)
         for line in block.splitlines():
             if "pip install" in line or "activate" in line:
                 with self.subTest(line=line):
                     self.assertIn(env + "/bin/", line)
-        check = match.group(2)
+        check_code = check.group(2)
         import tempfile
         with tempfile.TemporaryDirectory() as home:
             run_env = {**os.environ, "HOME": home}
-            ok = subprocess.run([sys.executable, "-c", check], capture_output=True, text=True,
+            ok = subprocess.run([sys.executable, "-c", check_code], capture_output=True, text=True,
                                 env=run_env)
             self.assertEqual(ok.returncode, 0, ok.stderr)
             for version in ("(3, 10, 14)", "(3, 9, 6)", "(2, 7, 18)"):
                 with self.subTest(version=version):
                     old = subprocess.run(
-                        [sys.executable, "-c", f"import sys; sys.version_info = {version}\n{check}"],
+                        [sys.executable, "-c", f"import sys; sys.version_info = {version}\n{check_code}"],
                         capture_output=True, text=True, env=run_env)
                     self.assertEqual(old.returncode, 1)
                     self.assertIn("3.11 or newer", old.stderr)
 
-    def test_readme_demo_venv_line_leaves_an_occupied_path_intact(self):
-        # The reviewer reproduced `venv --clear` deleting an existing folder's files
-        # and a symlink target's files. The README line must refuse and touch nothing.
+    def test_readme_demo_venv_guard_leaves_an_occupied_path_intact(self):
         import shlex
         import tempfile
-        _, match = self._demo_venv_line()
-        line = match.group(0).replace(match.group(1), shlex.quote(sys.executable))
+        _, check, venv = self._demo_venv_commands()
+        python = shlex.quote(sys.executable)
+        line = f"{python} -c {shlex.quote(check.group(2))} && {python} -m venv {venv.group(2)}"
         for kind in ("directory", "symlink", "file"):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
                 home = Path(tmp) / "home"
@@ -818,6 +816,30 @@ class PublicInstallDocsTests(unittest.TestCase):
                 self.assertEqual(kept.read_text(encoding="utf-8"), "mine")
                 self.assertFalse((home / "slashbooks-demo-venv" / "pyvenv.cfg").exists())
                 self.assertEqual(sorted(p.name for p in keep_dir.iterdir()), ["keep.txt"])
+
+    def test_readme_demo_block_stops_before_using_an_occupied_venv(self):
+        import tempfile
+        block = self._readme_demo_terminal_block()
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            demo_venv = home / "slashbooks-demo-venv"
+            subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(demo_venv)],
+                           check=True, capture_output=True, text=True)
+            bin_dir = home / "bin"
+            bin_dir.mkdir()
+            (bin_dir / "python3").symlink_to(sys.executable)
+            (home / "pip.py").write_text('print("ran pip")\n', encoding="utf-8")
+            with (demo_venv / "bin" / "activate").open("a", encoding="utf-8") as activation:
+                activation.write('\necho "activated venv"\n')
+            (home / "Documents" / "books" / "northstar-demo").mkdir(parents=True)
+            shell = 'git() { echo "ran git"; }\nbooks() { echo "ran books"; }\n' + block
+            result = subprocess.run(
+                ["/bin/bash", "-c", shell], cwd=home, capture_output=True, text=True, timeout=30,
+                env={"HOME": str(home), "PATH": str(bin_dir) + os.pathsep + os.defpath},
+            )
+            self.assertIn("already exists; move it aside first", result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertEqual(result.returncode, 1, result.stderr)
 
     def test_pages_do_not_point_at_a_raw_catalog_or_unpublished_package(self):
         marketplace = json.loads((PLUGIN_DIR / "marketplace.json").read_text())
