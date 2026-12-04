@@ -2,10 +2,14 @@ from __future__ import annotations
 
 """Tests for fictional demo company scaffolding."""
 
+import io
 import json
+import os
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
 from datetime import date
 from pathlib import Path
 
@@ -15,7 +19,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from bookkeeping.cli import main  # noqa: E402
-from bookkeeping.demo import DEMO_COMPANY_NAME, demo_store_counts, init_demo  # noqa: E402
+from bookkeeping.demo import DEMO_AS_OF_ENV, DEMO_COMPANY_NAME, demo_store_counts, init_demo  # noqa: E402
 from bookkeeping.entity import load_entity  # noqa: E402
 from bookkeeping.ledger.projections import render_store_ledger  # noqa: E402
 from bookkeeping.ledger.store import LedgerStore  # noqa: E402
@@ -159,6 +163,54 @@ class DemoInitTests(unittest.TestCase):
 
             self.assertEqual(rc, 0)
             self.assertTrue((target / "ledger.sqlite").exists())
+
+    def test_cli_demo_init_as_of_fixes_the_period(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "northstar-demo"
+
+            rc = main(["demo", "init", str(target), "--as-of", "2026-12-04"])
+
+            self.assertEqual(rc, 0)
+            entity = json.loads((target / "entity.json").read_text(encoding="utf-8"))
+            self.assertEqual(entity["cutover_date"], "2025-01-01")
+            third = json.loads((target / "review-queue" / "demo-review-003.json").read_text(encoding="utf-8"))
+            self.assertEqual(third["date"], "2026-03-19")
+
+    def test_cli_demo_init_rejects_bad_as_of(self) -> None:
+        for value in ("12/04/2026", "0001-01-01"):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as tmp, \
+                    self.assertRaises(SystemExit) as raised:
+                main(["demo", "init", str(Path(tmp) / "northstar-demo"), "--as-of", value])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertFalse((Path(tmp) / "northstar-demo").exists())
+
+    def test_cli_demo_init_honors_pinned_date(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ, {DEMO_AS_OF_ENV: "2026-06-26"}
+        ):
+            target = Path(tmp) / "northstar-demo"
+            out = io.StringIO()
+            with redirect_stdout(out):
+                rc = main(["demo", "init", str(target)])
+
+            self.assertEqual(rc, 0)
+            self.assertIn("Demo period:         2025-01-01 through 2026-06-26", out.getvalue())
+            pinned = init_demo(Path(tmp) / "same-day", as_of=date(2026, 6, 26))
+            self.assertEqual(demo_store_counts(target), demo_store_counts(Path(tmp) / "same-day"))
+            self.assertEqual(pinned.period_end, date(2026, 6, 26))
+
+    def test_cli_demo_init_rejects_bad_pinned_date(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ, {DEMO_AS_OF_ENV: "next tuesday"}
+        ):
+            target = Path(tmp) / "northstar-demo"
+            err = io.StringIO()
+            with redirect_stderr(err):
+                rc = main(["demo", "init", str(target)])
+
+            self.assertEqual(rc, 2)
+            self.assertIn(DEMO_AS_OF_ENV, err.getvalue())
+            self.assertFalse(target.exists())
 
     def test_demo_refuses_package_repo_path(self) -> None:
         target = ROOT / "demo-would-be-entity"

@@ -1,0 +1,18 @@
+Category,Account,Amount
+Assets,,
+,Assets › Bank › Operating-Checking,266129.69
+,Total Assets,266129.69
+
+Liabilities,,
+,Liabilities › CreditCard › Business-Card,10783.86
+,Total Liabilities,10783.86
+
+Equity,,
+,Equity › Owner-Contributions,25000.00
+,Equity › Owner-Draws,-42000.00
+,Net Income (current period),272345.83
+,Total Equity,255345.83
+
+Summary totals,,
+,Total Assets,266129.69
+,Total Liabilities And Equity,266129.69

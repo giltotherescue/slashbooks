@@ -79,6 +79,12 @@ The Python package is in `src/bookkeeping/`:
   let copied skill folders find `scripts/books` (the skill launcher walks three
   folders up and does not resolve links). Add a link when you add a skill;
   `tests/test_agents_layout.py` fails otherwise.
+- `site/sample-report/` and `examples/northstar-sample/` hold real demo output
+  made by `scripts/build-northstar-sample` (it pins `books demo init --as-of`).
+  Edit page copy only outside the `<!-- sample:NAME -->` markers, and rerun the
+  script (with a Python that has XlsxWriter) after any change to the demo data,
+  reports, or export. `tests/test_northstar_sample.py` fails when the sample is
+  stale. Keep the `--override` note visible: that workbook is a draft.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external
@@ -146,7 +152,10 @@ see [docs/connectors.md](docs/connectors.md).
 - The README demo GIF in `docs/images/demo/` is recorded from real `books`
   runs by `make_demo.py`; never hand-edit its frames or transcript. When
   `tests/test_demo_gif.py` fails, the CLI changed under the story: update the
-  story and rebuild per `docs/images/demo/README.md`. `books queue propose
+  story and rebuild per `docs/images/demo/README.md`. The test replays the
+  transcript's "Recorded ... on" day through `SLASHBOOKS_DEMO_AS_OF` and
+  compares the whole transcript exactly; do not loosen it to phrase checks.
+  `books queue propose
   --category` does no amount check; only splits are balance-checked.
 - For agent-level local plugin testing, add this checkout as a local marketplace:
   Claude Code uses `/plugin marketplace add /path/to/slashbooks`; Codex uses
