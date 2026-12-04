@@ -1175,3 +1175,10 @@ pre.say code {
     top: 5rem;
   }
 }
+
+/* On phones the report comes first, then the input lines behind it. */
+@media (max-width: 760px) {
+  .pair-sticky {
+    order: -1;
+  }
+}

@@ -294,9 +294,16 @@ def trace_sentence(sample: Path, bold: str) -> str:
     return text
 
 
-def made_with() -> str:
-    version = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE)
-    return f"Slashbooks {version.group(1) if version else 'unknown'}"
+def version() -> str:
+    found = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE)
+    return found.group(1) if found else "unknown"
+
+
+def run_date() -> str:
+    year, month, day = (int(part) for part in AS_OF.split("-"))
+    months = ["January", "February", "March", "April", "May", "June", "July",
+              "August", "September", "October", "November", "December"]
+    return f"{months[month - 1]} {day}, {year}"
 
 
 def html_checks(rows: list[list[str]]) -> str:
@@ -450,7 +457,7 @@ def md_regions(files: Path, raw_inputs: Path) -> dict[str, str]:
                            [[i["date"], i["description"], money(i["amount"]), i["proposed"], i["reasoning"]]
                             for i in review_items(files / "review-queue")], right={2}),
         "trace": trace_sentence(files, "**"),
-        "made-with": f"- Made with: {made_with()}",
+        "made-with": f"- Version: Slashbooks {version()}\n- Demo dated: {run_date()}",
         "downloads": "\n".join(f"- [{label}](https://slashbooks.org/sample-report/files/{rel}) ({Path(rel).name}, {pretty_size(size)})"
                                for rel, label, size in download_list(SITE_DIR / "files")),
     }
@@ -468,7 +475,8 @@ def html_regions(files: Path) -> dict[str, str]:
         "cover": html_cover(read_csv(csvs / "Cover.csv")),
         "review": html_review(review_items(files / "review-queue")),
         "trace": f'<p class="trace">{e(trace_sentence(files, "@@")).replace("@@", "<strong>", 1).replace("@@", "</strong>", 1)}</p>',
-        "made-with": f"<div><dt>Made with</dt><dd>{e(made_with())}</dd></div>",
+        "made-with": (f"<div><dt>Version</dt><dd>Slashbooks {e(version())}</dd></div>\n"
+                      f"<div><dt>Demo dated</dt><dd>{e(run_date())}</dd></div>"),
         "downloads": html_downloads(SITE_DIR / "files"),
     }
 

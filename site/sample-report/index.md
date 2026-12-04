@@ -7,16 +7,16 @@ Code does the math, so the same input always gives the same numbers. When you us
 - Company: Northstar Metrics LLC, fictional
 - Period: January 1 to December 31, 2025
 - Basis: Cash
-- Input: Bank and card lines, all made up
 <!-- sample:made-with -->
-- Made with: Slashbooks 0.9.2
+- Version: Slashbooks 0.9.2
+- Demo dated: December 4, 2026
 <!-- /sample:made-with -->
 
 Web page: https://slashbooks.org/sample-report/
 
 ## From bank lines to reports
 
-Here is January 2025 as it came from the bank and the card, with the account each line was posted to. After it is the profit and loss for the whole year. Lines that need a person stay out of the reports until someone decides.
+The input table is January 2025 as it came from the bank and the card, with the account each line was posted to. The profit and loss covers the whole year. Lines that need a person stay out of the reports until someone decides.
 
 ### Input: January 2025
 
@@ -185,6 +185,20 @@ Slashbooks found three lines it could not place with confidence, two from 2025 a
 | 2026-03-19 | LumenForge AI | -249.00 | Expenses › Software | Unfamiliar AI tool subscription; owner should confirm whether it is software or a personal charge. |
 <!-- /sample:review -->
 
+When you confirm a line or pick a different account, Slashbooks posts it there, and the reports include it from then on.
+
+## Same input, same numbers
+
+Code does the math, so you can check this page yourself. Build the demo in two new folders, run the 2025 profit and loss in each, and compare. You will get the same report, line for line.
+
+```sh
+books demo init ~/Documents/books/northstar-demo
+cd ~/Documents/books/northstar-demo
+books report pnl --entity . --from 2025-01-01 --to 2025-12-31 --format text
+```
+
+This page is checked the same way. Each time the code changes, a test builds the demo from scratch and compares every report and CSV with the files here. Only the time on the workbook cover is allowed to differ.
+
 ## Try it on your computer
 
 The demo company makes these same books on your own machine. In Claude Code, add the plugin with these two lines, one at a time:
@@ -216,5 +230,11 @@ That is why Slashbooks stops and asks about unclear lines, and why your accounta
 
 - [Install Slashbooks](https://slashbooks.org/#install)
 - [Read the code on GitHub](https://github.com/giltotherescue/slashbooks)
+
+## How this page was made
+
+- The demo company comes from `books demo init`, dated December 4, 2026, with the Slashbooks version shown at the top.
+- The reports come from `books report`, and the workbook and CSV files come from `books export`, run first without and then with `--override`.
+- A script in the repository runs those commands and fills in the tables. You can read [the script](https://github.com/giltotherescue/slashbooks/blob/main/scripts/build-northstar-sample), [the demo company's source](https://github.com/giltotherescue/slashbooks/blob/main/src/bookkeeping/demo.py), and [every file it made](https://github.com/giltotherescue/slashbooks/tree/main/examples/northstar-sample).
 
 Slashbooks is beta software. Not tax, legal, or accounting advice. Northstar Metrics LLC and every name and number on this page are made up.
