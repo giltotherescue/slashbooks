@@ -360,6 +360,60 @@ class TestBooksWrapper(unittest.TestCase):
                 )
 
 
+@unittest.skipIf(sys.platform == "win32", "POSIX launcher; books.cmd is covered by test_native_windows")
+class TestBooksWrapperInterpreter(unittest.TestCase):
+    """The launcher, the XlsxWriter check and the export must share one Python.
+
+    ``books xlsx-status`` reports ``sys.executable`` from inside the launched CLI, so
+    it shows exactly which interpreter an export would use.
+    """
+
+    def setUp(self):
+        import tempfile
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name)
+        self.env = {key: value for key, value in os.environ.items() if key != "SLASHBOOKS_PYTHON"}
+        self.env["HOME"] = str(self.home)
+
+    def _status(self, env):
+        result = subprocess.run(
+            [str(SCRIPTS_DIR / "books"), "xlsx-status", "--format", "json"],
+            cwd=str(self.home), env=env, capture_output=True, text=True,
+        )
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        return json.loads(result.stdout)
+
+    def test_slashbooks_python_selects_the_interpreter(self):
+        status = self._status({**self.env, "SLASHBOOKS_PYTHON": sys.executable})
+        self.assertEqual(status["python"], sys.executable)
+        self.assertIn(sys.executable, status["install_command"])
+
+    def test_broken_slashbooks_python_fails_instead_of_switching_interpreters(self):
+        env = {**self.env, "SLASHBOOKS_PYTHON": str(self.home / "no-such-python")}
+        result = subprocess.run([str(SCRIPTS_DIR / "books"), "--help"], env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("SLASHBOOKS_PYTHON", result.stderr)
+
+    def test_slashbooks_venv_is_used_when_present(self):
+        import venv
+
+        venv_dir = self.home / ".slashbooks" / "venv"
+        venv.EnvBuilder(with_pip=False, symlinks=True).create(venv_dir)
+        status = self._status(self.env)
+        self.assertEqual(status["python"], str(venv_dir / "bin" / "python"))
+        self.assertIn(str(venv_dir / "bin" / "python"), status["install_command"])
+
+    def test_broken_slashbooks_venv_falls_back_to_system_python(self):
+        python = self.home / ".slashbooks" / "venv" / "bin" / "python"
+        python.parent.mkdir(parents=True)
+        python.write_text("#!/bin/sh\nexit 1\n")
+        python.chmod(0o755)
+        status = self._status(self.env)
+        self.assertNotEqual(status["python"], str(python))
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # (c) Command table assertion
 # ─────────────────────────────────────────────────────────────────────────────
@@ -660,6 +714,35 @@ class PublicInstallDocsTests(unittest.TestCase):
                     self.assertIn(command, text)
             with self.subTest(page=page.name, step="cowork repository"):
                 self.assertIn("Add from a repository", text)
+
+    def test_codex_local_fallback_explains_the_same_name_conflict(self):
+        # Codex refuses a second source under an existing marketplace name ("already
+        # added from a different source; remove it before adding this source").
+        for page in self.PAGES:
+            text = page.read_text(encoding="utf-8")
+            with self.subTest(page=page.name):
+                remove = text.index("codex plugin marketplace remove slashbooks")
+                self.assertLess(text.index("codex plugin marketplace add ~/slashbooks"), remove)
+                self.assertIn("already added from a different source", text)
+
+    def test_developer_test_recipe_installs_the_package_first(self):
+        # tests/test_plugin.py imports ``bookkeeping``; CI runs ``pip install -e .`` first.
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        section = readme[readme.index("### For developers"):]
+        section = section[:section.index("The public command is")]
+        self.assertIn("python3 -m venv .venv", section)
+        self.assertLess(section.index("python -m pip install -e ."), section.index("unittest discover -s tests"))
+        workflow = (REPO_ROOT / ".github" / "workflows" / "test.yml").read_text(encoding="utf-8")
+        self.assertIn("python -m pip install -e .", workflow)
+
+    def test_readme_pip_installs_use_a_virtual_environment(self):
+        # Homebrew and some Linux Pythons refuse a bare pip install (PEP 668).
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        for match in re.finditer(r"^.*pip install -e.*$", readme, re.MULTILINE):
+            before = readme[:match.start()]
+            fence = before.rindex("```")
+            with self.subTest(line=match.group(0)):
+                self.assertIn("-m venv", before[fence:] + match.group(0))
 
     def test_pages_do_not_point_at_a_raw_catalog_or_unpublished_package(self):
         marketplace = json.loads((PLUGIN_DIR / "marketplace.json").read_text())

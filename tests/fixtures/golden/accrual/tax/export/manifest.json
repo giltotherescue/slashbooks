@@ -156,5 +156,5 @@
   "unmapped": [
     "Expenses:Bonus"
   ],
-  "xlsx_note": "Install XlsxWriter to also get the Excel workbook: python3 -m pip install \"xlsxwriter==3.2.9\" (use the Python that runs books)"
+  "xlsx_note": "Install XlsxWriter to also get the Excel workbook: pip install \"xlsxwriter==3.2.9\" into the Python that runs books. Run `books xlsx-status` for the exact command, and for virtual environment steps if pip says externally-managed-environment."
 }

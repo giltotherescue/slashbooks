@@ -92,6 +92,24 @@ see [docs/connectors.md](docs/connectors.md).
 - `unittest`-based; each `tests/test_<module>.py` mirrors a source module.
 - Put sample inputs and expected golden outputs under `tests/fixtures/<area>/`
   and assert against them.
+- Run tests after `python -m pip install -e .` in an activated `.venv`, as CI
+  does; `tests/test_plugin.py` imports the installed `bookkeeping` package.
+- Never tell users to `pip install` into a bare system Python: Homebrew and some
+  Linux Pythons refuse it (`externally-managed-environment`). Install hints for
+  the plugin go through `books xlsx-status`, which names the interpreter the
+  launcher actually runs; `scripts/books` honors `SLASHBOOKS_PYTHON`, then
+  `~/.slashbooks/venv`, then `python3`/`python`/`py -3`.
+- Skills must not paste interpreter commands from engine output into a shell:
+  Bash strips the backslashes of a Windows path. Give the engine an action flag
+  that runs the command itself from an argument list (`books xlsx-status
+  --install`, `--setup-venv`).
+- Excel setup may reuse a working virtual environment or create a fresh one,
+  but it must never clear or rebuild an existing unusable path. Explain how to
+  move it to a backup before retrying; permission to install is not permission
+  to remove an existing environment.
+- Codex refuses to add a second marketplace source under an existing name;
+  local-copy install steps must say `codex plugin marketplace remove slashbooks`
+  first. Claude Code switches the source on its own.
 - For local manual testing, use `pip install -e .` and
   `books demo init ~/Documents/books/northstar-demo` from this checkout. The
   demo company must live outside the source repo and can be deleted/recreated.
