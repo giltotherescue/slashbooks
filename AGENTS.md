@@ -71,6 +71,14 @@ The Python package is in `src/bookkeeping/`:
   Before creating the macOS/Linux environment, check the same `python3` is
   3.11 or newer and refuse any existing environment path, including dangling
   symlinks. Keep the checks and install in one stop-on-error chain.
+  Stock Ubuntu and Debian ship without `python3-venv`: `python3 -m venv`
+  fails with an `ensurepip` error and leaves a half-made environment that
+  the guard then refuses. Keep the `sudo apt install python3-venv` note and
+  its recovery steps next to every copy that Linux users may run, and test
+  recipe changes in a fresh `ubuntu:24.04` container.
+- Merged pages may come from an older stylesheet. Check that their class
+  names (such as `.trace`) do not collide with redesign styles before
+  calling a merge done.
 - Public site copy never names engine internals such as SQLite.
 - Every page shares one top bar, footer and (under `/setup/`) guide sidebar.
   `scripts/site-chrome` writes them into each HTML file; edit the lists in that
