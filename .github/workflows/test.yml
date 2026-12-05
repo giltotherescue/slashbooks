@@ -2,9 +2,34 @@ name: Test
 
 on:
   pull_request:
+    paths-ignore:
+      # Only files no test reads. Most Markdown here (README, site/, docs/,
+      # skills/, AGENTS.md) is test input, so it must not be listed.
+      # tests/test_ci_workflows.py checks this list.
+      - CHANGELOG.md
+      - CONTRIBUTING.md
+      - DESIGN.md
+      - NOTICE
+      - SECURITY.md
+      - TRADEMARKS.md
+      - ".impeccable/**"
   push:
     branches: ["main"]
+    paths-ignore:
+      - CHANGELOG.md
+      - CONTRIBUTING.md
+      - DESIGN.md
+      - NOTICE
+      - SECURITY.md
+      - TRADEMARKS.md
+      - ".impeccable/**"
   workflow_dispatch:
+
+concurrency:
+  # A newer push to the same pull request cancels this workflow's older run.
+  # Runs on main and manual runs each get their own group and are never cancelled.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -13,6 +38,8 @@ jobs:
   unittest:
     name: Python unit tests
     runs-on: ubuntu-latest
+    # The suite takes about 20 minutes.
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
