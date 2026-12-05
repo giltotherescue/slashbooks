@@ -394,11 +394,11 @@ class CopyRuleTests(unittest.TestCase):
 UNTESTED = "Not tested end to end yet"
 # Real terminal captures from the build spec. Each one must be committed and used.
 CAPTURED_SHOTS = [
-    "books-cli/01-install-books-cli-and-demo", "claude-code/01-plugin-install-cli",
+    "claude-code/01-plugin-install-cli",
     "codex/01-plugin-install-cli", "copilot-cli/01-plugin-marketplace-install",
     "antigravity/01-plugin-install-cli", "gemini-cli/01-skills-install-user",
     "cline/01-skill-add-local-clone", "opencode/01-debug-skill-discovers-books",
-    "goose/01-layout-and-skills-list", "openclaw/02-extradirs-skills",
+    "goose/01-layout-and-skills-list",
     "hermes/01-external-dirs-skills-list",
     "kilo-code/01-debug-skill-discovers-books", "qwen-code/01-debug-skills-loaded",
     "crush/01-logs-skills-loaded", "zed/01-agent-slash-menu", "zed/02-project-tree",
@@ -589,7 +589,9 @@ class SetupGuideTests(unittest.TestCase):
                   "cline skill add ~/Documents/books/.slashbooks"],
         "opencode": ["opencode debug skill", '{ "skills": ['],
         "goose": ["ln -s ~/slashbooks ~/.agents/plugins/slashbooks", "goose skills list"],
-        "openclaw": ["openclaw config set skills.load.extraDirs '[\"~/Documents/books/.slashbooks/skills\"]'"],
+        "openclaw": ["openclaw config get skills.load.extraDirs",
+                     "openclaw config set 'skills.load.extraDirs[0]' '~/Documents/books/.slashbooks/skills'",
+                     "openclaw gateway restart", "openclaw skills list"],
         "hermes": ["skills:\n  external_dirs:\n    - ~/Documents/books/.slashbooks/skills"],
         "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md"],
         "grok-bot": ["~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'", "Execution on this computer",
@@ -617,6 +619,20 @@ class SetupGuideTests(unittest.TestCase):
                 self.assertIn(snippet, page_md, f"{slug} md: {snippet}")
             label = re.search(r'<span class="status-label">([^<]+)</span>', page_html).group(1)
             self.assertIn(f"Status: {label}.", page_md, slug)
+
+    def test_openclaw_guide_does_not_replace_existing_skill_folders(self):
+        for name in ("index.html", "index.md"):
+            text = unescape((SITE / "setup" / "openclaw" / name).read_text(encoding="utf-8"))
+            self.assertNotIn("openclaw config set skills.load.extraDirs ", text)
+            self.assertNotIn("02-extradirs-skills", text)
+            self.assertIn("the number of folders listed", text)
+            self.assertIn("only if the list is empty or the setting is not found", text)
+            self.assertIn("If the Slashbooks folder is already listed, skip", text)
+
+    def test_setup_index_does_not_show_retired_cli_capture(self):
+        for name in ("index.html", "index.md"):
+            text = (SITE / "setup" / name).read_text(encoding="utf-8")
+            self.assertNotIn("01-install-books-cli-and-demo", text)
 
     def test_grok_guide_keeps_per_command_approval(self):
         # "Always allow" lets every Grok Bot run any command on the computer.

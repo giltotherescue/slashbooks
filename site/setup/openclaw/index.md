@@ -16,17 +16,29 @@ You need:
 ## Point OpenClaw at the skills
 
 ```
-mkdir -p ~/Documents/books && cd ~/Documents/books
-git clone https://github.com/giltotherescue/slashbooks .slashbooks
-openclaw config set skills.load.extraDirs '["~/Documents/books/.slashbooks/skills"]'
+mkdir -p ~/Documents/books && cd ~/Documents/books &&
+  git clone https://github.com/giltotherescue/slashbooks .slashbooks
+```
+
+Check which extra skill folders OpenClaw already loads:
+
+```
+openclaw config get skills.load.extraDirs
+```
+
+If the Slashbooks folder is already listed, skip the next command. Otherwise, replace `0` in the command with the number of folders listed. Use `0` only if the list is empty or the setting is not found. For example, if two folders are listed, use `[2]` to add Slashbooks after them without replacing either one.
+
+```
+openclaw config set 'skills.load.extraDirs[0]' '~/Documents/books/.slashbooks/skills'
+```
+
+If you changed the setting and your gateway is running as a service, run `openclaw gateway restart`. If you started the gateway in a terminal, stop it there and rerun the command you used to start it.
+
+```
 openclaw skills list
 ```
 
 The list should show the books skills with the source **openclaw-extra**. Then ask OpenClaw to set up the demo company in `~/Documents/books`.
-
-![Terminal showing openclaw config set skills.load.extraDirs pointing at ~/Documents/books/.slashbooks/skills, then openclaw skills list naming the 13 books skills with source openclaw-extra.](https://slashbooks.org/images/setup/openclaw/02-extradirs-skills.png)
-
-*The extraDirs setting on our test computer.*
 
 ## Things to know
 

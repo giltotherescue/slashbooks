@@ -194,6 +194,29 @@ class DemoInitTests(unittest.TestCase):
             self.assertTrue(link.is_symlink())
             self.assertFalse(destination.exists())
 
+    def test_cli_reports_partial_demo_after_seeding_errors(self) -> None:
+        failures = (
+            ("init_entity", ValueError("Invalid demo configuration")),
+            ("import_transactions", OSError("No space left on device")),
+        )
+        for function, failure in failures:
+            with self.subTest(function=function), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp).resolve() / "northstar-demo"
+                stdout = io.StringIO()
+                stderr = io.StringIO()
+                with mock.patch(f"bookkeeping.demo.{function}", side_effect=failure):
+                    with redirect_stdout(stdout), redirect_stderr(stderr):
+                        self.assertEqual(main(["demo", "init", str(target), "--as-of", "2026-06-26"]), 1)
+                self.assertEqual(stdout.getvalue(), "")
+                self.assertIn(str(failure), stderr.getvalue())
+                self.assertIn(f"The partial demo folder was left at '{target}'", stderr.getvalue())
+                self.assertIn("move the partial folder before retrying", stderr.getvalue())
+                self.assertTrue(target.is_dir())
+                with self.assertRaises(FileExistsError):
+                    init_demo(target, as_of=date(2026, 6, 26))
+                target.rename(target.with_name("partial-demo"))
+                self.assertGreater(init_demo(target, as_of=date(2026, 6, 26)).posted_entries, 0)
+
     def test_cli_registers_demo_init(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "new-parent" / "northstar-demo"
