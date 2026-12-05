@@ -625,10 +625,16 @@ def unreadable_lines(text: str) -> list[ValidationError]:
     in_entry = False
     has_posting = False
     for line_no, raw in enumerate(text.splitlines(), 1):
+        if line_no == 1:
+            raw = raw.removeprefix("\ufeff")
         if _BLANK_RE.match(raw):
             in_entry = False
             continue
         if _COMMENT_RE.match(raw):
+            continue
+        if raw.startswith("*"):
+            # Beancount ignores lines that start with "*" (org-mode headings), and so does the parser.
+            in_entry = False
             continue
         if raw[:1] in (" ", "\t"):
             if in_entry:

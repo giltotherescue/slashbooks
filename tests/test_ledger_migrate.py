@@ -258,6 +258,7 @@ class BeancountInteropTests(unittest.TestCase):
             result = migrate_beancount_to_store(entity)
             self.assertFalse(result.success)
             self.assertIn("keeps its books in USD", result.error_message)
+            self.assertIn("books entity set-currency", result.error_message)
             self.assertEqual(len(result.validation_errors), 3)
 
     def test_company_currency_is_kept_in_the_new_store(self) -> None:
@@ -292,6 +293,33 @@ class BeancountInteropTests(unittest.TestCase):
             self.assertIn("balances: 2", out.getvalue())
             self.assertIn("needs --force", out.getvalue())
             self.assertEqual((entity / "ledger.sqlite").read_bytes(), before)
+
+    def test_dry_run_says_when_books_already_hold_the_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "ordinary.beancount")
+            self.assertTrue(migrate_beancount_to_store(entity).success)
+            out = StringIO()
+            with redirect_stdout(out):
+                rc = main(["ledger", "migrate", "--entity", str(entity), "--dry-run"])
+            self.assertEqual(rc, 0, out.getvalue())
+            self.assertIn("A real run changes nothing", out.getvalue())
+            self.assertNotIn("needs --force", out.getvalue())
+
+    def test_org_headings_and_byte_order_mark_are_accepted(self) -> None:
+        text = "\ufeff* Accounts\n" + (INTEROP / "ordinary.beancount").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, [str(e) for e in result.validation_errors])
+            self.assertEqual(result.counts.entries, 6)
+
+    def test_invalid_company_currency_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "ordinary.beancount", entity_json='{"name": "X", "currency": "JPY"}\n')
+            result = migrate_beancount_to_store(entity)
+            self.assertFalse(result.success)
+            self.assertIn("company currency could not be read", result.error_message)
+            self.assertFalse((entity / "ledger.sqlite").exists())
 
 
 if __name__ == "__main__":

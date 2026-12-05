@@ -85,7 +85,7 @@ def migrate_beancount_to_store(
             error_message=f"Ledger file not found: {books_path}",
         )
 
-    ledger_text = books_path.read_text(encoding="utf-8")
+    ledger_text = books_path.read_text(encoding="utf-8").removeprefix("\ufeff")
     unread = unreadable_lines(ledger_text)
     if unread:
         return MigrationResult(
@@ -156,11 +156,21 @@ def migrate_beancount_to_store(
             ledger_sha256=ledger_sha,
             error_message=f"Nothing was imported: {exc}",
         )
-    try:
-        config = json.loads((entity_path / "entity.json").read_text(encoding="utf-8"))
-        currency = company_currency(config)
-    except (OSError, ValueError, AttributeError):
-        config, currency = {}, DEFAULT_CURRENCY
+    config: Any = {}
+    currency = DEFAULT_CURRENCY
+    config_path = entity_path / "entity.json"
+    if config_path.exists():
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            currency = company_currency(config)
+        except ValueError as exc:
+            return MigrationResult(
+                success=False,
+                store_path=dest,
+                dry_run=dry_run,
+                ledger_sha256=ledger_sha,
+                error_message=f"Nothing was imported: the company currency could not be read. {exc}",
+            )
     other = _other_currency_errors(parsed, currency)
     if other:
         return MigrationResult(
@@ -171,7 +181,8 @@ def migrate_beancount_to_store(
             validation_errors=other,
             error_message=(
                 f"Nothing was imported: this company keeps its books in {currency}, and {product_name()} does not "
-                f"convert currencies. {len(other)} line(s) use another currency."
+                f"convert currencies. {len(other)} line(s) use another currency. For books in another "
+                "currency, run books entity set-currency on this new company first."
             ),
         )
     counts = StoreCounts(
@@ -182,7 +193,14 @@ def migrate_beancount_to_store(
         audit_events=2,
     )
     if dry_run:
+        current = False
+        if store_exists and not force:
+            try:
+                current = LedgerStore(dest).get_meta("source_ledger_sha256") == ledger_sha
+            except Exception:
+                current = False
         return MigrationResult(
+            skipped=current,
             success=True,
             store_path=dest,
             dry_run=True,
@@ -297,14 +315,16 @@ def run(args: argparse.Namespace) -> int:
                 print(f"  ... and {len(result.validation_errors) - 10} more")
             return 1
         action = "Checked" if result.dry_run else "Migrated"
-        if result.skipped:
+        if result.skipped and not result.dry_run:
             action = "Already current"
         print(f"{action}: {result.store_path}")
         print(f"  accounts: {result.counts.accounts}")
         print(f"  entries:  {result.counts.entries}")
         print(f"  postings: {result.counts.postings}")
         print(f"  balances: {result.counts.balances}")
-        if result.dry_run and result.store_exists and not args.force:
+        if result.dry_run and result.skipped:
+            print("  note: these books already hold this file. A real run changes nothing.")
+        elif result.dry_run and result.store_exists and not args.force:
             print("  note: books already exist here. A real run needs --force, which replaces them.")
         return 0
 

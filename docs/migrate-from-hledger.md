@@ -15,6 +15,9 @@ made-up journal. It has not been tried on a large real journal yet.
 - hledger, for the export.
 - Beancount 3, for `bean-check` and `bean-query`.
 - Books in one currency with two decimal places. hledger writes `$` as `USD`.
+  A new company starts in USD. For another currency, set it with
+  `books entity set-currency` right after you make the company folder. See
+  [Company currency](company-currency.md#set-the-currency).
 
 In the commands below, change `~/main.journal` to the path of your journal and
 `~/Documents/books/maple-lane` to the folder you want for this company. The

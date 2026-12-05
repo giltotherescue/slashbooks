@@ -14,6 +14,9 @@ lines quietly. Your Beancount file is never changed.
 - Beancount 3, for `bean-check` and `bean-query`. Slashbooks does not need it,
   but you use it here to check your file and the result.
 - Books in one currency with two decimal places, such as USD or EUR.
+  A new company starts in USD. For another currency, set it with
+  `books entity set-currency` right after you make the company folder. See
+  [Company currency](company-currency.md#set-the-currency).
 
 In the commands below, change `~/main.beancount` to the path of your file and
 `~/Documents/books/maple-lane` to the folder you want for this company. The
