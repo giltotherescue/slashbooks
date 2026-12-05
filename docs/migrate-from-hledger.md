@@ -13,7 +13,18 @@ made-up journal. It has not been tried on a large real journal yet.
 
 - Slashbooks and its `books` command. See [Install](../README.md#install).
 - hledger, for the export.
-- Beancount 3, for `bean-check` and `bean-query`.
+- Two Python packages from the Beancount project: `beancount` gives you
+  `bean-check`, and `beanquery` gives you `bean-query`. Installing `beancount`
+  alone does not give you `bean-query`. If you do not have both, this installs
+  them in their own folder and checks them. It stops if `~/beancount-tools`
+  already exists.
+
+  ```sh
+  test ! -e ~/beancount-tools && python3 -m venv ~/beancount-tools && ~/beancount-tools/bin/python -m pip install beancount beanquery && export PATH="$HOME/beancount-tools/bin:$PATH" && bean-check --version && bean-query --version
+  ```
+
+  Run the guide in the same terminal, so `bean-check` and `bean-query` stay
+  on your path.
 - Books in one currency with two decimal places. hledger writes `$` as `USD`.
   A new company starts in USD. For another currency, set it with
   `books entity set-currency` right after you make the company folder. See
@@ -31,12 +42,20 @@ company folder must be outside the Slashbooks source folder.
    hledger -f ~/main.journal check
    ```
 
-2. Export it as Beancount. `--export` adds the `open` lines Beancount needs.
-   `-x` writes out every amount.
+2. Check for virtual postings, then export the journal as Beancount. Virtual
+   postings are the ones in `( )` or `[ ]`. hledger's Beancount export leaves
+   them out without a warning, so this command stops before the export if it
+   finds any. `--export` adds the `open` lines Beancount needs. `-x` writes
+   out every amount.
 
    ```sh
-   hledger -f ~/main.journal print --export -x -O beancount > ~/main-export.beancount
+   hledger -f ~/main.journal reg real:0 > ~/virtual-postings.txt && test ! -s ~/virtual-postings.txt && hledger -f ~/main.journal print --export -x -O beancount > ~/main-export.beancount
    ```
+
+   If it stops, `~/virtual-postings.txt` lists the virtual postings. They
+   will not come over. Do not go on unless you are sure you can leave them
+   out. If you are, export with the second half only:
+   `hledger -f ~/main.journal print --export -x -O beancount > ~/main-export.beancount`.
 
 3. Check the export with Beancount.
 
@@ -52,7 +71,9 @@ company folder must be outside the Slashbooks source folder.
 
 5. Let Beancount write a flat copy into the folder. Slashbooks refuses hledger's
    export as it is, because hledger indents postings four spaces and writes
-   amounts like `1,200.00`. The flat copy fixes both.
+   amounts like `1,200.00`. The flat copy fixes both. It does not add cents to
+   whole amounts like `10 USD`. Slashbooks refuses those, so change them to
+   `10.00 USD` by hand if the dry run names them.
 
    ```sh
    bean-query ~/main-export.beancount PRINT > ~/Documents/books/maple-lane/books.beancount

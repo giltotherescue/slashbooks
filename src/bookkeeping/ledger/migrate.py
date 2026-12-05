@@ -142,7 +142,7 @@ def migrate_beancount_to_store(
             )
 
     try:
-        parsed = parse_ledger(ledger_text) if ledger_text.strip() else {
+        parsed = parse_ledger(ledger_text, apply_pushtags=True) if ledger_text.strip() else {
             "opens": [],
             "entries": [],
             "balances": [],
@@ -216,15 +216,16 @@ def migrate_beancount_to_store(
     store.initialize()
     try:
         with store.transaction() as conn:
+            if isinstance(config, dict) and config.get("currency"):
+                # Keep the company currency that entity.json records; the new store replaces the old meta.
+                # Set it before any row: an open line with no currency takes the book currency.
+                store.set_meta("currency", currency, conn)
+                store.set_meta("currency_source", str(config.get("currency_source") or "set"), conn)
             store.insert_opens(parsed["opens"], conn)
             store.insert_entries(parsed["entries"], conn)
             store.insert_balances(parsed["balances"], conn)
             store.set_meta("source_ledger_sha256", ledger_sha, conn)
             store.set_meta("title", str(parsed.get("title") or "Books"), conn)
-            if isinstance(config, dict) and config.get("currency"):
-                # Keep the company currency that entity.json records; the new store replaces the old meta.
-                store.set_meta("currency", currency, conn)
-                store.set_meta("currency_source", str(config.get("currency_source") or "set"), conn)
             store.append_audit_event(
                 "migration",
                 {

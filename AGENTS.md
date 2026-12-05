@@ -178,7 +178,10 @@ see [docs/connectors.md](docs/connectors.md).
   refused by `validator.unreadable_lines`, never dropped: a skipped `txn`,
   `include` or four-space posting used to lose a transaction with exit 0.
   Migration writes rows directly, so it must also enforce the one-currency
-  rule the ledger writer enforces. Guides that claim an import route must be
+  rule the ledger writer enforces, set the company currency before inserting
+  rows, and apply `pushtag` tags. An `open` line counts as read only when the
+  whole line matches. hledger 2.0's Beancount export drops virtual postings
+  silently, so the hledger guide checks for them first. Guides that claim an import route must be
   run command by command under a fresh `HOME` against the fixtures in
   `tests/fixtures/beancount_interop/`.
 - For agent-level local plugin testing, add this checkout as a local marketplace:

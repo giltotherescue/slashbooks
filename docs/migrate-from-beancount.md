@@ -11,8 +11,20 @@ lines quietly. Your Beancount file is never changed.
 ## Before you start
 
 - Slashbooks and its `books` command. See [Install](../README.md#install).
-- Beancount 3, for `bean-check` and `bean-query`. Slashbooks does not need it,
-  but you use it here to check your file and the result.
+- Beancount tools. Slashbooks does not need them, but you use them here to
+  check your file and the result. They are two Python packages from the
+  Beancount project: `beancount` gives you
+  `bean-check`, and `beanquery` gives you `bean-query`. Installing `beancount`
+  alone does not give you `bean-query`. If you do not have both, this installs
+  them in their own folder and checks them. It stops if `~/beancount-tools`
+  already exists.
+
+  ```sh
+  test ! -e ~/beancount-tools && python3 -m venv ~/beancount-tools && ~/beancount-tools/bin/python -m pip install beancount beanquery && export PATH="$HOME/beancount-tools/bin:$PATH" && bean-check --version && bean-query --version
+  ```
+
+  Run the guide in the same terminal, so `bean-check` and `bean-query` stay
+  on your path.
 - Books in one currency with two decimal places, such as USD or EUR.
   A new company starts in USD. For another currency, set it with
   `books entity set-currency` right after you make the company folder. See

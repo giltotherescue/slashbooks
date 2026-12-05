@@ -321,6 +321,50 @@ class BeancountInteropTests(unittest.TestCase):
             self.assertIn("company currency could not be read", result.error_message)
             self.assertFalse((entity / "ledger.sqlite").exists())
 
+    def test_euro_company_open_lines_without_currency_stay_euro(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace("USD", "EUR")
+        text = "\n".join(line.rsplit(" ", 1)[0].rstrip() if " open " in line else line for line in text.splitlines())
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text + "\n")
+            (entity / "entity.json").write_text('{"name": "Euro", "currency": "EUR", "currency_source": "set"}\n',
+                                                encoding="utf-8")
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, result.error_message)
+            snapshot = self._snapshot(entity)
+            self.assertIn("2025-01-01 open Assets:Bank:Checking EUR", snapshot)
+            self.assertNotIn("USD", snapshot)
+
+    def test_pushtag_blocks_keep_their_tags(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            '2025-01-20 * "Corner Cafe"', 'pushtag #trip\n\n2025-01-20 * "Corner Cafe"').replace(
+            '2025-01-28 * "Pay credit card"', 'poptag #trip\n\n2025-01-28 * "Pay credit card"')
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, [str(e) for e in result.validation_errors])
+            snapshot = self._snapshot(entity)
+            self.assertIn('2025-01-20 * "Corner Cafe" "Client lunch" #trip', snapshot)
+            self.assertIn('2025-01-28 * "Pay credit card"\n', snapshot)
+
+    def test_open_with_two_currencies_is_refused(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            "2025-01-01 open Assets:Bank:Checking        USD", "2025-01-01 open Assets:Bank:Checking        USD,EUR")
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertFalse(result.success)
+            self.assertIn("Account 'Assets:Bank:Checking' is opened in EUR.",
+                          [e.message for e in result.validation_errors])
+
+    def test_open_with_booking_method_is_refused_not_cut_short(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            "2025-01-01 open Assets:Bank:Checking        USD", '2025-01-01 open Assets:Bank:Checking USD "FIFO"')
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertFalse(result.success)
+            self.assertIn("cannot read this 'open' line", result.validation_errors[0].message)
+
 
 if __name__ == "__main__":
     unittest.main()

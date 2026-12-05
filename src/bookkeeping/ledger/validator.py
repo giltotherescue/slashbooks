@@ -49,10 +49,17 @@ _CURRENCY_RE = r"([A-Z]{3})"
 
 _OPTION_RE = re.compile(r'^option\s+"([^"]+)"\s+"([^"]+)"')
 _OPEN_RE = re.compile(
-    rf'^{_DATE_RE}\s+open\s+{_ACCOUNT_RE}(?:\s+{_CURRENCY_RE})?'
+    rf'^{_DATE_RE}\s+open\s+{_ACCOUNT_RE}(?:\s+({_CURRENCY_RE[1:-1]}(?:\s*,\s*{_CURRENCY_RE[1:-1]})*))?'
+)
+# The whole line, for the migration check: an open line may end only with spaces or a comment.
+_OPEN_FULL_RE = re.compile(
+    rf'^{_DATE_RE}\s+open\s+{_ACCOUNT_RE}(?:\s+[A-Z]{{3}}(?:\s*,\s*[A-Z]{{3}})*)?\s*(?:;.*)?$'
 )
 _BALANCE_RE = re.compile(
     rf'^{_DATE_RE}\s+balance\s+{_ACCOUNT_RE}\s+{_AMOUNT_RE}\s+{_CURRENCY_RE}'
+)
+_BALANCE_FULL_RE = re.compile(
+    rf'^{_DATE_RE}\s+balance\s+{_ACCOUNT_RE}\s+{_AMOUNT_RE}\s+{_CURRENCY_RE}\s*(?:;.*)?$'
 )
 _TXN_HEADER_RE = re.compile(
     r'^(\d{4}-\d{2}-\d{2})\s+(\*|!)\s+"((?:[^"\\]|\\.)*)"(?:\s+"((?:[^"\\]|\\.)*)")?'
@@ -103,8 +110,12 @@ def _unescape(s: str) -> str:
     return s.replace('\\"', '"')
 
 
-def parse_ledger(text: str) -> dict:
+def parse_ledger(text: str, *, apply_pushtags: bool = False) -> dict:
     """Parse *text* into structured opens, entries, and balances.
+
+    With ``apply_pushtags`` each transaction also gets the tags of the
+    ``pushtag`` blocks around it, as Beancount reads them.  ``books ledger
+    migrate`` uses it so a hand-written file keeps those tags.
 
     Returns a dict:
         {
@@ -129,6 +140,7 @@ def parse_ledger(text: str) -> dict:
     n = len(lines)
 
     current_entry: Optional[_ParsedEntry] = None
+    active_tags: list[str] = []
 
     def flush_entry() -> None:
         nonlocal current_entry
@@ -191,9 +203,16 @@ def parse_ledger(text: str) -> dict:
             continue
 
         # pushtag / poptag
-        if _PUSHTAG_RE.match(raw) or _POPTAG_RE.match(raw):
+        pm_push = _PUSHTAG_RE.match(raw)
+        pm_pop = _POPTAG_RE.match(raw)
+        if pm_push or pm_pop:
             if current_entry is not None:
                 flush_entry()
+            if pm_push:
+                active_tags.append(pm_push.group(1)[1:])
+            elif pm_pop.group(1)[1:] in active_tags:
+                # Remove the most recent push of this tag.
+                del active_tags[len(active_tags) - 1 - active_tags[::-1].index(pm_pop.group(1)[1:])]
             continue
 
         # Open directive
@@ -204,7 +223,8 @@ def parse_ledger(text: str) -> dict:
             d = _parse_date(m.group(1))
             acc = m.group(2)
             cur = m.group(3)
-            opens.append(Open(date=d, account=acc, currencies=(cur,) if cur else ()))
+            currencies = tuple(code.strip() for code in cur.split(",")) if cur else ()
+            opens.append(Open(date=d, account=acc, currencies=currencies))
             continue
 
         # Balance directive
@@ -256,6 +276,10 @@ def parse_ledger(text: str) -> dict:
                     else:
                         links.append(tok[1:])
 
+            if apply_pushtags:
+                for tag in active_tags:
+                    if tag not in tags:
+                        tags.append(tag)
             current_entry = _ParsedEntry(
                 line_no=line_no,
                 date=d,
@@ -663,7 +687,7 @@ def unreadable_lines(text: str) -> list[ValidationError]:
             has_posting = False
             continue
         if (_OPTION_RE.match(raw) or _PUSHTAG_RE.match(raw) or _POPTAG_RE.match(raw)
-                or _OPEN_RE.match(raw) or _BALANCE_RE.match(raw) or _COMMODITY_RE.match(raw)):
+                or _OPEN_FULL_RE.match(raw) or _BALANCE_FULL_RE.match(raw) or _COMMODITY_RE.match(raw)):
             continue
         words = raw.split()
         keyword = words[1] if len(words) > 1 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", words[0]) else words[0]

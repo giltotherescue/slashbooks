@@ -20,6 +20,9 @@ All data is synthetic (a made-up studio, "Maple Lane Design").
   no balance lines, so nothing else catches the loss.
 - `two-currencies.beancount`: adds a EUR account to a USD company.
 - `posting-comment.beancount`: a posting line that ends with `; comment`.
+- `virtual-postings.journal`: an hledger journal with `( )` and `[ ]` virtual
+  postings. hledger 2.0's Beancount export drops them without a warning; the
+  hledger guide's step 2 stops on this file.
 
 The evidence run that produced these is in the task report for the interop test
 (Dec 5, 2026).
