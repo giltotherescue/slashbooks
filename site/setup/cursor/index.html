@@ -85,9 +85,11 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books
         <li>Some Cursor docs pages now use the name Grok Build. The folder names still start with <code>.cursor</code>.</li>
         <li>Slashbooks has no one-click plugin in the Cursor marketplace. Use the skills folder.</li>
       </ul>
-      <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command and tell the agent to use <code>books</code> instead:</p>
-      <pre><code>cd ~/Documents/books/.slashbooks
-pip install -e '.[xlsx]'</code></pre>
+      <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command in its own Python environment. Then tell the agent to use <code>~/.slashbooks/venv/bin/books</code> instead. The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line.</p>
+      <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+python3 -m venv ~/.slashbooks/venv &amp;&amp;
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
+~/.slashbooks/venv/bin/books --help</code></pre>
 
       <h2 id="try-it">Try the demo company</h2>
       <p>Open <code>~/Documents/books</code> in Cursor and say:</p>

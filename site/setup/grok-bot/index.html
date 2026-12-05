@@ -58,10 +58,11 @@
 
       <h2 id="set-it-up">Set it up</h2>
       <ol>
-        <li>On your computer, get Slashbooks and install the <code>books</code> command:
-          <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
-cd ~/slashbooks
-pip install -e '.[xlsx]'</code></pre>
+        <li>On your computer, get Slashbooks and install the <code>books</code> command in its own Python environment. The lines stop at the first error:
+          <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+python3 -m venv ~/.slashbooks/venv &amp;&amp;
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
+~/.slashbooks/venv/bin/books --help</code></pre>
         </li>
         <li>In the Grok Bot desktop app, open <strong>Settings</strong>, then <strong>Computer</strong>, then <strong>Your computer</strong>.</li>
         <li>Set <strong>Execution on this computer</strong> to <strong>Ask every time</strong> (the default) or <strong>Always allow</strong>.</li>

@@ -17,12 +17,13 @@ You need:
 
 ## Set it up
 
-1. Get Slashbooks and install the `books` command:
+1. Get Slashbooks and install the `books` command in its own Python environment. The lines stop at the first error. Then add `~/.slashbooks/venv/bin` to your `PATH`, so you can type `books` alone:
 
    ```
-   git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
-   cd ~/slashbooks
-   pip install -e '.[xlsx]'
+   git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+   python3 -m venv ~/.slashbooks/venv &&
+   ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+   ~/.slashbooks/venv/bin/books --help
    ```
 
 2. Start Aider in your books folder with the main skill loaded as read-only:

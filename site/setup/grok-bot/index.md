@@ -17,12 +17,13 @@ You need:
 
 ## Set it up
 
-1. On your computer, get Slashbooks and install the `books` command:
+1. On your computer, get Slashbooks and install the `books` command in its own Python environment. The lines stop at the first error:
 
    ```
-   git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
-   cd ~/slashbooks
-   pip install -e '.[xlsx]'
+   git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+   python3 -m venv ~/.slashbooks/venv &&
+   ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+   ~/.slashbooks/venv/bin/books --help
    ```
 
 2. In the Grok Bot desktop app, open **Settings**, then **Computer**, then **Your computer**.
