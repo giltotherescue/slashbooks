@@ -58,7 +58,7 @@
 
       <h2 id="set-it-up">Set it up</h2>
       <ol>
-        <li>On your computer, get Slashbooks and install the <code>books</code> command in its own Python environment. The lines stop at the first error. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.
+        <li>On your computer, get Slashbooks and install the <code>books</code> command in its own Python environment. On Windows, use the <a href="../../setup/#cli">Windows Command Prompt steps</a> instead. On a Mac, run the lines below. They stop at the first error. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.
           <pre><code>python3 -c 'import os, sys
 if sys.version_info &lt; (3, 11):
     sys.exit("Python 3.11 or newer is needed")
@@ -70,13 +70,19 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>
         </li>
         <li>In the Grok Bot desktop app, open <strong>Settings</strong>, then <strong>Computer</strong>, then <strong>Your computer</strong>.</li>
-        <li>Set <strong>Execution on this computer</strong> to <strong>Ask every time</strong> (the default) or <strong>Always allow</strong>.</li>
+        <li>Keep <strong>Execution on this computer</strong> set to <strong>Ask every time</strong> (the default). Do not pick <strong>Always allow</strong>: it lets every one of your Bots run any command on this computer without asking.</li>
         <li>Optional: paste the text of <a href="https://github.com/giltotherescue/slashbooks/blob/main/skills/books/SKILL.md">the main books skill</a> into a chat, and ask the Bot to save it as a private skill named "books".</li>
-        <li>Ask the Bot to use your computer to set up the demo company in <code>~/Documents/books/</code>.</li>
+        <li>Ask the Bot to use your computer to run the demo command below. When it asks, approve only that command.
+          <p>On a Mac:</p>
+          <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo</code></pre>
+          <p>On Windows:</p>
+          <pre><code>"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"</code></pre>
+          <p>For later work, tell the Bot to use that same <code>books</code> path, since the command is not on your <code>PATH</code>.</p>
+        </li>
       </ol>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
-        <li>By default, the Bot asks before each command it runs on your computer.</li>
+        <li>The Bot asks before each command it runs on your computer while <strong>Ask every time</strong> is on. Read each command before you approve it.</li>
         <li>All your Bots share one cloud computer. Keep your books on your own computer, and do not keep the only copy in the cloud.</li>
       </ul>
 

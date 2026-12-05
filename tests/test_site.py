@@ -592,7 +592,10 @@ class SetupGuideTests(unittest.TestCase):
         "openclaw": ["openclaw config set skills.load.extraDirs '[\"~/Documents/books/.slashbooks/skills\"]'"],
         "hermes": ["skills:\n  external_dirs:\n    - ~/Documents/books/.slashbooks/skills"],
         "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md", "/run books demo init northstar-demo"],
-        "grok-bot": ["~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'", "Execution on this computer"],
+        "grok-bot": ["~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'", "Execution on this computer",
+                     "Windows Command Prompt steps",
+                     "~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo",
+                     '"%USERPROFILE%\\.slashbooks\\venv\\Scripts\\books.exe" demo init'],
         "dots": ["Allow access", "/setup/codex/"],
         "kilo-code": ["npm install -g @kilocode/cli", "kilo debug skill"],
         "qwen-code": ["npm install -g @qwen-code/qwen-code@latest", "/books"],
@@ -616,6 +619,15 @@ class SetupGuideTests(unittest.TestCase):
                 self.assertIn(snippet, page_md, f"{slug} md: {snippet}")
             label = re.search(r'<span class="status-label">([^<]+)</span>', page_html).group(1)
             self.assertIn(f"Status: {label}.", page_md, slug)
+
+    def test_grok_guide_keeps_per_command_approval(self):
+        # "Always allow" lets every Grok Bot run any command on the computer.
+        import html as htmllib
+        for name in ("index.html", "index.md"):
+            text = htmllib.unescape((SITE / "setup" / "grok-bot" / name).read_text(encoding="utf-8"))
+            self.assertIn("Do not pick", text, name)
+            self.assertNotRegex(text, r"\bor (<[^>]+>|\*\*)?Always allow", name)
+            self.assertIn("approve only that command", text, name)
 
     def test_setup_copy_avoids_not_x_but_y(self):
         for rel, text in setup_copy().items():
