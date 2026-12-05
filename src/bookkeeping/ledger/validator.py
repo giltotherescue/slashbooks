@@ -70,7 +70,7 @@ _POSTING_RE = re.compile(
 )
 _META_RE = re.compile(r'^\s{2}([a-z][a-z0-9\-_]*):\s+"((?:[^"\\]|\\.)*)"$')
 _POSTING_META_RE = re.compile(r'^\s{4}([a-z][a-z0-9\-_]*):\s+"((?:[^"\\]|\\.)*)"$')
-_TAG_LINK_RE = re.compile(r'(#[^\s]+|\^[^\s]+)')
+_TAG_LINK_RE = re.compile(r'([#^])([^\s#^]+)')
 _PUSHTAG_RE = re.compile(r'^pushtag\s+(#\S+)')
 _POPTAG_RE = re.compile(r'^poptag\s+(#\S+)')
 _COMMENT_RE = re.compile(r'^\s*;')
@@ -108,6 +108,14 @@ class _ParsedEntry:
 def _unescape(s: str) -> str:
     """Unescape \\\" sequences from a parsed quoted string."""
     return s.replace('\\"', '"')
+
+
+def _parse_tags_and_links(suffix: str) -> tuple[list[str], list[str]]:
+    tags: list[str] = []
+    links: list[str] = []
+    for prefix, token in _TAG_LINK_RE.findall(suffix.partition(";")[0]):
+        (tags if prefix == "#" else links).append(token)
+    return tags, links
 
 
 def parse_ledger(text: str, *, apply_pushtags: bool = False) -> dict:
@@ -256,25 +264,7 @@ def parse_ledger(text: str, *, apply_pushtags: bool = False) -> dict:
                 payee = None
                 narration = g3
 
-            # Extract tags and links from the remainder of the header line
-            # (after the quoted strings)
-            # Find end of last quoted string
-            rest = raw
-            # Find where the quoted parts end by re-matching
-            tags: list[str] = []
-            links: list[str] = []
-            # Parse tags/links from the raw line suffix after quotes
-            # Simple approach: find all #word and ^word tokens after position
-            # of the last closing quote
-            last_quote = raw.rfind('"')
-            if last_quote >= 0:
-                suffix = raw[last_quote + 1:]
-                for tok_m in _TAG_LINK_RE.finditer(suffix):
-                    tok = tok_m.group(1)
-                    if tok.startswith("#"):
-                        tags.append(tok[1:])
-                    else:
-                        links.append(tok[1:])
+            tags, links = _parse_tags_and_links(raw[m.end():])
 
             if apply_pushtags:
                 for tag in active_tags:
@@ -473,17 +463,7 @@ def validate(text: str) -> list[ValidationError]:
                 payee = None
                 narration = g3
 
-            last_quote = raw.rfind('"')
-            tags_list: list[str] = []
-            links_list: list[str] = []
-            if last_quote >= 0:
-                suffix = raw[last_quote + 1:]
-                for tok_m in _TAG_LINK_RE.finditer(suffix):
-                    tok = tok_m.group(1)
-                    if tok.startswith("#"):
-                        tags_list.append(tok[1:])
-                    else:
-                        links_list.append(tok[1:])
+            tags, links = _parse_tags_and_links(raw[m.end():])
 
             current_entry = _ParsedEntry(
                 line_no=line_no,
@@ -491,8 +471,8 @@ def validate(text: str) -> list[ValidationError]:
                 flag=flag,
                 narration=narration,
                 payee=payee,
-                tags=tags_list,
-                links=links_list,
+                tags=tags,
+                links=links,
                 meta=[],
                 postings=[],
             )

@@ -14,6 +14,9 @@ before you rely on Slashbooks.
 - Slashbooks and its `books` command. See [Install](../README.md#install).
 - A start date for Slashbooks. This guide uses January 1, 2026. Your reports
   are as of the day before: December 31, 2025.
+- Your QuickBooks company's home currency. Confirm the three-letter code in
+  QuickBooks before you start. A `$` sign or a bare amount in an export does
+  not tell Slashbooks whether the amount is in USD, CAD or another currency.
 - Three reports exported from QuickBooks Online, as CSV or Excel files. Pick
   "Cash basis" where QuickBooks offers it.
   - Chart of Accounts
@@ -32,14 +35,29 @@ outside the Slashbooks source folder.
    books entity init ~/Documents/books/acme-co --name "Acme Consulting LLC"
    ```
 
-2. Put the three exports in the folder's `ingestion/quickbooks` folder. For
+2. Set the new company's currency to the QuickBooks home currency before
+   previewing any opening balances, even if it is USD. Use that code in both
+   commands in place of `CAD`, and copy the `plan_hash` from the first
+   command in place of `PLAN_HASH` in the second.
+
+   ```sh
+   books entity set-currency ~/Documents/books/acme-co --currency CAD
+   books entity set-currency ~/Documents/books/acme-co --currency CAD --apply --plan-hash PLAN_HASH
+   ```
+
+   Continue only if the apply result says `applied` or `already_applied` and
+   its `currency` matches the QuickBooks home currency. If Slashbooks refuses
+   the currency, stop. Setting it does not convert amounts. See
+   [Company currency](company-currency.md#set-the-currency).
+
+3. Put the three exports in the folder's `ingestion/quickbooks` folder. For
    example, if they are in your Downloads folder:
 
    ```sh
    cp ~/Downloads/chart_of_accounts.csv ~/Downloads/trial_balance_cash_basis.csv ~/Downloads/balance_sheet_2025_12_31.csv ~/Documents/books/acme-co/ingestion/quickbooks/
    ```
 
-3. Check that Slashbooks has what it needs.
+4. Check that Slashbooks has what it needs.
 
    ```sh
    books qb inventory ~/Documents/books/acme-co/ingestion/quickbooks --cutover 2026-01-01
@@ -50,7 +68,7 @@ outside the Slashbooks source folder.
    why. A common reason is a report that is not cash basis, or a report with
    the wrong date. Export it again and rerun this step.
 
-4. Preview the opening entry. This writes nothing.
+5. Preview the opening entry. This writes nothing.
 
    ```sh
    books qb import-opening ~/Documents/books/acme-co/ingestion/quickbooks --entity ~/Documents/books/acme-co --cutover 2026-01-01 --source balance-sheet --dry-run
@@ -59,9 +77,13 @@ outside the Slashbooks source folder.
    You see each account and amount, then totals. Look for
    `"balanced": true`. Check the account names. Slashbooks makes them from
    your QuickBooks names, for example `Checking (4512) - 1` becomes
-   `Assets:Bank:Checking-4512-1`.
+   `Assets:Bank:Checking-4512-1`. Check the `currency` of every row in
+   `proposed_postings` against the QuickBooks home currency. If any currency
+   differs, stop and fix the company currency, then run the preview again.
+   A balanced entry can still be in the wrong currency.
 
-5. Import the opening entry.
+6. Import the opening entry only after the preview balances and every posting
+   shows the QuickBooks home currency.
 
    ```sh
    books qb import-opening ~/Documents/books/acme-co/ingestion/quickbooks --entity ~/Documents/books/acme-co --cutover 2026-01-01 --source balance-sheet

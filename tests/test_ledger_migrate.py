@@ -204,6 +204,25 @@ class BeancountInteropTests(unittest.TestCase):
             expected = (INTEROP / "ordinary.snapshot.beancount").read_text(encoding="utf-8")
             self.assertEqual(self._snapshot(entity), expected)
 
+    def test_header_comments_do_not_change_tags_or_links_in_snapshot(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            '"Logo project, final invoice" #client',
+            '"Logo project; final invoice" #client^invoice-1; "quoted" #ignored ^ignored',
+        ).replace(
+            '"Client lunch"', '"Client lunch" #meal ^receipt-1 ; #ignored ^ignored',
+        ).replace(
+            '"Pay credit card"', '"Pay credit card"; #ignored ^ignored',
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, result.error_message)
+            snapshot = self._snapshot(entity)
+            self.assertIn('"Logo project; final invoice" #client ^invoice-1\n', snapshot)
+            self.assertIn('"Client lunch" #meal ^receipt-1\n', snapshot)
+            self.assertIn('"Pay credit card"\n', snapshot)
+            self.assertNotIn("ignored", snapshot)
+
     def test_flattened_hledger_export_imports_same_totals(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             entity = _interop_entity(tmp, "hledger-export-flattened.beancount")

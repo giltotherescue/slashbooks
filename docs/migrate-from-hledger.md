@@ -33,69 +33,75 @@ made-up journal. It has not been tried on a large real journal yet.
 In the commands below, change `~/main.journal` to the path of your journal and
 `~/Documents/books/maple-lane` to the folder you want for this company. The
 company folder must be outside the Slashbooks source folder.
+Run the steps in the same terminal. If a command fails, stop and fix the
+problem before continuing.
 
 ## Steps
 
-1. Check that hledger accepts your journal.
+1. Check the journal and look for virtual postings, then export and check a
+   fresh copy. Virtual postings are the ones in `( )` or `[ ]`. hledger's
+   Beancount export leaves them out without a warning. `--export` adds the
+   `open` lines Beancount needs. `-x` writes out every amount.
 
    ```sh
-   hledger -f ~/main.journal check
+   migration_dir=$(mktemp -d "$HOME/hledger-migration.XXXXXX") &&
+     hledger -f ~/main.journal check &&
+     hledger -f ~/main.journal reg real:0 > "$migration_dir/virtual-postings.txt" &&
+     test ! -s "$migration_dir/virtual-postings.txt" &&
+     hledger -f ~/main.journal print --export -x -O beancount > "$migration_dir/export.beancount" &&
+     test -s "$migration_dir/export.beancount" &&
+     bean-check "$migration_dir/export.beancount" &&
+     bean-query "$migration_dir/export.beancount" PRINT > "$migration_dir/flat.beancount" &&
+     test -s "$migration_dir/flat.beancount" &&
+     bean-check "$migration_dir/flat.beancount" &&
+     mv "$migration_dir/flat.beancount" "$migration_dir/import.beancount"
    ```
 
-2. Check for virtual postings, then export the journal as Beancount. Virtual
-   postings are the ones in `( )` or `[ ]`. hledger's Beancount export leaves
-   them out without a warning, so this command stops before the export if it
-   finds any. `--export` adds the `open` lines Beancount needs. `-x` writes
-   out every amount.
+   If `virtual-postings.txt` in the new folder lists any postings, stop.
+   Do not bypass the check or reuse an old export. Stay with hledger if you
+   need those postings. The command creates `import.beancount` only after
+   Beancount has checked both the export and the nonempty flat copy.
+
+2. Make a new company folder.
 
    ```sh
-   hledger -f ~/main.journal reg real:0 > ~/virtual-postings.txt && test ! -s ~/virtual-postings.txt && hledger -f ~/main.journal print --export -x -O beancount > ~/main-export.beancount
+   test -s "${migration_dir:?Run step 1 first}/import.beancount" &&
+     books entity init ~/Documents/books/maple-lane --name "Maple Lane Design"
    ```
 
-   If it stops, `~/virtual-postings.txt` lists the virtual postings. They
-   will not come over. Do not go on unless you are sure you can leave them
-   out. If you are, export with the second half only:
-   `hledger -f ~/main.journal print --export -x -O beancount > ~/main-export.beancount`.
-
-3. Check the export with Beancount.
+3. Copy the checked file into the company folder. The conversion in step 1
+   fixes hledger's four-space posting indents and amounts like `1,200.00`.
+   It does not add cents to whole amounts like `10 USD`. Slashbooks refuses
+   those, so change them to `10.00 USD` by hand if the dry run names them.
 
    ```sh
-   bean-check ~/main-export.beancount
+   test -s "${migration_dir:?Run step 1 first}/import.beancount" &&
+     cp "$migration_dir/import.beancount" ~/Documents/books/maple-lane/books.beancount
    ```
 
-4. Make a new company folder.
+4. Do a dry run. This checks the file and writes nothing.
 
    ```sh
-   books entity init ~/Documents/books/maple-lane --name "Maple Lane Design"
-   ```
-
-5. Let Beancount write a flat copy into the folder. Slashbooks refuses hledger's
-   export as it is, because hledger indents postings four spaces and writes
-   amounts like `1,200.00`. The flat copy fixes both. It does not add cents to
-   whole amounts like `10 USD`. Slashbooks refuses those, so change them to
-   `10.00 USD` by hand if the dry run names them.
-
-   ```sh
-   bean-query ~/main-export.beancount PRINT > ~/Documents/books/maple-lane/books.beancount
-   ```
-
-6. Do a dry run. This checks the file and writes nothing.
-
-   ```sh
-   books ledger migrate --entity ~/Documents/books/maple-lane --dry-run
+   test -s "${migration_dir:?Run step 1 first}/import.beancount" &&
+     test -s ~/Documents/books/maple-lane/books.beancount &&
+     books ledger migrate --entity ~/Documents/books/maple-lane --dry-run
    ```
 
    The first line starts with `Checked:`. Then you see counts and a note that
-   a real run needs `--force`. The note is expected: step 4 made starter
-   accounts, and the real run replaces them with yours. If lines are refused,
-   see the Beancount guide's table of
+   a real run needs `--force`. The note is expected: step 2 made starter
+   accounts, and the real run replaces them with yours. Stop if there are
+   zero entries or if the entry or posting counts do not match the journal
+   you meant to import. If lines are refused, see the Beancount guide's table of
    [refused lines](migrate-from-beancount.md#limits-and-when-another-tool-fits).
 
-7. Import for real. Use `--force` only on a new company folder like this one.
-   It replaces everything in the folder's books.
+5. Import for real only after the dry run succeeds and its counts match.
+   Use `--force` only on a new company folder like this one. It replaces
+   everything in the folder's books.
 
    ```sh
-   books ledger migrate --entity ~/Documents/books/maple-lane --force
+   test -s "${migration_dir:?Run step 1 first}/import.beancount" &&
+     test -s ~/Documents/books/maple-lane/books.beancount &&
+     books ledger migrate --entity ~/Documents/books/maple-lane --force
    ```
 
 ## What to expect
@@ -128,12 +134,16 @@ copy you imported. Then look at hledger's totals next to the Slashbooks trial
 balance.
 
 ```sh
-books ledger snapshot --entity ~/Documents/books/maple-lane --output ~/maple-lane-check.beancount
-bean-query ~/main-export.beancount "SELECT account, sum(position) AS total GROUP BY account ORDER BY account" > ~/before.txt
-bean-query ~/maple-lane-check.beancount "SELECT account, sum(position) AS total GROUP BY account ORDER BY account" > ~/after.txt
-diff ~/before.txt ~/after.txt && echo "Same totals"
-hledger -f ~/main.journal bal -N
-books report trial-balance --entity ~/Documents/books/maple-lane --as-of 2025-12-31
+test -s "${migration_dir:?Run step 1 first}/import.beancount" &&
+  books ledger snapshot --entity ~/Documents/books/maple-lane --output "$migration_dir/snapshot.beancount" &&
+  test -s "$migration_dir/export.beancount" && test -s "$migration_dir/snapshot.beancount" &&
+  bean-check "$migration_dir/export.beancount" && bean-check "$migration_dir/snapshot.beancount" &&
+  bean-query "$migration_dir/export.beancount" "SELECT account, sum(position) AS total GROUP BY account ORDER BY account" > "$migration_dir/before.txt" &&
+  bean-query "$migration_dir/snapshot.beancount" "SELECT account, sum(position) AS total GROUP BY account ORDER BY account" > "$migration_dir/after.txt" &&
+  test -s "$migration_dir/before.txt" && test -s "$migration_dir/after.txt" &&
+  diff "$migration_dir/before.txt" "$migration_dir/after.txt" && echo "Same totals" &&
+  hledger -f ~/main.journal bal -N &&
+  books report trial-balance --entity ~/Documents/books/maple-lane --as-of 2025-12-31
 ```
 
 Change `2025-12-31` to the last date in your journal. You should see
