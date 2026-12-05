@@ -28,6 +28,8 @@ It does not cover retail, ecommerce, inventory, job costing, multi-currency, pay
 
 The `/books` plugin works in Claude Cowork, Claude Code, and Codex. Other agents can use the `books` command line. Full steps are in the [setup guide](https://slashbooks.org/setup/).
 
+You need Python 3.11 or newer on your computer and one of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude plan), Claude Code, or Codex.
+
 Claude Code:
 
 ```
@@ -86,6 +88,7 @@ Open your books folder in your agent app and say "Let's setup the books for the 
 
 - [Setup guide](https://slashbooks.org/setup/)
 - [How to do your books with Slashbooks](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md)
+- [Sample books and reports for a demo company](https://slashbooks.org/sample-report/)
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/)
 - [Slashbooks vs outsourced bookkeeping](https://slashbooks.org/vs-bench/)
 - [Source code on GitHub](https://github.com/giltotherescue/slashbooks)

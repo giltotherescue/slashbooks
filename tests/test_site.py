@@ -27,7 +27,7 @@ HTML_PAGES = ["", "setup/", "contact/", "sample-report/", "privacy/", "terms/", 
 INNER_PAGES = HTML_PAGES[1:]
 # Prose files written for agents and people in this change; held to the copy rules.
 NEW_COPY = ["setup/index.html", "setup/index.md", "contact/index.html", "contact/index.md",
-            "404.html", "404.md", "index.md", "llms.txt"]
+            "404.html", "404.md", "index.md", "llms.txt", "sample-report/index.md"]
 
 
 def site_file_for(url: str) -> Path | None:
