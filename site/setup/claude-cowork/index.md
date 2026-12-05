@@ -1,6 +1,6 @@
 # Set up Slashbooks in Claude Cowork
 
-Status: Works (plugin). **Not tested end to end yet.** We have not tried these steps on a test computer yet. Cowork runs in the Claude desktop app on a paid plan. The steps follow Claude's own docs and the Slashbooks README.
+Status: From docs only. **Not tested end to end yet.** We have not tried these steps on a test computer yet. Cowork runs in the Claude desktop app on a paid plan. The steps follow Claude's own docs and the Slashbooks README.
 
 In Cowork, you add Slashbooks by clicking through a few menus in the Claude desktop app. You do not need a terminal. Cowork follows the Slashbooks steps, and code does the math.
 

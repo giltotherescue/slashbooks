@@ -1,6 +1,6 @@
 # Set up Slashbooks in Gemini CLI
 
-Status: Partial. **Not tested end to end yet.** On a test computer, we checked the install, that Gemini CLI finds the skills, and that the `books` command starts. No Gemini CLI session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Gemini CLI finds the skills, and that the `books` command starts. No Gemini CLI session has run the books from start to finish yet.
 
 Why partial: The install copies each skill on its own. Without the extra link in step 2, the skills cannot start the `books` command.
 
@@ -43,7 +43,7 @@ You need:
 
 These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
 
-Simpler option: skip the link. Install the `books` command in its own Python environment, and tell Gemini to use `~/.slashbooks/venv/bin/books`. You already have the copy from step 2, so leave out the `git clone` line. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli):
+Simpler option: skip the link. Install the `books` command in its own Python environment, and tell Gemini to use `~/.slashbooks/venv/bin/books`. On Ubuntu or Debian, run `sudo apt install python3-venv` first. You already have the copy from step 2, so leave out the `git clone` line. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli):
 
 ```
 python3 -c 'import os, sys

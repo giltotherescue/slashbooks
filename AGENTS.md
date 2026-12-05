@@ -71,7 +71,26 @@ The Python package is in `src/bookkeeping/`:
   Before creating the macOS/Linux environment, check the same `python3` is
   3.11 or newer and refuse any existing environment path, including dangling
   symlinks. Keep the checks and install in one stop-on-error chain.
+  Stock Ubuntu and Debian ship without `python3-venv`: `python3 -m venv`
+  fails with an `ensurepip` error and leaves a half-made environment that
+  the guard then refuses. Keep the `sudo apt install python3-venv` note and
+  its recovery steps next to every copy that Linux users may run, and test
+  recipe changes in a fresh `ubuntu:24.04` container.
+- Merged pages may come from an older stylesheet. Check that their class
+  names (such as `.trace`) do not collide with redesign styles before
+  calling a merge done.
 - Public site copy never names engine internals such as SQLite.
+- Every page shares one top bar, footer and (under `/setup/`) guide sidebar.
+  `scripts/site-chrome` writes them into each HTML file; edit the lists in that
+  script, never the chrome inside a page, then run it. `tests/test_site.py`
+  runs `scripts/site-chrome --check`. A new page needs an `index.md` twin, a
+  `MARKDOWN_PAGES` entry, a `sitemap.xml` line, and an `llms.txt` line; the
+  tests fail on any one missing. The `/faq/` page has its own FAQPage JSON-LD,
+  kept in step by the same `tests/site_jsonld.py --write`.
+- The GitHub star count in the top bar is filled in by `site/js/site.js` from
+  the GitHub API and stays hidden until a real number arrives. Never write a
+  star count into a page. Report numbers on the site come from a real `books`
+  run; say which version and date made them.
 - Each agent has a setup guide at `site/setup/<slug>/` (HTML plus `index.md`,
   listed in `MARKDOWN_PAGES`, `sitemap.xml`, `llms.txt`, and the `/setup/`
   index). Every guide shows "Not tested end to end yet" until a recorded full

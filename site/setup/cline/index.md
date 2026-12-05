@@ -1,6 +1,6 @@
 # Set up Slashbooks in Cline
 
-Status: Works (skills). **Not tested end to end yet.** On a test computer, we checked the install, that Cline finds the skills, and that the `books` command starts. No Cline session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Cline finds the skills, and that the `books` command starts. No Cline session has run the books from start to finish yet.
 
 Cline copies skills into your project with one command. The copies need a link to the `books` command next to them, so you add that first. Cline follows the steps, and code does the math.
 

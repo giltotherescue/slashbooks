@@ -1,6 +1,6 @@
 # Set up Slashbooks in OpenCode
 
-Status: Works (skills). **Not tested end to end yet.** On a test computer, we checked the install, that OpenCode finds the skills, and that the `books` command starts. No OpenCode session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that OpenCode finds the skills, and that the `books` command starts. No OpenCode session has run the books from start to finish yet.
 
 OpenCode looks for skills in the folder you start it in and every folder above it. Set up the skills folder in your books folder and OpenCode finds all 13. OpenCode follows the steps, and code does the math.
 

@@ -1,6 +1,6 @@
 # Set up Slashbooks in Codex
 
-Status: Works (plugin). **Not tested end to end yet.** On a test computer, we checked the install, that Codex finds the skills, and that the `books` command starts. No Codex session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Codex finds the skills, and that the `books` command starts. No Codex session has run the books from start to finish yet.
 
 Codex installs Slashbooks as a plugin. The plugin carries the skills and its own `books` command. Codex follows the steps, and code does the math.
 

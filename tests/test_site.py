@@ -36,11 +36,15 @@ AGENT_SLUGS = [
 # Dropped on purpose: no guides for discontinued products.
 DROPPED_SLUGS = ["roo-code"]
 AGENT_PAGES = [f"setup/{slug}/" for slug in AGENT_SLUGS]
-HTML_PAGES = ["", "setup/", "contact/", "sample-report/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/", *AGENT_PAGES]
+# Pages added in the multi-page redesign; each has a Markdown twin.
+DOC_PAGES = ["how-it-works/", "faq/", "sample-report/"]
+HTML_PAGES = ["", "setup/", *DOC_PAGES, "contact/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/", *AGENT_PAGES]
 INNER_PAGES = HTML_PAGES[1:]
 # Prose files written for agents and people in this change; held to the copy rules.
 NEW_COPY = ["setup/index.html", "setup/index.md", "contact/index.html", "contact/index.md",
-            "404.html", "404.md", "index.md", "llms.txt", "sample-report/index.md",
+            "404.html", "404.md", "index.html", "index.md", "llms.txt",
+            "vs-quickbooks/index.html", "vs-quickbooks/index.md", "vs-bench/index.html", "vs-bench/index.md",
+            *[page + name for page in DOC_PAGES for name in ("index.html", "index.md")],
             *[page + "index.html" for page in AGENT_PAGES], *[page + "index.md" for page in AGENT_PAGES]]
 
 
@@ -133,6 +137,17 @@ class StructuredDataTests(unittest.TestCase):
         self.html = (SITE / "index.html").read_text(encoding="utf-8")
         self.graph = site_jsonld.jsonld_graph(self.html)
 
+    def test_faq_page_jsonld_matches_its_visible_faq(self):
+        html = (SITE / "faq" / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(html.count('type="application/ld+json"'), 1)
+        graph = site_jsonld.jsonld_graph(html)
+        faq = [n for n in graph if n.get("@type") == "FAQPage"]
+        self.assertEqual(len(faq), 1)
+        visible = site_jsonld.visible_faq(html)
+        self.assertGreaterEqual(len(visible), 10)
+        structured = [{"question": e["name"], "answer": e["acceptedAnswer"]["text"]} for e in faq[0]["mainEntity"]]
+        self.assertEqual(structured, visible, "run python3 tests/site_jsonld.py --write")
+
     def node(self, kind):
         nodes = [n for n in self.graph if n.get("@type") == kind]
         self.assertEqual(len(nodes), 1, kind)
@@ -172,8 +187,9 @@ class LinkTests(unittest.TestCase):
         text = (SITE / "llms.txt").read_text(encoding="utf-8")
         urls = re.findall(r"\]\((https?://[^)\s]+)\)", text)
         site_urls = [u for u in urls if u.startswith(ORIGIN)]
-        for page in ("/setup/", "/contact/", "/sample-report/", "/vs-quickbooks/", "/vs-bench/", "/privacy/"):
-            self.assertIn(ORIGIN + page, site_urls)
+        sitemap = re.findall(r"<loc>([^<]+)</loc>", (SITE / "sitemap.xml").read_text(encoding="utf-8"))
+        for loc in sitemap:
+            self.assertIn(loc, site_urls, "llms.txt must list every public page")
         for url in site_urls:
             self.assertIsNotNone(site_file_for(url), url)
         self.assertIn(
@@ -356,6 +372,90 @@ git() { printf '%s\\n' 'clone reached'; return 42; }
             self.assertIn("giltotherescue/slashbooks</code>", (SITE / "index.html").read_text(encoding="utf-8"))
 
 
+class ChromeTests(unittest.TestCase):
+    """Shared top bar, footer and guide sidebar, written by scripts/site-chrome."""
+
+    def test_every_page_carries_the_current_chrome(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "site-chrome"), "--check"],
+            cwd=ROOT, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def _hrefs(self, html: str) -> list[str]:
+        parser = _Links()
+        parser.feed(html)
+        return parser.hrefs
+
+    def test_top_bar_reaches_the_main_pages_and_footer_the_rest(self):
+        for page in HTML_PAGES + ["404.html"]:
+            rel = page if page.endswith(".html") else page + "index.html"
+            html = (SITE / rel).read_text(encoding="utf-8")
+            header = html[html.index('<header class="site-header">'):html.index("</header>")]
+            footer = html[html.index('<footer class="site-footer">'):html.index("</footer>")]
+            for target in ("/", "/how-it-works/", "/setup/", "/sample-report/", "/faq/", "/vs-quickbooks/",
+                           "/contact/", "https://github.com/giltotherescue/slashbooks"):
+                self.assertIn(target, self._hrefs(header), f"{rel} top bar lacks {target}")
+            for target in ("/privacy/", "/terms/", "/vs-bench/", "/llms.txt", "/sitemap.xml"):
+                self.assertIn(target, self._hrefs(footer), f"{rel} footer lacks {target}")
+
+    def test_every_setup_page_has_the_guide_sidebar_after_its_content(self):
+        for page in ["setup/", *AGENT_PAGES]:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(html.count('class="guide-nav"'), 1, page)
+            # Reading order matches the phone layout: content first, then the sidebar.
+            self.assertLess(html.index('<div class="narrow">'), html.index('class="guide-nav"'), page)
+            self.assertLess(html.index('class="guide-nav"'), html.index("</main>"), page)
+            for slug in AGENT_SLUGS:
+                self.assertIn(f'href="/setup/{slug}/"', html, f"{page} sidebar lacks {slug}")
+
+    def test_same_site_anchors_exist(self):
+        ids_cache: dict[str, str] = {}
+        for page in HTML_PAGES:
+            for href in parse(page + "index.html").hrefs:
+                url = urljoin(f"{ORIGIN}/{page}", href)
+                if not url.startswith(ORIGIN) or "#" not in url:
+                    continue
+                target, frag = url.split("#", 1)
+                file = site_file_for(target)
+                self.assertIsNotNone(file, f"{page}: {href}")
+                html = ids_cache.setdefault(str(file), file.read_text(encoding="utf-8"))
+                self.assertIn(f'id="{frag}"', html, f"{page}: {href} has no #{frag} target")
+
+    def test_static_assets_skip_the_worker(self):
+        routes = json.loads((SITE / "_routes.json").read_text(encoding="utf-8"))
+        for prefix in ("/css/*", "/fonts/*", "/js/*", "/images/*"):
+            self.assertIn(prefix, routes["exclude"])
+
+    def test_new_pages_follow_the_copy_rules(self):
+        for page in ["", *DOC_PAGES, "vs-quickbooks/", "vs-bench/"]:
+            for name in ("index.html", "index.md"):
+                text = (SITE / page / name).read_text(encoding="utf-8")
+                self.assertNotRegex(text, r"(?i)\bnot\b[^.\n<]{0,60}\bbut\b", page + name)
+                self.assertNotRegex(text, r"(?i)replac\w* (?:quickbooks|your (?:outsourced )?bookkeep)", page + name)
+
+    def test_star_count_is_never_hardcoded(self):
+        for page in HTML_PAGES:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            self.assertIn("<span data-star-number></span>", html, page)
+            self.assertRegex(html, r"data-star-count hidden", page)
+
+    def test_every_page_has_a_markdown_twin_the_worker_serves(self):
+        worker = (SITE / "_worker.js").read_text(encoding="utf-8")
+        for page in HTML_PAGES:
+            self.assertTrue((SITE / page / "index.md").is_file(), page)
+            self.assertRegex(worker, rf'(?m)^\s*"/{re.escape(page)}": "/{re.escape(page)}index\.md",$', page)
+            self.assertEqual(parse(page + "index.html").links.get("alternate"), f"{ORIGIN}/{page}index.md", page)
+
+    def test_no_replacement_framing_in_titles_headlines_or_alt_text(self):
+        for path in SITE.rglob("*.html"):
+            html = path.read_text(encoding="utf-8")
+            heads = re.findall(r"<title>(.*?)</title>|<h1[^>]*>(.*?)</h1>|alt=\"([^\"]*)\"|image:alt\" content=\"([^\"]*)\"", html, re.S)
+            for parts in heads:
+                text = " ".join(parts).lower()
+                self.assertNotRegex(text, r"replac\w* (quickbooks|your (outsourced )?bookkeep)", path.relative_to(SITE))
+
+
 class MetaTests(unittest.TestCase):
     def test_inner_pages_have_canonical_and_open_graph(self):
         for page in INNER_PAGES:
@@ -468,7 +568,9 @@ class SetupGuideTests(unittest.TestCase):
         md = (SITE / "setup" / "index.md").read_text(encoding="utf-8")
         for slug in AGENT_SLUGS:
             self.assertRegex(html, rf'<a href="{slug}/">[^<]+</a> <span class="status-label">[^<]+</span>', slug)
-            self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\): (Works|Partial)", slug)
+            # Each label names the evidence we have, never "Works".
+            self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\): (Install checked|Partly checked|From docs only)\.", slug)
+        self.assertNotIn("Works (", html + md)
         for anchor in ('id="pick-your-agent"', 'id="skill-layout"', 'id="demo"', 'id="cli"'):
             self.assertIn(anchor, html)
 

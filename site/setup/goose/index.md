@@ -1,6 +1,6 @@
 # Set up Slashbooks in Goose
 
-Status: Works (skills). **Not tested end to end yet.** On a test computer, we checked the install, that Goose finds the skills, and that the `books` command starts. No Goose session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Goose finds the skills, and that the `books` command starts. No Goose session has run the books from start to finish yet.
 
 Goose reads skills from plugin folders in `~/.agents/plugins/`. Link your Slashbooks copy there, and Goose finds all 13 skills with the `books` command beside them. Goose follows the steps, and code does the math.
 

@@ -1,6 +1,6 @@
 # Set up Slashbooks in Crush
 
-Status: Works (skills). **Not tested end to end yet.** On a test computer, we checked that Crush loads all 13 skills and that the `books` command starts. No Crush session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked that Crush loads all 13 skills and that the `books` command starts. No Crush session has run the books from start to finish yet.
 
 Crush loads skills from `.agents/skills/` in your project. Set up that folder in your books folder and start Crush there. Crush follows the steps, and code does the math.
 

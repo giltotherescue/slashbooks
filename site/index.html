@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Slashbooks | A bookkeeping engine your AI agent runs</title>
-  <meta name="description" content="Bookkeeping for an AI agent you control. Free, open-source cash books and opt-in accrual for straightforward SaaS and service businesses in one currency (USD by default), kept in files on your own computer.">
+  <meta name="description" content="Slashbooks is a free, open-source bookkeeping engine your AI agent runs. Code does the math, so the same input gives the same numbers. Your books stay in files on your computer by default.">
   <link rel="canonical" href="https://slashbooks.org/">
   <meta property="og:title" content="Slashbooks | A bookkeeping engine your AI agent runs">
-  <meta property="og:description" content="Cash books and opt-in accrual for straightforward SaaS and service businesses in one currency (USD by default). Your agent runs the workflow; deterministic software keeps the numbers.">
+  <meta property="og:description" content="Free, open-source bookkeeping your AI agent runs. Code does the math. Your books stay in files on your computer by default.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://slashbooks.org/">
   <meta property="og:image" content="https://slashbooks.org/images/og.png">
@@ -18,9 +18,6 @@
   <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
   <meta name="twitter:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
   <link rel="alternate" type="text/markdown" href="https://slashbooks.org/index.md" title="Slashbooks home page in Markdown">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -35,13 +32,16 @@
         "@type": "SoftwareApplication",
         "@id": "https://slashbooks.org/#software",
         "name": "Slashbooks",
-        "description": "Free, open-source bookkeeping that your AI agent runs and you control. A deterministic engine imports transactions, posts entries, checks balances, and builds reports. Books stay in files on your own computer by default.",
+        "description": "A free, open-source bookkeeping engine your AI agent runs. It imports bank and card activity, posts entries, checks balances, and builds reports. Code does the math, so the same input gives the same numbers. Books stay in files on your own computer by default.",
         "url": "https://slashbooks.org/",
         "applicationCategory": "FinanceApplication",
-        "softwareRequirements": "Python 3.11 or newer. Claude Cowork, Claude Code, or Codex for the /books plugin.",
+        "operatingSystem": "macOS, Linux, Windows",
+        "softwareRequirements": "Python 3.11 or newer, and an AI agent such as Claude Cowork, Claude Code, or Codex.",
+        "softwareVersion": "0.9.2",
         "installUrl": "https://slashbooks.org/setup/",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "isAccessibleForFree": true,
+        "codeRepository": "https://github.com/giltotherescue/slashbooks",
         "sameAs": [
           "https://github.com/giltotherescue/slashbooks"
         ],
@@ -59,7 +59,7 @@
             "name": "Does the AI do the math?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Code does the math. The Slashbooks engine posts entries, checks balances, and builds reports. The same entries always give the same totals. The AI agent runs the steps, suggests categories, and asks you about anything unclear. The model's temperature does not touch the math, so lowering it is not needed for steady numbers.\n\nNew or unclear transactions wait for your answer. A log records every change to your books."
+              "text": "No. Code does the math. The Slashbooks engine posts entries, checks balances, and builds reports. The same entries always give the same totals. The AI agent runs the steps, suggests categories, and asks you about anything unclear.\n\nNew or unclear transactions wait for your answer. A log records every change to your books."
             }
           },
           {
@@ -67,15 +67,23 @@
             "name": "What does it cost?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The local plugin is free and open source under Apache-2.0. Your AI assistant and any data providers have their own costs."
+              "text": "Slashbooks is free and open source under Apache-2.0. Your AI app and any data services you connect, such as a bank feed, have their own costs."
             }
           },
           {
             "@type": "Question",
-            "name": "Is my financial data private?",
+            "name": "Where do my books live?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Local books stay in your company folder. If you link a folder to an online server, the shared books live on that server. Your AI assistant and the connections you enable see the data needed for their work, so choose their access deliberately."
+              "text": "By default, each company's books are files in a folder on your computer. You can choose to link a folder to an online server, and then the shared books live on that server. Your AI app and the connections you turn on see the data they need for their work. Read the privacy page."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which AI agents can use it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the books command line. Each agent has its own setup guide. No agent has run the books from start to finish in a recorded test yet."
             }
           },
           {
@@ -83,63 +91,15 @@
             "name": "Can I hand my books to my accountant at year end?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Slashbooks exports the Excel workbook and CSV files accountants usually ask for. It can also export a trial balance grouped by tax form line. Your accountant still reviews the books, and we cannot promise they will sign off. Slashbooks is not tax advice. Share the guide for accountants and the tax handoff guide with them."
+              "text": "Yes. Slashbooks exports the Excel workbook and CSV files accountants usually ask for. It can also export a trial balance grouped by tax form line. Your accountant still reviews the books, and we cannot promise they will sign off. Slashbooks is not tax advice."
             }
           },
           {
             "@type": "Question",
-            "name": "Does it handle accruals?",
+            "name": "I already use QuickBooks. Can I bring my history over?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Cash books are the default. You can turn on accrual books for one company, in one currency, for a services or SaaS business. They track unpaid bills and invoices, spread prepaid costs and customer prepayments over time, and record straight-line depreciation.\n\nSlashbooks does not calculate payroll, taxes, tax depreciation, inventory costs, or complex revenue contracts. Accruals are easy to get wrong, so have your accountant review them. Read more about accrual books."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "I use QuickBooks. How do I switch?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "There is no one-click move. Export your QuickBooks reports first. Keep the same basis, cash or accrual. Match your opening balances, then compare Slashbooks to the QuickBooks reports for the same months before you rely on it. The comparison page explains the steps."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What if I stop using it?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Your books are files on your computer, and they stay yours. You can also export them as Excel, CSV, or plain text. Books kept on an online server can be exported too. Keep your receipts and backups with them."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I use it for personal finances?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Slashbooks is built for a small business. Its accounts, reports, and accountant files assume a business. It fits well if you freelance, run a side business, or own a single-member LLC. It has no budgets, and we have not designed or tested it for household money."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does it work with local models?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "The Slashbooks engine runs on your computer and does not call any AI model. The plugin's guided steps are written for Claude Cowork, Claude Code, and Codex. Any assistant that can run commands on your computer can use the same engine, including one that runs a local model. We have not tested local models, so try the demo company first and check the results."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Do I need to be technical?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "The plugin guides you in plain English through Claude Cowork, Claude Code, or Codex. A different assistant needs access to the documented CLI or an online server's API and the company workspace. Start with the demo to check the setup."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can my Grok Bot, OpenAI dot, or Meta Muse use it?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Grok Bot, an OpenAI dot, and Meta Muse are personal agents with their own tools and access controls. For Slashbooks, your assistant needs a working CLI or an online server's API connection, persistent company access, and permission for the intended operations.\n\nThe plugin installs below cover Claude and Codex. Other assistant setups use the documented interfaces and should be checked with a demo workflow. A product name alone does not establish compatibility or grant permission to post entries."
+              "text": "Yes, with some care. There is no one-click move. Bring over your QuickBooks history first and keep the same basis, cash or accrual. Match your opening balances. Then compare Slashbooks with your QuickBooks reports for the same months before you rely on it. The QuickBooks page explains the steps."
             }
           }
         ]
@@ -147,270 +107,265 @@
     ]
   }
   </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/site.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <nav aria-label="Site">
-      <a class="site-logo" href="./"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <a class="site-logo" href="/" aria-current="page"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
       <ul class="site-nav-links">
-        <li><a href="./" aria-current="page">Home</a></li>
-        <li><a href="vs-quickbooks/">vs QuickBooks</a></li>
-        <li><a href="vs-bench/">vs outsourced bookkeeping</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
-        <li><a class="nav-cta" href="#install">Install</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/setup/">Setup guides</a></li>
+        <li><a href="/sample-report/">Sample report</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="/contact/">Contact</a></li>
       </ul>
+      <a class="github-link" href="https://github.com/giltotherescue/slashbooks"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><span class="star-count" data-star-count hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .9l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8l-4.4 2.5 1.1-4.9L.9 6l5-.5z"/></svg><span data-star-number></span><span class="visually-hidden"> stars</span></span></a>
     </nav>
   </header>
 
   <main id="main">
-    <div class="narrow">
-      <section class="hero" aria-labelledby="hero-title">
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div>
         <h1 id="hero-title">A bookkeeping engine your AI agent runs, with your books in files you own.</h1>
-        <p class="hero-tagline">Cash or accrual books for your SaaS or service business. Know what you earned, what you owe, and what needs attention before the month is ready.</p>
-        <div class="cta-row hero-actions">
-          <a class="btn btn-primary" href="#install">Install Slashbooks</a>
-          <a class="btn btn-secondary" href="https://github.com/giltotherescue/slashbooks">Read the source on GitHub</a>
+        <p class="hero-tagline">Slashbooks keeps the books for a small SaaS or service business. Your agent does the steps. Code does the math, so the same input always gives the same numbers.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/setup/">Set up in your agent</a>
+          <a class="btn btn-secondary" href="/sample-report/">See a sample report</a>
         </div>
-        <div class="chip-row">
-          <span class="chip-label">Works with</span>
-          <span class="chip">Claude Cowork</span>
-          <span class="chip">Claude Code</span>
-          <span class="chip">Codex</span>
-          <a class="chip chip-link" href="https://github.com/giltotherescue/slashbooks" data-stars hidden><span aria-hidden="true">&#9733;</span> <span data-star-count>0</span> stars on GitHub</a>
-        </div>
-        <p class="trust-line">Free and open source (Apache-2.0). Try it on a demo company before you connect real accounts.</p>
-        <a class="hero-video" data-video href="https://www.youtube.com/watch?v=DPB7Hvaj6IU">
-          <img src="https://i.ytimg.com/vi/DPB7Hvaj6IU/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy">
-          <span class="hero-video-button" aria-hidden="true"></span>
-          <span class="visually-hidden">Play the video: I Saved $914/Month Replacing QuickBooks With Claude</span>
-        </a>
-      </section>
-
-      <p class="lead">Slashbooks is an open-source bookkeeping engine your AI agent can use. Keep cash books, or opt into accrual for a straightforward, single-entity SaaS or service business in one currency (USD by default). Your books live in local files you own. Shared books on an online server are optional.</p>
-
-      <p>The <code>/books</code> plugin guides setup, imports, review, reconciliation, and export in Claude Cowork, Claude Code, and Codex. Other agents can use the same command-line interface. The accounting engine calculates the numbers; you decide what work the agent may do.</p>
-
-      <blockquote>
-        <p>I was tired of paying for QuickBooks and an outsourced bookkeeper for books that were always behind, so I built a bookkeeper my AI agent runs and that I control.</p>
-        <p class="quote-attribution">— Gil Hildebrand, creator of Slashbooks</p>
-      </blockquote>
-
-      <section class="fit" aria-labelledby="fit-title">
-        <h2 id="fit-title">Is it for you?</h2>
-        <div class="fit-grid">
-          <article aria-labelledby="fit-yes">
-            <h3 id="fit-yes">A good fit if&hellip;</h3>
-            <ul class="fit-list fit-list-yes">
-              <li>You run a straightforward SaaS or service business in one currency (USD by default).</li>
-              <li>You need cash books or accrual books that track unpaid balances, prepayments, and monthly adjustments.</li>
-              <li>You want current books without living inside accounting software.</li>
-              <li>You want inspectable books in your own files.</li>
-              <li>Your accountant reviews the output before tax filing.</li>
-            </ul>
-          </article>
-          <article aria-labelledby="fit-no">
-            <h3 id="fit-no">Outside the scope</h3>
-            <ul class="fit-list fit-list-no">
-              <li>Retail, ecommerce, wholesale, manufacturing, or construction accounting.</li>
-              <li>Inventory, job costing, multi-currency, consolidation, or complex revenue contracts.</li>
-              <li>Running payroll, filing taxes, sending invoices, or executing payments.</li>
-              <li>Professional judgment without an owner or accountant reviewing the books.</li>
-            </ul>
-          </article>
-        </div>
-        <div class="callout callout-warning">
-          <p>Slashbooks is beta software. Start with the demo, review the output, and confirm that your business fits the supported scope.</p>
-        </div>
-      </section>
-
-      <section class="workflow" aria-labelledby="workflow-title">
-        <h2 id="workflow-title">How it works</h2>
-        <div class="workflow-grid">
-          <article>
-            <span aria-hidden="true">01</span>
-            <h3>Bring in activity</h3>
-            <p>Use bank feeds, connectors, files, or an MCP connection your agent can access. Keep the source documents with the books.</p>
-          </article>
-          <article>
-            <span aria-hidden="true">02</span>
-            <h3>Review the exceptions</h3>
-            <p>Review proposed treatments and their effects. Accrual payments link to the right balance or service schedule.</p>
-          </article>
-          <article>
-            <span aria-hidden="true">03</span>
-            <h3>Reconcile and hand off</h3>
-            <p>Resolve missing support, review period readiness, and export reports. Final close remains an explicit action.</p>
-          </article>
-        </div>
-      </section>
-
-      <section aria-labelledby="basis-title">
-        <h2 id="basis-title">Ask for the bookkeeping task you need</h2>
-        <p>Cash books record income and expenses when money moves. Accrual books separate when you earn income or incur expenses from when you get paid or pay the bill. Choose the basis for your company during setup, or turn accrual on later from a date and keep your cash history.</p>
-        <ul class="capabilities">
-          <li><strong>“Record this bill for July; we have not paid it yet.”</strong> Record the expense and amount owed, then match the payment when it is paid.</li>
-          <li><strong>“Spread this annual software payment across the months it covers.”</strong> Review the monthly expense and the amount still prepaid. Customer prepayments can be earned over their agreed service period too.</li>
-          <li><strong>“Match this customer receipt to what they owe us.”</strong> Apply a full or partial payment to the existing balance. Overpayments and deposits stay as credits you can apply to an invoice. Credits and write-offs retain their supporting documents.</li>
-          <li><strong>“Depreciate this laptop over 24 months.”</strong> The asset stays at cost, and each month adds depreciation expense and accumulated depreciation from the cost, salvage value, and dates you give. Cancelled subscriptions, usage-based schedules, and accrued estimates that reverse themselves are supported too.</li>
-          <li><strong>“Prepare July and tell me what is missing.”</strong> Review financial statements, unpaid balances, monthly allocations, and reconciliations. The agent explains the work still needed before close.</li>
+        <ul class="hero-links">
+          <li><a href="/how-it-works/">How it works</a></li>
+          <li><a href="#install">Install commands</a></li>
+          <li><a href="https://github.com/giltotherescue/slashbooks">Read the source</a></li>
         </ul>
-        <p>The agent should show the accounting date, business effect, supporting document, and remaining balance. It checks whether a payment is already recorded so income, expenses, and cash are counted once. Accrual books are one company in one currency. They can show a cash-basis profit and loss derived from the accrual records, with a tie-out to the accrual result; bank movements are in the general ledger. Slashbooks does not calculate payroll, tax, or inventory.</p>
-        <p><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual.md">See common accrual tasks and their results</a> or <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual-recipes.md">a tested request for each pattern</a></p>
-      </section>
+        <p class="trust-line">Free and open source under Apache-2.0. Beta software. Try it on a made-up company before you connect real accounts.</p>
+      </div>
+      <figure class="report">
+        <p class="report-command">books report pnl <span class="arg">--entity .</span> <span class="arg">--from 2025-01-01</span> <span class="arg">--to 2025-01-31</span> <span class="arg">--format text</span></p>
+        <pre role="region" tabindex="0" aria-label="Profit and loss report for January 2025"><code>Profit and Loss  2025-01-01  through  2025-01-31
+================================================
+Accounting basis: cash
 
-      <section class="difference" aria-labelledby="difference-title">
-        <h2 id="difference-title">Why it feels different</h2>
-        <div class="difference-grid">
-          <article>
-            <h3>Your books stay with you</h3>
-            <p>Each local company has its own folder, ledger, supporting documents, review queue, and reports. An optional online server can share the same books with your accountant.</p>
-          </article>
-          <article>
-            <h3>The AI is the interface, not the accountant</h3>
-            <p>Deterministic software imports, validates, and reports the numbers. The agent guides the workflow and explains the result.</p>
-          </article>
-          <article>
-            <h3>Built to work with professional review</h3>
-            <p>Slashbooks prepares structured books and exports. Your accountant or tax professional still provides professional judgment.</p>
-          </article>
+Money In
+----------------------------------------
+  Income › Consulting                 4,200.00
+  Income › Subscriptions             18,420.00
+  Total Revenue                      22,620.00
+
+Money Out
+----------------------------------------
+  Expenses › Fees                        15.00
+  Expenses › Hosting                    840.00
+  Expenses › Meals                       42.80
+  Expenses › Office                      73.44
+  Expenses › Payment-Fees               534.18
+  Expenses › Software                   558.99
+  Expenses › Subcontractors           2,240.00
+  Total Expenses                      4,304.41
+
+----------------------------------------------
+Net Income                           18,315.59</code></pre>
+        <figcaption>Real engine output for Northstar Metrics LLC, a made-up demo company. Slashbooks 0.9.2, run on December 4, 2026. Columns narrowed to fit.</figcaption>
+      </figure>
+    </section>
+
+    <section class="facts" aria-label="Three things to know">
+      <div>
+        <h2>Code does the math</h2>
+        <p>The engine posts entries, checks balances, and builds reports. The AI agent runs the steps and explains the results. It never adds up your numbers.</p>
+      </div>
+      <div>
+        <h2>Your books are files you own</h2>
+        <p>Each company gets its own folder on your computer. You can read it, back it up, and keep it if you stop using Slashbooks.</p>
+      </div>
+      <div>
+        <h2>You review what is new</h2>
+        <p>Unfamiliar transactions wait for your answer. A log records every change to your books, and a change can be undone.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="agents-title">
+      <div class="section-head">
+        <h2 id="agents-title">Find your agent&rsquo;s setup guide</h2>
+        <p>Each agent has its own setup guide, based on that agent's own docs. Pick yours.</p>
+      </div>
+      <div class="agent-groups">
+        <div>
+          <h3>Install as a plugin</h3>
+          <p>The plugin brings the skills and the <code>books</code> command.</p>
+          <ul class="agent-links">
+            <li><a href="/setup/claude-cowork/">Claude Cowork</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/copilot-cli/">GitHub Copilot CLI</a></li>
+            <li><a href="/setup/antigravity/">Antigravity</a></li>
+          </ul>
         </div>
-      </section>
+        <div>
+          <h3>Add the skills folder</h3>
+          <p>These agents read skill folders. Point them at the Slashbooks skills.</p>
+          <ul class="agent-links">
+            <li><a href="/setup/cursor/">Cursor</a></li>
+            <li><a href="/setup/windsurf/">Windsurf (now Devin Desktop)</a></li>
+            <li><a href="/setup/cline/">Cline</a></li>
+            <li><a href="/setup/opencode/">OpenCode</a></li>
+            <li><a href="/setup/amp/">Amp</a></li>
+            <li><a href="/setup/goose/">Goose</a></li>
+            <li><a href="/setup/openclaw/">OpenClaw</a></li>
+            <li><a href="/setup/hermes/">Hermes</a></li>
+            <li><a href="/setup/kilo-code/">Kilo Code</a></li>
+            <li><a href="/setup/qwen-code/">Qwen Code</a></li>
+            <li><a href="/setup/crush/">Crush</a></li>
+            <li><a href="/setup/zed/">Zed</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Partial</h3>
+          <p>These need extra steps or have limits. Each guide says why.</p>
+          <ul class="agent-links">
+            <li><a href="/setup/gemini-cli/">Gemini CLI</a></li>
+            <li><a href="/setup/grok-bot/">Grok Bot</a></li>
+            <li><a href="/setup/dots/">Dots</a></li>
+            <li><a href="/setup/aider/">Aider</a></li>
+          </ul>
+          <h3 class="agent-groups-cli">Any other agent</h3>
+          <p>An agent that can run commands can use the <a href="/setup/#cli"><code>books</code> command line</a>.</p>
+        </div>
+      </div>
+      <p class="note-untested"><strong class="status-untested">Not tested end to end yet.</strong> <span>We checked install steps on a test computer. No agent has run the books from start to finish in a recorded test.</span></p>
+    </section>
 
-      <section class="compare-teaser" aria-labelledby="compare-title">
-        <h2 id="compare-title">Why not just QuickBooks?</h2>
-        <p>QuickBooks serves every kind of business at once: invoicing, payroll add-ons, inventory, accrual, multi-user roles. Slashbooks focuses on cash books and supported accrual for straightforward SaaS and service businesses, with your agent as the interface.</p>
-        <table class="comparison">
+    <section class="section" aria-labelledby="does-title">
+      <div class="section-head">
+        <h2 id="does-title">What it does</h2>
+        <p>You ask in plain English. The agent runs <code>books</code> commands, and the engine does the work.</p>
+      </div>
+      <dl class="cap-grid">
+        <div>
+          <dt>Bring in bank and card activity</dt>
+          <dd>Use bank feeds through BankSync, Stripe, Mercury, or statement files (CSV, OFX, QFX, and QBO).</dd>
+        </div>
+        <div>
+          <dt>Sort and review transactions</dt>
+          <dd>Repeat transactions get sorted for you. New or unclear ones wait in a review queue with the engine's best guess.</dd>
+        </div>
+        <div>
+          <dt>Check against your statements</dt>
+          <dd>Compare a statement's closing balance with the books. If they differ, the month is not marked ready.</dd>
+        </div>
+        <div>
+          <dt>Count a card payment once</dt>
+          <dd>A payment from checking to a card shows up in both files. Slashbooks finds the matching row, so you record the payment one time.</dd>
+        </div>
+        <div>
+          <dt>Bring over QuickBooks history</dt>
+          <dd>Collect your QuickBooks Online reports, import the history, and compare the numbers before you rely on them. Bank rows that might be copies are held for you to decide.</dd>
+        </div>
+        <div>
+          <dt>Reports and answers</dt>
+          <dd>Profit and loss, balance sheet, cash flow, trial balance, general ledger, and account registers. Ask questions about your books in plain English.</dd>
+        </div>
+        <div>
+          <dt>Hand off to your accountant</dt>
+          <dd>Export the Excel workbook and CSV files accountants ask for, plus a trial balance grouped by tax form line.</dd>
+        </div>
+        <div>
+          <dt>Cash or accrual</dt>
+          <dd>Cash books are the default. Turn on accrual to track unpaid bills and invoices, prepaid costs, and depreciation.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="section split" aria-labelledby="trace-title">
+      <div>
+        <h2 id="trace-title">Every number traces back to its lines</h2>
+        <p>The January report above shows Software at 558.99. Ask for the register behind it and you get the six card charges that make it up. Run the same report again, or on a fresh copy of the demo company, and you get the same numbers.</p>
+        <p><a href="/how-it-works/">Read how it works</a> or <a href="/sample-report/">see the sample report</a>.</p>
+      </div>
+      <figure class="report">
+        <p class="report-command">books report register <span class="arg">--entity .</span> <span class="arg">--account Expenses:Software</span> <span class="arg">--from 2025-01-01</span> <span class="arg">--to 2025-01-31</span> <span class="arg">--format text</span></p>
+        <table class="trace">
+          <caption class="visually-hidden">Software expenses for January 2025 in the demo company</caption>
           <thead>
-            <tr>
-              <th scope="col"><span class="visually-hidden">Aspect</span></th>
-              <th scope="col">QuickBooks</th>
-              <th scope="col">Slashbooks</th>
-            </tr>
+            <tr><th scope="col">Date</th><th scope="col">Payee</th><th scope="col" class="num">Amount</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Where your books live</td>
-              <td data-label="QuickBooks">Intuit's cloud, reached through their app.</td>
-              <td data-label="Slashbooks">Local files you own, or shared books on an online server.</td>
-            </tr>
-            <tr>
-              <td>How you work</td>
-              <td data-label="QuickBooks">Click through menus, forms, and reports.</td>
-              <td data-label="Slashbooks">Ask an AI agent in plain English; it runs the workflow.</td>
-            </tr>
-            <tr>
-              <td>Scope</td>
-              <td data-label="QuickBooks">Broad platform for every kind of business.</td>
-              <td data-label="Slashbooks">Cash books and opt-in accrual for single-entity SaaS and services in one currency.</td>
-            </tr>
-            <tr>
-              <td>Cost</td>
-              <td data-label="QuickBooks">Monthly subscription.</td>
-              <td data-label="Slashbooks">Free local plugin, Apache-2.0. Your AI tools and data providers have their own costs.</td>
-            </tr>
+            <tr><td>2025-01-06</td><td>Google Workspace</td><td class="num">144.00</td></tr>
+            <tr><td>2025-01-07</td><td>GitHub</td><td class="num">96.00</td></tr>
+            <tr><td>2025-01-09</td><td>Figma</td><td class="num">180.00</td></tr>
+            <tr><td>2025-01-10</td><td>Notion</td><td class="num">48.00</td></tr>
+            <tr><td>2025-01-11</td><td>Zoom</td><td class="num">54.99</td></tr>
+            <tr><td>2025-01-21</td><td>Coda</td><td class="num">36.00</td></tr>
           </tbody>
+          <tfoot>
+            <tr><td colspan="2">Software, January 2025</td><td class="num">558.99</td></tr>
+          </tfoot>
         </table>
-        <div class="cta-row">
-          <a class="btn btn-secondary" href="vs-quickbooks/">Full comparison: vs QuickBooks</a>
-          <a class="btn btn-secondary" href="vs-bench/">Full comparison: vs outsourced bookkeeping</a>
+        <figcaption>All six were paid with the demo company's business card. Same run as above.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" aria-labelledby="fit-title">
+      <div class="section-head">
+        <h2 id="fit-title">Is it for you?</h2>
+      </div>
+      <div class="fit-grid">
+        <div>
+          <h3>A good fit if</h3>
+          <ul class="fit-list fit-list-yes">
+            <li>You run a straightforward SaaS or service business in one currency (USD by default).</li>
+            <li>You freelance, run a side business, or own a single-member LLC.</li>
+            <li>You want current books without living inside accounting software.</li>
+            <li>You want books you can open and read in your own files.</li>
+            <li>Your accountant reviews the books before tax filing.</li>
+          </ul>
         </div>
-      </section>
+        <div>
+          <h3>Outside what it covers</h3>
+          <ul class="fit-list fit-list-no">
+            <li>Retail, ecommerce, wholesale, manufacturing, or construction.</li>
+            <li>Inventory, job costing, more than one currency, or more than one company in one set of books.</li>
+            <li>Running payroll, filing taxes, sending invoices, or moving money.</li>
+            <li>Household budgets and personal money.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
-      <h2>What you can do</h2>
-      <ul class="capabilities">
-        <li>Start books for a company in an empty directory.</li>
-        <li>Keep the books in files you own on your computer, with Beancount-style exports when you need plain text.</li>
-        <li>Use Stripe, Mercury, bank feeds, CSV, or other document sources available to your agent.</li>
-        <li>Schedule preparation within the authority you delegate; review exceptions before final close.</li>
-        <li>Review unfamiliar transactions before they become trusted rules.</li>
-        <li>Ask questions about the recorded books, with the report basis and coverage visible.</li>
-        <li>Generate financial reports and have your agent explain or visualize them.</li>
-        <li>Compare with QuickBooks exports and keep the same accounting basis when moving your books.</li>
-        <li>Export the workbook and CSV files your accountant needs at tax time.</li>
-      </ul>
+    <section class="section split" aria-labelledby="demo-title">
+      <div>
+        <h2 id="demo-title">Try the demo company first</h2>
+        <p>After you install, open a books folder such as <code>~/Documents/books</code> in your agent and say:</p>
+        <blockquote>
+          <p>Let's setup the books for the demo company.</p>
+        </blockquote>
+        <p>The agent fills in the setup questions for Northstar Metrics LLC, a made-up company. Then it builds a year and more of sample books and leaves three transactions for you to review. Nothing touches your real accounts.</p>
+      </div>
+      <figure class="report">
+        <p class="report-command">books queue show <span class="arg">--entity .</span> <span class="arg">--item demo-review-001</span></p>
+        <dl class="review-item">
+          <div><dt>Date</dt><dd>2025-06-27</dd></div>
+          <div><dt>Payee</dt><dd>North Pier Event Space</dd></div>
+          <div><dt>Amount</dt><dd class="num">1,180.00</dd></div>
+          <div><dt>Best guess</dt><dd>Meals</dd></div>
+          <div><dt>Why it asks</dt><dd>&ldquo;Could be a customer event or travel-related venue cost; owner should confirm.&rdquo;</dd></div>
+        </dl>
+        <figcaption>One of the three demo transactions that wait for the owner. The engine posts nothing for it until you answer.</figcaption>
+      </figure>
+    </section>
 
-      <h2>Your books persist between conversations</h2>
-      <p>Each local company folder holds its own books, supporting documents, review queue, schedules, and reports. Optionally, link a folder to an online server that supports the Slashbooks client, where authorized people and agents share the company state. Switching conversations does not reset the books.</p>
-      <p>An always-on assistant can inspect activity, prepare changes, and bring back exceptions using the <code>books</code> CLI or an online server's API. Give it access to the company and explicitly delegate the actions it may perform. A recurring task supplies a schedule; it does not grant accounting authority. Source documents supply facts, not approval.</p>
-      <p>Start with a reviewed run, then schedule the supported preparation steps if your assistant provides scheduling. Final close and publication have their own authority. Slashbooks records accounting; it does not move money.</p>
-
-      <h2>Bring over existing books with a clear start date</h2>
-      <p>Keep the established accounting basis when moving from QuickBooks. Your agent checks the opening balances, matching financial reports, and the detail behind unpaid amounts and prepayments before new activity begins.</p>
-      <p>For a July 1 start, January through June can be retained as one verified summary and July can have detailed new entries. A separate May report still needs May's records. Reports explain which dates are available, including a first partial month.</p>
-
-      <section class="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">Common questions</h2>
-
-        <details>
-          <summary>Does the AI do the math?</summary>
-          <p>No. Code does the math. The Slashbooks engine posts entries, checks balances, and builds reports. The same entries always give the same totals. The AI agent runs the steps, suggests categories, and asks you about anything unclear. The model's temperature does not touch the math, so lowering it is not needed for steady numbers.</p>
-          <p>New or unclear transactions wait for your answer. A log records every change to your books.</p>
-        </details>
-
-        <details>
-          <summary>What does it cost?</summary>
-          <p>The local plugin is free and open source under Apache-2.0. Your AI assistant and any data providers have their own costs.</p>
-        </details>
-
-        <details>
-          <summary>Is my financial data private?</summary>
-          <p>Local books stay in your company folder. If you link a folder to an online server, the shared books live on that server. Your AI assistant and the connections you enable see the data needed for their work, so choose their access deliberately.</p>
-        </details>
-
-        <details>
-          <summary>Can I hand my books to my accountant at year end?</summary>
-          <p>Yes. Slashbooks exports the Excel workbook and CSV files accountants usually ask for. It can also export a trial balance grouped by tax form line. Your accountant still reviews the books, and we cannot promise they will sign off. Slashbooks is not tax advice. Share the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/for-accountants.md">guide for accountants</a> and the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/tax-handoff.md">tax handoff guide</a> with them.</p>
-        </details>
-
-        <details>
-          <summary>Does it handle accruals?</summary>
-          <p>Cash books are the default. You can turn on accrual books for one company, in one currency, for a services or SaaS business. They track unpaid bills and invoices, spread prepaid costs and customer prepayments over time, and record straight-line depreciation.</p>
-          <p>Slashbooks does not calculate payroll, taxes, tax depreciation, inventory costs, or complex revenue contracts. Accruals are easy to get wrong, so have your accountant review them. Read more about <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual.md">accrual books</a>.</p>
-        </details>
-
-        <details>
-          <summary>I use QuickBooks. How do I switch?</summary>
-          <p>There is no one-click move. Export your QuickBooks reports first. Keep the same basis, cash or accrual. Match your opening balances, then compare Slashbooks to the QuickBooks reports for the same months before you rely on it. The <a href="vs-quickbooks/">comparison page</a> explains the steps.</p>
-        </details>
-
-        <details>
-          <summary>What if I stop using it?</summary>
-          <p>Your books are files on your computer, and they stay yours. You can also export them as Excel, CSV, or plain text. Books kept on an online server can be exported too. Keep your receipts and backups with them.</p>
-        </details>
-
-        <details>
-          <summary>Can I use it for personal finances?</summary>
-          <p>Slashbooks is built for a small business. Its accounts, reports, and accountant files assume a business. It fits well if you freelance, run a side business, or own a single-member LLC. It has no budgets, and we have not designed or tested it for household money.</p>
-        </details>
-
-        <details>
-          <summary>Does it work with local models?</summary>
-          <p>The Slashbooks engine runs on your computer and does not call any AI model. The plugin's guided steps are written for Claude Cowork, Claude Code, and Codex. Any assistant that can run commands on your computer can use the same engine, including one that runs a local model. We have not tested local models, so try the demo company first and check the results.</p>
-        </details>
-
-        <details>
-          <summary>Do I need to be technical?</summary>
-          <p>The plugin guides you in plain English through Claude Cowork, Claude Code, or Codex. A different assistant needs access to the documented CLI or an online server's API and the company workspace. Start with the demo to check the setup.</p>
-        </details>
-
-        <details>
-          <summary>Can my Grok Bot, OpenAI dot, or Meta Muse use it?</summary>
-          <p><a href="https://docs.x.ai/grok-bot/get-started">Grok Bot</a>, an <a href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot">OpenAI dot</a>, and <a href="https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/">Meta Muse</a> are personal agents with their own tools and access controls. For Slashbooks, your assistant needs a working CLI or an online server's API connection, persistent company access, and permission for the intended operations.</p>
-          <p>The plugin installs below cover Claude and Codex. Other assistant setups use the documented interfaces and should be checked with a demo workflow. A product name alone does not establish compatibility or grant permission to post entries.</p>
-        </details>
-      </section>
-
-      <h2>Try the demo company</h2>
-      <p>Want to explore before connecting real data? Open your books parent folder in Claude Cowork, Claude Code, or Codex and say:</p>
-      <blockquote>
-        <p>Let's setup the books for the demo company.</p>
-      </blockquote>
-      <p>The agent shows onboarding questions with Northstar Metrics LLC's fictional answers and creates sample business activity plus a few transactions to review, so you can try the normal workflow without connecting real accounts.</p>
-
+    <section class="section" aria-labelledby="install">
+      <div class="narrow">
       <h2 id="install">Install</h2>
       <p>Slashbooks is a free plugin for your AI app. It is not listed in an app store, so you add it from GitHub. It takes a couple of minutes.</p>
-      <p>You need <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> on your computer and one of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude plan), Claude Code, or Codex. Install the plugin once. Then keep your books in a separate folder, such as <code>~/Documents/books/</code>, with one subfolder for each company. The <a href="setup/">setup guide</a> has the same steps, plus the <code>books</code> command line for other agents.</p>
+      <p>You need <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> on your computer and one of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude plan), Claude Code, or Codex. Install the plugin once. Then keep your books in a separate folder, such as <code>~/Documents/books/</code>, with one subfolder for each company. For other agents, see the <a href="/setup/">setup guides</a>.</p>
 
       <div class="install-block">
         <h3>Claude Cowork</h3>
@@ -453,87 +408,108 @@ codex plugin add slashbooks@slashbooks</code></pre>
         <pre><code>codex plugin marketplace remove slashbooks</code></pre>
         <p>Still stuck? <a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a> with a screenshot of the error.</p>
       </div>
+      </div>
+    </section>
 
-      <section class="final-cta" aria-labelledby="final-cta-title">
-        <h2 id="final-cta-title">Own your books again</h2>
-        <p>Install the plugin, start with the demo company, and follow a transaction through to the report. The source is open if you want to read it first.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/giltotherescue/slashbooks">View Slashbooks on GitHub</a>
-          <a class="btn btn-secondary" href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">Read: doing your books</a>
-        </div>
+    <section class="section" aria-labelledby="faq-title">
+      <div class="section-head">
+        <h2 id="faq-title">Common questions</h2>
+        <p>More answers are on the <a href="/faq/">FAQ page</a>.</p>
+      </div>
+      <section class="faq narrow">
+        <details>
+          <summary>Does the AI do the math?</summary>
+          <p>No. Code does the math. The Slashbooks engine posts entries, checks balances, and builds reports. The same entries always give the same totals. The AI agent runs the steps, suggests categories, and asks you about anything unclear.</p>
+          <p>New or unclear transactions wait for your answer. A log records every change to your books.</p>
+        </details>
+        <details>
+          <summary>What does it cost?</summary>
+          <p>Slashbooks is free and open source under Apache-2.0. Your AI app and any data services you connect, such as a bank feed, have their own costs.</p>
+        </details>
+        <details>
+          <summary>Where do my books live?</summary>
+          <p>By default, each company's books are files in a folder on your computer. You can choose to link a folder to an online server, and then the shared books live on that server. Your AI app and the connections you turn on see the data they need for their work. Read the <a href="/privacy/">privacy page</a>.</p>
+        </details>
+        <details>
+          <summary>Which AI agents can use it?</summary>
+          <p>Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the <code>books</code> command line. Each agent has its own <a href="/setup/">setup guide</a>. No agent has run the books from start to finish in a recorded test yet.</p>
+        </details>
+        <details>
+          <summary>Can I hand my books to my accountant at year end?</summary>
+          <p>Yes. Slashbooks exports the Excel workbook and CSV files accountants usually ask for. It can also export a trial balance grouped by tax form line. Your accountant still reviews the books, and we cannot promise they will sign off. Slashbooks is not tax advice.</p>
+        </details>
+        <details>
+          <summary>I already use QuickBooks. Can I bring my history over?</summary>
+          <p>Yes, with some care. There is no one-click move. Bring over your QuickBooks history first and keep the same basis, cash or accrual. Match your opening balances. Then compare Slashbooks with your QuickBooks reports for the same months before you rely on it. The <a href="/vs-quickbooks/">QuickBooks page</a> explains the steps.</p>
+        </details>
       </section>
+    </section>
 
-      <h2>Documentation</h2>
-      <ul>
-        <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">How to do your books with Slashbooks</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/philosophy.md">Accounting philosophy</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/for-accountants.md">For accountants</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/connectors.md">Connectors</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual.md">Accrual books and opening balances</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual-recipes.md">Accrual recipes: a tested request for each pattern</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual-intake.md">Using supporting documents from any provider</a></li>
-        <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/cloud.md">Local books and online books</a></li>
-      </ul>
-
-      <h2>License</h2>
-      <p>Apache-2.0. See the <a href="https://github.com/giltotherescue/slashbooks/blob/main/LICENSE">LICENSE</a> on GitHub.</p>
-    </div>
+    <section class="final-cta" aria-labelledby="final-cta-title">
+      <div>
+        <h2 id="final-cta-title">Start with the demo company</h2>
+        <p>Install the plugin, ask for the demo company, and follow one transaction to the report. The source is open if you want to read it first.</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/setup/">Set up in your agent</a>
+        <a class="btn btn-secondary" href="https://github.com/giltotherescue/slashbooks">View on GitHub</a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
-    <p>Questions? Email <a href="mailto:gilhildebrand@gmail.com">gilhildebrand@gmail.com</a>, find Gil on <a href="https://x.com/gilhildebrand">X</a>, or open an issue on <a href="https://github.com/giltotherescue/slashbooks">GitHub</a>.</p>
-    <p><a href="setup/">Setup</a> &middot; <a href="contact/">Contact</a> &middot; <a href="privacy/">Privacy</a> &middot; <a href="terms/">Terms</a> &middot; <a href="llms.txt">llms.txt</a></p>
-    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI. Claude is a trademark of Anthropic, PBC.</p>
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+          <p>A free, open-source bookkeeping engine your AI agent runs. Your books stay in files on your computer by default.</p>
+        </div>
+        <nav aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/sample-report/">Sample report</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">Doing your books</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-setup">
+          <h2 id="footer-setup">Set up</h2>
+          <ul>
+            <li><a href="/setup/">All setup guides</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/#cli">The books command</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <ul>
+            <li><a href="https://github.com/giltotherescue/slashbooks">Source on GitHub</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/issues">Issues</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/LICENSE">License (Apache-2.0)</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-more">
+          <h2 id="footer-more">More</h2>
+          <ul>
+            <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+            <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/llms.txt">llms.txt for AI agents</a></li>
+            <li><a href="/index.md">This page in Markdown</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice.</p>
+        <p>Slashbooks is an independent open-source project. It is not affiliated with or endorsed by Anthropic, OpenAI, or the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+      </div>
+    </div>
   </footer>
-
-  <script>
-    (function () {
-      var facade = document.querySelector("[data-video]");
-      if (facade) {
-        facade.addEventListener("click", function (event) {
-          event.preventDefault();
-          var frame = document.createElement("iframe");
-          frame.src = "https://www.youtube-nocookie.com/embed/DPB7Hvaj6IU?autoplay=1";
-          frame.title = "I Saved $914/Month Replacing QuickBooks With Claude";
-          frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; web-share");
-          frame.setAttribute("allowfullscreen", "");
-          var box = document.createElement("div");
-          box.className = "hero-video";
-          box.appendChild(frame);
-          facade.replaceWith(box);
-        });
-      }
-
-      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reduceMotion && "IntersectionObserver" in window) {
-        var targets = document.querySelectorAll(".workflow article, .difference article, .fit-grid article, .faq details, .comparison, .final-cta, blockquote");
-        var seen = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              seen.unobserve(entry.target);
-            }
-          });
-        }, { rootMargin: "0px 0px -10% 0px", threshold: 0.15 });
-        targets.forEach(function (target, index) {
-          target.classList.add("reveal");
-          target.style.transitionDelay = (index % 3) * 70 + "ms";
-          seen.observe(target);
-        });
-      }
-
-      var chip = document.querySelector("[data-stars]");
-      if (!chip || !window.fetch) return;
-      fetch("https://api.github.com/repos/giltotherescue/slashbooks")
-        .then(function (response) { return response.ok ? response.json() : null; })
-        .then(function (repo) {
-          if (!repo || typeof repo.stargazers_count !== "number") return;
-          chip.querySelector("[data-star-count]").textContent = repo.stargazers_count.toLocaleString("en-US");
-          chip.hidden = false;
-        })
-        .catch(function () {});
-    })();
-  </script>
 </body>
 </html>

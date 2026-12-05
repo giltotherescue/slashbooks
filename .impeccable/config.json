@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-04T20:54:27.641Z",
+        "reason": "worker (Opus) decision: the flagged blocks are open rows under hairline ledger rules (facts row, FAQ list), not boxed containers; text sits flush with the page column on purpose"
+      }
+    ]
+  }
+}

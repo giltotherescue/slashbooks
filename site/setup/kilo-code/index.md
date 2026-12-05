@@ -1,6 +1,6 @@
 # Set up Slashbooks in Kilo Code
 
-Status: Works (skills). **Not tested end to end yet.** On a test computer, we checked that Kilo Code finds all 13 skills and that the `books` command starts. No Kilo Code session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked that Kilo Code finds all 13 skills and that the `books` command starts. No Kilo Code session has run the books from start to finish yet.
 
 Kilo Code loads skills from `.agents/skills/` without any setup. Build that folder once in your books folder, and Kilo finds all 13 books skills. Kilo follows the steps, and code does the math.
 

@@ -1,6 +1,6 @@
 # Set up Slashbooks in Dots
 
-Status: Partial. **Not tested end to end yet.** We have not tried these steps yet. They follow the Dots docs.
+Status: From docs only. **Not tested end to end yet.** We have not tried these steps yet. They follow the Dots docs.
 
 Why partial: The Dots docs say a dot can start local Codex tasks. They do not say a dot loads Codex plugins itself. So the dot hands the work to Codex on your computer.
 

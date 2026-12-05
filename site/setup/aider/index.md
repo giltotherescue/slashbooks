@@ -1,6 +1,6 @@
 # Set up Slashbooks in Aider
 
-Status: Partial. **Not tested end to end yet.** We could not start Aider on our test computer because it needs a model key. The steps follow Aider's own docs.
+Status: From docs only. **Not tested end to end yet.** We could not start Aider on our test computer because it needs a model key. The steps follow Aider's own docs.
 
 Why partial: Aider will not find skills on its own. You load the skill text and run the commands yourself.
 
@@ -17,7 +17,7 @@ You need:
 
 ## Set it up
 
-1. Get Slashbooks and install the `books` command in its own Python environment. The lines stop at the first error. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli). Then add `~/.slashbooks/venv/bin` to your `PATH`, so you can type `books` alone:
+1. Get Slashbooks and install the `books` command in its own Python environment. On Ubuntu or Debian, run `sudo apt install python3-venv` first. The lines stop at the first error. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli). Then add `~/.slashbooks/venv/bin` to your `PATH`, so you can type `books` alone:
 
    ```
    python3 -c 'import os, sys

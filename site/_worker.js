@@ -20,7 +20,13 @@ export const MARKDOWN_PAGES = {
   "/": "/index.md",
   "/setup/": "/setup/index.md",
   "/contact/": "/contact/index.md",
+  "/how-it-works/": "/how-it-works/index.md",
+  "/faq/": "/faq/index.md",
   "/sample-report/": "/sample-report/index.md",
+  "/vs-quickbooks/": "/vs-quickbooks/index.md",
+  "/vs-bench/": "/vs-bench/index.md",
+  "/privacy/": "/privacy/index.md",
+  "/terms/": "/terms/index.md",
   // One setup guide per agent.
   "/setup/claude-cowork/": "/setup/claude-cowork/index.md",
   "/setup/claude-code/": "/setup/claude-code/index.md",

@@ -1,6 +1,6 @@
 # Set up Slashbooks in Windsurf (now Devin Desktop)
 
-Status: Works (skills). **Not tested end to end yet.** We have not tried these steps on a test computer yet. They follow the Devin docs, where the Windsurf (now Devin Desktop) docs moved.
+Status: From docs only. **Not tested end to end yet.** We have not tried these steps on a test computer yet. They follow the Devin docs, where the Windsurf (now Devin Desktop) docs moved.
 
 Windsurf (now Devin Desktop) reads skills from your workspace, including `.agents/skills/`. You set up that folder once in your books folder. The agent follows the steps, and code does the math.
 
@@ -49,7 +49,7 @@ These commands are for macOS and Linux. The links need Developer Mode on Windows
 - The main skills folder is now `.devin/skills/`. The app still reads `.agents/skills/` and the older `.windsurf/skills/`.
 - Devin can also install plugins from a GitHub repo. Nobody has tried that with Slashbooks yet, so use the skills folder.
 
-If the agent says `scripts/books` is missing, install the `books` command in its own Python environment. Then tell the agent to use `~/.slashbooks/venv/bin/books` instead. The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli).
+If the agent says `scripts/books` is missing, install the `books` command in its own Python environment. On Ubuntu or Debian, run `sudo apt install python3-venv` first. Then tell the agent to use `~/.slashbooks/venv/bin/books` instead. The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli).
 
 ```
 python3 -c 'import os, sys
