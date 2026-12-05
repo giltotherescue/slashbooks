@@ -6,12 +6,19 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+concurrency:
+  # A newer push to the same pull request cancels this workflow's older run.
+  # Runs on main and manual runs each get their own group and are never cancelled.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

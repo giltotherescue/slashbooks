@@ -239,6 +239,14 @@ see [docs/connectors.md](docs/connectors.md).
   plugin cache, and opens the plugin detail page when the app needs to install
   or update it. Start a new Codex thread after refreshing.
 
+- CI minutes cost money. Test, Plugin Security Scan and Secret scan cancel a
+  pull request's older run when a newer push arrives; runs on `main` are never
+  cancelled. Do not skip draft pull requests. Do not add `paths` or
+  `paths-ignore` to these workflows: `main` requires `Python unit tests` and
+  `Gitleaks`, and a workflow skipped by a path filter leaves its required check
+  pending forever, so the pull request cannot merge. Most Markdown here is test
+  input anyway. `tests/test_ci_workflows.py` enforces this.
+
 ## Validation And Release Checks
 
 Run these before publishing plugin changes:
