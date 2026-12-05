@@ -68,6 +68,9 @@ The Python package is in `src/bookkeeping/`:
   `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
 - A platform-specific CLI setup recipe must work from a fresh home directory:
   include the checkout and use that platform's executable path for the demo.
+  Before creating the macOS/Linux environment, check the same `python3` is
+  3.11 or newer and refuse any existing environment path, including dangling
+  symlinks. Keep the checks and install in one stop-on-error chain.
 - Public site copy never names engine internals such as SQLite.
 - A new public page goes in `site/sitemap.xml`, `site/llms.txt`, and
   `HTML_PAGES` in `tests/test_site.py`. If it has a Markdown twin, also add it to
