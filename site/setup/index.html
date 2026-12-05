@@ -94,14 +94,16 @@ codex plugin add slashbooks@slashbooks</code></pre>
       <p>The demo uses a made-up company, so you can try the steps before you connect real accounts.</p>
 
       <h2 id="cli">The books command line</h2>
-      <p>Other agents can use the <code>books</code> command line. It is the same engine the plugin uses. Install it from a copy of the source code:</p>
-      <pre><code>git clone https://github.com/giltotherescue/slashbooks slashbooks
-cd slashbooks
-pip install -e '.[xlsx]'
-books --help</code></pre>
-      <p>The command is <code>books</code>. It is not on PyPI, so install it from the source code as shown. The <code>[xlsx]</code> part adds Excel export.</p>
+      <p>Other agents can use the <code>books</code> command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain <code>pip install</code>. On macOS or Linux, run:</p>
+      <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help</code></pre>
+      <p>The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. The command is <code>books</code>. It is not on PyPI, so install it from the source code as shown. The <code>[xlsx]</code> part adds Excel export.</p>
+      <p>On Windows (Command Prompt), use <code>py -3 -m venv "%USERPROFILE%\.slashbooks\venv"</code>, then <code>"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]"</code>.</p>
+      <p>To type <code>books</code> alone, add <code>~/.slashbooks/venv/bin</code> (Windows: the <code>Scripts</code> folder) to your <code>PATH</code>. The plugin uses this same environment when it exists.</p>
       <p>Make a demo company to practice on:</p>
-      <pre><code>books demo init ~/Documents/books/northstar-demo</code></pre>
+      <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo</code></pre>
 
       <h2 id="next">Next steps</h2>
       <ul>

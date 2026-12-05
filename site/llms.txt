@@ -52,13 +52,19 @@ If Codex says `slashbooks` is already added from a different source, remove that
 codex plugin marketplace remove slashbooks
 ```
 
-The `books` command line installs from a git clone. It is not on PyPI.
+The `books` command line installs from a git clone. It is not on PyPI. Install it into its own Python environment, because Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux:
 
 ```
-git clone https://github.com/giltotherescue/slashbooks slashbooks
-cd slashbooks
-pip install -e '.[xlsx]'
-books --help
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
+```
+
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. Then try the demo company:
+
+```
+~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo
 ```
 
 ## Links

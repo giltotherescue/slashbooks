@@ -121,7 +121,9 @@ see [docs/connectors.md](docs/connectors.md).
 - Run tests after `python -m pip install -e .` in an activated `.venv`, as CI
   does; `tests/test_plugin.py` imports the installed `bookkeeping` package.
 - Never tell users to `pip install` into a bare system Python: Homebrew and some
-  Linux Pythons refuse it (`externally-managed-environment`). Install hints for
+  Linux Pythons refuse it (`externally-managed-environment`). This covers
+  `site/` setup copy too; `tests/test_site.py` fails on a site code block whose
+  `pip install` does not use `~/.slashbooks/venv`. Install hints for
   the plugin go through `books xlsx-status`, which names the interpreter the
   launcher actually runs; `scripts/books` honors `SLASHBOOKS_PYTHON`, then
   `~/.slashbooks/venv`, then `python3`/`python`/`py -3`.

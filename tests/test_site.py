@@ -209,14 +209,35 @@ class LinkTests(unittest.TestCase):
 
 class InstallCopyTests(unittest.TestCase):
     CLAUDE_CODE = "/plugin marketplace add giltotherescue/slashbooks\n/plugin install slashbooks@slashbooks"
+    CLI_INSTALL = (
+        "git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&\n"
+        "python3 -m venv ~/.slashbooks/venv &&\n"
+        "~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&\n"
+        "~/.slashbooks/venv/bin/books --help"
+    )
 
     def test_llms_and_setup_carry_the_install_steps(self):
         for rel in ("llms.txt", "setup/index.md", "setup/index.html", "index.md"):
             text = (SITE / rel).read_text(encoding="utf-8")
             self.assertIn(self.CLAUDE_CODE, text, rel)
             self.assertIn("codex plugin marketplace add giltotherescue/slashbooks", text, rel)
-            self.assertIn("pip install -e '.[xlsx]'", text, rel)
+            self.assertIn(self.CLI_INSTALL, text, rel)
             self.assertIn("git clone https://github.com/giltotherescue/slashbooks", text, rel)
+
+    def test_cli_installs_use_a_virtual_environment_and_stop_on_error(self):
+        # Ubuntu 24.04, Homebrew and other PEP 668 Pythons refuse a bare pip install.
+        for path in SITE.rglob("*"):
+            if path.suffix not in (".html", ".md", ".txt"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            for block in re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", text, re.DOTALL):
+                code = block[0] or block[1]
+                if "pip install" not in code:
+                    continue
+                rel = path.relative_to(SITE)
+                self.assertIn(self.CLI_INSTALL, code, rel)
+                self.assertNotRegex(code, r"(?m)^pip install", rel)
+                self.assertNotIn("--clear", code, rel)
 
     def test_codex_cowork_and_local_copy_steps_match_the_homepage(self):
         codex = "codex plugin marketplace add giltotherescue/slashbooks\ncodex plugin add slashbooks@slashbooks"

@@ -72,13 +72,16 @@ If Codex says `slashbooks` is already added from a different source, remove that
 codex plugin marketplace remove slashbooks
 ```
 
-The `books` command line installs from a copy of the source code:
+The `books` command line installs from a copy of the source code into its own Python environment. Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux:
 
 ```
-git clone https://github.com/giltotherescue/slashbooks slashbooks
-cd slashbooks
-pip install -e '.[xlsx]'
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
 ```
+
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line.
 
 ## Try the demo company
 
