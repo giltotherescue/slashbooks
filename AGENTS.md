@@ -245,7 +245,10 @@ see [docs/connectors.md](docs/connectors.md).
   `paths-ignore` to these workflows: `main` requires `Python unit tests` and
   `Gitleaks`, and a workflow skipped by a path filter leaves its required check
   pending forever, so the pull request cannot merge. Most Markdown here is test
-  input anyway. `tests/test_ci_workflows.py` enforces this.
+  input anyway. Keep `pull_request:` bare (no `branches`, `types` or other
+  keys) and `push` on `main` only. `tests/test_ci_workflows.py` enforces this
+  by parsing the `on:` block, so quoting or flow style cannot slip a filter
+  past it; when you change a trigger, update that test on purpose.
 
 ## Validation And Release Checks
 
