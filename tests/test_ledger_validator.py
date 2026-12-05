@@ -68,6 +68,25 @@ class TestValidateEmpty(unittest.TestCase):
         self.assertEqual(errors, [])
 
 
+class TestValidateTransactionMetadata(unittest.TestCase):
+    fixture = ROOT / "tests" / "fixtures" / "ledger" / "metadata-scope.beancount"
+
+    def test_duplicate_key_reports_repeated_line(self) -> None:
+        text = self.fixture.read_text(encoding="utf-8").replace(
+            '    receipt: "posting receipt"', '  receipt: "duplicate entry receipt"',
+        )
+        errors = validate(text)
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(errors[0].line, 7)
+        self.assertIn("duplicate metadata key 'receipt'", errors[0].message)
+        with self.assertRaises(ValueError) as raised:
+            parse_ledger(text)
+        self.assertEqual(str(raised.exception), str(errors[0]))
+
+    def test_same_key_on_a_posting_or_another_entry_is_allowed(self) -> None:
+        self.assertEqual(validate_file(self.fixture), [])
+
+
 # ---------------------------------------------------------------------------
 # 2. Per-transaction zero-sum
 # ---------------------------------------------------------------------------

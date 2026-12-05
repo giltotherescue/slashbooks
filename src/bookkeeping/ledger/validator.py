@@ -110,6 +110,10 @@ def _unescape(s: str) -> str:
     return s.replace('\\"', '"')
 
 
+def _duplicate_metadata_message(key: str) -> str:
+    return f"duplicate metadata key '{key}' on one entry (Beancount keeps only the first)"
+
+
 def _parse_tags_and_links(suffix: str) -> tuple[list[str], list[str]]:
     tags: list[str] = []
     links: list[str] = []
@@ -304,11 +308,8 @@ def parse_ledger(text: str, *, apply_pushtags: bool = False) -> dict:
             if mm:
                 key = mm.group(1)
                 val = _unescape(mm.group(2))
-                if any(k == key for k, _ in current_entry.meta):
-                    # This used to append to an undefined list and crash with NameError.
-                    raise ValueError(
-                        f"Line {line_no}: duplicate metadata key '{key}' on one entry (Beancount keeps only the first)"
-                    )
+                if any(existing_key == key for existing_key, _ in current_entry.meta):
+                    raise ValueError(f"Line {line_no}: {_duplicate_metadata_message(key)}")
                 current_entry.meta.append((key, val))
                 continue
 
@@ -499,7 +500,11 @@ def validate(text: str) -> list[ValidationError]:
 
             mm = _META_RE.match(raw)
             if mm:
-                current_entry.meta.append((mm.group(1), _unescape(mm.group(2))))
+                key = mm.group(1)
+                if any(existing_key == key for existing_key, _ in current_entry.meta):
+                    errors.append(ValidationError(line_no, _duplicate_metadata_message(key)))
+                else:
+                    current_entry.meta.append((key, _unescape(mm.group(2))))
                 continue
 
         # Unrecognized non-indented line while in entry
