@@ -64,6 +64,12 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
+If Codex says `slashbooks` is already added from a different source, remove that entry, then run the two Codex lines again:
+
+```
+codex plugin marketplace remove slashbooks
+```
+
 The `books` command line installs from a copy of the source code:
 
 ```

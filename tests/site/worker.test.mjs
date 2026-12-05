@@ -113,8 +113,8 @@ test("HEAD on / with Markdown Accept reports Markdown headers", async () => {
   assert.match(res.headers.get("Vary"), /\bAccept\b/);
 });
 
-test("setup and contact pages negotiate Markdown too", async () => {
-  for (const page of ["/setup/", "/contact/"]) {
+test("setup, contact, and sample report pages negotiate Markdown too", async () => {
+  for (const page of ["/setup/", "/contact/", "/sample-report/"]) {
     const md = await get(page, "text/markdown");
     assert.equal(md.status, 200);
     assert.match(md.headers.get("Content-Type"), /^text\/markdown\b/);
@@ -178,7 +178,7 @@ test("static files pass through untouched", async () => {
 });
 
 test("Markdown files fetched directly carry a Markdown content type", async () => {
-  for (const p of ["/index.md", "/setup/index.md", "/contact/index.md"]) {
+  for (const p of ["/index.md", "/setup/index.md", "/contact/index.md", "/sample-report/index.md"]) {
     const res = await get(p, BROWSER);
     assert.equal(res.status, 200, p);
     assert.match(res.headers.get("Content-Type"), /^text\/markdown\b/, p);

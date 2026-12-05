@@ -46,6 +46,12 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
+If Codex says `slashbooks` is already added from a different source, remove that entry, then run the two Codex lines again:
+
+```
+codex plugin marketplace remove slashbooks
+```
+
 The `books` command line installs from a git clone. It is not on PyPI.
 
 ```
@@ -60,8 +66,9 @@ books --help
 - [Site](https://slashbooks.org/)
 - [Setup guide](https://slashbooks.org/setup/): install steps for each app and the CLI ([Markdown](https://slashbooks.org/setup/index.md))
 - [How to do your books](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md): the monthly routine, from setup to tax time
+- [Sample books and reports](https://slashbooks.org/sample-report/): the bank lines, reports, and accountant workbook for a made-up demo company, with nothing to install ([Markdown](https://slashbooks.org/sample-report/index.md))
 - [Source code](https://github.com/giltotherescue/slashbooks)
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/)
 - [Slashbooks vs Bench](https://slashbooks.org/vs-bench/)
-- [Contact](https://slashbooks.org/contact/): questions and bug reports go to GitHub issues
+- [Contact](https://slashbooks.org/contact/): questions and bug reports go to GitHub issues ([Markdown](https://slashbooks.org/contact/index.md))
 - [Privacy](https://slashbooks.org/privacy/)

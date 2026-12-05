@@ -20,6 +20,7 @@ export const MARKDOWN_PAGES = {
   "/": "/index.md",
   "/setup/": "/setup/index.md",
   "/contact/": "/contact/index.md",
+  "/sample-report/": "/sample-report/index.md",
 };
 
 const NOT_FOUND_MARKDOWN = "/404.md";

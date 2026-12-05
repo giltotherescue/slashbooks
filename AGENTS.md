@@ -67,6 +67,11 @@ The Python package is in `src/bookkeeping/`:
   page's prose changes, update its Markdown twin too. Run
   `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
 - Public site copy never names engine internals such as SQLite.
+- A new public page goes in `site/sitemap.xml`, `site/llms.txt`, and
+  `HTML_PAGES` in `tests/test_site.py`. If it has a Markdown twin, also add it to
+  `MARKDOWN_PAGES` in `site/_worker.js` and give the HTML a
+  `<link rel="alternate" type="text/markdown">`. When `images/og.png` changes,
+  update `og:image:alt` on every page.
 - `site/sample-report/` and `examples/northstar-sample/` hold real demo output
   made by `scripts/build-northstar-sample` (it pins `books demo init --as-of`).
   Edit page copy only outside the `<!-- sample:NAME -->` markers, and rerun the

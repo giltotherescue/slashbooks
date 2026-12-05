@@ -23,7 +23,7 @@ import site_jsonld  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 ORIGIN = "https://slashbooks.org"
-HTML_PAGES = ["", "setup/", "contact/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/"]
+HTML_PAGES = ["", "setup/", "contact/", "sample-report/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/"]
 INNER_PAGES = HTML_PAGES[1:]
 # Prose files written for agents and people in this change; held to the copy rules.
 NEW_COPY = ["setup/index.html", "setup/index.md", "contact/index.html", "contact/index.md",
@@ -158,7 +158,7 @@ class LinkTests(unittest.TestCase):
         text = (SITE / "llms.txt").read_text(encoding="utf-8")
         urls = re.findall(r"\]\((https?://[^)\s]+)\)", text)
         site_urls = [u for u in urls if u.startswith(ORIGIN)]
-        for page in ("/setup/", "/contact/", "/vs-quickbooks/", "/vs-bench/", "/privacy/"):
+        for page in ("/setup/", "/contact/", "/sample-report/", "/vs-quickbooks/", "/vs-bench/", "/privacy/"):
             self.assertIn(ORIGIN + page, site_urls)
         for url in site_urls:
             self.assertIsNotNone(site_file_for(url), url)
@@ -173,6 +173,22 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(sorted(locs), sorted(ORIGIN + "/" + p for p in HTML_PAGES))
         for loc in locs:
             self.assertIsNotNone(site_file_for(loc), loc)
+
+    def test_every_markdown_twin_is_listed_and_exists(self):
+        worker = (SITE / "_worker.js").read_text(encoding="utf-8")
+        block = worker[worker.index("MARKDOWN_PAGES = {"):worker.index("};")]
+        pairs = re.findall(r'"(/[^"]*)":\s*"(/[^"]*\.md)"', block)
+        self.assertIn(("/sample-report/", "/sample-report/index.md"), pairs)
+        sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+        llms = (SITE / "llms.txt").read_text(encoding="utf-8")
+        for page, twin in pairs:
+            self.assertTrue((SITE / twin.lstrip("/")).is_file(), twin)
+            self.assertIn(f"<loc>{ORIGIN}{page}</loc>", sitemap, page)
+            if page != "/":
+                self.assertIn(f"]({ORIGIN}{page})", llms, page)
+                self.assertIn(f"]({ORIGIN}{twin})", llms, twin)
+            html = parse(page.lstrip("/") + "index.html")
+            self.assertEqual(html.links.get("alternate"), ORIGIN + twin, page)
 
     def test_robots_stays_open(self):
         robots = (SITE / "robots.txt").read_text(encoding="utf-8")
