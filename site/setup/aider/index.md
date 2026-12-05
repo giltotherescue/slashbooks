@@ -17,7 +17,7 @@ You need:
 
 ## Set it up
 
-1. Get Slashbooks and install the `books` command in its own Python environment. The lines stop at the first error. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli). Then add `~/.slashbooks/venv/bin` to your `PATH`, so you can type `books` alone:
+1. Get Slashbooks and install the `books` command in its own Python environment. On Ubuntu or Debian, run `sudo apt install python3-venv` first. The lines stop at the first error. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli). Then add `~/.slashbooks/venv/bin` to your `PATH`, so you can type `books` alone:
 
    ```
    python3 -c 'import os, sys

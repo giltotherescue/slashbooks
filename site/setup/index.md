@@ -140,6 +140,8 @@ python3 -m venv ~/.slashbooks/venv &&
 
 The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. The command is `books`. It is not on PyPI, so install it from the source code as shown. The `[xlsx]` part adds Excel export.
 
+On Ubuntu or Debian, run `sudo apt install python3-venv` before these lines. Without it, the `python3 -m venv` line stops with an `ensurepip` error and leaves a half-made `~/.slashbooks/venv` folder. Move that folder to a backup, for example with `mv ~/.slashbooks/venv ~/.slashbooks/venv-backup`, and run the lines again without the `git clone` line.
+
 If `~/.slashbooks/venv` already exists, reuse it if it works and runs Python 3.11 or newer. Use its `bin/python` for the install line, then run the `books --help` line. If the environment is broken or uses an older Python, move it to a backup location before retrying the full block.
 
 After installing, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. On macOS or Linux:

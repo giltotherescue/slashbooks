@@ -124,7 +124,7 @@ ln -s ~/slashbooks/scripts/books ~/.gemini/scripts/books</code></pre>
         <figcaption>The user install on our test computer. With the link from step 2 in place, the skills could start books. Scroll sideways to read the long lines. <a href="../../images/setup/gemini-cli/01-skills-install-user.png">Open full size</a>.</figcaption>
       </figure>
       <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
-      <p>Simpler option: skip the link. Install the <code>books</code> command in its own Python environment, and tell Gemini to use <code>~/.slashbooks/venv/bin/books</code>. You already have the copy from step 2, so leave out the <code>git clone</code> line. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>:</p>
+      <p>Simpler option: skip the link. Install the <code>books</code> command in its own Python environment, and tell Gemini to use <code>~/.slashbooks/venv/bin/books</code>. On Ubuntu or Debian, run <code>sudo apt install python3-venv</code> first. You already have the copy from step 2, so leave out the <code>git clone</code> line. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>:</p>
       <pre><code>python3 -c 'import os, sys
 if sys.version_info &lt; (3, 11):
     sys.exit("Python 3.11 or newer is needed")

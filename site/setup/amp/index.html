@@ -120,7 +120,7 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
         <li>Amp reads skills from many folders, and the first match wins. Keep one copy of the books skills.</li>
         <li>For skills in every project, Amp uses <code>~/.config/agents/skills/</code>.</li>
       </ul>
-      <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command in its own Python environment. Then tell the agent to use <code>~/.slashbooks/venv/bin/books</code> instead. The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.</p>
+      <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command in its own Python environment. On Ubuntu or Debian, run <code>sudo apt install python3-venv</code> first. Then tell the agent to use <code>~/.slashbooks/venv/bin/books</code> instead. The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.</p>
       <pre><code>python3 -c 'import os, sys
 if sys.version_info &lt; (3, 11):
     sys.exit("Python 3.11 or newer is needed")

@@ -212,6 +212,7 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>
       <p>The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. The command is <code>books</code>. It is not on PyPI, so install it from the source code as shown. The <code>[xlsx]</code> part adds Excel export.</p>
+      <p>On Ubuntu or Debian, run <code>sudo apt install python3-venv</code> before these lines. Without it, the <code>python3 -m venv</code> line stops with an <code>ensurepip</code> error and leaves a half-made <code>~/.slashbooks/venv</code> folder. Move that folder to a backup, for example with <code>mv ~/.slashbooks/venv ~/.slashbooks/venv-backup</code>, and run the lines again without the <code>git clone</code> line.</p>
       <p>If <code>~/.slashbooks/venv</code> already exists, reuse it if it works and runs Python 3.11 or newer. Use its <code>bin/python</code> for the install line, then run the <code>books --help</code> line. If the environment is broken or uses an older Python, move it to a backup location before retrying the full block.</p>
       <p>After installing, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. On macOS or Linux:</p>
       <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo</code></pre>

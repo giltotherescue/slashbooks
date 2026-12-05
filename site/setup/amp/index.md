@@ -41,7 +41,7 @@ Start Amp in `~/Documents/books` and ask:
 - Amp reads skills from many folders, and the first match wins. Keep one copy of the books skills.
 - For skills in every project, Amp uses `~/.config/agents/skills/`.
 
-If the agent says `scripts/books` is missing, install the `books` command in its own Python environment. Then tell the agent to use `~/.slashbooks/venv/bin/books` instead. The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli).
+If the agent says `scripts/books` is missing, install the `books` command in its own Python environment. On Ubuntu or Debian, run `sudo apt install python3-venv` first. Then tell the agent to use `~/.slashbooks/venv/bin/books` instead. The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli).
 
 ```
 python3 -c 'import os, sys

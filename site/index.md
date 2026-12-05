@@ -136,6 +136,8 @@ python3 -m venv ~/.slashbooks/venv &&
 
 The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If `~/.slashbooks/venv` already exists, follow the [setup guide](https://slashbooks.org/setup/#cli) to reuse it or move it to a backup before retrying.
 
+On Ubuntu or Debian, run `sudo apt install python3-venv` before these lines. Without it, the `python3 -m venv` line stops with an `ensurepip` error and leaves a half-made `~/.slashbooks/venv` folder. Move that folder to a backup, for example with `mv ~/.slashbooks/venv ~/.slashbooks/venv-backup`, and run the lines again without the `git clone` line.
+
 ## Try the demo company
 
 Open your books folder in your agent and say "Let's setup the books for the demo company." It uses a made-up company and leaves three transactions for you to review, so you can try it before you connect real accounts.

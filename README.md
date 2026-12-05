@@ -230,6 +230,10 @@ python3 -m venv ~/.slashbooks/venv
 ~/.slashbooks/venv/bin/books --help
 ```
 
+On Ubuntu or Debian, run `sudo apt install python3-venv` first. Without it, `python3 -m venv`
+stops with an `ensurepip` error and leaves a half-made `~/.slashbooks/venv`. Move that
+folder to a backup (`mv ~/.slashbooks/venv ~/.slashbooks/venv-backup`) and run the steps again.
+
 On Windows (Command Prompt), use `py -3 -m venv "%USERPROFILE%\.slashbooks\venv"`, then
 `"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]"`.
 Add the environment's `bin` (Windows: `Scripts`) folder to your `PATH` to type
