@@ -17,9 +17,14 @@ You need:
 
 ## Set it up
 
-1. Get Slashbooks and install the `books` command in its own Python environment. The lines stop at the first error. Then add `~/.slashbooks/venv/bin` to your `PATH`, so you can type `books` alone:
+1. Get Slashbooks and install the `books` command in its own Python environment. The lines stop at the first error. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli). Then add `~/.slashbooks/venv/bin` to your `PATH`, so you can type `books` alone:
 
    ```
+   python3 -c 'import os, sys
+   if sys.version_info < (3, 11):
+       sys.exit("Python 3.11 or newer is needed")
+   if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+       sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
    git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
    python3 -m venv ~/.slashbooks/venv &&
    ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&

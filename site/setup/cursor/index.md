@@ -50,9 +50,14 @@ These commands are for macOS and Linux. The links need Developer Mode on Windows
 - Some Cursor docs pages now use the name Grok Build. The folder names still start with `.cursor`.
 - Slashbooks has no one-click plugin in the Cursor marketplace. Use the skills folder.
 
-If the agent says `scripts/books` is missing, install the `books` command in its own Python environment. Then tell the agent to use `~/.slashbooks/venv/bin/books` instead. The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line.
+If the agent says `scripts/books` is missing, install the `books` command in its own Python environment. Then tell the agent to use `~/.slashbooks/venv/bin/books` instead. The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli).
 
 ```
+python3 -c 'import os, sys
+if sys.version_info < (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
 git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
 python3 -m venv ~/.slashbooks/venv &&
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&

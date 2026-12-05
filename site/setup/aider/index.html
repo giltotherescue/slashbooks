@@ -58,8 +58,13 @@
 
       <h2 id="set-it-up">Set it up</h2>
       <ol>
-        <li>Get Slashbooks and install the <code>books</code> command in its own Python environment. The lines stop at the first error. Then add <code>~/.slashbooks/venv/bin</code> to your <code>PATH</code>, so you can type <code>books</code> alone:
-          <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+        <li>Get Slashbooks and install the <code>books</code> command in its own Python environment. The lines stop at the first error. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>. Then add <code>~/.slashbooks/venv/bin</code> to your <code>PATH</code>, so you can type <code>books</code> alone:
+          <pre><code>python3 -c 'import os, sys
+if sys.version_info &lt; (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
 python3 -m venv ~/.slashbooks/venv &amp;&amp;
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>

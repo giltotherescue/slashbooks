@@ -77,8 +77,13 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books
         <li>Amp reads skills from many folders, and the first match wins. Keep one copy of the books skills.</li>
         <li>For skills in every project, Amp uses <code>~/.config/agents/skills/</code>.</li>
       </ul>
-      <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command in its own Python environment. Then tell the agent to use <code>~/.slashbooks/venv/bin/books</code> instead. The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line.</p>
-      <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+      <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command in its own Python environment. Then tell the agent to use <code>~/.slashbooks/venv/bin/books</code> instead. The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.</p>
+      <pre><code>python3 -c 'import os, sys
+if sys.version_info &lt; (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
 python3 -m venv ~/.slashbooks/venv &amp;&amp;
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>

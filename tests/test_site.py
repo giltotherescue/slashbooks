@@ -457,6 +457,12 @@ class SetupGuideTests(unittest.TestCase):
             self.assertIn(f"({ORIGIN}/{page})", text, page)
             self.assertIn(f"({ORIGIN}/{page}index.md)", text, page)
 
+    def test_markdown_homepage_lists_the_setup_index_and_every_guide(self):
+        text = (SITE / "index.md").read_text(encoding="utf-8")
+        self.assertIn(f"({ORIGIN}/setup/)", text)
+        for page in AGENT_PAGES:
+            self.assertIn(f"({ORIGIN}/{page})", text, page)
+
     def test_setup_index_links_every_guide_with_a_status_label(self):
         html = (SITE / "setup" / "index.html").read_text(encoding="utf-8")
         md = (SITE / "setup" / "index.md").read_text(encoding="utf-8")
