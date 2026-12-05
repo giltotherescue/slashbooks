@@ -7,10 +7,12 @@ and llms.txt / sitemap links that point at pages that exist.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import textwrap
 import unittest
 from html import unescape
@@ -222,6 +224,11 @@ class LinkTests(unittest.TestCase):
 class InstallCopyTests(unittest.TestCase):
     CLAUDE_CODE = "/plugin marketplace add giltotherescue/slashbooks\n/plugin install slashbooks@slashbooks"
     CLI_INSTALL = (
+        "python3 -c 'import os, sys\n"
+        "if sys.version_info < (3, 11):\n"
+        '    sys.exit("Python 3.11 or newer is needed")\n'
+        'if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):\n'
+        '    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")\' &&\n'
         "git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&\n"
         "python3 -m venv ~/.slashbooks/venv &&\n"
         "~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&\n"
@@ -242,8 +249,48 @@ class InstallCopyTests(unittest.TestCase):
             text = (SITE / rel).read_text(encoding="utf-8")
             self.assertIn(self.CLAUDE_CODE, text, rel)
             self.assertIn("codex plugin marketplace add giltotherescue/slashbooks", text, rel)
-            self.assertIn(self.CLI_INSTALL, text, rel)
+            self.assertIn(self.CLI_INSTALL, unescape(text) if rel.endswith(".html") else text, rel)
             self.assertIn("git clone https://github.com/giltotherescue/slashbooks", text, rel)
+
+    @unittest.skipUnless(shutil.which("sh"), "requires a POSIX shell")
+    def test_posix_setup_checks_python_and_environment_before_cloning(self):
+        setup = (SITE / "setup/index.html").read_text(encoding="utf-8")
+        code = unescape(re.search(r"<pre><code>(python3 -c .*?)</code></pre>", setup, re.DOTALL)[1])
+        harness = """
+python3() {
+    if [ "$1" = -c ]; then
+        "$TEST_PYTHON" -c "import sys; sys.version_info = ($TEST_VERSION); $2"
+    else
+        printf '%s\\n' 'venv reached'
+    fi
+}
+git() { printf '%s\\n' 'clone reached'; return 42; }
+"""
+        cases = (
+            ("3, 10", "absent", 1, "Python 3.11 or newer is needed"),
+            ("3, 11", "directory", 1, "reuse it or move it to a backup"),
+            ("3, 11", "dangling symlink", 1, "reuse it or move it to a backup"),
+            ("3, 11", "absent", 42, ""),
+        )
+        for version, existing, exit_code, error in cases:
+            with self.subTest(version=version, existing=existing), tempfile.TemporaryDirectory() as home:
+                venv = Path(home) / ".slashbooks/venv"
+                if existing == "directory":
+                    venv.mkdir(parents=True)
+                elif existing == "dangling symlink":
+                    venv.parent.mkdir()
+                    venv.symlink_to(venv.parent / "missing")
+                result = subprocess.run(
+                    ["sh", "-c", harness + code],
+                    env={**os.environ, "HOME": home, "TEST_PYTHON": sys.executable, "TEST_VERSION": version},
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, exit_code, result.stderr)
+                self.assertEqual(result.stdout, "clone reached\n" if exit_code == 42 else "")
+                if error:
+                    self.assertIn(error, result.stderr)
+                else:
+                    self.assertEqual(result.stderr, "")
 
     def test_cli_installs_use_a_virtual_environment_and_stop_on_error(self):
         # Ubuntu 24.04, Homebrew and other PEP 668 Pythons refuse a bare pip install.

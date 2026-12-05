@@ -75,13 +75,18 @@ codex plugin marketplace remove slashbooks
 The `books` command line installs from a copy of the source code into its own Python environment. Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux:
 
 ```
+python3 -c 'import os, sys
+if sys.version_info < (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
 git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
 python3 -m venv ~/.slashbooks/venv &&
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
 ~/.slashbooks/venv/bin/books --help
 ```
 
-The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line.
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If `~/.slashbooks/venv` already exists, follow the [setup guide](https://slashbooks.org/setup/#cli) to reuse it or move it to a backup before retrying.
 
 ## Try the demo company
 

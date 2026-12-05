@@ -127,6 +127,11 @@ The demo uses a made-up company, so you can try the steps before you connect rea
 Other agents can use the `books` command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux, run:
 
 ```
+python3 -c 'import os, sys
+if sys.version_info < (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
 git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
 python3 -m venv ~/.slashbooks/venv &&
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
@@ -134,6 +139,8 @@ python3 -m venv ~/.slashbooks/venv &&
 ```
 
 The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. The command is `books`. It is not on PyPI, so install it from the source code as shown. The `[xlsx]` part adds Excel export.
+
+If `~/.slashbooks/venv` already exists, reuse it if it works and runs Python 3.11 or newer. Use its `bin/python` for the install line, then run the `books --help` line. If the environment is broken or uses an older Python, move it to a backup location before retrying the full block.
 
 On macOS or Linux, make a demo company to practice on:
 
