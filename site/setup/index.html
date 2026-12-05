@@ -95,11 +95,17 @@ codex plugin add slashbooks@slashbooks</code></pre>
 
       <h2 id="cli">The books command line</h2>
       <p>Other agents can use the <code>books</code> command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain <code>pip install</code>. On macOS or Linux, run:</p>
-      <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
-python3 -m venv ~/.slashbooks/venv &&
-~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+      <pre><code>python3 -c 'import os, sys
+if sys.version_info &lt; (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+python3 -m venv ~/.slashbooks/venv &amp;&amp;
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>
       <p>The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. The command is <code>books</code>. It is not on PyPI, so install it from the source code as shown. The <code>[xlsx]</code> part adds Excel export.</p>
+      <p>If <code>~/.slashbooks/venv</code> already exists, reuse it if it works and runs Python 3.11 or newer. Use its <code>bin/python</code> for the install line, then run the <code>books --help</code> line. If the environment is broken or uses an older Python, move it to a backup location before retrying the full block.</p>
       <p>On macOS or Linux, make a demo company to practice on:</p>
       <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo</code></pre>
 
