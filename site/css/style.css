@@ -1737,7 +1737,7 @@ pre.say {
 }
 
 pre.say code {
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-family: var(--font);
   font-size: 1rem;
 }
 
@@ -1816,6 +1816,8 @@ pre.say code {
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--quote-bg);
+  /* The homepage .trace is a number table in the mono face; this one is prose. */
+  font-family: var(--font);
   font-size: 0.95rem;
 }
 
