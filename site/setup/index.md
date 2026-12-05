@@ -89,15 +89,35 @@ python3 -m venv ~/.slashbooks/venv &&
 
 The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. The command is `books`. It is not on PyPI, so install it from the source code as shown. The `[xlsx]` part adds Excel export.
 
-On Windows (Command Prompt), use `py -3 -m venv "%USERPROFILE%\.slashbooks\venv"`, then `"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]"`.
-
-To type `books` alone, add `~/.slashbooks/venv/bin` (Windows: the `Scripts` folder) to your `PATH`. The plugin uses this same environment when it exists.
-
-Make a demo company to practice on:
+On macOS or Linux, make a demo company to practice on:
 
 ```
 ~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo
 ```
+
+### Windows (Command Prompt)
+
+Clone the source unless you already have a copy in `%USERPROFILE%\slashbooks`:
+
+```
+git clone https://github.com/giltotherescue/slashbooks "%USERPROFILE%\slashbooks"
+```
+
+Create the environment only if `%USERPROFILE%\.slashbooks\venv` does not exist. If it already exists, skip this command and reuse it. If the existing environment is broken or uses a Python older than 3.11, move it to a backup location before creating a new one.
+
+```
+py -3 -m venv "%USERPROFILE%\.slashbooks\venv"
+```
+
+Once the source and environment are ready, copy all three lines together to install `books`, check that it runs, and create the demo company. The commands stop at the first error.
+
+```
+"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" && ^
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help && ^
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"
+```
+
+To type `books` alone, add `~/.slashbooks/venv/bin` (Windows: the `Scripts` folder) to your `PATH`. The plugin uses this same environment when it exists.
 
 ## Next steps
 

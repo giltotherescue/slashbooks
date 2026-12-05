@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import unittest
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -215,6 +216,15 @@ class InstallCopyTests(unittest.TestCase):
         "~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&\n"
         "~/.slashbooks/venv/bin/books --help"
     )
+    WINDOWS_CLONE = r'git clone https://github.com/giltotherescue/slashbooks "%USERPROFILE%\slashbooks"'
+    WINDOWS_VENV = r'py -3 -m venv "%USERPROFILE%\.slashbooks\venv"'
+    WINDOWS_INSTALL = (
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" && ^'
+        '\n'
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help && ^'
+        '\n'
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"'
+    )
 
     def test_llms_and_setup_carry_the_install_steps(self):
         for rel in ("llms.txt", "setup/index.md", "setup/index.html", "index.md"):
@@ -231,13 +241,24 @@ class InstallCopyTests(unittest.TestCase):
                 continue
             text = path.read_text(encoding="utf-8")
             for block in re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", text, re.DOTALL):
-                code = block[0] or block[1]
+                code = block[0] or unescape(block[1])
                 if "pip install" not in code:
                     continue
                 rel = path.relative_to(SITE)
-                self.assertIn(self.CLI_INSTALL, code, rel)
+                self.assertIn(code.strip(), (self.CLI_INSTALL, self.WINDOWS_INSTALL), rel)
                 self.assertNotRegex(code, r"(?m)^pip install", rel)
                 self.assertNotIn("--clear", code, rel)
+
+    def test_windows_setup_includes_clone_environment_install_and_demo(self):
+        for rel in ("setup/index.html", "setup/index.md"):
+            with self.subTest(page=rel):
+                text = (SITE / rel).read_text(encoding="utf-8")
+                windows = text.split("Windows (Command Prompt)", 1)[1]
+                blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", windows, re.DOTALL)
+                self.assertEqual(
+                    [markdown.strip() if markdown else unescape(html) for markdown, html in blocks],
+                    [self.WINDOWS_CLONE, self.WINDOWS_VENV, self.WINDOWS_INSTALL],
+                )
 
     def test_codex_cowork_and_local_copy_steps_match_the_homepage(self):
         codex = "codex plugin marketplace add giltotherescue/slashbooks\ncodex plugin add slashbooks@slashbooks"

@@ -66,6 +66,8 @@ The Python package is in `src/bookkeeping/`:
   so the FAQPage JSON-LD matches the visible questions word for word. When a
   page's prose changes, update its Markdown twin too. Run
   `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
+- A platform-specific CLI setup recipe must work from a fresh home directory:
+  include the checkout and use that platform's executable path for the demo.
 - Public site copy never names engine internals such as SQLite.
 - A new public page goes in `site/sitemap.xml`, `site/llms.txt`, and
   `HTML_PAGES` in `tests/test_site.py`. If it has a Markdown twin, also add it to
