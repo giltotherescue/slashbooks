@@ -142,10 +142,10 @@ The lines stop at the first error. If you already have a copy in `~/slashbooks`,
 
 If `~/.slashbooks/venv` already exists, reuse it if it works and runs Python 3.11 or newer. Use its `bin/python` for the install line, then run the `books --help` line. If the environment is broken or uses an older Python, move it to a backup location before retrying the full block.
 
-On macOS or Linux, make a demo company to practice on:
+After installing, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. On macOS or Linux:
 
 ```
-~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo
+~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo
 ```
 
 ![Terminal showing git clone of Slashbooks into ~/slashbooks, a Python virtual environment, pip install -e '.[xlsx]' finishing, and books demo init creating ~/Documents/books/northstar-demo with books that start on 2025-01-01.](https://slashbooks.org/images/setup/books-cli/01-install-books-cli-and-demo.png)
@@ -166,12 +166,17 @@ Create the environment only if `%USERPROFILE%\.slashbooks\venv` does not exist. 
 py -3 -m venv "%USERPROFILE%\.slashbooks\venv"
 ```
 
-Once the source and environment are ready, copy all three lines together to install `books`, check that it runs, and create the demo company. The commands stop at the first error.
+Once the source and environment are ready, copy both lines together to install `books` and check that it runs. The commands stop at the first error.
 
 ```
 "%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" && ^
-"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help && ^
-"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help
+```
+
+After installing, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
+
+```
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"
 ```
 
 To type `books` alone, add `~/.slashbooks/venv/bin` (Windows: the `Scripts` folder) to your `PATH`. The plugin uses this same environment when it exists.
@@ -190,12 +195,17 @@ for d in .slashbooks/skills/*/; do
   ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
 done
 ln -s ../../.slashbooks/scripts/books .agents/scripts/books
-.agents/skills/books/scripts/books demo init northstar-demo
 ```
 
 The links are relative, so you can move the books folder later. The Slashbooks copy sits in a hidden `.slashbooks` folder. It is not a company folder. These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
 
 If an agent still cannot find `scripts/books`, install the `books` command as shown in [The books command line](#the-books-command-line) and tell the agent to use `books`.
+
+After setup, you can create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
+
+```
+cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo
+```
 
 ## Next steps
 

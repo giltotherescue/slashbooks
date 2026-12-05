@@ -23,10 +23,9 @@ for d in .slashbooks/skills/*/; do
   ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
 done
 ln -s ../../.slashbooks/scripts/books .agents/scripts/books
-.agents/skills/books/scripts/books demo init northstar-demo
 ```
 
-These commands put a copy of Slashbooks in a hidden `.slashbooks` folder and link each skill into `.agents/skills/`. A link to the `books` command sits next to them in `.agents/scripts/`, so every skill can find it. The links are relative, so you can move the books folder later. The last line makes a demo company to practice on. [Why this layout?](https://slashbooks.org/setup/#skill-layout)
+These commands put a copy of Slashbooks in a hidden `.slashbooks` folder and link each skill into `.agents/skills/`. A link to the `books` command sits next to them in `.agents/scripts/`, so every skill can find it. The links are relative, so you can move the books folder later. [Why this layout?](https://slashbooks.org/setup/#skill-layout)
 
 These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
 
@@ -58,9 +57,15 @@ python3 -m venv ~/.slashbooks/venv &&
 
 ## Try the demo company
 
+After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
+
+```
+cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo
+```
+
 Open `~/Documents/books` in Amp and say:
 
-> Let's setup the books for the demo company.
+> Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?
 
 The demo uses a made-up company, so you can learn the steps before you connect real accounts.
 

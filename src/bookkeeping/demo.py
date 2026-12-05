@@ -12,7 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from .entity import Entity, init_entity, load_entity
+from .entity import Entity, _refuse_if_inside_package_repo, init_entity, load_entity
 from .ledger.importer import import_transactions
 from .ledger.normalize import normalize_description
 from .ledger.store import LedgerStore, default_store_path
@@ -46,7 +46,6 @@ class DemoPeriod:
 class DemoInitResult:
     target: Path
     created: list[str]
-    existed: list[str]
     posted_entries: int
     queued_for_review: int
     period_start: date
@@ -65,15 +64,15 @@ def add_parser(subparsers: Any) -> None:
         "init",
         help="Initialise a populated fictional company directory",
     )
-    init_parser.add_argument("path", type=Path, help="Path to create for the demo company")
+    init_parser.add_argument("path", type=Path, help="New path to create for the demo company")
     init_parser.add_argument(
         "--as-of",
         type=_as_of_arg,
         default=None,
         help=(
             "Treat this date (YYYY-MM-DD) as today: the demo covers the year before it "
-            "plus that year to date. Default: today. Fixing it makes repeat runs give "
-            "the same books."
+            "plus that year to date. Default: today. Use the same date in new folders "
+            "to create identical sample books."
         ),
     )
 
@@ -98,6 +97,9 @@ def run(args: argparse.Namespace) -> int:
             return 2
         try:
             result = init_demo(args.path, as_of=as_of)
+        except OSError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
         except SystemExit:
             return 1
 
@@ -106,10 +108,6 @@ def run(args: argparse.Namespace) -> int:
             print("  Created:")
             for item in result.created:
                 print(f"    + {item}")
-        if result.existed:
-            print("  Already present or refreshed:")
-            for item in result.existed:
-                print(f"    = {item}")
         print(f"  Posted demo entries: {result.posted_entries}")
         print(f"  Queued for review:   {result.queued_for_review}")
         print(f"  Demo period:         {result.period_start} through {result.period_end}")
@@ -182,9 +180,16 @@ def _demo_onboarding_answers(period: DemoPeriod) -> tuple[tuple[str, str], ...]:
 
 
 def init_demo(target: str | Path, *, as_of: date | None = None) -> DemoInitResult:
-    """Create a deterministic fictional company directory at *target*."""
-    target_path = Path(target).resolve()
+    """Create a deterministic fictional company in a new directory at *target*."""
     period = _demo_period(as_of)
+    target_path = Path(target).absolute()
+    parent = target_path.parent.resolve()
+    target_path = parent.parent if target_path.name == ".." else parent / target_path.name
+    _refuse_if_inside_package_repo(target_path)
+    try:
+        target_path.mkdir(parents=True, exist_ok=False)
+    except FileExistsError as exc:
+        raise FileExistsError(f"'{target_path}' already exists. Choose a new folder for the demo company.") from exc
     onboarding_answers = _demo_onboarding_answers(period)
     session_id = f"demo-seed-{period.start_year}-{period.current_year}-ytd"
     imported_at = f"{period.as_of.isoformat()}T12:00:00Z"
@@ -197,10 +202,6 @@ def init_demo(target: str | Path, *, as_of: date | None = None) -> DemoInitResul
         "ONBOARDING.md",
         "DEMO.md",
     )
-    preexisting_demo_paths = {
-        rel_path for rel_path in demo_managed_paths if (target_path / rel_path).exists()
-    }
-
     entity_report = init_entity(
         target_path,
         name=DEMO_COMPANY_NAME,
@@ -234,16 +235,13 @@ def init_demo(target: str | Path, *, as_of: date | None = None) -> DemoInitResul
     _seed_demo_queue_items(load_entity(entity.path), imported_at)
 
     created = list(entity_report["created"])
-    existed = list(entity_report["existed"])
     for rel_path in demo_managed_paths:
-        destination = existed if rel_path in preexisting_demo_paths else created
-        if rel_path not in destination:
-            destination.append(rel_path)
+        if rel_path not in created:
+            created.append(rel_path)
 
     return DemoInitResult(
         target=target_path,
         created=created,
-        existed=existed,
         posted_entries=result.new_entries,
         queued_for_review=result.pending_categorization,
         period_start=period.start_date,

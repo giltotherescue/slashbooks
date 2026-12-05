@@ -72,14 +72,15 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
         <li>In the Grok Bot desktop app, open <strong>Settings</strong>, then <strong>Computer</strong>, then <strong>Your computer</strong>.</li>
         <li>Keep <strong>Execution on this computer</strong> set to <strong>Ask every time</strong> (the default). Do not pick <strong>Always allow</strong>: it lets every one of your Bots run any command on this computer without asking.</li>
         <li>Optional: paste the text of <a href="https://github.com/giltotherescue/slashbooks/blob/main/skills/books/SKILL.md">the main books skill</a> into a chat, and ask the Bot to save it as a private skill named "books".</li>
-        <li>Ask the Bot to use your computer to run the demo command below. When it asks, approve only that command.
-          <p>On a Mac:</p>
-          <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo</code></pre>
-          <p>On Windows:</p>
-          <pre><code>"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"</code></pre>
-          <p>For later work, tell the Bot to use that same <code>books</code> path, since the command is not on your <code>PATH</code>.</p>
-        </li>
       </ol>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>After setup, ask the Bot to run the command below on your computer. It creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. When Grok asks, approve only that command.</p>
+      <p>On a Mac:</p>
+      <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo</code></pre>
+      <p>On Windows (Command Prompt):</p>
+      <pre><code>"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"</code></pre>
+      <p>For later work, tell the Bot to use that same <code>books</code> path, since the command is not on your <code>PATH</code>.</p>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>The Bot asks before each command it runs on your computer while <strong>Ask every time</strong> is on. Read each command before you approve it.</li>

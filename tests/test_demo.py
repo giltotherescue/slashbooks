@@ -20,7 +20,7 @@ if str(SRC) not in sys.path:
 
 from bookkeeping.cli import main  # noqa: E402
 from bookkeeping.demo import DEMO_AS_OF_ENV, DEMO_COMPANY_NAME, demo_store_counts, init_demo  # noqa: E402
-from bookkeeping.entity import load_entity  # noqa: E402
+from bookkeeping.entity import init_entity, load_entity  # noqa: E402
 from bookkeeping.ledger.projections import render_store_ledger  # noqa: E402
 from bookkeeping.ledger.store import LedgerStore  # noqa: E402
 from bookkeeping.ledger.validator import validate  # noqa: E402
@@ -143,21 +143,60 @@ class DemoInitTests(unittest.TestCase):
             self.assertEqual(learned["AWS"]["canonical_category"], "Expenses:Hosting")
             self.assertGreaterEqual(learned["AWS"]["confirmed_count"], 3)
 
-    def test_demo_init_is_idempotent(self) -> None:
+    def test_cli_demo_init_refuses_existing_company_without_changes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "northstar-demo"
+            init_entity(target, name="Example Consulting")
+            before = {path.relative_to(target): path.read_bytes() for path in target.rglob("*") if path.is_file()}
 
-            first = init_demo(target, as_of=date(2026, 6, 26))
-            second = init_demo(target, as_of=date(2026, 6, 26))
+            error = io.StringIO()
+            with redirect_stdout(io.StringIO()), redirect_stderr(error):
+                rc = main(["demo", "init", str(target), "--as-of", "2026-06-26"])
 
-            self.assertGreater(first.posted_entries, 0)
-            self.assertEqual(second.posted_entries, 0)
-            self.assertEqual(second.queued_for_review, 0)
-            self.assertEqual(demo_store_counts(target)["entries"], first.posted_entries)
+            self.assertEqual(rc, 1)
+            self.assertIn("Choose a new folder", error.getvalue())
+            after = {path.relative_to(target): path.read_bytes() for path in target.rglob("*") if path.is_file()}
+            self.assertEqual(after, before)
+
+    def test_demo_init_refuses_existing_directory_and_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "empty-directory"
+            directory.mkdir()
+            file = Path(tmp) / "existing-file"
+            file.write_text("leave me alone", encoding="utf-8")
+            missing = directory / "missing"
+            for target in (directory, file, missing / ".."):
+                with self.subTest(target=target), self.assertRaisesRegex(FileExistsError, "Choose a new folder"):
+                    init_demo(target)
+            self.assertEqual(list(directory.iterdir()), [])
+            self.assertEqual(file.read_text(encoding="utf-8"), "leave me alone")
+
+    def test_demo_init_refuses_package_directory_before_creating_parents(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp)
+            (package / "pyproject.toml").touch()
+            (package / "src" / "bookkeeping").mkdir(parents=True)
+            target = package / "new-parent" / "demo"
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                init_demo(target)
+            self.assertFalse(target.parent.exists())
+
+    def test_demo_init_refuses_dangling_symlink_without_creating_destination(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "missing-directory"
+            link = Path(tmp) / "demo-link"
+            try:
+                link.symlink_to(destination, target_is_directory=True)
+            except (NotImplementedError, OSError):
+                self.skipTest("Directory symlinks are not available")
+            with self.assertRaisesRegex(FileExistsError, "Choose a new folder"):
+                init_demo(link)
+            self.assertTrue(link.is_symlink())
+            self.assertFalse(destination.exists())
 
     def test_cli_registers_demo_init(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp) / "northstar-demo"
+            target = Path(tmp) / "new-parent" / "northstar-demo"
 
             rc = main(["demo", "init", str(target)])
 

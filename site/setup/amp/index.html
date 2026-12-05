@@ -62,9 +62,8 @@ mkdir -p .agents/skills .agents/scripts
 for d in .slashbooks/skills/*/; do
   ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
 done
-ln -s ../../.slashbooks/scripts/books .agents/scripts/books
-.agents/skills/books/scripts/books demo init northstar-demo</code></pre>
-      <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. The last line makes a demo company to practice on. <a href="../../setup/#skill-layout">Why this layout?</a></p>
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
+      <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. <a href="../../setup/#skill-layout">Why this layout?</a></p>
       <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
       <h2 id="check-that-amp-sees-the-skills">Check that Amp sees the skills</h2>
       <p>Start Amp in <code>~/Documents/books</code> and ask:</p>
@@ -89,9 +88,11 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>
 
       <h2 id="try-it">Try the demo company</h2>
+      <p>After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
+      <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
       <p>Open <code>~/Documents/books</code> in Amp and say:</p>
       <blockquote>
-        <p>Let's setup the books for the demo company.</p>
+        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
       </blockquote>
       <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
 

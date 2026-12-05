@@ -239,10 +239,10 @@ class InstallCopyTests(unittest.TestCase):
     WINDOWS_INSTALL = (
         r'"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" && ^'
         '\n'
-        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help && ^'
-        '\n'
-        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"'
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help'
     )
+    WINDOWS_DEMO = r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"'
+    POSIX_DEMO = "~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo"
 
     def test_llms_and_setup_carry_the_install_steps(self):
         for rel in ("llms.txt", "setup/index.md", "setup/index.html", "index.md"):
@@ -318,7 +318,7 @@ git() { printf '%s\\n' 'clone reached'; return 42; }
                 blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", windows, re.DOTALL)
                 self.assertEqual(
                     [markdown.strip() if markdown else unescape(html) for markdown, html in blocks],
-                    [self.WINDOWS_CLONE, self.WINDOWS_VENV, self.WINDOWS_INSTALL],
+                    [self.WINDOWS_CLONE, self.WINDOWS_VENV, self.WINDOWS_INSTALL, self.WINDOWS_DEMO],
                 )
 
     def test_codex_cowork_and_local_copy_steps_match_the_homepage(self):
@@ -591,11 +591,9 @@ class SetupGuideTests(unittest.TestCase):
         "goose": ["ln -s ~/slashbooks ~/.agents/plugins/slashbooks", "goose skills list"],
         "openclaw": ["openclaw config set skills.load.extraDirs '[\"~/Documents/books/.slashbooks/skills\"]'"],
         "hermes": ["skills:\n  external_dirs:\n    - ~/Documents/books/.slashbooks/skills"],
-        "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md", "/run books demo init northstar-demo"],
+        "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md"],
         "grok-bot": ["~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'", "Execution on this computer",
-                     "Windows Command Prompt steps",
-                     "~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo",
-                     '"%USERPROFILE%\\.slashbooks\\venv\\Scripts\\books.exe" demo init'],
+                     "Windows Command Prompt steps"],
         "dots": ["Allow access", "/setup/codex/"],
         "kilo-code": ["npm install -g @kilocode/cli", "kilo debug skill"],
         "qwen-code": ["npm install -g @qwen-code/qwen-code@latest", "/books"],
@@ -628,6 +626,25 @@ class SetupGuideTests(unittest.TestCase):
             self.assertIn("Do not pick", text, name)
             self.assertNotRegex(text, r"\bor (<[^>]+>|\*\*)?Always allow", name)
             self.assertIn("approve only that command", text, name)
+
+    def test_setup_demo_commands_use_dedicated_folder_and_stand_alone(self):
+        layout_demo = "cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo"
+        expected = {slug: [layout_demo] for slug in self.LAYOUT_PAGES}
+        expected.update({
+            "": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO, layout_demo],
+            "aider": ["/run books demo init ~/Documents/books/slashbooks-northstar-demo"],
+            "grok-bot": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO],
+        })
+        for slug, commands in expected.items():
+            for name in ("index.html", "index.md"):
+                path = SITE / "setup" / slug / name
+                with self.subTest(page=path.relative_to(SITE)):
+                    text = path.read_text(encoding="utf-8")
+                    blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", text, re.DOTALL)
+                    demos = [unescape((markdown or html).strip()) for markdown, html in blocks
+                             if "demo init" in (markdown or html)]
+                    self.assertEqual(demos, commands)
+                    self.assertIn("If the demo folder already exists, choose a different unused name.", text)
 
     def test_setup_copy_avoids_not_x_but_y(self):
         for rel, text in setup_copy().items():

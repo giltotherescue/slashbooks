@@ -38,10 +38,10 @@ You need:
    aider --read ~/slashbooks/skills/books/SKILL.md
    ```
 
-3. Ask Aider to set up the demo company. When it suggests a `books` command, run it with `/run`:
+3. After setup, use `/run` in Aider to create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
 
    ```
-   /run books demo init northstar-demo
+   /run books demo init ~/Documents/books/slashbooks-northstar-demo
    ```
 
 ## Things to know

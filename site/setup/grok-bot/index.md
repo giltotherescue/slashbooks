@@ -34,21 +34,23 @@ You need:
 2. In the Grok Bot desktop app, open **Settings**, then **Computer**, then **Your computer**.
 3. Keep **Execution on this computer** set to **Ask every time** (the default). Do not pick **Always allow**: it lets every one of your Bots run any command on this computer without asking.
 4. Optional: paste the text of [the main books skill](https://github.com/giltotherescue/slashbooks/blob/main/skills/books/SKILL.md) into a chat, and ask the Bot to save it as a private skill named "books".
-5. Ask the Bot to use your computer to run the demo command below. When it asks, approve only that command.
+## Try the demo company
 
-   On a Mac:
+After setup, ask the Bot to run the command below on your computer. It creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. When Grok asks, approve only that command.
 
-   ```
-   ~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo
-   ```
+On a Mac:
 
-   On Windows:
+```
+~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo
+```
 
-   ```
-   "%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"
-   ```
+On Windows (Command Prompt):
 
-   For later work, tell the Bot to use that same `books` path, since the command is not on your `PATH`.
+```
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"
+```
+
+For later work, tell the Bot to use that same `books` path, since the command is not on your `PATH`.
 
 ## Things to know
 

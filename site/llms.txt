@@ -66,10 +66,10 @@ python3 -m venv ~/.slashbooks/venv &&
 ~/.slashbooks/venv/bin/books --help
 ```
 
-The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If `~/.slashbooks/venv` already exists, follow the [setup guide](https://slashbooks.org/setup/#cli) to reuse it or move it to a backup before retrying. After installing, try the demo company:
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If `~/.slashbooks/venv` already exists, follow the [setup guide](https://slashbooks.org/setup/#cli) to reuse it or move it to a backup before retrying. After installing, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name:
 
 ```
-~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo
+~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo
 ```
 
 ## Links

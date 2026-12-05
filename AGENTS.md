@@ -177,6 +177,9 @@ see [docs/connectors.md](docs/connectors.md).
 - For local manual testing, use `pip install -e .` and
   `books demo init ~/Documents/books/northstar-demo` from this checkout. The
   demo company must live outside the source repo and can be deleted/recreated.
+- Keep demo creation separate from setup in public guides. `books demo init`
+  must reserve a new target directory before writing and refuse all existing
+  targets, including empty folders and dangling symlinks.
 - The README demo GIF in `docs/images/demo/` is recorded from real `books`
   runs by `make_demo.py`; never hand-edit its frames or transcript. When
   `tests/test_demo_gif.py` fails, the CLI changed under the story: update the
