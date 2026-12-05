@@ -72,6 +72,18 @@ The Python package is in `src/bookkeeping/`:
   3.11 or newer and refuse any existing environment path, including dangling
   symlinks. Keep the checks and install in one stop-on-error chain.
 - Public site copy never names engine internals such as SQLite.
+- Each agent has a setup guide at `site/setup/<slug>/` (HTML plus `index.md`,
+  listed in `MARKDOWN_PAGES`, `sitemap.xml`, `llms.txt`, and the `/setup/`
+  index). Every guide shows "Not tested end to end yet" until a recorded full
+  agent run exists; do not write "tested", "supported", or "verified".
+  Name Windsurf as "Windsurf (now Devin Desktop)". Pages ship without a
+  screenshot when none exists; never leave a placeholder box. Gil declined to
+  sign in to Claude Desktop, ChatGPT, Cursor and Grok Bot, so those guides carry
+  no app screenshots (`tests/test_site.py` checks this).
+- `.agents/skills/<skill>` and `.agents/scripts/books` are relative links that
+  let copied skill folders find `scripts/books` (the skill launcher walks three
+  folders up and does not resolve links). Add a link when you add a skill;
+  `tests/test_agents_layout.py` fails otherwise.
 - A new public page goes in `site/sitemap.xml`, `site/llms.txt`, and
   `HTML_PAGES` in `tests/test_site.py`. If it has a Markdown twin, also add it to
   `MARKDOWN_PAGES` in `site/_worker.js` and give the HTML a
@@ -165,6 +177,9 @@ see [docs/connectors.md](docs/connectors.md).
 - For local manual testing, use `pip install -e .` and
   `books demo init ~/Documents/books/northstar-demo` from this checkout. The
   demo company must live outside the source repo and can be deleted/recreated.
+- Keep demo creation separate from setup in public guides. `books demo init`
+  must reserve a new target directory before writing and refuse all existing
+  targets, including empty folders and dangling symlinks.
 - The README demo GIF in `docs/images/demo/` is recorded from real `books`
   runs by `make_demo.py`; never hand-edit its frames or transcript. When
   `tests/test_demo_gif.py` fails, the CLI changed under the story: update the

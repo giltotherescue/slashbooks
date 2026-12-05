@@ -38,8 +38,8 @@ If you just want to try Slashbooks, say:
 The agent will show the onboarding questions with fictional Northstar Metrics
 LLC answers, then create synthetic SQLite-backed books with sample income,
 expenses, owner draws, learned counterparty rules, and three transactions
-waiting for review in a `northstar-demo` company subfolder. It is safe to
-delete and recreate.
+waiting for review in a new `slashbooks-northstar-demo` company subfolder.
+If the folder already exists, use the existing demo as-is or choose a new name.
 
 The agent will route to `/books-onboard` and ask for:
 

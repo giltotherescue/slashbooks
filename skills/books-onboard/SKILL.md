@@ -304,9 +304,8 @@ this before running any command:
 12. **Commingling rules** — No real commingling; three fictional review items
     are queued to demonstrate judgment calls.
 13. **Reporting goals** — Just the basics. The demo records no goals.
-14. **Entity directory** — `./northstar-demo` under the current books parent, or
-    another destination the owner chooses. Use the current directory only if the
-    owner explicitly opened the intended demo company folder.
+14. **Entity directory** — A new folder such as `./slashbooks-northstar-demo`
+    under the current books parent. Leave the destination for the command to create.
 
 After showing those answers, pause and ask whether they want to use the demo as
 shown or change anything first. Make this feel lightweight, for example:
@@ -321,18 +320,19 @@ instead of owner draws, reflect that in plain language and flag it as an
 accountant-review assumption for the demo rather than giving tax advice.
 
 Then ask the owner to confirm the destination directory. Recommend
-`./northstar-demo` when they opened a parent books folder. Then run the internal
-command below yourself; do not show this command to the owner. For a remote demo,
-confirm the binding selects a disposable demo company. Never seed an existing
+`./slashbooks-northstar-demo` when they opened a parent books folder. Then run
+the internal command below yourself; do not show this command to the owner. For
+a remote demo, confirm the binding selects a disposable demo company. Never seed an existing
 real company or switch to local mode to bypass a remote demo failure:
 
 ```
 scripts/books demo init <path>
 ```
 
-Replace `<path>` with the confirmed directory. Tell the user what this creates
-using the audience rules below. Do not create a Beancount ledger as the demo
-source of truth.
+Replace `<path>` with the confirmed new directory. If it already exists, ask the
+owner to use their existing demo as-is or confirm a different unused path. Tell
+the user what this creates using the audience rules below. Do not create a
+Beancount ledger as the demo source of truth.
 
 After creating the demo, show a concise "what I set up" summary before next
 steps, using the audience's language:

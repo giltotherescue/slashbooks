@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from html import unescape
 from html.parser import HTMLParser
@@ -26,11 +27,21 @@ import site_jsonld  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 ORIGIN = "https://slashbooks.org"
-HTML_PAGES = ["", "setup/", "contact/", "sample-report/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/"]
+# The per-agent setup guides, in the order of the build spec.
+AGENT_SLUGS = [
+    "claude-cowork", "claude-code", "codex", "cursor", "grok-bot", "copilot-cli", "gemini-cli",
+    "dots", "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
+    "antigravity", "aider", "kilo-code", "qwen-code", "crush", "zed",
+]
+# Dropped on purpose: no guides for discontinued products.
+DROPPED_SLUGS = ["roo-code"]
+AGENT_PAGES = [f"setup/{slug}/" for slug in AGENT_SLUGS]
+HTML_PAGES = ["", "setup/", "contact/", "sample-report/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/", *AGENT_PAGES]
 INNER_PAGES = HTML_PAGES[1:]
 # Prose files written for agents and people in this change; held to the copy rules.
 NEW_COPY = ["setup/index.html", "setup/index.md", "contact/index.html", "contact/index.md",
-            "404.html", "404.md", "index.md", "llms.txt", "sample-report/index.md"]
+            "404.html", "404.md", "index.md", "llms.txt", "sample-report/index.md",
+            *[page + "index.html" for page in AGENT_PAGES], *[page + "index.md" for page in AGENT_PAGES]]
 
 
 def site_file_for(url: str) -> Path | None:
@@ -228,10 +239,10 @@ class InstallCopyTests(unittest.TestCase):
     WINDOWS_INSTALL = (
         r'"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" && ^'
         '\n'
-        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help && ^'
-        '\n'
-        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"'
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help'
     )
+    WINDOWS_DEMO = r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"'
+    POSIX_DEMO = "~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo"
 
     def test_llms_and_setup_carry_the_install_steps(self):
         for rel in ("llms.txt", "setup/index.md", "setup/index.html", "index.md"):
@@ -288,7 +299,8 @@ git() { printf '%s\\n' 'clone reached'; return 42; }
                 continue
             text = path.read_text(encoding="utf-8")
             for block in re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", text, re.DOTALL):
-                code = block[0] or unescape(block[1])
+                # Markdown list items indent their code blocks; compare the command itself.
+                code = textwrap.dedent(block[0]) if block[0] else unescape(block[1])
                 if "pip install" not in code:
                     continue
                 rel = path.relative_to(SITE)
@@ -301,10 +313,12 @@ git() { printf '%s\\n' 'clone reached'; return 42; }
             with self.subTest(page=rel):
                 text = (SITE / rel).read_text(encoding="utf-8")
                 windows = text.split("Windows (Command Prompt)", 1)[1]
+                # Stop at the next section; the skill-layout section follows on /setup/.
+                windows = re.split(r"<h2[ >]|\n## ", windows, maxsplit=1)[0]
                 blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", windows, re.DOTALL)
                 self.assertEqual(
                     [markdown.strip() if markdown else unescape(html) for markdown, html in blocks],
-                    [self.WINDOWS_CLONE, self.WINDOWS_VENV, self.WINDOWS_INSTALL],
+                    [self.WINDOWS_CLONE, self.WINDOWS_VENV, self.WINDOWS_INSTALL, self.WINDOWS_DEMO],
                 )
 
     def test_codex_cowork_and_local_copy_steps_match_the_homepage(self):
@@ -375,6 +389,266 @@ class CopyRuleTests(unittest.TestCase):
             text = (SITE / rel).read_text(encoding="utf-8")
             self.assertNotIn("—", text, rel)
             self.assertNotIn("&mdash;", text, rel)
+
+
+UNTESTED = "Not tested end to end yet"
+# Real terminal captures from the build spec. Each one must be committed and used.
+CAPTURED_SHOTS = [
+    "books-cli/01-install-books-cli-and-demo", "claude-code/01-plugin-install-cli",
+    "codex/01-plugin-install-cli", "copilot-cli/01-plugin-marketplace-install",
+    "antigravity/01-plugin-install-cli", "gemini-cli/01-skills-install-user",
+    "cline/01-skill-add-local-clone", "opencode/01-debug-skill-discovers-books",
+    "goose/01-layout-and-skills-list", "openclaw/02-extradirs-skills",
+    "hermes/01-external-dirs-skills-list",
+    "kilo-code/01-debug-skill-discovers-books", "qwen-code/01-debug-skills-loaded",
+    "crush/01-logs-skills-loaded", "zed/01-agent-slash-menu", "zed/02-project-tree",
+]
+# Gil declined to sign in to these apps, so their guides carry no app screenshots.
+NO_GUI_SHOTS = ["claude-cowork", "cursor", "grok-bot", "dots"]
+
+
+class _Figures(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.imgs: list[dict] = []
+        self.sources: list[str] = []
+        self.placeholders: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "img":
+            self.imgs.append(a)
+        if tag == "source" and a.get("srcset"):
+            self.sources.append(a["srcset"])
+        if tag == "figure" and "shot-placeholder" in (a.get("class") or ""):
+            self.placeholders.append(a.get("data-shot", ""))
+
+
+def figures(rel: str) -> _Figures:
+    parser = _Figures()
+    parser.feed((SITE / rel).read_text(encoding="utf-8"))
+    return parser
+
+
+def setup_copy() -> dict[str, str]:
+    files = ["setup/index.html", "setup/index.md", "llms.txt"]
+    files += [page + name for page in AGENT_PAGES for name in ("index.html", "index.md")]
+    return {rel: (SITE / rel).read_text(encoding="utf-8") for rel in files}
+
+
+class SetupGuideTests(unittest.TestCase):
+    def test_every_agent_has_an_html_page_and_a_markdown_twin(self):
+        self.assertEqual(len(AGENT_SLUGS), 21)
+        for page in AGENT_PAGES:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            self.assertIn("<h1>Set up Slashbooks in ", html, page)
+            self.assertTrue(md.startswith("# Set up Slashbooks in "), page)
+            self.assertEqual(parse(page + "index.html").links.get("alternate"), f"{ORIGIN}/{page}index.md")
+
+    def test_worker_maps_every_guide_to_its_markdown_twin(self):
+        worker = (SITE / "_worker.js").read_text(encoding="utf-8")
+        for page in AGENT_PAGES:
+            self.assertIn(f'"/{page}": "/{page}index.md",', worker, page)
+
+    def test_llms_txt_lists_every_guide_and_its_markdown(self):
+        text = (SITE / "llms.txt").read_text(encoding="utf-8")
+        for page in AGENT_PAGES:
+            self.assertIn(f"({ORIGIN}/{page})", text, page)
+            self.assertIn(f"({ORIGIN}/{page}index.md)", text, page)
+
+    def test_markdown_homepage_lists_the_setup_index_and_every_guide(self):
+        text = (SITE / "index.md").read_text(encoding="utf-8")
+        self.assertIn(f"({ORIGIN}/setup/)", text)
+        for page in AGENT_PAGES:
+            self.assertIn(f"({ORIGIN}/{page})", text, page)
+
+    def test_setup_index_links_every_guide_with_a_status_label(self):
+        html = (SITE / "setup" / "index.html").read_text(encoding="utf-8")
+        md = (SITE / "setup" / "index.md").read_text(encoding="utf-8")
+        for slug in AGENT_SLUGS:
+            self.assertRegex(html, rf'<a href="{slug}/">[^<]+</a> <span class="status-label">[^<]+</span>', slug)
+            self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\): (Works|Partial)", slug)
+        for anchor in ('id="pick-your-agent"', 'id="skill-layout"', 'id="demo"', 'id="cli"'):
+            self.assertIn(anchor, html)
+
+    def test_every_setup_page_says_it_is_not_tested_end_to_end(self):
+        for rel, text in setup_copy().items():
+            self.assertIn(UNTESTED, text, rel)
+        for page in AGENT_PAGES:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            status = html[html.index('class="setup-status"'):html.index('class="lead"')]
+            self.assertIn(UNTESTED, status, f"{page}: status line must sit at the top")
+
+    def test_no_claims_of_testing_or_support(self):
+        for rel, text in setup_copy().items():
+            text = text.replace(UNTESTED, "").replace("tested end to end yet", "")
+            self.assertNotRegex(text, r"(?i)\b(tested|tests? (?:it|ok)|support(?:s|ed)?|verif(?:y|ied|ies))\b", rel)
+
+    def test_windsurf_is_always_named_with_devin_desktop(self):
+        for path in SITE.rglob("*"):
+            if path.suffix in (".html", ".md", ".txt"):
+                text = path.read_text(encoding="utf-8")
+                self.assertNotRegex(text, r"Windsurf(?! \(now Devin Desktop\))", path.relative_to(SITE))
+
+    def test_dropped_agents_have_no_pages_or_links(self):
+        for slug in DROPPED_SLUGS:
+            self.assertFalse((SITE / "setup" / slug).exists(), slug)
+            for rel in ("setup/index.html", "setup/index.md", "llms.txt", "sitemap.xml", "_worker.js"):
+                self.assertNotIn(f"/setup/{slug}/", (SITE / rel).read_text(encoding="utf-8"), rel)
+
+    def test_aider_uses_read_and_run(self):
+        text = (SITE / "setup" / "aider" / "index.md").read_text(encoding="utf-8")
+        self.assertIn("aider --read ", text)
+        self.assertIn("/run books ", text)
+
+    def test_each_guide_cites_its_own_official_docs(self):
+        seen: dict[str, str] = {}
+        for page in AGENT_PAGES:
+            hrefs = parse(page + "index.html").hrefs
+            docs = [h for h in hrefs if h.startswith("https://") and "slashbooks" not in h
+                    and "python.org" not in h]
+            self.assertTrue(docs, page)
+            first = docs[0]
+            self.assertNotIn(first, seen, f"{page} shares its docs link with {seen.get(first)}")
+            seen[first] = page
+
+    def test_guides_are_not_clones_of_each_other(self):
+        import difflib
+        from collections import Counter
+        # Compare the prose only. Shared command blocks and the footer lines
+        # every guide carries are allowed to repeat.
+        bodies = {}
+        for page in AGENT_PAGES:
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            prose, in_code = [], False
+            for line in md.splitlines():
+                if line.strip().startswith("```"):
+                    in_code = not in_code
+                elif line.strip() and not in_code:
+                    prose.append(line.strip())
+            bodies[page] = prose
+        common = Counter(line for prose in bodies.values() for line in set(prose))
+        shared = {line for line, count in common.items() if count > len(bodies) // 2}
+        bodies = {page: [line for line in prose if line not in shared] for page, prose in bodies.items()}
+        pages = list(bodies)
+        for i, a in enumerate(pages):
+            for b in pages[i + 1:]:
+                ratio = difflib.SequenceMatcher(None, bodies[a], bodies[b]).ratio()
+                self.assertLess(ratio, 0.5, f"{a} and {b} are {ratio:.0%} the same")
+
+    def test_captured_screenshots_are_committed_small_and_used(self):
+        used = set()
+        for page in AGENT_PAGES + ["setup/"]:
+            for img in figures(page + "index.html").imgs:
+                used.add(img["src"].split("images/setup/", 1)[-1].rsplit(".", 1)[0])
+        for shot in CAPTURED_SHOTS:
+            png = SITE / "images" / "setup" / f"{shot}.png"
+            webp = SITE / "images" / "setup" / f"{shot}.webp"
+            self.assertTrue(png.is_file(), shot)
+            self.assertTrue(webp.is_file(), shot)
+            self.assertLess(png.stat().st_size, 100_000, shot)
+            self.assertLess(webp.stat().st_size, png.stat().st_size, shot)
+            self.assertIn(shot, used, f"{shot} is not used on any setup page")
+
+    def test_images_have_real_files_sizes_and_alt_text(self):
+        for page in AGENT_PAGES + ["setup/"]:
+            found = figures(page + "index.html")
+            base = f"{ORIGIN}/{page}"
+            for img in found.imgs:
+                self.assertIsNotNone(site_file_for(urljoin(base, img["src"])), f"{page}: {img['src']}")
+                self.assertGreater(len(img.get("alt", "")), 30, f"{page}: {img['src']} needs alt text")
+                self.assertTrue(img.get("width") and img.get("height"), f"{page}: {img['src']}")
+            for src in found.sources:
+                self.assertIsNotNone(site_file_for(urljoin(base, src)), f"{page}: {src}")
+
+    def test_no_screenshot_placeholders_are_left(self):
+        for page in AGENT_PAGES + ["setup/"]:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            self.assertEqual(figures(page + "index.html").placeholders, [], page)
+            for text in (html, md):
+                self.assertNotIn("Screenshot needed", text, page)
+
+    def test_no_app_screenshots_where_gil_declined_sign_in(self):
+        for slug in NO_GUI_SHOTS:
+            self.assertEqual(figures(f"setup/{slug}/index.html").imgs, [], slug)
+            self.assertFalse((SITE / "images" / "setup" / slug).exists(), slug)
+
+    # The key commands each guide must carry, in both the HTML page and its twin.
+    KEY_COMMANDS = {
+        "claude-cowork": ["giltotherescue/slashbooks", "Add from a repository"],
+        "claude-code": ["/plugin marketplace add giltotherescue/slashbooks\n/plugin install slashbooks@slashbooks",
+                        "claude plugin install slashbooks@slashbooks"],
+        "codex": ["codex plugin marketplace add giltotherescue/slashbooks\ncodex plugin add slashbooks@slashbooks"],
+        "copilot-cli": ["copilot plugin marketplace add giltotherescue/slashbooks\ncopilot plugin install slashbooks@slashbooks"],
+        "antigravity": ["agy plugin install https://github.com/giltotherescue/slashbooks"],
+        "gemini-cli": ["gemini skills install https://github.com/giltotherescue/slashbooks --path skills",
+                       "ln -s ~/slashbooks/scripts/books ~/.gemini/scripts/books"],
+        "cline": ["ln -s ../../.slashbooks/scripts/books .agents/scripts/books",
+                  "cline skill add ~/Documents/books/.slashbooks"],
+        "opencode": ["opencode debug skill", '{ "skills": ['],
+        "goose": ["ln -s ~/slashbooks ~/.agents/plugins/slashbooks", "goose skills list"],
+        "openclaw": ["openclaw config set skills.load.extraDirs '[\"~/Documents/books/.slashbooks/skills\"]'"],
+        "hermes": ["skills:\n  external_dirs:\n    - ~/Documents/books/.slashbooks/skills"],
+        "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md"],
+        "grok-bot": ["~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'", "Execution on this computer",
+                     "Windows Command Prompt steps"],
+        "dots": ["Allow access", "/setup/codex/"],
+        "kilo-code": ["npm install -g @kilocode/cli", "kilo debug skill"],
+        "qwen-code": ["npm install -g @qwen-code/qwen-code@latest", "/books"],
+        "crush": ["npm install -g @charmland/crush", "crush logs", "Successfully loaded skill name=books"],
+        "zed": ["https://zed.dev/docs/ai/skills", "trust the folder"],
+    }
+    LAYOUT_PAGES = ["cursor", "windsurf", "amp", "goose", "opencode", "kilo-code", "qwen-code", "crush", "zed"]
+    LAYOUT_LINK = "ln -s ../../.slashbooks/scripts/books .agents/scripts/books"
+
+    def test_each_guide_carries_its_commands_in_both_twins(self):
+        import html as htmllib
+        for slug in AGENT_SLUGS:
+            page_html = htmllib.unescape((SITE / "setup" / slug / "index.html").read_text(encoding="utf-8"))
+            page_md = (SITE / "setup" / slug / "index.md").read_text(encoding="utf-8")
+            expected = list(self.KEY_COMMANDS.get(slug, []))
+            if slug in self.LAYOUT_PAGES:
+                expected.append(self.LAYOUT_LINK)
+            self.assertTrue(expected, slug)
+            for snippet in expected:
+                self.assertIn(snippet, page_html, f"{slug} html: {snippet}")
+                self.assertIn(snippet, page_md, f"{slug} md: {snippet}")
+            label = re.search(r'<span class="status-label">([^<]+)</span>', page_html).group(1)
+            self.assertIn(f"Status: {label}.", page_md, slug)
+
+    def test_grok_guide_keeps_per_command_approval(self):
+        # "Always allow" lets every Grok Bot run any command on the computer.
+        import html as htmllib
+        for name in ("index.html", "index.md"):
+            text = htmllib.unescape((SITE / "setup" / "grok-bot" / name).read_text(encoding="utf-8"))
+            self.assertIn("Do not pick", text, name)
+            self.assertNotRegex(text, r"\bor (<[^>]+>|\*\*)?Always allow", name)
+            self.assertIn("approve only that command", text, name)
+
+    def test_setup_demo_commands_use_dedicated_folder_and_stand_alone(self):
+        layout_demo = "cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo"
+        expected = {slug: [layout_demo] for slug in self.LAYOUT_PAGES}
+        expected.update({
+            "": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO, layout_demo],
+            "aider": ["/run books demo init ~/Documents/books/slashbooks-northstar-demo"],
+            "grok-bot": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO],
+        })
+        for slug, commands in expected.items():
+            for name in ("index.html", "index.md"):
+                path = SITE / "setup" / slug / name
+                with self.subTest(page=path.relative_to(SITE)):
+                    text = path.read_text(encoding="utf-8")
+                    blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", text, re.DOTALL)
+                    demos = [unescape((markdown or html).strip()) for markdown, html in blocks
+                             if "demo init" in (markdown or html)]
+                    self.assertEqual(demos, commands)
+                    self.assertIn("If the demo folder already exists, choose a different unused name.", text)
+
+    def test_setup_copy_avoids_not_x_but_y(self):
+        for rel, text in setup_copy().items():
+            self.assertNotRegex(text, r"(?i)\bnot\b[^.\n]{0,60}\bbut\b", rel)
 
 
 if __name__ == "__main__":
