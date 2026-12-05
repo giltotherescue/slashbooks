@@ -1,2 +1,5 @@
 # OFX statement fixtures keep the CRLF line endings of real bank downloads.
 tests/fixtures/**/*.ofx whitespace=cr-at-eol
+# Accountant export CSVs keep the CRLF line endings the csv module writes.
+examples/northstar-sample/export/csv/*.csv whitespace=cr-at-eol,-blank-at-eof
+site/sample-report/files/csv/*.csv whitespace=cr-at-eol,-blank-at-eof

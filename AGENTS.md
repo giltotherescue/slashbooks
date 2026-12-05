@@ -67,6 +67,18 @@ The Python package is in `src/bookkeeping/`:
   page's prose changes, update its Markdown twin too. Run
   `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
 - Public site copy never names engine internals such as SQLite.
+- `site/sample-report/` and `examples/northstar-sample/` hold real demo output
+  made by `scripts/build-northstar-sample` (it pins `books demo init --as-of`).
+  Edit page copy only outside the `<!-- sample:NAME -->` markers, and rerun the
+  script (with a Python that has XlsxWriter) after any change to the demo data,
+  reports, or export. `tests/test_northstar_sample.py` fails when the sample is
+  stale; it compares the workbook's contents only when XlsxWriter is
+  installed (CI does not install it), so run it with that Python before
+  handoff. Keep the `--override` note visible: that workbook is a draft.
+- A grid column that holds a wide table needs `minmax(0, 1fr)`, not `1fr`;
+  otherwise the column grows to the table's width and the whole page scrolls
+  sideways on phones. When checking CSS edits under a local server, open a
+  fresh browser session: a reload can keep the old stylesheet.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external
@@ -101,9 +113,54 @@ see [docs/connectors.md](docs/connectors.md).
 - `unittest`-based; each `tests/test_<module>.py` mirrors a source module.
 - Put sample inputs and expected golden outputs under `tests/fixtures/<area>/`
   and assert against them.
+- Run tests after `python -m pip install -e .` in an activated `.venv`, as CI
+  does; `tests/test_plugin.py` imports the installed `bookkeeping` package.
+- Never tell users to `pip install` into a bare system Python: Homebrew and some
+  Linux Pythons refuse it (`externally-managed-environment`). Install hints for
+  the plugin go through `books xlsx-status`, which names the interpreter the
+  launcher actually runs; `scripts/books` honors `SLASHBOOKS_PYTHON`, then
+  `~/.slashbooks/venv`, then `python3`/`python`/`py -3`.
+- Skills must not paste interpreter commands from engine output into a shell:
+  Bash strips the backslashes of a Windows path. Give the engine an action flag
+  that runs the command itself from an argument list (`books xlsx-status
+  --install`, `--setup-venv`).
+- Excel setup may reuse a working virtual environment or create a fresh one,
+  but it must never clear or rebuild an existing unusable path. Explain how to
+  move it to a backup before retrying; permission to install is not permission
+  to remove an existing environment.
+- The README terminal demo builds its own `~/slashbooks-demo-venv`, after a
+  one-line check that the same `python3` is 3.11 or newer and that the path is
+  free. Keep the entire pasteable demo block chained so a failed setup cannot
+  install into, activate, or run commands from a refused environment. Keep
+  the chain in the caller's shell: the README's queue command relies on the
+  demo environment and working directory staying active. Never point a trial
+  at `~/.slashbooks/venv`: the launcher prefers it,
+  and a `venv` run with another Python over an existing environment mixes
+  versions. Never use `venv --clear` in docs: it empties whatever is at the
+  path, including a symlink's target.
+- In shell install lines, keep the tilde outside the quotes:
+  `~/slashbooks'[xlsx]'` works in bash, zsh, dash and tcsh. `'~/slashbooks[xlsx]'`
+  stops the shell from expanding `~`, and pip rejects it as "not a valid editable
+  requirement".
+- The README hero (`docs/images/slashbooks-hero.png`, 2114x882) and the site
+  share card (`site/images/og.png`, 1200x630) show real `books` output from the
+  Northstar demo. If you change one, change the other, and update the README alt
+  text and `og:image:alt`/`twitter:image:alt` to match. Public README copy names
+  "your books" or "the books files", never the storage engine.
+- Codex refuses to add a second marketplace source under an existing name;
+  local-copy install steps must say `codex plugin marketplace remove slashbooks`
+  first. Claude Code switches the source on its own.
 - For local manual testing, use `pip install -e .` and
   `books demo init ~/Documents/books/northstar-demo` from this checkout. The
   demo company must live outside the source repo and can be deleted/recreated.
+- The README demo GIF in `docs/images/demo/` is recorded from real `books`
+  runs by `make_demo.py`; never hand-edit its frames or transcript. When
+  `tests/test_demo_gif.py` fails, the CLI changed under the story: update the
+  story and rebuild per `docs/images/demo/README.md`. The test replays the
+  transcript's "Recorded ... on" day through `SLASHBOOKS_DEMO_AS_OF` and
+  compares the whole transcript exactly; do not loosen it to phrase checks.
+  `books queue propose
+  --category` does no amount check; only splits are balance-checked.
 - For agent-level local plugin testing, add this checkout as a local marketplace:
   Claude Code uses `/plugin marketplace add /path/to/slashbooks`; Codex uses
   `codex plugin marketplace add /path/to/slashbooks`.

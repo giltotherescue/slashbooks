@@ -1,0 +1,419 @@
+Account Type,Account,Account Detail,Date,Counterparty,Memo,Source ID,Entry Type,Amount
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-01-01,,Owner Contribution,demo-2025-opening-contribution,Posted,25000.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-01-03,,Stripe Payout Jan,demo-2025-01-stripe-payout,Posted,18420.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-01-03,,Stripe Fees Jan,demo-2025-01-stripe-fees,Posted,-534.18
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-01-05,,AWS,demo-2025-01-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-01-14,,Contractor - Maya Chen,demo-2025-01-contractor-maya,Posted,-2240.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-01-20,,Brightlane Studios,demo-2025-01-consulting,Posted,4200.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-01-24,,Mercury Bank Fee,demo-2025-01-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-01-25,,Owner Draw,demo-2025-01-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-02-03,,Stripe Payout Feb,demo-2025-02-stripe-payout,Posted,19680.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-02-03,,Stripe Fees Feb,demo-2025-02-stripe-fees,Posted,-570.72
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-02-05,,AWS,demo-2025-02-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-02-14,,Contractor - Maya Chen,demo-2025-02-contractor-maya,Posted,-2480.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-02-15,,Contractor - Priya Shah,demo-2025-02-contractor-priya,Posted,-1250.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-02-24,,Mercury Bank Fee,demo-2025-02-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-02-25,,Owner Draw,demo-2025-02-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-03-01,,Delaware Franchise Tax,demo-2025-q1-franchise-tax,Posted,-300.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-03-03,,Stripe Payout Mar,demo-2025-03-stripe-payout,Posted,21350.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-03-03,,Stripe Fees Mar,demo-2025-03-stripe-fees,Posted,-619.15
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-03-05,,AWS,demo-2025-03-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-03-14,,Contractor - Maya Chen,demo-2025-03-contractor-maya,Posted,-2750.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-03-15,,Contractor - Priya Shah,demo-2025-03-contractor-priya,Posted,-1250.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-03-20,,Brightlane Studios,demo-2025-03-consulting,Posted,6300.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-03-24,,Mercury Bank Fee,demo-2025-03-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-03-25,,Owner Draw,demo-2025-03-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-04-03,,Stripe Payout Apr,demo-2025-04-stripe-payout,Posted,22910.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-04-03,,Stripe Fees Apr,demo-2025-04-stripe-fees,Posted,-664.39
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-04-05,,AWS,demo-2025-04-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-04-14,,Contractor - Maya Chen,demo-2025-04-contractor-maya,Posted,-3100.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-04-15,,Contractor - Priya Shah,demo-2025-04-contractor-priya,Posted,-1800.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-04-24,,Mercury Bank Fee,demo-2025-04-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-04-25,,Owner Draw,demo-2025-04-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-05-03,,Stripe Payout May,demo-2025-05-stripe-payout,Posted,24480.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-05-03,,Stripe Fees May,demo-2025-05-stripe-fees,Posted,-709.92
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-05-05,,AWS,demo-2025-05-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-05-14,,Contractor - Maya Chen,demo-2025-05-contractor-maya,Posted,-3250.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-05-15,,Contractor - Priya Shah,demo-2025-05-contractor-priya,Posted,-1800.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-05-20,,Brightlane Studios,demo-2025-05-consulting,Posted,7200.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-05-24,,Mercury Bank Fee,demo-2025-05-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-05-25,,Owner Draw,demo-2025-05-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-06-01,,Delaware Franchise Tax,demo-2025-q2-franchise-tax,Posted,-300.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-06-03,,Stripe Payout Jun,demo-2025-06-stripe-payout,Posted,26340.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-06-03,,Stripe Fees Jun,demo-2025-06-stripe-fees,Posted,-763.86
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-06-05,,AWS,demo-2025-06-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-06-14,,Contractor - Maya Chen,demo-2025-06-contractor-maya,Posted,-3490.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-06-15,,Contractor - Priya Shah,demo-2025-06-contractor-priya,Posted,-1800.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-06-24,,Mercury Bank Fee,demo-2025-06-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-06-25,,Owner Draw,demo-2025-06-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-07-03,,Stripe Payout Jul,demo-2025-07-stripe-payout,Posted,27920.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-07-03,,Stripe Fees Jul,demo-2025-07-stripe-fees,Posted,-809.68
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-07-05,,AWS,demo-2025-07-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-07-14,,Contractor - Maya Chen,demo-2025-07-contractor-maya,Posted,-3725.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-07-15,,Contractor - Priya Shah,demo-2025-07-contractor-priya,Posted,-2100.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-07-20,,Brightlane Studios,demo-2025-07-consulting,Posted,8400.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-07-24,,Mercury Bank Fee,demo-2025-07-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-07-25,,Owner Draw,demo-2025-07-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-08-03,,Stripe Payout Aug,demo-2025-08-stripe-payout,Posted,28650.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-08-03,,Stripe Fees Aug,demo-2025-08-stripe-fees,Posted,-830.85
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-08-05,,AWS,demo-2025-08-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-08-14,,Contractor - Maya Chen,demo-2025-08-contractor-maya,Posted,-3890.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-08-15,,Contractor - Priya Shah,demo-2025-08-contractor-priya,Posted,-2100.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-08-24,,Mercury Bank Fee,demo-2025-08-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-08-25,,Owner Draw,demo-2025-08-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-09-01,,Delaware Franchise Tax,demo-2025-q3-franchise-tax,Posted,-300.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-09-03,,Stripe Payout Sep,demo-2025-09-stripe-payout,Posted,30110.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-09-03,,Stripe Fees Sep,demo-2025-09-stripe-fees,Posted,-873.19
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-09-05,,AWS,demo-2025-09-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-09-14,,Contractor - Maya Chen,demo-2025-09-contractor-maya,Posted,-4100.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-09-15,,Contractor - Priya Shah,demo-2025-09-contractor-priya,Posted,-2100.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-09-20,,Brightlane Studios,demo-2025-09-consulting,Posted,9600.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-09-24,,Mercury Bank Fee,demo-2025-09-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-09-25,,Owner Draw,demo-2025-09-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-10-03,,Stripe Payout Oct,demo-2025-10-stripe-payout,Posted,31840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-10-03,,Stripe Fees Oct,demo-2025-10-stripe-fees,Posted,-923.36
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-10-05,,AWS,demo-2025-10-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-10-14,,Contractor - Maya Chen,demo-2025-10-contractor-maya,Posted,-4350.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-10-15,,Contractor - Priya Shah,demo-2025-10-contractor-priya,Posted,-2400.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-10-24,,Mercury Bank Fee,demo-2025-10-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-10-25,,Owner Draw,demo-2025-10-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-11-03,,Stripe Payout Nov,demo-2025-11-stripe-payout,Posted,33570.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-11-03,,Stripe Fees Nov,demo-2025-11-stripe-fees,Posted,-973.53
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-11-05,,AWS,demo-2025-11-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-11-14,,Contractor - Maya Chen,demo-2025-11-contractor-maya,Posted,-4625.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-11-15,,Contractor - Priya Shah,demo-2025-11-contractor-priya,Posted,-2400.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-11-20,,Brightlane Studios,demo-2025-11-consulting,Posted,11200.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-11-24,,Mercury Bank Fee,demo-2025-11-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-11-25,,Owner Draw,demo-2025-11-owner-draw,Posted,-3500.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-12-01,,Delaware Franchise Tax,demo-2025-q4-franchise-tax,Posted,-300.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-12-03,,Stripe Payout Dec,demo-2025-12-stripe-payout,Posted,36120.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-12-03,,Stripe Fees Dec,demo-2025-12-stripe-fees,Posted,-1047.48
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-12-05,,AWS,demo-2025-12-aws,Posted,-840.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-12-14,,Contractor - Maya Chen,demo-2025-12-contractor-maya,Posted,-4980.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-12-15,,Contractor - Priya Shah,demo-2025-12-contractor-priya,Posted,-2400.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-12-24,,Mercury Bank Fee,demo-2025-12-bank-fee,Posted,-15.00
+Assets,Assets › Bank › Operating-Checking,Operating-Checking,2025-12-25,,Owner Draw,demo-2025-12-owner-draw,Posted,-3500.00
+,Assets › Bank › Operating-Checking,,,,Account Total,,Account Total,266129.69
+
+Equity,Equity › Owner-Contributions,Owner-Contributions,2025-01-01,,Owner Contribution,demo-2025-opening-contribution,Posted,-25000.00
+,Equity › Owner-Contributions,,,,Account Total,,Account Total,-25000.00
+
+Equity,Equity › Owner-Draws,Owner-Draws,2025-01-25,,Owner Draw,demo-2025-01-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-02-25,,Owner Draw,demo-2025-02-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-03-25,,Owner Draw,demo-2025-03-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-04-25,,Owner Draw,demo-2025-04-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-05-25,,Owner Draw,demo-2025-05-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-06-25,,Owner Draw,demo-2025-06-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-07-25,,Owner Draw,demo-2025-07-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-08-25,,Owner Draw,demo-2025-08-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-09-25,,Owner Draw,demo-2025-09-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-10-25,,Owner Draw,demo-2025-10-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-11-25,,Owner Draw,demo-2025-11-owner-draw,Posted,3500.00
+Equity,Equity › Owner-Draws,Owner-Draws,2025-12-25,,Owner Draw,demo-2025-12-owner-draw,Posted,3500.00
+,Equity › Owner-Draws,,,,Account Total,,Account Total,42000.00
+
+Expenses,Expenses › Fees,Fees,2025-01-24,,Mercury Bank Fee,demo-2025-01-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-02-24,,Mercury Bank Fee,demo-2025-02-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-03-24,,Mercury Bank Fee,demo-2025-03-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-04-24,,Mercury Bank Fee,demo-2025-04-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-05-24,,Mercury Bank Fee,demo-2025-05-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-06-24,,Mercury Bank Fee,demo-2025-06-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-07-24,,Mercury Bank Fee,demo-2025-07-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-08-24,,Mercury Bank Fee,demo-2025-08-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-09-24,,Mercury Bank Fee,demo-2025-09-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-10-24,,Mercury Bank Fee,demo-2025-10-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-11-24,,Mercury Bank Fee,demo-2025-11-bank-fee,Posted,15.00
+Expenses,Expenses › Fees,Fees,2025-12-24,,Mercury Bank Fee,demo-2025-12-bank-fee,Posted,15.00
+,Expenses › Fees,,,,Account Total,,Account Total,180.00
+
+Expenses,Expenses › Hosting,Hosting,2025-01-05,,AWS,demo-2025-01-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-02-05,,AWS,demo-2025-02-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-03-05,,AWS,demo-2025-03-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-04-05,,AWS,demo-2025-04-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-05-05,,AWS,demo-2025-05-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-06-05,,AWS,demo-2025-06-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-07-05,,AWS,demo-2025-07-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-08-05,,AWS,demo-2025-08-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-09-05,,AWS,demo-2025-09-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-10-05,,AWS,demo-2025-10-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-11-05,,AWS,demo-2025-11-aws,Posted,840.00
+Expenses,Expenses › Hosting,Hosting,2025-12-05,,AWS,demo-2025-12-aws,Posted,840.00
+,Expenses › Hosting,,,,Account Total,,Account Total,10080.00
+
+Expenses,Expenses › Meals,Meals,2025-01-16,,Blue Bottle Coffee,demo-2025-01-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-02-16,,Blue Bottle Coffee,demo-2025-02-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-03-16,,Blue Bottle Coffee,demo-2025-03-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-04-16,,Blue Bottle Coffee,demo-2025-04-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-05-16,,Blue Bottle Coffee,demo-2025-05-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-06-16,,Blue Bottle Coffee,demo-2025-06-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-07-16,,Blue Bottle Coffee,demo-2025-07-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-08-16,,Blue Bottle Coffee,demo-2025-08-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-09-16,,Blue Bottle Coffee,demo-2025-09-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-10-16,,Blue Bottle Coffee,demo-2025-10-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-11-16,,Blue Bottle Coffee,demo-2025-11-meals,Posted,42.80
+Expenses,Expenses › Meals,Meals,2025-12-16,,Blue Bottle Coffee,demo-2025-12-meals,Posted,42.80
+,Expenses › Meals,,,,Account Total,,Account Total,513.60
+
+Expenses,Expenses › Office,Office,2025-01-18,,Office Depot,demo-2025-01-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-02-18,,Office Depot,demo-2025-02-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-03-18,,Office Depot,demo-2025-03-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-04-18,,Office Depot,demo-2025-04-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-05-18,,Office Depot,demo-2025-05-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-06-18,,Office Depot,demo-2025-06-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-07-18,,Office Depot,demo-2025-07-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-08-18,,Office Depot,demo-2025-08-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-09-18,,Office Depot,demo-2025-09-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-10-18,,Office Depot,demo-2025-10-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-11-18,,Office Depot,demo-2025-11-office,Posted,73.44
+Expenses,Expenses › Office,Office,2025-12-18,,Office Depot,demo-2025-12-office,Posted,73.44
+,Expenses › Office,,,,Account Total,,Account Total,881.28
+
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-01-03,,Stripe Fees Jan,demo-2025-01-stripe-fees,Posted,534.18
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-02-03,,Stripe Fees Feb,demo-2025-02-stripe-fees,Posted,570.72
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-03-03,,Stripe Fees Mar,demo-2025-03-stripe-fees,Posted,619.15
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-04-03,,Stripe Fees Apr,demo-2025-04-stripe-fees,Posted,664.39
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-05-03,,Stripe Fees May,demo-2025-05-stripe-fees,Posted,709.92
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-06-03,,Stripe Fees Jun,demo-2025-06-stripe-fees,Posted,763.86
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-07-03,,Stripe Fees Jul,demo-2025-07-stripe-fees,Posted,809.68
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-08-03,,Stripe Fees Aug,demo-2025-08-stripe-fees,Posted,830.85
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-09-03,,Stripe Fees Sep,demo-2025-09-stripe-fees,Posted,873.19
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-10-03,,Stripe Fees Oct,demo-2025-10-stripe-fees,Posted,923.36
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-11-03,,Stripe Fees Nov,demo-2025-11-stripe-fees,Posted,973.53
+Expenses,Expenses › Payment-Fees,Payment-Fees,2025-12-03,,Stripe Fees Dec,demo-2025-12-stripe-fees,Posted,1047.48
+,Expenses › Payment-Fees,,,,Account Total,,Account Total,9320.31
+
+Expenses,Expenses › Software,Software,2025-01-06,,Google Workspace,demo-2025-01-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-01-07,,GitHub,demo-2025-01-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-01-09,,Figma,demo-2025-01-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-01-10,,Notion,demo-2025-01-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-01-11,,Zoom,demo-2025-01-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-01-21,,Coda,demo-2025-01-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-02-06,,Google Workspace,demo-2025-02-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-02-07,,GitHub,demo-2025-02-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-02-09,,Figma,demo-2025-02-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-02-10,,Notion,demo-2025-02-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-02-11,,Zoom,demo-2025-02-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-02-21,,Coda,demo-2025-02-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-03-06,,Google Workspace,demo-2025-03-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-03-07,,GitHub,demo-2025-03-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-03-09,,Figma,demo-2025-03-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-03-10,,Notion,demo-2025-03-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-03-11,,Zoom,demo-2025-03-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-03-21,,Coda,demo-2025-03-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-04-06,,Google Workspace,demo-2025-04-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-04-07,,GitHub,demo-2025-04-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-04-09,,Figma,demo-2025-04-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-04-10,,Notion,demo-2025-04-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-04-11,,Zoom,demo-2025-04-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-04-21,,Coda,demo-2025-04-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-05-06,,Google Workspace,demo-2025-05-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-05-07,,GitHub,demo-2025-05-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-05-09,,Figma,demo-2025-05-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-05-10,,Notion,demo-2025-05-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-05-11,,Zoom,demo-2025-05-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-05-21,,Coda,demo-2025-05-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-06-06,,Google Workspace,demo-2025-06-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-06-07,,GitHub,demo-2025-06-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-06-09,,Figma,demo-2025-06-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-06-10,,Notion,demo-2025-06-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-06-11,,Zoom,demo-2025-06-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-06-21,,Coda,demo-2025-06-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-07-06,,Google Workspace,demo-2025-07-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-07-07,,GitHub,demo-2025-07-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-07-09,,Figma,demo-2025-07-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-07-10,,Notion,demo-2025-07-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-07-11,,Zoom,demo-2025-07-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-07-21,,Coda,demo-2025-07-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-08-06,,Google Workspace,demo-2025-08-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-08-07,,GitHub,demo-2025-08-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-08-09,,Figma,demo-2025-08-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-08-10,,Notion,demo-2025-08-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-08-11,,Zoom,demo-2025-08-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-08-21,,Coda,demo-2025-08-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-09-06,,Google Workspace,demo-2025-09-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-09-07,,GitHub,demo-2025-09-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-09-09,,Figma,demo-2025-09-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-09-10,,Notion,demo-2025-09-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-09-11,,Zoom,demo-2025-09-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-09-21,,Coda,demo-2025-09-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-10-06,,Google Workspace,demo-2025-10-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-10-07,,GitHub,demo-2025-10-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-10-09,,Figma,demo-2025-10-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-10-10,,Notion,demo-2025-10-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-10-11,,Zoom,demo-2025-10-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-10-21,,Coda,demo-2025-10-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-11-06,,Google Workspace,demo-2025-11-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-11-07,,GitHub,demo-2025-11-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-11-09,,Figma,demo-2025-11-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-11-10,,Notion,demo-2025-11-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-11-11,,Zoom,demo-2025-11-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-11-21,,Coda,demo-2025-11-coda,Posted,36.00
+Expenses,Expenses › Software,Software,2025-12-06,,Google Workspace,demo-2025-12-google-workspace,Posted,144.00
+Expenses,Expenses › Software,Software,2025-12-07,,GitHub,demo-2025-12-github,Posted,96.00
+Expenses,Expenses › Software,Software,2025-12-09,,Figma,demo-2025-12-figma,Posted,180.00
+Expenses,Expenses › Software,Software,2025-12-10,,Notion,demo-2025-12-notion,Posted,48.00
+Expenses,Expenses › Software,Software,2025-12-11,,Zoom,demo-2025-12-zoom,Posted,54.99
+Expenses,Expenses › Software,Software,2025-12-21,,Coda,demo-2025-12-coda,Posted,36.00
+,Expenses › Software,,,,Account Total,,Account Total,6707.88
+
+Expenses,Expenses › Subcontractors,Subcontractors,2025-01-14,,Contractor - Maya Chen,demo-2025-01-contractor-maya,Posted,2240.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-02-14,,Contractor - Maya Chen,demo-2025-02-contractor-maya,Posted,2480.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-02-15,,Contractor - Priya Shah,demo-2025-02-contractor-priya,Posted,1250.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-03-14,,Contractor - Maya Chen,demo-2025-03-contractor-maya,Posted,2750.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-03-15,,Contractor - Priya Shah,demo-2025-03-contractor-priya,Posted,1250.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-04-14,,Contractor - Maya Chen,demo-2025-04-contractor-maya,Posted,3100.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-04-15,,Contractor - Priya Shah,demo-2025-04-contractor-priya,Posted,1800.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-05-14,,Contractor - Maya Chen,demo-2025-05-contractor-maya,Posted,3250.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-05-15,,Contractor - Priya Shah,demo-2025-05-contractor-priya,Posted,1800.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-06-14,,Contractor - Maya Chen,demo-2025-06-contractor-maya,Posted,3490.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-06-15,,Contractor - Priya Shah,demo-2025-06-contractor-priya,Posted,1800.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-07-14,,Contractor - Maya Chen,demo-2025-07-contractor-maya,Posted,3725.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-07-15,,Contractor - Priya Shah,demo-2025-07-contractor-priya,Posted,2100.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-08-14,,Contractor - Maya Chen,demo-2025-08-contractor-maya,Posted,3890.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-08-15,,Contractor - Priya Shah,demo-2025-08-contractor-priya,Posted,2100.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-09-14,,Contractor - Maya Chen,demo-2025-09-contractor-maya,Posted,4100.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-09-15,,Contractor - Priya Shah,demo-2025-09-contractor-priya,Posted,2100.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-10-14,,Contractor - Maya Chen,demo-2025-10-contractor-maya,Posted,4350.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-10-15,,Contractor - Priya Shah,demo-2025-10-contractor-priya,Posted,2400.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-11-14,,Contractor - Maya Chen,demo-2025-11-contractor-maya,Posted,4625.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-11-15,,Contractor - Priya Shah,demo-2025-11-contractor-priya,Posted,2400.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-12-14,,Contractor - Maya Chen,demo-2025-12-contractor-maya,Posted,4980.00
+Expenses,Expenses › Subcontractors,Subcontractors,2025-12-15,,Contractor - Priya Shah,demo-2025-12-contractor-priya,Posted,2400.00
+,Expenses › Subcontractors,,,,Account Total,,Account Total,64380.00
+
+Expenses,Expenses › Taxes,Taxes,2025-03-01,,Delaware Franchise Tax,demo-2025-q1-franchise-tax,Posted,300.00
+Expenses,Expenses › Taxes,Taxes,2025-06-01,,Delaware Franchise Tax,demo-2025-q2-franchise-tax,Posted,300.00
+Expenses,Expenses › Taxes,Taxes,2025-09-01,,Delaware Franchise Tax,demo-2025-q3-franchise-tax,Posted,300.00
+Expenses,Expenses › Taxes,Taxes,2025-12-01,,Delaware Franchise Tax,demo-2025-q4-franchise-tax,Posted,300.00
+,Expenses › Taxes,,,,Account Total,,Account Total,1200.00
+
+Expenses,Expenses › Travel,Travel,2025-03-22,,Delta Air Lines,demo-2025-03-travel,Posted,612.40
+Expenses,Expenses › Travel,Travel,2025-06-22,,United Airlines,demo-2025-06-travel,Posted,728.15
+Expenses,Expenses › Travel,Travel,2025-09-22,,Delta Air Lines,demo-2025-09-travel,Posted,612.40
+Expenses,Expenses › Travel,Travel,2025-12-22,,United Airlines,demo-2025-12-travel,Posted,728.15
+,Expenses › Travel,,,,Account Total,,Account Total,2681.10
+
+Income,Income › Consulting,Consulting,2025-01-20,,Brightlane Studios,demo-2025-01-consulting,Posted,-4200.00
+Income,Income › Consulting,Consulting,2025-03-20,,Brightlane Studios,demo-2025-03-consulting,Posted,-6300.00
+Income,Income › Consulting,Consulting,2025-05-20,,Brightlane Studios,demo-2025-05-consulting,Posted,-7200.00
+Income,Income › Consulting,Consulting,2025-07-20,,Brightlane Studios,demo-2025-07-consulting,Posted,-8400.00
+Income,Income › Consulting,Consulting,2025-09-20,,Brightlane Studios,demo-2025-09-consulting,Posted,-9600.00
+Income,Income › Consulting,Consulting,2025-11-20,,Brightlane Studios,demo-2025-11-consulting,Posted,-11200.00
+,Income › Consulting,,,,Account Total,,Account Total,-46900.00
+
+Income,Income › Subscriptions,Subscriptions,2025-01-03,,Stripe Payout Jan,demo-2025-01-stripe-payout,Posted,-18420.00
+Income,Income › Subscriptions,Subscriptions,2025-02-03,,Stripe Payout Feb,demo-2025-02-stripe-payout,Posted,-19680.00
+Income,Income › Subscriptions,Subscriptions,2025-03-03,,Stripe Payout Mar,demo-2025-03-stripe-payout,Posted,-21350.00
+Income,Income › Subscriptions,Subscriptions,2025-04-03,,Stripe Payout Apr,demo-2025-04-stripe-payout,Posted,-22910.00
+Income,Income › Subscriptions,Subscriptions,2025-05-03,,Stripe Payout May,demo-2025-05-stripe-payout,Posted,-24480.00
+Income,Income › Subscriptions,Subscriptions,2025-06-03,,Stripe Payout Jun,demo-2025-06-stripe-payout,Posted,-26340.00
+Income,Income › Subscriptions,Subscriptions,2025-07-03,,Stripe Payout Jul,demo-2025-07-stripe-payout,Posted,-27920.00
+Income,Income › Subscriptions,Subscriptions,2025-08-03,,Stripe Payout Aug,demo-2025-08-stripe-payout,Posted,-28650.00
+Income,Income › Subscriptions,Subscriptions,2025-09-03,,Stripe Payout Sep,demo-2025-09-stripe-payout,Posted,-30110.00
+Income,Income › Subscriptions,Subscriptions,2025-10-03,,Stripe Payout Oct,demo-2025-10-stripe-payout,Posted,-31840.00
+Income,Income › Subscriptions,Subscriptions,2025-11-03,,Stripe Payout Nov,demo-2025-11-stripe-payout,Posted,-33570.00
+Income,Income › Subscriptions,Subscriptions,2025-12-03,,Stripe Payout Dec,demo-2025-12-stripe-payout,Posted,-36120.00
+,Income › Subscriptions,,,,Account Total,,Account Total,-321390.00
+
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-01-06,,Google Workspace,demo-2025-01-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-01-07,,GitHub,demo-2025-01-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-01-09,,Figma,demo-2025-01-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-01-10,,Notion,demo-2025-01-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-01-11,,Zoom,demo-2025-01-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-01-16,,Blue Bottle Coffee,demo-2025-01-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-01-18,,Office Depot,demo-2025-01-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-01-21,,Coda,demo-2025-01-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-02-06,,Google Workspace,demo-2025-02-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-02-07,,GitHub,demo-2025-02-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-02-09,,Figma,demo-2025-02-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-02-10,,Notion,demo-2025-02-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-02-11,,Zoom,demo-2025-02-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-02-16,,Blue Bottle Coffee,demo-2025-02-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-02-18,,Office Depot,demo-2025-02-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-02-21,,Coda,demo-2025-02-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-03-06,,Google Workspace,demo-2025-03-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-03-07,,GitHub,demo-2025-03-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-03-09,,Figma,demo-2025-03-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-03-10,,Notion,demo-2025-03-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-03-11,,Zoom,demo-2025-03-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-03-16,,Blue Bottle Coffee,demo-2025-03-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-03-18,,Office Depot,demo-2025-03-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-03-21,,Coda,demo-2025-03-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-03-22,,Delta Air Lines,demo-2025-03-travel,Posted,-612.40
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-04-06,,Google Workspace,demo-2025-04-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-04-07,,GitHub,demo-2025-04-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-04-09,,Figma,demo-2025-04-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-04-10,,Notion,demo-2025-04-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-04-11,,Zoom,demo-2025-04-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-04-16,,Blue Bottle Coffee,demo-2025-04-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-04-18,,Office Depot,demo-2025-04-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-04-21,,Coda,demo-2025-04-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-05-06,,Google Workspace,demo-2025-05-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-05-07,,GitHub,demo-2025-05-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-05-09,,Figma,demo-2025-05-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-05-10,,Notion,demo-2025-05-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-05-11,,Zoom,demo-2025-05-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-05-16,,Blue Bottle Coffee,demo-2025-05-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-05-18,,Office Depot,demo-2025-05-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-05-21,,Coda,demo-2025-05-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-06-06,,Google Workspace,demo-2025-06-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-06-07,,GitHub,demo-2025-06-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-06-09,,Figma,demo-2025-06-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-06-10,,Notion,demo-2025-06-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-06-11,,Zoom,demo-2025-06-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-06-16,,Blue Bottle Coffee,demo-2025-06-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-06-18,,Office Depot,demo-2025-06-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-06-21,,Coda,demo-2025-06-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-06-22,,United Airlines,demo-2025-06-travel,Posted,-728.15
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-07-06,,Google Workspace,demo-2025-07-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-07-07,,GitHub,demo-2025-07-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-07-09,,Figma,demo-2025-07-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-07-10,,Notion,demo-2025-07-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-07-11,,Zoom,demo-2025-07-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-07-16,,Blue Bottle Coffee,demo-2025-07-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-07-18,,Office Depot,demo-2025-07-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-07-21,,Coda,demo-2025-07-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-08-06,,Google Workspace,demo-2025-08-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-08-07,,GitHub,demo-2025-08-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-08-09,,Figma,demo-2025-08-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-08-10,,Notion,demo-2025-08-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-08-11,,Zoom,demo-2025-08-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-08-16,,Blue Bottle Coffee,demo-2025-08-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-08-18,,Office Depot,demo-2025-08-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-08-21,,Coda,demo-2025-08-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-09-06,,Google Workspace,demo-2025-09-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-09-07,,GitHub,demo-2025-09-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-09-09,,Figma,demo-2025-09-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-09-10,,Notion,demo-2025-09-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-09-11,,Zoom,demo-2025-09-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-09-16,,Blue Bottle Coffee,demo-2025-09-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-09-18,,Office Depot,demo-2025-09-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-09-21,,Coda,demo-2025-09-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-09-22,,Delta Air Lines,demo-2025-09-travel,Posted,-612.40
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-10-06,,Google Workspace,demo-2025-10-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-10-07,,GitHub,demo-2025-10-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-10-09,,Figma,demo-2025-10-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-10-10,,Notion,demo-2025-10-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-10-11,,Zoom,demo-2025-10-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-10-16,,Blue Bottle Coffee,demo-2025-10-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-10-18,,Office Depot,demo-2025-10-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-10-21,,Coda,demo-2025-10-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-11-06,,Google Workspace,demo-2025-11-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-11-07,,GitHub,demo-2025-11-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-11-09,,Figma,demo-2025-11-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-11-10,,Notion,demo-2025-11-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-11-11,,Zoom,demo-2025-11-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-11-16,,Blue Bottle Coffee,demo-2025-11-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-11-18,,Office Depot,demo-2025-11-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-11-21,,Coda,demo-2025-11-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-12-06,,Google Workspace,demo-2025-12-google-workspace,Posted,-144.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-12-07,,GitHub,demo-2025-12-github,Posted,-96.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-12-09,,Figma,demo-2025-12-figma,Posted,-180.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-12-10,,Notion,demo-2025-12-notion,Posted,-48.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-12-11,,Zoom,demo-2025-12-zoom,Posted,-54.99
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-12-16,,Blue Bottle Coffee,demo-2025-12-meals,Posted,-42.80
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-12-18,,Office Depot,demo-2025-12-office,Posted,-73.44
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-12-21,,Coda,demo-2025-12-coda,Posted,-36.00
+Liabilities,Liabilities › CreditCard › Business-Card,Business-Card,2025-12-22,,United Airlines,demo-2025-12-travel,Posted,-728.15
+,Liabilities › CreditCard › Business-Card,,,,Account Total,,Account Total,-10783.86
+

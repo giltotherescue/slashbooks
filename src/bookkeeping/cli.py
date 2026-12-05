@@ -240,7 +240,7 @@ def _dispatch(
             return compare_module.run(args)
         if args.command in {"queue", "quarterly-review"}:
             return queue_module.run(args)
-        if args.command in {"sanity-check", "export"}:
+        if args.command in {"sanity-check", "export", "xlsx-status"}:
             return workbook_module.run(args)
         # Tax handoff commands.
         if args.command == "coverage":

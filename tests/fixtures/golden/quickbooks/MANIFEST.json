@@ -877,7 +877,7 @@
       "<WORK>/export-quickbooks-2026-07-01-2026-07-31"
     ],
     "exit": 0,
-    "stdout_sha256": "041b4065c1af81ed6657704c1a2ce1b584592f8aa3cd7c5a0255974b76e4a672"
+    "stdout_sha256": "b68e2096fc3d2c2b643e2980e3573f3904e659bd304a3c05793db2952cebafc9"
   },
   "export/sanity_check.json": {
     "argv": [
@@ -1398,7 +1398,7 @@
       "<WORK>/tax-quickbooks"
     ],
     "exit": 0,
-    "stdout_sha256": "9705afe390ab79d87b69231ebf2914aa0dec5b30c03480d82f44e74792161171"
+    "stdout_sha256": "e93d949c25a4347225ed8d26709a6cf7a53c3ed37882acb36feaf0e5d032eee5"
   },
   "tax/map_json.json": {
     "argv": [

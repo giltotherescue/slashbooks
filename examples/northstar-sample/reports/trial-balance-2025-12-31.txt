@@ -1,0 +1,26 @@
+Trial Balance  as of  2025-12-31
+================================
+Accounting basis: cash
+
+All Accounts
+----------------------------------------
+Assets › Bank › Operating-Checking           266,129.69
+Equity › Owner-Contributions                 -25,000.00
+Equity › Owner-Draws                          42,000.00
+Expenses › Fees                                  180.00
+Expenses › Hosting                            10,080.00
+Expenses › Meals                                 513.60
+Expenses › Office                                881.28
+Expenses › Payment-Fees                        9,320.31
+Expenses › Software                            6,707.88
+Expenses › Subcontractors                     64,380.00
+Expenses › Taxes                               1,200.00
+Expenses › Travel                              2,681.10
+Income › Consulting                          -46,900.00
+Income › Subscriptions                      -321,390.00
+Liabilities › CreditCard › Business-Card     -10,783.86
+
+--------------------------------------------------------
+Total Debits                                   404,073.86
+Total Credits                                  404,073.86
+Net                                                  0.00
