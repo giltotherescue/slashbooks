@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -172,6 +173,229 @@ option "inferred_tolerance_default" "USD:0.005"
             self.assertEqual(snapshot_rc, 0)
             self.assertTrue((entity / "ledger.sqlite").exists())
             self.assertEqual(validate(snapshot.read_text(encoding="utf-8")), [])
+
+
+INTEROP = ROOT / "tests" / "fixtures" / "beancount_interop"
+
+
+def _interop_entity(tmp: str, fixture: str, *extra: str, entity_json: str = '{"name": "Interop"}\n') -> Path:
+    entity = Path(tmp) / "entity"
+    entity.mkdir()
+    (entity / "entity.json").write_text(entity_json, encoding="utf-8")
+    (entity / "books.beancount").write_text((INTEROP / fixture).read_text(encoding="utf-8"), encoding="utf-8")
+    for name in extra:
+        (entity / name).write_text((INTEROP / name).read_text(encoding="utf-8"), encoding="utf-8")
+    return entity
+
+
+class BeancountInteropTests(unittest.TestCase):
+    """Hand-written Beancount and hledger exports: import what is read, refuse the rest."""
+
+    def _snapshot(self, entity: Path) -> str:
+        return render_store_ledger(entity / "ledger.sqlite")
+
+    def test_ordinary_file_round_trips_to_golden_snapshot(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "ordinary.beancount")
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, result.error_message)
+            self.assertEqual((result.counts.accounts, result.counts.entries, result.counts.postings,
+                              result.counts.balances), (7, 6, 12, 2))
+            expected = (INTEROP / "ordinary.snapshot.beancount").read_text(encoding="utf-8")
+            self.assertEqual(self._snapshot(entity), expected)
+
+    def test_header_comments_do_not_change_tags_or_links_in_snapshot(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            '"Logo project, final invoice" #client',
+            '"Logo project; final invoice" #client^invoice-1; "quoted" #ignored ^ignored',
+        ).replace(
+            '"Client lunch"', '"Client lunch" #meal ^receipt-1 ; #ignored ^ignored',
+        ).replace(
+            '"Pay credit card"', '"Pay credit card"; #ignored ^ignored',
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, result.error_message)
+            snapshot = self._snapshot(entity)
+            self.assertIn('"Logo project; final invoice" #client ^invoice-1\n', snapshot)
+            self.assertIn('"Client lunch" #meal ^receipt-1\n', snapshot)
+            self.assertIn('"Pay credit card"\n', snapshot)
+            self.assertNotIn("ignored", snapshot)
+
+    def test_flattened_hledger_export_imports_same_totals(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "hledger-export-flattened.beancount")
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, result.error_message)
+            totals: dict[str, Decimal] = {}
+            for entry in parse_ledger(self._snapshot(entity))["entries"]:
+                for posting in entry.postings:
+                    totals[posting.account] = totals.get(posting.account, Decimal("0")) + posting.amount
+            self.assertEqual(totals["Assets:Bank:Checking"], Decimal("6142.50"))
+            self.assertEqual(totals["Income:Design"], Decimal("-2400.00"))
+            self.assertEqual(totals["Liabilities:Creditcard"], Decimal("0.00"))
+
+    def test_raw_hledger_export_is_refused_line_by_line(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "hledger-export.beancount")
+            result = migrate_beancount_to_store(entity)
+            self.assertFalse(result.success)
+            self.assertIn("Nothing was imported", result.error_message)
+            self.assertEqual(result.validation_errors[0].line, 15)
+            self.assertIn("5,000.00 USD", result.validation_errors[0].message)
+            self.assertFalse((entity / "ledger.sqlite").exists())
+
+    def test_unsupported_directives_are_refused_not_dropped(self) -> None:
+        cases = {
+            "unsupported-pad.beancount": ("'pad'", ()),
+            "include-no-balance.beancount": ("'include'", ("included.beancount",)),
+            "txn-keyword-no-balance.beancount": ("'txn'", ()),
+            "four-space-no-balance.beancount": ("Slashbooks cannot read this line", ()),
+        }
+        for fixture, (needle, extra) in cases.items():
+            with self.subTest(fixture=fixture), tempfile.TemporaryDirectory() as tmp:
+                entity = _interop_entity(tmp, fixture, *extra)
+                result = migrate_beancount_to_store(entity)
+                self.assertFalse(result.success)
+                self.assertTrue(any(needle in e.message for e in result.validation_errors),
+                                [str(e) for e in result.validation_errors])
+                self.assertFalse((entity / "ledger.sqlite").exists())
+
+    def test_cli_refusal_prints_lines_and_does_not_crash(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "four-space-no-balance.beancount")
+            out = StringIO()
+            with redirect_stdout(out):
+                rc = main(["ledger", "migrate", "--entity", str(entity)])
+            self.assertEqual(rc, 1)
+            self.assertIn("Line 24: Slashbooks cannot read this line", out.getvalue())
+
+    def test_other_currency_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "two-currencies.beancount")
+            result = migrate_beancount_to_store(entity)
+            self.assertFalse(result.success)
+            self.assertIn("keeps its books in USD", result.error_message)
+            self.assertIn("books entity set-currency", result.error_message)
+            self.assertEqual(len(result.validation_errors), 3)
+
+    def test_company_currency_is_kept_in_the_new_store(self) -> None:
+        euro = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace("USD", "EUR")
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), euro)
+            (entity / "entity.json").write_text('{"name": "Euro", "currency": "EUR", "currency_source": "set"}\n',
+                                                encoding="utf-8")
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, result.error_message)
+            self.assertIn('option "operating_currency" "EUR"', self._snapshot(entity))
+            self.assertEqual(LedgerStore(entity / "ledger.sqlite").verify_audit_chain(), [])
+
+    def test_posting_with_trailing_comment_is_read(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "posting-comment.beancount")
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, result.error_message)
+            self.assertEqual(result.counts.postings, 12)
+
+    def test_dry_run_checks_file_when_books_already_exist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "hledger-export-flattened.beancount")
+            self.assertTrue(migrate_beancount_to_store(entity).success)
+            before = (entity / "ledger.sqlite").read_bytes()
+            (entity / "books.beancount").write_text((INTEROP / "ordinary.beancount").read_text(encoding="utf-8"),
+                                                    encoding="utf-8")
+            out = StringIO()
+            with redirect_stdout(out):
+                rc = main(["ledger", "migrate", "--entity", str(entity), "--dry-run"])
+            self.assertEqual(rc, 0, out.getvalue())
+            self.assertIn("balances: 2", out.getvalue())
+            self.assertIn("needs --force", out.getvalue())
+            self.assertEqual((entity / "ledger.sqlite").read_bytes(), before)
+
+    def test_dry_run_says_when_books_already_hold_the_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "ordinary.beancount")
+            self.assertTrue(migrate_beancount_to_store(entity).success)
+            out = StringIO()
+            with redirect_stdout(out):
+                rc = main(["ledger", "migrate", "--entity", str(entity), "--dry-run"])
+            self.assertEqual(rc, 0, out.getvalue())
+            self.assertIn("A real run changes nothing", out.getvalue())
+            self.assertNotIn("needs --force", out.getvalue())
+
+    def test_org_headings_and_byte_order_mark_are_accepted(self) -> None:
+        text = "\ufeff* Accounts\n" + (INTEROP / "ordinary.beancount").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, [str(e) for e in result.validation_errors])
+            self.assertEqual(result.counts.entries, 6)
+
+    def test_invalid_company_currency_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _interop_entity(tmp, "ordinary.beancount", entity_json='{"name": "X", "currency": "JPY"}\n')
+            result = migrate_beancount_to_store(entity)
+            self.assertFalse(result.success)
+            self.assertIn("company currency could not be read", result.error_message)
+            self.assertFalse((entity / "ledger.sqlite").exists())
+
+    def test_euro_company_open_lines_without_currency_stay_euro(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace("USD", "EUR")
+        text = "\n".join(line.rsplit(" ", 1)[0].rstrip() if " open " in line else line for line in text.splitlines())
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text + "\n")
+            (entity / "entity.json").write_text('{"name": "Euro", "currency": "EUR", "currency_source": "set"}\n',
+                                                encoding="utf-8")
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, result.error_message)
+            snapshot = self._snapshot(entity)
+            self.assertIn("2025-01-01 open Assets:Bank:Checking EUR", snapshot)
+            self.assertNotIn("USD", snapshot)
+
+    def test_pushtag_blocks_keep_their_tags(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            '2025-01-20 * "Corner Cafe"', 'pushtag #trip\n\n2025-01-20 * "Corner Cafe"').replace(
+            '2025-01-28 * "Pay credit card"', 'poptag #trip\n\n2025-01-28 * "Pay credit card"')
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertTrue(result.success, [str(e) for e in result.validation_errors])
+            snapshot = self._snapshot(entity)
+            self.assertIn('2025-01-20 * "Corner Cafe" "Client lunch" #trip', snapshot)
+            self.assertIn('2025-01-28 * "Pay credit card"\n', snapshot)
+
+    def test_open_with_two_currencies_is_refused(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            "2025-01-01 open Assets:Bank:Checking        USD", "2025-01-01 open Assets:Bank:Checking        USD,EUR")
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertFalse(result.success)
+            self.assertIn("Account 'Assets:Bank:Checking' is opened in EUR.",
+                          [e.message for e in result.validation_errors])
+
+    def test_open_with_booking_method_is_refused_not_cut_short(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            "2025-01-01 open Assets:Bank:Checking        USD", '2025-01-01 open Assets:Bank:Checking USD "FIFO"')
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            result = migrate_beancount_to_store(entity)
+            self.assertFalse(result.success)
+            self.assertIn("cannot read this 'open' line", result.validation_errors[0].message)
+
+    def test_duplicate_metadata_key_is_refused_cleanly(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            '2025-01-20 * "Corner Cafe" "Client lunch"\n',
+            '2025-01-20 * "Corner Cafe" "Client lunch"\n  receipt: "a"\n  receipt: "b"\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            out = StringIO()
+            with redirect_stdout(out):
+                rc = main(["ledger", "migrate", "--entity", str(entity)])
+            self.assertEqual(rc, 1)
+            self.assertIn("duplicate metadata key 'receipt'", out.getvalue())
+            self.assertFalse((entity / "ledger.sqlite").exists())
 
 
 if __name__ == "__main__":

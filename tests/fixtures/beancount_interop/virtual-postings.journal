@@ -1,0 +1,14 @@
+2025-01-01 Opening balance
+    assets:bank:checking          $5,000.00
+    equity:opening balances
+
+2025-01-05 Rent
+    expenses:rent                 $1,200.00
+    assets:bank:checking
+    (budget:rent)                  $-8.00
+
+2025-01-06 Move to savings goal
+    assets:bank:checking            $-10.00
+    [assets:goal]                   $10.00
+    [assets:bank:checking]
+    assets:bank:checking            $10.00
