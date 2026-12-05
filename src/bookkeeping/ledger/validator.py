@@ -315,10 +315,10 @@ def parse_ledger(text: str, *, apply_pushtags: bool = False) -> dict:
                 key = mm.group(1)
                 val = _unescape(mm.group(2))
                 if any(k == key for k, _ in current_entry.meta):
-                    errors.append(ValidationError(
-                        line=lineno,
-                        message=f"Duplicate metadata key '{key}' on entry (beancount keeps only the first)",
-                    ))
+                    # This used to append to an undefined list and crash with NameError.
+                    raise ValueError(
+                        f"Line {line_no}: duplicate metadata key '{key}' on one entry (Beancount keeps only the first)"
+                    )
                 current_entry.meta.append((key, val))
                 continue
 

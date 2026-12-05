@@ -365,6 +365,19 @@ class BeancountInteropTests(unittest.TestCase):
             self.assertFalse(result.success)
             self.assertIn("cannot read this 'open' line", result.validation_errors[0].message)
 
+    def test_duplicate_metadata_key_is_refused_cleanly(self) -> None:
+        text = (INTEROP / "ordinary.beancount").read_text(encoding="utf-8").replace(
+            '2025-01-20 * "Corner Cafe" "Client lunch"\n',
+            '2025-01-20 * "Corner Cafe" "Client lunch"\n  receipt: "a"\n  receipt: "b"\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp), text)
+            out = StringIO()
+            with redirect_stdout(out):
+                rc = main(["ledger", "migrate", "--entity", str(entity)])
+            self.assertEqual(rc, 1)
+            self.assertIn("duplicate metadata key 'receipt'", out.getvalue())
+            self.assertFalse((entity / "ledger.sqlite").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
