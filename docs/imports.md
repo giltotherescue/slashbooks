@@ -968,6 +968,8 @@ books connector csv parse \
 ## QuickBooks Exports
 
 QuickBooks exports are used for migration, opening balances, and backtests.
+For a short walk-through of the opening-balance route, see
+[Start Slashbooks from your QuickBooks balances](migrate-from-quickbooks.md).
 Place the exported Excel (`.xlsx`) or CSV files in the company folder under
 `ingestion/quickbooks/` and run:
 
@@ -999,6 +1001,10 @@ Beancount snapshot explicitly:
 books ledger snapshot --entity ~/Documents/books/acme-co \
   --output ~/Documents/books/acme-co/books.beancount
 ```
+
+To bring existing plain-text books in, see
+[Move your Beancount books into Slashbooks](migrate-from-beancount.md) and
+[Move your hledger books into Slashbooks](migrate-from-hledger.md).
 
 For accountant handoffs with large transaction volume, export only the sheets
 needed or narrow the General Ledger period:

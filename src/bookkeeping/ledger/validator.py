@@ -16,6 +16,7 @@ Public API:
   validate(text) -> list[ValidationError]
   validate_file(path) -> list[ValidationError]
   parse_ledger(text) -> dict with keys: opens, entries, balances
+  unreadable_lines(text) -> list[ValidationError] for lines the parser skips
 """
 
 import re
@@ -48,23 +49,32 @@ _CURRENCY_RE = r"([A-Z]{3})"
 
 _OPTION_RE = re.compile(r'^option\s+"([^"]+)"\s+"([^"]+)"')
 _OPEN_RE = re.compile(
-    rf'^{_DATE_RE}\s+open\s+{_ACCOUNT_RE}(?:\s+{_CURRENCY_RE})?'
+    rf'^{_DATE_RE}\s+open\s+{_ACCOUNT_RE}(?:\s+({_CURRENCY_RE[1:-1]}(?:\s*,\s*{_CURRENCY_RE[1:-1]})*))?'
+)
+# The whole line, for the migration check: an open line may end only with spaces or a comment.
+_OPEN_FULL_RE = re.compile(
+    rf'^{_DATE_RE}\s+open\s+{_ACCOUNT_RE}(?:\s+[A-Z]{{3}}(?:\s*,\s*[A-Z]{{3}})*)?\s*(?:;.*)?$'
 )
 _BALANCE_RE = re.compile(
     rf'^{_DATE_RE}\s+balance\s+{_ACCOUNT_RE}\s+{_AMOUNT_RE}\s+{_CURRENCY_RE}'
 )
+_BALANCE_FULL_RE = re.compile(
+    rf'^{_DATE_RE}\s+balance\s+{_ACCOUNT_RE}\s+{_AMOUNT_RE}\s+{_CURRENCY_RE}\s*(?:;.*)?$'
+)
 _TXN_HEADER_RE = re.compile(
     r'^(\d{4}-\d{2}-\d{2})\s+(\*|!)\s+"((?:[^"\\]|\\.)*)"(?:\s+"((?:[^"\\]|\\.)*)")?'
 )
+# A posting may end with spaces or a "; comment"; hand-written files often do.
 _POSTING_RE = re.compile(
-    rf'^\s{{2}}{_ACCOUNT_RE}\s+{_AMOUNT_RE}\s+{_CURRENCY_RE}$'
+    rf'^\s{{2}}{_ACCOUNT_RE}\s+{_AMOUNT_RE}\s+{_CURRENCY_RE}(?:\s+;.*)?\s*$'
 )
 _META_RE = re.compile(r'^\s{2}([a-z][a-z0-9\-_]*):\s+"((?:[^"\\]|\\.)*)"$')
 _POSTING_META_RE = re.compile(r'^\s{4}([a-z][a-z0-9\-_]*):\s+"((?:[^"\\]|\\.)*)"$')
-_TAG_LINK_RE = re.compile(r'(#[^\s]+|\^[^\s]+)')
+_TAG_LINK_RE = re.compile(r'([#^])([^\s#^]+)')
 _PUSHTAG_RE = re.compile(r'^pushtag\s+(#\S+)')
 _POPTAG_RE = re.compile(r'^poptag\s+(#\S+)')
 _COMMENT_RE = re.compile(r'^\s*;')
+_COMMODITY_RE = re.compile(rf'^{_DATE_RE}\s+commodity\s+\S+')
 _BLANK_RE = re.compile(r'^\s*$')
 
 _TOLERANCE_OPT_RE = re.compile(
@@ -100,8 +110,20 @@ def _unescape(s: str) -> str:
     return s.replace('\\"', '"')
 
 
-def parse_ledger(text: str) -> dict:
+def _parse_tags_and_links(suffix: str) -> tuple[list[str], list[str]]:
+    tags: list[str] = []
+    links: list[str] = []
+    for prefix, token in _TAG_LINK_RE.findall(suffix.partition(";")[0]):
+        (tags if prefix == "#" else links).append(token)
+    return tags, links
+
+
+def parse_ledger(text: str, *, apply_pushtags: bool = False) -> dict:
     """Parse *text* into structured opens, entries, and balances.
+
+    With ``apply_pushtags`` each transaction also gets the tags of the
+    ``pushtag`` blocks around it, as Beancount reads them.  ``books ledger
+    migrate`` uses it so a hand-written file keeps those tags.
 
     Returns a dict:
         {
@@ -126,6 +148,7 @@ def parse_ledger(text: str) -> dict:
     n = len(lines)
 
     current_entry: Optional[_ParsedEntry] = None
+    active_tags: list[str] = []
 
     def flush_entry() -> None:
         nonlocal current_entry
@@ -188,9 +211,16 @@ def parse_ledger(text: str) -> dict:
             continue
 
         # pushtag / poptag
-        if _PUSHTAG_RE.match(raw) or _POPTAG_RE.match(raw):
+        pm_push = _PUSHTAG_RE.match(raw)
+        pm_pop = _POPTAG_RE.match(raw)
+        if pm_push or pm_pop:
             if current_entry is not None:
                 flush_entry()
+            if pm_push:
+                active_tags.append(pm_push.group(1)[1:])
+            elif pm_pop.group(1)[1:] in active_tags:
+                # Remove the most recent push of this tag.
+                del active_tags[len(active_tags) - 1 - active_tags[::-1].index(pm_pop.group(1)[1:])]
             continue
 
         # Open directive
@@ -201,7 +231,8 @@ def parse_ledger(text: str) -> dict:
             d = _parse_date(m.group(1))
             acc = m.group(2)
             cur = m.group(3)
-            opens.append(Open(date=d, account=acc, currencies=(cur,) if cur else ()))
+            currencies = tuple(code.strip() for code in cur.split(",")) if cur else ()
+            opens.append(Open(date=d, account=acc, currencies=currencies))
             continue
 
         # Balance directive
@@ -233,26 +264,12 @@ def parse_ledger(text: str) -> dict:
                 payee = None
                 narration = g3
 
-            # Extract tags and links from the remainder of the header line
-            # (after the quoted strings)
-            # Find end of last quoted string
-            rest = raw
-            # Find where the quoted parts end by re-matching
-            tags: list[str] = []
-            links: list[str] = []
-            # Parse tags/links from the raw line suffix after quotes
-            # Simple approach: find all #word and ^word tokens after position
-            # of the last closing quote
-            last_quote = raw.rfind('"')
-            if last_quote >= 0:
-                suffix = raw[last_quote + 1:]
-                for tok_m in _TAG_LINK_RE.finditer(suffix):
-                    tok = tok_m.group(1)
-                    if tok.startswith("#"):
-                        tags.append(tok[1:])
-                    else:
-                        links.append(tok[1:])
+            tags, links = _parse_tags_and_links(raw[m.end():])
 
+            if apply_pushtags:
+                for tag in active_tags:
+                    if tag not in tags:
+                        tags.append(tag)
             current_entry = _ParsedEntry(
                 line_no=line_no,
                 date=d,
@@ -288,10 +305,10 @@ def parse_ledger(text: str) -> dict:
                 key = mm.group(1)
                 val = _unescape(mm.group(2))
                 if any(k == key for k, _ in current_entry.meta):
-                    errors.append(ValidationError(
-                        line=lineno,
-                        message=f"Duplicate metadata key '{key}' on entry (beancount keeps only the first)",
-                    ))
+                    # This used to append to an undefined list and crash with NameError.
+                    raise ValueError(
+                        f"Line {line_no}: duplicate metadata key '{key}' on one entry (Beancount keeps only the first)"
+                    )
                 current_entry.meta.append((key, val))
                 continue
 
@@ -446,17 +463,7 @@ def validate(text: str) -> list[ValidationError]:
                 payee = None
                 narration = g3
 
-            last_quote = raw.rfind('"')
-            tags_list: list[str] = []
-            links_list: list[str] = []
-            if last_quote >= 0:
-                suffix = raw[last_quote + 1:]
-                for tok_m in _TAG_LINK_RE.finditer(suffix):
-                    tok = tok_m.group(1)
-                    if tok.startswith("#"):
-                        tags_list.append(tok[1:])
-                    else:
-                        links_list.append(tok[1:])
+            tags, links = _parse_tags_and_links(raw[m.end():])
 
             current_entry = _ParsedEntry(
                 line_no=line_no,
@@ -464,8 +471,8 @@ def validate(text: str) -> list[ValidationError]:
                 flag=flag,
                 narration=narration,
                 payee=payee,
-                tags=tags_list,
-                links=links_list,
+                tags=tags,
+                links=links,
                 meta=[],
                 postings=[],
             )
@@ -587,6 +594,89 @@ def validate(text: str) -> list[ValidationError]:
                     )
                 )
 
+    return errors
+
+
+_UNREAD_DIRECTIVE_HINTS = {
+    "include": "Copy the entries from the included file into this file.",
+    "plugin": "Beancount plugins do not run here. Write out the open lines and entries yourself.",
+    "pad": "Write the amount as a normal transaction instead.",
+    "txn": "Use * or ! as the transaction flag.",
+    "balance": "Write a balance line as 'DATE balance ACCOUNT 1200.00 USD', with two decimals and no tolerance.",
+    "open": "Write an open line as 'DATE open ACCOUNT', with an optional three-letter currency.",
+    "*": "Write a transaction line as 'DATE * \"Description\"', with an optional payee in quotes first.",
+    "!": "Write a transaction line as 'DATE ! \"Description\"', with an optional payee in quotes first.",
+}
+
+
+_READ_KEYWORDS = {"balance", "open", "*", "!", "option"}
+
+
+def unreadable_lines(text: str) -> list[ValidationError]:
+    """Return one error for each line that :func:`parse_ledger` would skip.
+
+    The parser skips lines it does not recognize.  For the engine's own files
+    that is harmless, but a hand-written Beancount file can hold postings,
+    whole transactions or ``include`` lines in a form the parser does not
+    read, and skipping them changes the books.  ``books ledger migrate``
+    refuses a file with any such line instead of importing part of it.
+    ``commodity`` lines are accepted and ignored: they carry no amounts.
+    """
+    from ..brand import product_name
+
+    name = product_name()
+    errors: list[ValidationError] = []
+    in_entry = False
+    has_posting = False
+    for line_no, raw in enumerate(text.splitlines(), 1):
+        if line_no == 1:
+            raw = raw.removeprefix("\ufeff")
+        if _BLANK_RE.match(raw):
+            in_entry = False
+            continue
+        if _COMMENT_RE.match(raw):
+            continue
+        if raw.startswith("*"):
+            # Beancount ignores lines that start with "*" (org-mode headings), and so does the parser.
+            in_entry = False
+            continue
+        if raw[:1] in (" ", "\t"):
+            if in_entry:
+                if _POSTING_RE.match(raw):
+                    has_posting = True
+                    continue
+                if (has_posting and _POSTING_META_RE.match(raw)) or _META_RE.match(raw):
+                    continue
+                errors.append(ValidationError(
+                    line_no,
+                    f"{name} cannot read this line: {raw.strip()!r}. Write a posting as two spaces, "
+                    "the account, an amount with two decimals and a three-letter currency, "
+                    "like '  Expenses:Rent  1200.00 USD'. Write metadata as two spaces, a lowercase key "
+                    "and a value in double quotes.",
+                ))
+            else:
+                errors.append(ValidationError(
+                    line_no,
+                    f"{name} cannot read this indented line: {raw.strip()!r}. It reads indented lines "
+                    "only inside a transaction. Remove it, or turn it into a comment with ';'.",
+                ))
+            continue
+        in_entry = False
+        if _TXN_HEADER_RE.match(raw):
+            in_entry = True
+            has_posting = False
+            continue
+        if (_OPTION_RE.match(raw) or _PUSHTAG_RE.match(raw) or _POPTAG_RE.match(raw)
+                or _OPEN_FULL_RE.match(raw) or _BALANCE_FULL_RE.match(raw) or _COMMODITY_RE.match(raw)):
+            continue
+        words = raw.split()
+        keyword = words[1] if len(words) > 1 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", words[0]) else words[0]
+        hint = _UNREAD_DIRECTIVE_HINTS.get(keyword, "Remove the line, or turn it into a comment with ';'.")
+        errors.append(ValidationError(
+            line_no,
+            f"{name} cannot read this {keyword!r} line. {hint}" if keyword in _READ_KEYWORDS
+            else f"{name} does not read {keyword!r} lines. {hint}",
+        ))
     return errors
 
 

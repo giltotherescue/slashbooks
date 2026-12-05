@@ -173,6 +173,22 @@ see [docs/connectors.md](docs/connectors.md).
   compares the whole transcript exactly; do not loosen it to phrase checks.
   `books queue propose
   --category` does no amount check; only splits are balance-checked.
+- `books ledger migrate` reads only a plain subset of Beancount (see
+  `docs/migrate-from-beancount.md`). Any line the parser would skip must be
+  refused by `validator.unreadable_lines`, never dropped: a skipped `txn`,
+  `include` or four-space posting used to lose a transaction with exit 0.
+  Migration writes rows directly, so it must also enforce the one-currency
+  rule the ledger writer enforces, set the company currency before inserting
+  rows, and apply `pushtag` tags. Read header tags and links only between the
+  matched quoted fields and the first comment delimiter. An `open` line
+  counts as read only when the whole line matches. hledger 2.0's Beancount
+  export drops virtual postings silently, so the guide gates import on a fresh
+  checked export and a nonempty checked conversion. The QuickBooks file
+  guide must verify the home currency before preview and the posting currency
+  before apply; balanced totals alone cannot catch a wrong currency. Guides
+  that claim an import route must be run command by command under a fresh
+  `HOME` against the fixtures in
+  `tests/fixtures/beancount_interop/`.
 - For agent-level local plugin testing, add this checkout as a local marketplace:
   Claude Code uses `/plugin marketplace add /path/to/slashbooks`; Codex uses
   `codex plugin marketplace add /path/to/slashbooks`.
