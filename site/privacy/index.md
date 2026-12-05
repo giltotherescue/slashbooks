@@ -1,6 +1,6 @@
 # Privacy
 
-Slashbooks is local-first bookkeeping software. Your books and credentials stay on your machine unless you choose an online server.
+Slashbooks keeps your books and credentials in files on your computer, unless you choose an online server. The AI agent you pick also reads the parts of your books it works on.
 
 ## Open-source plugin
 
@@ -12,7 +12,7 @@ If you connect to an online server, its operator handles the data you send there
 
 ## Your AI agent
 
-Your AI agent reads the parts of your books it works on. That app's maker handles what the agent sees under its own terms, so choose your agent and its settings with care.
+Your AI agent reads the parts of your books it works on. Most agents send what they read to their maker's servers to get an answer. That maker handles it under its own terms, so choose your agent and its settings with care.
 
 ## This website
 
