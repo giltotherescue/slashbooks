@@ -195,6 +195,7 @@ HEADER_RE = re.compile(r'<header class="site-header">.*?</header>', re.DOTALL)
 FOOTER_RE = re.compile(r'<footer class="site-footer">.*?</footer>', re.DOTALL)
 GUIDE_NAV_RE = re.compile(r'\n?[ \t]*<nav class="guide-nav".*?</nav>', re.DOTALL)
 MAIN_RE = re.compile(r'<main\b([^>]*)>')
+MAIN_CLOSE_RE = re.compile(r'(\n)([ \t]*)</main>')
 CONTENT_RE = re.compile(r'(<main\b[^>]*>)(\s*\n)([ \t]*)<div class="narrow">')
 # Only the shared asset lines; a page's own extra stylesheet or preload stays.
 ASSET_LINE_RE = re.compile(
@@ -226,13 +227,15 @@ def render(page: Path, html: str) -> str:
     html = MAIN_RE.sub(lambda m: main_tag(m.group(1), is_guide), html, count=1)
     html = GUIDE_NAV_RE.sub("", html)
     if is_guide:
-        # The sidebar comes first in reading order, before the page's own content.
-        html, found = CONTENT_RE.subn(
-            lambda m: f"{m.group(1)}{m.group(2)}{m.group(3)}{guide_nav(path)}\n{m.group(3)}<div class=\"narrow\">",
-            html, count=1,
+        # The sidebar follows the page's own content in reading order. On wide
+        # screens the CSS grid still draws it in the left column.
+        if not CONTENT_RE.search(html):
+            raise ValueError(f"{path}: no <div class=\"narrow\"> right after <main> for the guide sidebar")
+        html, found = MAIN_CLOSE_RE.subn(
+            lambda m: f"{m.group(1)}    {guide_nav(path)}\n{m.group(2)}</main>", html, count=1,
         )
         if not found:
-            raise ValueError(f"{path}: no <div class=\"narrow\"> right after <main> for the guide sidebar")
+            raise ValueError(f"{path}: no </main> for the guide sidebar")
     return html
 
 

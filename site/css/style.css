@@ -1301,7 +1301,6 @@ hr {
   .guide-nav {
     position: static;
     max-height: none;
-    order: 2;
     margin-top: 3rem;
     padding: 1.25rem 0 0;
     border-top: 2px solid var(--ink);

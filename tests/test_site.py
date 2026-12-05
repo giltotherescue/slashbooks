@@ -399,11 +399,13 @@ class ChromeTests(unittest.TestCase):
             for target in ("/privacy/", "/terms/", "/vs-bench/", "/llms.txt", "/sitemap.xml"):
                 self.assertIn(target, self._hrefs(footer), f"{rel} footer lacks {target}")
 
-    def test_every_setup_page_has_the_guide_sidebar_first(self):
+    def test_every_setup_page_has_the_guide_sidebar_after_its_content(self):
         for page in ["setup/", *AGENT_PAGES]:
             html = (SITE / page / "index.html").read_text(encoding="utf-8")
             self.assertEqual(html.count('class="guide-nav"'), 1, page)
-            self.assertLess(html.index('class="guide-nav"'), html.index('<div class="narrow">'), page)
+            # Reading order matches the phone layout: content first, then the sidebar.
+            self.assertLess(html.index('<div class="narrow">'), html.index('class="guide-nav"'), page)
+            self.assertLess(html.index('class="guide-nav"'), html.index("</main>"), page)
             for slug in AGENT_SLUGS:
                 self.assertIn(f'href="/setup/{slug}/"', html, f"{page} sidebar lacks {slug}")
 
