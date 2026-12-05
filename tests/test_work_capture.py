@@ -14,7 +14,8 @@ import sqlite3
 import sys
 import tempfile
 import unittest
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -24,6 +25,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from bookkeeping import change_capture, changeset, queue, work  # noqa: E402
 from bookkeeping.entity import load_entity  # noqa: E402
+from bookkeeping.ledger.store import LedgerStore  # noqa: E402
 import test_work  # noqa: E402
 from test_work import CHECKING, FIRST_IMPORT, Books, _txn, run_cli  # noqa: E402
 
@@ -135,6 +137,24 @@ class Fixture(unittest.TestCase):
 
 
 class FastPathTests(Fixture):
+    def test_recording_after_undo_matches_full_and_saved_capture(self) -> None:
+        self.books.run("ledger", "reverse", "--entity", str(self.entity), "--source-id", "syn-001")
+        store = LedgerStore(self.entity / "ledger.sqlite")
+        original = next(entry for entry in store.load_entries() if entry.source_id == "syn-001")
+        for path in ("incremental", "saved"):
+            with self.subTest(path=path):
+                fresh = replace(original, meta=tuple(pair for pair in original.meta if pair[0] != "source-id")
+                                + (("source-id", f"syn-001-{path}"), ("correction-of", "syn-001")))
+
+                def record() -> None:
+                    with store.transaction() as conn:
+                        store.insert_entries([fresh], conn)
+
+                probe = (mock.patch.object(work, "_events_from_probe", side_effect=RuntimeError("probe failed"))
+                         if path == "saved" else nullcontext())
+                with probe:
+                    self.assertEqual(self.kinds(self.both(record, path=path)), ["recorded"])
+
     def test_the_capture_reads_no_snapshot_and_no_ledger_source_list(self) -> None:
         self.both(lambda: None, nonempty=False)  # Build the index.
         with mock.patch.object(work, "take_snapshot", side_effect=AssertionError("full snapshot")), \

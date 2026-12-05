@@ -155,6 +155,7 @@ class Snapshot:
     duplicates: Mapping[str, dict] = field(default_factory=dict)
     account_mappings: Mapping[str, Any] = field(default_factory=dict)
     csv_mappings: Mapping[str, Any] = field(default_factory=dict)
+    reversed_source_ids: frozenset[str] = frozenset()
 
 
 EMPTY_SNAPSHOT = Snapshot()
@@ -175,13 +176,14 @@ def _connect_read_only(path: Path) -> sqlite3.Connection | None:
     return conn
 
 
-def _load_ledger(path: Path, entries_after: int | None,
-                 strict: bool = False) -> tuple[int, frozenset[str], tuple[EntryRow, ...]]:
+def _load_ledger(
+    path: Path, entries_after: int | None, strict: bool = False,
+) -> tuple[int, frozenset[str], tuple[EntryRow, ...], frozenset[str]]:
     """Read the ledger. A store without the tables is empty. With ``strict`` any other database error (a locked store, a
     disk error) is raised, so that a capture never takes an unreadable ledger for one without entries."""
     conn = _connect_read_only(path)
     if conn is None:
-        return 0, frozenset(), ()
+        return 0, frozenset(), (), frozenset()
     try:
         try:
             max_id = int(conn.execute("SELECT COALESCE(MAX(id), 0) FROM entries").fetchone()[0])
@@ -193,10 +195,38 @@ def _load_ledger(path: Path, entries_after: int | None,
         except sqlite3.DatabaseError as exc:
             if strict and "no such table" not in str(exc):
                 raise
-            return 0, frozenset(), ()
+            return 0, frozenset(), (), frozenset()
+        reversed_ids = _load_reversed_sources(conn, max_id)
         if entries_after is None:
-            return max_id, source_ids, ()
-        return max_id, source_ids, _load_entries(conn, entries_after)
+            return max_id, source_ids, (), reversed_ids
+        return max_id, source_ids, _load_entries(conn, entries_after), reversed_ids
+    finally:
+        conn.close()
+
+
+def _load_reversed_sources(conn: sqlite3.Connection, max_id: int) -> frozenset[str]:
+    reversed_ids = set()
+    for (raw,) in conn.execute(
+        """SELECT metadata_json FROM entries WHERE id <= ? AND instr(metadata_json, '"reverses"') > 0""",
+        (max_id,),
+    ):
+        try:
+            target = dict(json.loads(raw or "[]")).get("reverses")
+            if target:
+                reversed_ids.add(str(target))
+        except (ValueError, TypeError):
+            continue
+    return frozenset(reversed_ids)
+
+
+def _prior_reversed_sources(path: Path, entries: tuple[EntryRow, ...], max_id: int) -> frozenset[str]:
+    if not any("correction-of" in entry.meta for entry in entries):
+        return frozenset()
+    conn = _connect_read_only(path)
+    if conn is None:
+        return frozenset()
+    try:
+        return _load_reversed_sources(conn, max_id)
     finally:
         conn.close()
 
@@ -360,7 +390,7 @@ def take_snapshot(
         return EMPTY_SNAPSHOT
     config = _read_json(root / "entity.json")
     config = config if isinstance(config, dict) else {}
-    max_id, source_ids, entries = _load_ledger(root / "ledger.sqlite", entries_after, strict)
+    max_id, source_ids, entries, reversed_ids = _load_ledger(root / "ledger.sqlite", entries_after, strict)
     pending = {
         str(txn.get("id")): txn
         for txn in _load_list(root / "staging" / "pending-categorization.json")
@@ -379,6 +409,7 @@ def take_snapshot(
     return Snapshot(
         max_entry_id=max_id,
         entry_source_ids=source_ids,
+        reversed_source_ids=reversed_ids,
         entries=entries,
         pending=pending,
         queue=queue,
@@ -592,7 +623,11 @@ def work_events(
         entry_sources = {entry.source_id, entry.paired_source_id} - {""}
         if "reverses" in entry.meta:
             reversals.append(entry)
-        elif "correction-of" in entry.meta or entry_sources & corrected_sources:
+        # A replacement after an earlier Undo is a fresh recording. A real
+        # correction reverses the live entry in this command, not a prior one.
+        elif (("correction-of" in entry.meta
+               and entry.meta["correction-of"] not in before.reversed_source_ids)
+              or entry_sources & corrected_sources):
             corrections.append(entry)
         elif entry_sources & confirmed_sources:
             recorded_suggested.append(entry)
@@ -611,9 +646,8 @@ def work_events(
             arrived[source_id] = (str(txn.get("date") or "")[:10], _source_account(after, txn))
     # Queue corrections post a staged source; ledger corrections (correction-of)
     # post a replacement of an entry that already existed, which is no import.
-    arrivals = recorded_direct + recorded_suggested + [
-        entry for entry in corrections if "correction-of" not in entry.meta
-    ]
+    arrivals = [entry for entry in recorded_direct + recorded_suggested + corrections
+                if "correction-of" not in entry.meta]
     for entry in sorted(arrivals, key=lambda row: row.id):
         for source_id in (entry.source_id, entry.paired_source_id):
             if source_id and not known(source_id):
@@ -882,6 +916,7 @@ def _events_from_probe(state: Any, root: Path, observations: Mapping[str, int]) 
     before = Snapshot(
         max_entry_id=max_id, pending=old_pending, queue=_work_queue(old_side.queue),
         reconciliations=old_recon, duplicates=_duplicate_rows(old_side.duplicates.values()),
+        reversed_source_ids=_prior_reversed_sources(root / "ledger.sqlite", entries, max_id),
     )
     after = Snapshot(
         entries=entries, pending=new_pending, queue=_work_queue(new_side.queue),
@@ -907,7 +942,10 @@ def _events_from_saved(run: Any, root: Path, observations: Mapping[str, int]) ->
     finally:
         index.close()
     # The new entries are read strictly: the lenient snapshot reader would turn a locked ledger into "no entries".
-    after = dataclasses.replace(take_snapshot(root, strict=True), entries=_load_new_entries(root / "ledger.sqlite", saved.max_entry_id))
+    ledger = root / "ledger.sqlite"
+    entries = _load_new_entries(ledger, saved.max_entry_id)
+    after = dataclasses.replace(take_snapshot(root, strict=True), entries=entries)
+    saved = dataclasses.replace(saved, reversed_source_ids=_prior_reversed_sources(ledger, entries, saved.max_entry_id))
     return work_events(saved, after, observations=observations)
 
 

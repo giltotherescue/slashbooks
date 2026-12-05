@@ -6,7 +6,9 @@ import argparse
 import hashlib
 import json
 import os
+import sqlite3
 import sys
+from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -215,7 +217,21 @@ def migrate_beancount_to_store(
     store = LedgerStore(tmp)
     store.initialize()
     try:
+        # Source-only rows (including transfer-match claims) have no Beancount
+        # representation. Copy their exact payload, status and timestamp before
+        # sealing the rebuilt store. Fail closed if the old store cannot be read.
+        sources = []
+        if dest.exists():
+            with closing(sqlite3.connect(dest.resolve().as_uri() + "?mode=ro", uri=True)) as old:
+                if old.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='source_transactions'").fetchone():
+                    sources = old.execute(
+                        "SELECT id, payload_json, status, imported_at FROM source_transactions"
+                    ).fetchall()
         with store.transaction() as conn:
+            conn.executemany(
+                "INSERT INTO source_transactions (id, payload_json, status, imported_at) VALUES (?, ?, ?, ?)",
+                sources,
+            )
             if isinstance(config, dict) and config.get("currency"):
                 # Keep the company currency that entity.json records; the new store replaces the old meta.
                 # Set it before any row: an open line with no currency takes the book currency.
