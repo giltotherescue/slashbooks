@@ -14,7 +14,9 @@ Contract (``schema_version`` 1)
   liability account, such as a loan.
 - ``period_start`` and ``period_end``: ``YYYY-MM-DD`` or ``null``. Both are
   needed before the engine records the statement.
-- ``period_source``: ``printed`` (the default) or ``derived``. Use ``derived``
+- ``period_source``: ``printed`` (the default) or ``derived``. A caller that is not
+  a person (see ``provenance.py``) gets a confirmed period only when the extraction
+  writes ``"period_source": "printed"`` itself. Use ``derived``
   when the reader did not read the start date from the statement, for example
   when it is the day after the previous statement ended.
 - ``opening_balance`` and ``closing_balance``: decimal strings or ``null``,
@@ -79,9 +81,11 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from . import provenance
 from . import statement_import as si
 from .connectors import bankcsv
 from .ledger.normalize import normalize_description
+from .source_ids import RowIds, keep_former_accounts
 
 JsonObject = dict[str, Any]
 
@@ -128,6 +132,7 @@ class Extraction:
     excluded: list[str]
     confirmation: JsonObject | None
     extractor: JsonObject | None
+    period_declared: bool = False  # the extraction itself says the period is printed
 
 
 # ---------------------------------------------------------------------------
@@ -293,7 +298,8 @@ def parse_extraction(raw: Any) -> tuple[Extraction | None, list[JsonObject]]:
         source=source, account_kind=kind, period_start=values["period_start"], period_end=values["period_end"],
         period_source=period_source, opening=values["opening_balance"], closing=values["closing_balance"],
         rows=rows, confidence=confidence, row_order=row_order, excluded=excluded,
-        confirmation=confirmation, extractor=extractor), reasons
+        confirmation=confirmation, extractor=extractor,
+        period_declared=raw.get("period_source") == "printed"), reasons
 
 
 # ---------------------------------------------------------------------------
@@ -441,6 +447,8 @@ def _differences(a: Extraction, b: Extraction) -> list[str]:
 
 def save_extracted_profile(entity_path: Path, *, name: str, ledger_account: str, account_name: str = "") -> JsonObject:
     """Save a confirmed profile so extracted statements can import into one account."""
+    from .ledger.store import refuse_rename_pending
+    refuse_rename_pending(entity_path, [ledger_account])
     from .entity import load_entity
     from .ledger.importer import _entity_write_lock
 
@@ -462,8 +470,10 @@ def save_extracted_profile(entity_path: Path, *, name: str, ledger_account: str,
             "boundary_date": None,
             "side": "before",
             "confirmed": True,
+            "caller_kind": provenance.caller_kind(),
             "source_format": EXTRACTED_FORMAT,
             "statement_profile": {"format": EXTRACTED_FORMAT, "version": 1},
+            **keep_former_accounts(existing, ledger_account),
         }
         config = json.loads((entity.path / "entity.json").read_text(encoding="utf-8"))
         config.setdefault("csv_account_mappings", {})[si.MAPPING_PREFIX + name] = record
@@ -501,6 +511,7 @@ def load_review_records(entity_path: Path | str) -> list[JsonObject]:
 
 
 def _write_review(entity_path: Path, record: JsonObject) -> None:
+    record = {**record, "caller_kind": record.get("caller_kind") or provenance.caller_kind()}
     si._write_json_atomic(review_dir(entity_path) / f"{record['statement_id']}.json", record)
 
 
@@ -592,13 +603,14 @@ def import_extracted(entity_path: Path, raw: Any, *, profile: str, evidence: Pat
     session_id = session_id or f"statement-{datetime.now(tz=timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
     occurrences: Counter[tuple] = Counter()
     txns = []
+    row_ids = RowIds(entity.path, ledger_account)
     for row in ext.rows:
         ledger_amount = sign * row.amount  # The one place where presentation becomes ledger sign.
         norm = normalize_description(row.description)
         key = (row.day.isoformat(), format(ledger_amount, "f"), norm)
         occurrences[key] += 1
-        txn_id = "stmt:" + si._hash(ledger_account, row.day.isoformat(), format(ledger_amount, "f"), norm, "",
-                                    str(occurrences[key]))
+        parts = (row.day.isoformat(), format(ledger_amount, "f"), norm, "", str(occurrences[key]))
+        txn_id = row_ids.pick(lambda account: "stmt:" + si._hash(account, *parts))
         txns.append(si._txn(txn_id=txn_id, day=row.day.isoformat(), description=row.description,
                             original=row.description, amount=ledger_amount, reference="", profile_name=profile,
                             profile=prof, last4=None, statement_id=statement_id, bank_id="statement-extracted",
@@ -613,12 +625,13 @@ def import_extracted(entity_path: Path, raw: Any, *, profile: str, evidence: Pat
     confirmed_by = ext.confirmation
     record = {
         "schema_version": 1, "statement_id": statement_id, "account": ledger_account, "kind": "statement",
+        "caller_kind": provenance.caller_kind(),
         "period_start": ext.period_start.isoformat(), "period_end": ext.period_end.isoformat(),
         "opening_balance": _money(ext.opening), "closing_balance": _money(ext.closing),
         "source": prof.get("account_name") or profile, "writer": si.WRITER, "profile": profile,
         "mapping_key": mapping_key, "format": EXTRACTED_FORMAT,
         "institution_account": {"identity": None, "institution": None, "account_type": None, "account_last4": None},
-        "period_source": ext.period_source, "period_confirmed": True,
+        "period_source": ext.period_source, "period_confirmed": provenance.is_person() or ext.period_declared,
         "opening_balance_date": ext.period_start.isoformat(), "closing_balance_date": ext.period_end.isoformat(),
         "balance_source": "manual_confirmed" if confirmed_by else "extracted",
         "extraction_method": ext.source, "extraction_confidence": ext.confidence, "extractor": ext.extractor,
@@ -626,6 +639,10 @@ def import_extracted(entity_path: Path, raw: Any, *, profile: str, evidence: Pat
         "first_transaction_date": dates[0] if dates else None, "last_transaction_date": dates[-1] if dates else None,
         "transactions_total": format(total, "f"), "transaction_count": len(txns), "currency": entity.currency,
     }
+    if not record["period_confirmed"]:
+        # The extraction JSON is untrusted input, so a ``confirmation`` inside it cannot confirm the period.
+        warnings.append("The period was not confirmed: the caller is not a person and the extraction does not "
+                        "say the period is printed on the statement. A person must confirm it.")
     if confirmed_by:
         record.update(confirmed_by=confirmed_by["name"], confirmed_at=confirmed_by.get("at") or ts)
     if evidence_sha:
@@ -688,7 +705,8 @@ def import_extracted(entity_path: Path, raw: Any, *, profile: str, evidence: Pat
     return {
         "status": "dry_run" if dry_run else "imported", "statement_id": statement_id,
         "session_id": None if dry_run else session_id, "recorded": not dry_run, "reasons": [],
-        "statement": record, "counts": counts, "warnings": warnings, "coverage": "recorded",
+        "statement": record, "counts": counts, "warnings": warnings,
+        "coverage": "recorded" if record["period_confirmed"] else "needs_period",
         "held": [{k: v for k, v in h.items() if k != "transaction"} for h in plan["held"]],
         "resolved_reviews": resolved, "reconciliation": reconciliation,
     }

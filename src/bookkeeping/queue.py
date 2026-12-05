@@ -80,6 +80,7 @@ Learned-context schema (learned-context/counterparties.json)
 }
 """
 
+import copy
 import hashlib
 import json
 import os
@@ -92,14 +93,15 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Callable, Mapping, Optional, Sequence, TYPE_CHECKING
+from typing import Any, Callable, Iterable, Mapping, Optional, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .ledger.model import Entry
 from functools import wraps
 
+from . import capture_log
 from .entity import Entity, load_entity
-from .source_ids import source_id_variants
+from .source_ids import feed_intake_for, feed_intake_index, feed_provider_meta, source_id_variants
 from .ledger.normalize import normalize_description
 from .brand import product_name
 
@@ -110,7 +112,13 @@ from .brand import product_name
 _QUEUE_DIR = "review-queue"
 _QUARANTINE_DIR = "review-queue/quarantine"
 _QUEUE_TRANSACTION_DIR = "review-queue/.transactions"
+_ARCHIVE_DIR = "review-queue/archive"
+# A decided item never changes again unless a person corrects it. The archive holds only these.
+CLOSED_QUEUE_STATUSES = frozenset({"confirmed", "corrected"})
+_ARCHIVE_VERSION = 1
 _LEARNED_CONTEXT_FILE = "learned-context/counterparties.json"
+# Company files other than queue items that a group journal may change with the items (``_save_item_group``).
+_GROUP_JOURNAL_FILES = frozenset({_LEARNED_CONTEXT_FILE})
 _PENDING_CATEGORIZATION_FILE = "staging/pending-categorization.json"
 STRIPE_CLEANUP_HOLD_REASON = "cleanup_needs_review"
 _DUPLICATE_CANDIDATES_FILE = "duplicate-candidates.json"
@@ -317,10 +325,10 @@ def _refuse_item_before_open(entity: Entity, item: dict) -> None:
     """Refuse a queue item whose entry would post to an account before its open date (``ledger.open_dates``).
 
     The ledger write checks this too. A group confirmation calls this for every member first, under the same
-    company lock as the writes, so one early member stops the whole group before any write. The writes are
-    separate ledger transactions: a member that the ledger write refuses later stays in review, and the
-    members before it stay recorded. A row that is no longer staged is left to the confirmation's own
-    evidence check.
+    company lock as the writes, so one early member stops the whole group before any write. The categorized
+    members are then written in one ledger transaction (``_confirm_many``); a split or a transfer pair in the
+    group is a separate ledger transaction after it. A row that is no longer staged is left to the
+    confirmation's own evidence check.
     """
     from .ledger.importer import _ledger_account_for_txn, raise_open_conflict
     from .ledger.open_dates import first_posting_conflict
@@ -447,14 +455,20 @@ def load_learned_context(entity: Entity) -> dict[str, dict]:
         return {}
 
 
-def _save_learned_context(entity: Entity, ctx: dict[str, dict]) -> None:
-    """Atomically write the learned context (sorted keys for readability)."""
+def _save_learned_context(entity: Entity, ctx: dict[str, dict], key: str | None = None) -> None:
+    """Atomically write the learned context (sorted keys for readability).
+
+    ``key`` names the one counterparty that the caller changed after it loaded the file under the same lock. A change
+    set capture then needs no read of the file.
+    """
     with _queue_mutation(entity):
         p = _learned_context_path(entity)
         p.parent.mkdir(parents=True, exist_ok=True)
         tmp = p.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(ctx, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.replace(str(tmp), str(p))
+        delta = {"upsert": {str(key): ctx[key]}} if key is not None and key in ctx else None
+        with capture_log.writing(p, delta=delta):
+            tmp.write_text(json.dumps(ctx, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            os.replace(str(tmp), str(p))
 
 
 def _counterparty_key(description: str, counterparty: str) -> str:
@@ -586,7 +600,7 @@ def set_taught(entity: Entity, key: str, category: str, *, by: str, by_name: str
             taught["previous"] = {k: current[k] for k in _TAUGHT_KEYS[:-1] if k in current}
         entry["taught"] = taught
         ctx[key] = entry
-        _save_learned_context(entity, ctx)
+        _save_learned_context(entity, ctx, key)
         return taught
 
 
@@ -608,7 +622,7 @@ def clear_taught(entity: Entity, key: str, instruction_id: str) -> Optional[dict
         else:
             entry.pop("taught", None)
         ctx[key] = entry
-        _save_learned_context(entity, ctx)
+        _save_learned_context(entity, ctx, key)
         return entry.get("taught")
 
 
@@ -730,6 +744,159 @@ def _quarantine_dir(entity: Entity) -> Path:
     return entity.path / _QUARANTINE_DIR
 
 
+def _archive_dir(entity: Entity) -> Path:
+    return entity.path / _ARCHIVE_DIR
+
+
+def _archive_name(month: str) -> str:
+    return f"{month}.json"
+
+
+def _item_month(item: dict) -> str:
+    """The archive a decided item belongs to: the month of its date, or ``undated``."""
+    value = item.get("date")
+    month = value[:7] if isinstance(value, str) else ""
+    return month if re.fullmatch(r"\d{4}-\d{2}", month) else "undated"
+
+
+def _archive_bytes(items: dict[str, dict]) -> bytes:
+    """The bytes of one archive. The same items always give the same bytes."""
+    document = {"version": _ARCHIVE_VERSION, "items": items}
+    return (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+_ARCHIVE_ITEM_NAME = re.compile(r"[^/\x00-\x1f\\.][^/\x00-\x1f\\]*\.json")
+# One parse for each archive content, kept for the life of the process. The key is the path and the SHA-256 of the bytes that were
+# read, so a change of equal size with a preserved modification time can never return stale content.
+_ARCHIVE_CACHE: dict[tuple[str, str], dict[str, dict]] = {}
+
+
+def _read_archive_file(path: Path) -> dict[str, dict]:
+    """The items of one archive file. Raises ValueError when the file is not a valid archive.
+
+    The returned dictionary is shared through the cache: a caller never changes it and never returns it to a caller of its own
+    (use ``_archived_items`` and ``_archived_item``, which return copies). The bytes are read between two checks of the file
+    signature. A file that changes while it is read (a writer replaced it) is read again, and a file that keeps changing is
+    refused, so a read never uses a half-written or mixed state.
+    """
+    for _ in range(3):
+        try:
+            with path.open("rb") as handle:
+                before = os.fstat(handle.fileno())
+                data = handle.read()
+                after = os.fstat(handle.fileno())
+            current = path.stat()
+        except OSError as exc:
+            raise ValueError(f"Queue archive {path.name} is unreadable: {exc}") from exc
+        signature = (before.st_mtime_ns, before.st_size, before.st_ino)
+        if signature != (after.st_mtime_ns, after.st_size, after.st_ino) or len(data) != before.st_size \
+                or signature != (current.st_mtime_ns, current.st_size, current.st_ino):
+            continue
+        key = (str(path), hashlib.sha256(data).hexdigest())
+        cached = _ARCHIVE_CACHE.get(key)
+        if cached is not None:
+            return cached
+        try:
+            document = json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise ValueError(f"Queue archive {path.name} is unreadable: {exc}") from exc
+        items = document.get("items") if isinstance(document, dict) else None
+        if (not isinstance(document, dict) or set(document) != {"version", "items"} or document["version"] != _ARCHIVE_VERSION
+                or not isinstance(items, dict)
+                or not all(isinstance(name, str) and _ARCHIVE_ITEM_NAME.fullmatch(name) and isinstance(value, dict)
+                           and "source_id" in value and "status" in value for name, value in items.items())):
+            raise ValueError(f"Queue archive {path.name} is not valid.")
+        if len(_ARCHIVE_CACHE) > 256:
+            _ARCHIVE_CACHE.clear()
+        _ARCHIVE_CACHE[key] = items
+        return items
+    raise ValueError(f"Queue archive {path.name} changed while it was read.")
+
+
+def _archive_files(entity: Entity) -> list[Path]:
+    directory = _archive_dir(entity)
+    return sorted(directory.glob("*.json")) if directory.is_dir() else []
+
+
+def _decided_later(candidate: dict, current: dict) -> bool:
+    """Whether *candidate* is the later decision of an item that two archives hold.
+
+    The later ``updated_at`` wins; on a tie the archive read later (the later month) wins. An engine writes an item into
+    one archive only; two copies are left only by an interrupted or older move, and a full compact keeps this copy.
+    """
+    return str(candidate.get("updated_at") or "") >= str(current.get("updated_at") or "")
+
+
+def _archived_items(entity: Entity, *, strict: bool = False) -> tuple[dict[str, dict], list[tuple[Path, Exception]]]:
+    """Every decided item that sits in an archive, by file name, and the archives that could not be read.
+
+    With ``strict`` an unreadable archive raises. A read that lists the queue reports it instead (see list_queue_items).
+    A name in two archives gives its later decision (``_decided_later``), the same copy that ``_archived_item`` gives.
+    """
+    found: dict[str, dict] = {}
+    broken: list[tuple[Path, Exception]] = []
+    for path in _archive_files(entity):
+        try:
+            items = _read_archive_file(path)
+        except (ValueError, OSError) as exc:
+            if strict:
+                raise ValueError(str(exc)) from exc
+            broken.append((path, exc))
+            continue
+        for name, item in items.items():
+            if name not in found or _decided_later(item, found[name]):
+                found[name] = item
+    return copy.deepcopy(found), broken
+
+
+def _archived_item(entity: Entity, item_id: str) -> Optional[dict]:
+    """A copy of the decided item of this id from an archive, or None.
+
+    An archive that cannot be read raises ValueError: a lookup never treats a broken archive as "not there". A name in
+    two archives gives its later decision, as the lists do.
+    """
+    name = _item_path(entity, item_id).name
+    found: Optional[dict] = None
+    for path in _archive_files(entity):
+        items = _read_archive_file(path)
+        if name in items and (found is None or _decided_later(items[name], found)):
+            found = items[name]
+    return copy.deepcopy(found) if found is not None else None
+
+
+#: A move after a command looks for the names that it archives in the other archives with a byte search. More names
+#: than this read every archive instead.
+_NAME_SEARCH_LIMIT = 8
+
+
+def _archives_naming(entity: Entity, names: Iterable[str], skip: set[str]) -> Optional[set[str]]:
+    """The months (archive stems) not in *skip* whose bytes contain one of *names* as an item key.
+
+    ``_archive_bytes`` writes each key as ``json.dumps(name)`` followed by ``:``. A value can never hold that text,
+    because a quote inside a JSON string is escaped, so a miss is exact for an archive that the engine wrote. A hit
+    in another place only costs a read of that archive. ``None`` means "read every archive" (too many names).
+    """
+    names = sorted(set(names))
+    if len(names) > _NAME_SEARCH_LIMIT:
+        return None
+    needles = [json.dumps(name).encode("ascii") + b":" for name in names]
+    found: set[str] = set()
+    for path in _archive_files(entity):
+        if path.stem in skip:
+            continue
+        try:
+            data = path.read_bytes()
+        except OSError:
+            continue  # left to the next full run, as an unreadable archive of an untouched month is
+        if any(needle in data for needle in needles):
+            found.add(path.stem)
+    return found
+
+
+def _item_exists(entity: Entity, item_id: str) -> bool:
+    return _item_path(entity, item_id).exists() or _archived_item(entity, item_id) is not None
+
+
 def _item_path(entity: Entity, item_id: str) -> Path:
     return _queue_dir(entity) / f"{_sanitize_filename(item_id)}.json"
 
@@ -742,6 +909,9 @@ def _load_item(entity: Entity, item_id: str) -> dict:
     """
     path = _item_path(entity, item_id)
     if not path.exists():
+        archived = _archived_item(entity, item_id)
+        if archived is not None:
+            return archived
         raise FileNotFoundError(f"Queue item '{item_id}' not found at {path}")
     return _load_item_from_path(entity, path)
 
@@ -788,6 +958,9 @@ def read_queue_item(entity: Entity, item_id: str) -> dict:
     if recovery is not None and (recovery_ids is None or path.name in recovery_files):
         return {**recovery, "source_id": item_id}
     if not path.exists():
+        archived = _archived_item(entity, item_id)
+        if archived is not None:
+            return archived
         raise FileNotFoundError(f"Queue item '{item_id}' not found at {path}")
     try:
         return _load_item_from_path(entity, path, quarantine_on_error=False)
@@ -864,7 +1037,7 @@ def _load_group_transaction(path: Path) -> dict[str, Any]:
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"Queue group transaction '{path.name}' is unreadable.") from exc
     entries = manifest.get("entries") if isinstance(manifest, dict) else None
-    if (not isinstance(manifest, dict) or manifest.get("schema_version") != 1
+    if (not isinstance(manifest, dict) or manifest.get("schema_version") not in (1, 2)
             or not isinstance(entries, list) or not entries):
         raise ValueError(f"Queue group transaction '{path.name}' is invalid.")
     for entry in entries:
@@ -875,6 +1048,19 @@ def _load_group_transaction(path: Path) -> dict[str, Any]:
                 or any(Path(name).name != name for name in names)
                 or not str(entry["destination"]).endswith(".json")
                 or not isinstance(entry.get("source_id"), str) or not entry["source_id"]
+                or not isinstance(entry.get("old_exists"), bool)
+                or not all(isinstance(entry.get(key), str)
+                           and re.fullmatch(r"[0-9a-f]{64}", entry[key])
+                           for key in ("new_sha256", "old_sha256"))):
+            raise ValueError(f"Queue group transaction '{path.name}' is invalid.")
+    # Version 2 adds "files", other company files that change in the same commit (``_save_item_group``).
+    files = manifest.get("files", [])
+    if not isinstance(files, list) or (manifest["schema_version"] == 1 and "files" in manifest):
+        raise ValueError(f"Queue group transaction '{path.name}' is invalid.")
+    for entry in files:
+        if (not isinstance(entry, dict) or entry.get("path") not in _GROUP_JOURNAL_FILES
+                or not all(isinstance(entry.get(key), str) and Path(entry[key]).name == entry[key]
+                           for key in ("new_file", "old_file"))
                 or not isinstance(entry.get("old_exists"), bool)
                 or not all(isinstance(entry.get(key), str)
                            and re.fullmatch(r"[0-9a-f]{64}", entry[key])
@@ -930,6 +1116,18 @@ def _recover_group_journals_unlocked(entity: Entity) -> None:
             elif destination.exists():
                 destination.unlink()
                 _fsync_directory(destination.parent)
+        for entry in manifest.get("files", []):
+            destination = entity.path / entry["path"]
+            with capture_log.writing(destination):
+                if committed:
+                    payload = _transaction_payload(transaction, entry["new_file"], entry["new_sha256"])
+                    _replace_group_destination(destination, payload)
+                elif entry["old_exists"]:
+                    payload = _transaction_payload(transaction, entry["old_file"], entry["old_sha256"])
+                    _replace_group_destination(destination, payload)
+                elif destination.exists():
+                    destination.unlink()
+                    _fsync_directory(destination.parent)
         _remove_group_transaction(transaction)
 
 
@@ -969,8 +1167,14 @@ def _group_recovery_view(
     return source_ids, files, diagnostic
 
 
-def _save_item_group(entity: Entity, items: list[dict]) -> None:
-    """Durably commit a proposal group for recovery after process death."""
+def _save_item_group(entity: Entity, items: list[dict],
+                     files: Sequence[tuple[str, bytes, Mapping[str, Any] | None]] = ()) -> None:
+    """Durably commit a proposal group for recovery after process death.
+
+    ``files`` holds other company files, as (path in the company folder, new bytes, change set delta), that change in
+    the same commit: the items and the files change together or not at all. Each path is one of
+    ``_GROUP_JOURNAL_FILES``.
+    """
     with _queue_mutation(entity):
         root = _group_transaction_root(entity)
         root.mkdir(parents=True, exist_ok=True)
@@ -995,7 +1199,28 @@ def _save_item_group(entity: Entity, items: list[dict]) -> None:
                 "old_sha256": hashlib.sha256(old_payload).hexdigest(),
                 "old_exists": destination.exists(),
             })
-        manifest = {"schema_version": 1, "entries": entries}
+        extra: list[dict[str, Any]] = []
+        for index, (relative, new_payload, _) in enumerate(files):
+            if relative not in _GROUP_JOURNAL_FILES:
+                raise ValueError(f"A queue group cannot change '{relative}'.")
+            destination = entity.path / relative
+            old_payload = destination.read_bytes() if destination.exists() else b""
+            new_file = f"file-new-{index}.json"
+            old_file = f"file-old-{index}.json"
+            _write_fsynced(transaction / new_file, new_payload)
+            _write_fsynced(transaction / old_file, old_payload)
+            extra.append({
+                "path": relative,
+                "new_file": new_file,
+                "new_sha256": hashlib.sha256(new_payload).hexdigest(),
+                "old_file": old_file,
+                "old_sha256": hashlib.sha256(old_payload).hexdigest(),
+                "old_exists": destination.exists(),
+            })
+        # Version 2 adds "files". An engine that reads only version 1 stops at such a journal and changes nothing.
+        manifest: dict[str, Any] = {"schema_version": 2 if extra else 1, "entries": entries}
+        if extra:
+            manifest["files"] = extra
         _write_fsynced(
             transaction / "manifest.json",
             (json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n").encode(),
@@ -1007,7 +1232,146 @@ def _save_item_group(entity: Entity, items: list[dict]) -> None:
         for entry in entries:
             payload = _transaction_payload(transaction, entry["new_file"], entry["new_sha256"])
             _replace_group_destination(_queue_dir(entity) / entry["destination"], payload)
+        for entry, (_, _, delta) in zip(extra, files):
+            payload = _transaction_payload(transaction, entry["new_file"], entry["new_sha256"])
+            with capture_log.writing(entity.path / entry["path"], delta=delta):
+                _replace_group_destination(entity.path / entry["path"], payload)
         _remove_group_transaction(transaction)
+
+
+def compact_closed_items(entity: Entity, *, full: bool = True) -> dict[str, int]:
+    """Move every decided item (confirmed or corrected) from its own file into the archive of its month.
+
+    A company that reviews every bank row keeps one small file for each row, and a file never leaves the folder. This
+    keeps the folder short: one archive file for each month, ``review-queue/archive/YYYY-MM.json``. Open items keep their
+    own files. Reads find a decided item in its archive, so nothing else changes: the ledger, the audit log and the reports
+    are the same, and a decided item can still be shown, corrected or checked.
+
+    An item file is always newer than an archive entry of the same name (a correction writes a file). This function
+    folds that file into the archive again, or drops the stale entry when the item is open again. Every archive is
+    written before any item file is removed, so an interrupted run loses nothing and the next run finishes the work.
+    A file that is not valid JSON, and the quarantine folder, are left as they are.
+
+    With ``full=False`` (the move after a queue command) only some archives are parsed and written: the months of the
+    item files, and any other archive whose bytes name an item that moves now (a byte search, ``_archives_naming``).
+    So the cost follows the item files and their months, not the number of decided items in all months, and an item
+    decided again in another month leaves its old archive. An archive that cannot be read in an untouched month is
+    left to the next full run (``books queue compact``). A full run also keeps only the later decision of a name that
+    two archives hold (``_decided_later``), which every read already gives.
+
+    Returns the counts ``archived`` (files moved), ``files_removed`` and ``archives_written``.
+    """
+    with _queue_mutation(entity):
+        if full:
+            _archived_items(entity, strict=True)  # an archive that cannot be read stops the move before anything is written
+        directory = _archive_dir(entity)
+        q_dir = _queue_dir(entity)
+        loose: dict[str, dict] = {}
+        uncanonical: set[str] = set()
+        if q_dir.is_dir():
+            for path in sorted(q_dir.glob("*.json")):
+                try:
+                    raw = path.read_bytes()
+                    item = json.loads(raw)
+                except (OSError, ValueError):
+                    continue
+                if isinstance(item, dict) and "source_id" in item and "status" in item:
+                    # Only the exact bytes that _save_item writes move, so an archived item written as a file again is the same file.
+                    canonical = (json.dumps(item, indent=2, sort_keys=True) + "\n").encode() == raw
+                    loose[path.name] = item
+                    if not canonical:
+                        uncanonical.add(path.name)
+        closed = {name: item for name, item in loose.items()
+                  if item.get("status") in CLOSED_QUEUE_STATUSES and name not in uncanonical}
+        # What each archive holds now, and what it should hold.
+        current: dict[str, dict[str, dict]] = {}
+        receiving: Optional[set[str]] = None
+        if not full:
+            # The months that receive an item, the months of the other item files (a stale entry of an item that is
+            # open again), and every other archive that holds a name that moves now: an item decided again on a date
+            # in another month must leave its old archive, or two archives would hold it.
+            receiving = {_item_month(item) for item in loose.values()}
+            others = _archives_naming(entity, closed, receiving) if closed else set()
+            receiving = None if others is None else receiving | others
+        for path in _archive_files(entity):
+            if receiving is None or path.stem in receiving:
+                current[path.stem] = dict(_read_archive_file(path))
+        wanted = {month: {name: item for name, item in items.items() if name not in loose} for month, items in current.items()}
+        for name, item in closed.items():
+            wanted.setdefault(_item_month(item), {})[name] = item
+        if full:
+            # A name in two archives (left by an older or interrupted move) stays only with its later decision.
+            keep: dict[str, str] = {}
+            for month in sorted(wanted):
+                for name, item in wanted[month].items():
+                    if name not in keep or _decided_later(item, wanted[keep[name]][name]):
+                        keep[name] = month
+            for month, items in wanted.items():
+                for name in [name for name in items if keep[name] != month]:
+                    del items[name]
+        written = 0
+        for month, items in sorted(wanted.items()):
+            target = directory / _archive_name(month)
+            if not items:
+                if month in current:
+                    with capture_log.writing(target, delta={"remove": list(current[month])}):
+                        target.unlink()
+                    written += 1
+                continue
+            if month in current and items == current[month]:
+                continue  # nothing changed in this month: no bytes are built and no file is written
+            delta = None
+            if capture_log.active():  # The names that change, for a change set capture: its cost follows them.
+                before = current.get(month, {})
+                delta = {"upsert": {name: item for name, item in items.items() if before.get(name) != item},
+                         "remove": [name for name in before if name not in items]}
+            with capture_log.writing(target, delta=delta):
+                _replace_group_destination(target, _archive_bytes(dict(sorted(items.items()))))
+            written += 1
+        # The archives are on disk (each file and its folder were synced when it was written). Sync the archive folder and
+        # the queue folder too, which holds the entry of a new archive folder, before any item file is removed.
+        # A retry after an interrupt finds the archives already written (written == 0) and still has files to remove: it syncs
+        # too, because the interrupted run may not have reached its syncs.
+        if written or closed:
+            if directory.is_dir():
+                _fsync_directory(directory)
+            _fsync_directory(q_dir)
+        for name in closed:
+            (q_dir / name).unlink()
+        if closed or written:
+            _fsync_directory(q_dir)
+        return {"archived": len(closed), "files_removed": len(closed), "archives_written": written}
+
+
+def load_all_items(entity: Entity) -> dict[str, dict]:
+    """Every readable queue item by file name: the files and the archives, a file winning over an archive entry.
+
+    One read for a caller that needs the whole queue more than once. Unreadable files are left out and never moved.
+    The quarantine folder is not part of the queue. An archive that cannot be read raises ValueError (never an empty queue).
+    Files are read first and archives second, so an item that moves into an archive during the read is not missed.
+    """
+    found: dict[str, dict] = {}
+    q_dir = _queue_dir(entity)
+    recovery_ids, recovery_files, recovery = _group_recovery_view(entity)
+    if recovery is not None and recovery_ids is None:
+        raise ValueError("Queue group recovery is required before the queue can be read as a whole.")
+    seen: set[str] = set()  # every file name in the queue folder, readable or not: a file is newer than an archive entry
+    if q_dir.is_dir():
+        for path in sorted(q_dir.glob("*.json")):
+            seen.add(path.name)
+            if path.name in recovery_files:
+                continue  # part of an unfinished group commit: not a whole state
+            try:
+                found[path.name] = _load_item_from_path(entity, path, quarantine_on_error=False)
+            except FileNotFoundError:
+                seen.discard(path.name)  # moved into an archive after it was listed
+            except (OSError, ValueError):
+                continue  # unreadable: left out, and its stale archive entry stays hidden
+    archived, _ = _archived_items(entity, strict=True)
+    for name, item in archived.items():
+        if name not in seen and name not in recovery_files:
+            found[name] = item
+    return dict(sorted(found.items()))
 
 
 def list_queue_items(entity: Entity, status: Optional[str] = None) -> list[dict]:
@@ -1021,19 +1385,37 @@ def list_queue_items(entity: Entity, status: Optional[str] = None) -> list[dict]
     recovery_ids, recovery_files, recovery = _group_recovery_view(entity)
     if recovery is not None and recovery_ids is None:
         return [recovery]
+    named: list[tuple[str, dict]] = []
+    loose: set[str] = set()  # the files seen in this read, whatever their status: a file is newer than an archive entry
     if q_dir.exists():
+        # Files first, archives second. A move writes the archive before it removes a file, so an item that leaves its file
+        # during this read is found in the archive that is read after it, and is never missed.
         for p in sorted(q_dir.glob("*.json")):
             if p.name in recovery_files:
                 continue
+            loose.add(p.name)
             try:
                 item = _load_item_from_path(entity, p, quarantine_on_error=False)
                 if (status is None or item.get("status") == status
                         or status == "actionable" and item.get("status") in ACTIONABLE_QUEUE_STATUSES):
-                    items.append(item)
-            except (FileNotFoundError, json.JSONDecodeError, ValueError, OSError) as exc:
+                    named.append((p.name, item))
+            except FileNotFoundError:
+                loose.discard(p.name)  # moved into an archive after it was listed
+            except (json.JSONDecodeError, ValueError, OSError) as exc:
                 # Corruption is always visible, even through an open-status
                 # filter, so a review read cannot report a falsely empty queue.
-                items.append(_corruption_diagnostic(p, exc))
+                named.append((p.name, _corruption_diagnostic(p, exc)))
+    # Decided items that were moved into month archives (compact_closed_items). A file is newer than an archive entry.
+    archived, broken = _archived_items(entity)
+    for name, item in archived.items():
+        if name in loose or name in recovery_files:
+            continue
+        if (status is None or item.get("status") == status
+                or status == "actionable" and item.get("status") in ACTIONABLE_QUEUE_STATUSES):
+            named.append((name, item))
+    for path, exc in broken:
+        named.append((path.name, _corruption_diagnostic(path, exc)))
+    items.extend(item for _, item in sorted(named, key=lambda pair: pair[0]))
 
     # Pending categorization is actionable review work even before an agent has
     # produced a proposal.  Surface it alongside queue files so `queue list
@@ -1226,6 +1608,10 @@ def resolve_duplicate_candidate(
     if candidate is None:
         raise ValueError(f"No open duplicate candidate found for source ID '{source_id}'.")
 
+    from .quickbooks_history import is_history_hold
+    if is_history_hold(entity, candidate):
+        raise ValueError('QuickBooks buffer needs an explicit migration correction: release or select a history journal entry')
+
     if decision == "distinct":
         txn = candidate.get("transaction")
         if not isinstance(txn, dict):
@@ -1234,6 +1620,10 @@ def resolve_duplicate_candidate(
                 f"Re-download and ingest the source after updating {product_name()}."
             )
         from .ledger.importer import import_transactions
+        # Generic duplicate review must not hide an ownership hold that intake
+        # would immediately re-create. A migration correction is required.
+        if is_history_hold(entity, candidate):
+            raise ValueError("QuickBooks owns this account through the history cutover; explicit migration correction is required")
 
         result = import_transactions(
             entity,
@@ -1320,8 +1710,9 @@ def _remove_from_pending_categorization(entity: Entity, source_id: str, *, stric
             return
         updated = [item for item in data if str(item.get("id", "")) != source_id]
         tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(updated, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.replace(str(tmp), str(path))
+        with capture_log.writing(path, delta={"remove": [source_id]}):
+            tmp.write_text(json.dumps(updated, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            os.replace(str(tmp), str(path))
 
 
 def _remove_many_from_pending_categorization(entity: Entity, source_ids: list[str]) -> None:
@@ -1339,8 +1730,9 @@ def _remove_many_from_pending_categorization(entity: Entity, source_ids: list[st
             raise ValueError("Pending categorization must contain a JSON list.")
         updated = [item for item in data if str(item.get("id", "")) not in wanted]
         tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(updated, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.replace(str(tmp), str(path))
+        with capture_log.writing(path, delta={"remove": sorted(wanted)}):
+            tmp.write_text(json.dumps(updated, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            os.replace(str(tmp), str(path))
 
 
 def _set_pending_hold_reason(entity: Entity, source_ids: list[str], reason: str) -> None:
@@ -1351,15 +1743,16 @@ def _set_pending_hold_reason(entity: Entity, source_ids: list[str], reason: str)
             return
         wanted = {str(source_id) for source_id in source_ids}
         data = json.loads(path.read_text(encoding="utf-8"))
-        changed = False
+        changed: dict[str, dict] = {}
         for item in data:
             if str(item.get("id", "")) in wanted and item.get("review_hold_reason") != reason:
                 item["review_hold_reason"] = reason
-                changed = True
+                changed[str(item["id"])] = item
         if changed:
             tmp = path.with_suffix(".json.tmp")
-            tmp.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-            os.replace(str(tmp), str(path))
+            with capture_log.writing(path, delta={"upsert": changed}):
+                tmp.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+                os.replace(str(tmp), str(path))
 
 
 def _document_hash(value: Any) -> str:
@@ -1707,6 +2100,8 @@ def _category_proposal_item(entity: Entity, txn: dict, category: str,
             existing_item = _load_item_from_path(entity, existing_path)
         except (ValueError, OSError):
             existing_item = {}
+    else:
+        existing_item = _archived_item(entity, source_id) or {}
     return {
         "source_id": source_id,
         "source_hashes": _proposal_source_hashes([txn]),
@@ -1872,7 +2267,7 @@ def _propose_split_unlocked(
     now = _now_iso()
     existing_path = _item_path(entity, source_id)
     existing_item: dict = {}
-    if existing_path.exists():
+    if _item_exists(entity, source_id):
         existing_item = _load_item(entity, source_id)
         if existing_item.get("status") not in ACTIONABLE_QUEUE_STATUSES | {"withdrawn"}:
             # A withdrawn suggestion may be replaced, as propose() already allows.
@@ -1930,6 +2325,7 @@ def _write_split_entry(entity: Entity, txn: dict, item: dict, session_id: str,
             ("source-id", source_id),
             ("import-session", session_id),
             ("review-workflow", "split"),
+            *feed_provider_meta(feed_intake_for(entity.path, [txn.get("id")]), txn),
         ),
         tags=(f"import-{session_id}", "reviewed-split"),
         postings=(Posting(account=bank_account, amount=amount, currency=entity.currency), *allocations),
@@ -2517,7 +2913,7 @@ def _propose_transfer_unlocked(entity: Entity, source_ids: list[str], reasoning:
     item_id = _transfer_item_id(source_ids)
     existing_path = _item_path(entity, item_id)
     existing_item: dict[str, Any] = {}
-    if existing_path.exists():
+    if _item_exists(entity, item_id):
         existing_item = _load_item(entity, item_id)
         if existing_item.get("status") not in ACTIONABLE_QUEUE_STATUSES:
             raise ValueError("This transfer pair was already confirmed.")
@@ -2587,12 +2983,14 @@ def confirm_transfer(entity: Entity, item_id: str, session_id: str, ts: Optional
     from .ledger.model import Entry, Open, Posting
     pair_id = _transfer_item_id(source_ids)
     common_meta = (("transfer-pair-id", pair_id), ("import-session", session_id), ("review-workflow", "transfer-pair"))
+    feed_intake = feed_intake_for(entity.path, source_ids)  # The rows of this command only.
     if _txn_date(first) == _txn_date(second):
         entries = [Entry(
             date=_txn_date(first),
             narration="Internal transfer: " + " / ".join(str(txn.get("description") or source_id) for txn, source_id in ((first, source_ids[0]), (second, source_ids[1]))),
             flag="*",
-            meta=(("source-id", source_ids[0]), ("paired-source-id", source_ids[1]), *common_meta),
+            meta=(("source-id", source_ids[0]), ("paired-source-id", source_ids[1]), *common_meta,
+                  *feed_provider_meta(feed_intake, first, second)),
             tags=(f"import-{session_id}", "internal-transfer"),
             postings=(Posting(account=first_account, amount=first_amount, currency=entity.currency), Posting(account=second_account, amount=-first_amount, currency=entity.currency)),
         )]
@@ -2600,8 +2998,8 @@ def confirm_transfer(entity: Entity, item_id: str, session_id: str, ts: Optional
     else:
         clearing = "Assets:Transfers-Clearing"
         entries = [
-            Entry(date=_txn_date(first), narration=str(first.get("description") or "Internal transfer"), flag="*", meta=(("source-id", source_ids[0]), ("paired-source-id", source_ids[1]), *common_meta), tags=(f"import-{session_id}", "internal-transfer"), postings=(Posting(account=first_account, amount=first_amount, currency=entity.currency), Posting(account=clearing, amount=-first_amount, currency=entity.currency))),
-            Entry(date=_txn_date(second), narration=str(second.get("description") or "Internal transfer"), flag="*", meta=(("source-id", source_ids[1]), ("paired-source-id", source_ids[0]), *common_meta), tags=(f"import-{session_id}", "internal-transfer"), postings=(Posting(account=second_account, amount=-first_amount, currency=entity.currency), Posting(account=clearing, amount=first_amount, currency=entity.currency))),
+            Entry(date=_txn_date(first), narration=str(first.get("description") or "Internal transfer"), flag="*", meta=(("source-id", source_ids[0]), ("paired-source-id", source_ids[1]), *common_meta, *feed_provider_meta(feed_intake, first)), tags=(f"import-{session_id}", "internal-transfer"), postings=(Posting(account=first_account, amount=first_amount, currency=entity.currency), Posting(account=clearing, amount=-first_amount, currency=entity.currency))),
+            Entry(date=_txn_date(second), narration=str(second.get("description") or "Internal transfer"), flag="*", meta=(("source-id", source_ids[1]), ("paired-source-id", source_ids[0]), *common_meta, *feed_provider_meta(feed_intake, second)), tags=(f"import-{session_id}", "internal-transfer"), postings=(Posting(account=second_account, amount=-first_amount, currency=entity.currency), Posting(account=clearing, amount=first_amount, currency=entity.currency))),
         ]
         needed_accounts = {first_account, second_account, clearing}
     existing_opens = _get_existing_opens(entity)
@@ -2761,13 +3159,44 @@ def _write_confirmed_entry(
     This reuses the importer's ``_atomic_ledger_write`` directly rather than
     duplicating ledger-write logic.
     """
-    from decimal import Decimal as D
-    from datetime import date as _date
-    from .ledger.model import Entry, Open, Posting
     from .ledger.staging import StagingStore
-    from .ledger.importer import _atomic_ledger_write, _get_existing_opens, _ledger_account_for_txn
+    from .ledger.importer import _atomic_ledger_write, _get_existing_opens
 
     staging = StagingStore(entity.staging_dir)
+    source_id = str(txn.get("id") or "")
+    entry, needed_accounts = _confirmed_entry(entity, txn, category, session_id, accrual_treatment)
+    new_opens = _new_opens_for(_get_existing_opens(entity), [needed_accounts])
+
+    _atomic_ledger_write(
+        entity=entity,
+        new_opens=new_opens,
+        new_entries=[entry],
+        session_id=session_id,
+        ts=ts,
+        intent_description=f"queue confirm source_id={source_id!r} category={category!r}",
+        source_transactions=[dict(txn)],
+        finalization_receipt=finalization_receipt,
+    )
+
+    staging.bulk_mark_seen([source_id])
+
+
+def _confirmed_entry(
+    entity: Entity,
+    txn: dict,
+    category: str,
+    session_id: str,
+    accrual_treatment: str | None,
+    intake: Any = None,
+) -> tuple[Any, set[str]]:
+    """The Entry for one confirmed source row, and the accounts that it posts to.
+
+    ``intake`` is a feed intake index (``feed_intake_for``) that holds this row; without it, the row's own is read.
+    """
+    from decimal import Decimal as D
+    from datetime import date as _date
+    from .ledger.model import Entry, Posting
+    from .ledger.importer import _ledger_account_for_txn
 
     source_id = str(txn.get("id") or "")
     if not _require_accrual_cash_treatment(entity, {"source_id": source_id}, accrual_treatment, txn):
@@ -2792,9 +3221,12 @@ def _write_confirmed_entry(
         txn, entity.entity_config.get("bank_account_mappings"),
         entity.entity_config.get("csv_account_mappings"),
     )
+    if intake is None:
+        intake = feed_intake_for(entity.path, [txn.get("id")])
     meta: list[tuple[str, str]] = [
         ("source-id", source_id),
         ("import-session", session_id),
+        *feed_provider_meta(intake, txn),
     ]
     if accrual_treatment:
         meta.append(("accrual-treatment", accrual_treatment))
@@ -2810,27 +3242,22 @@ def _write_confirmed_entry(
         tags=(f"import-{session_id}",),
         postings=(bank_posting, category_posting),
     )
+    return entry, {bank_account, category}
 
-    existing_opens = _get_existing_opens(entity)
-    needed_accounts = {bank_account, category}
-    new_opens = [
-        Open(date=_date(2000, 1, 1), account=acc)
-        for acc in sorted(needed_accounts)
-        if acc not in existing_opens
-    ]
 
-    _atomic_ledger_write(
-        entity=entity,
-        new_opens=new_opens,
-        new_entries=[entry],
-        session_id=session_id,
-        ts=ts,
-        intent_description=f"queue confirm source_id={source_id!r} category={category!r}",
-        source_transactions=[dict(txn)],
-        finalization_receipt=finalization_receipt,
-    )
+def _new_opens_for(existing_opens: Any, needed: Sequence[set[str]]) -> list[Any]:
+    """The Open directives for the accounts that a list of entries needs, in the order that one write per entry gives."""
+    from datetime import date as _date
+    from .ledger.model import Open
 
-    staging.bulk_mark_seen([source_id])
+    opened = set(existing_opens)
+    new_opens = []
+    for accounts in needed:
+        for account in sorted(accounts):
+            if account not in opened:
+                opened.add(account)
+                new_opens.append(Open(date=_date(2000, 1, 1), account=account))
+    return new_opens
 
 
 # ---------------------------------------------------------------------------
@@ -2857,6 +3284,19 @@ def _update_learned_context(
         # Standing authority is not another independent human confirmation.
         return
     ctx = load_learned_context(entity)
+    if _apply_learned_update(ctx, counterparty_key, category, corrected, note, operation_hash):
+        _save_learned_context(entity, ctx, counterparty_key)
+
+
+def _apply_learned_update(
+    ctx: dict[str, dict],
+    counterparty_key: str,
+    category: str,
+    corrected: bool,
+    note: str = "",
+    operation_hash: str = "",
+) -> bool:
+    """Apply one confirm or correct to *ctx* in memory. Returns False when *operation_hash* was already applied."""
     entry = ctx.get(counterparty_key, {
         "canonical_category": category,
         "confirmed_count": 0,
@@ -2865,7 +3305,7 @@ def _update_learned_context(
         "notes": "",
     })
     if operation_hash and entry.get("last_operation_hash") == operation_hash:
-        return
+        return False
 
     if corrected:
         entry["canonical_category"] = category
@@ -2887,7 +3327,7 @@ def _update_learned_context(
     ctx[counterparty_key] = entry
     if operation_hash:
         ctx[counterparty_key]["last_operation_hash"] = operation_hash
-    _save_learned_context(entity, ctx)
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -3096,7 +3536,185 @@ def confirm_group(entity: Entity, category: str, session_id: str, ts: Optional[s
         _forbid_self_approval(checked)
         _refuse_item_above_ask_first(entity, checked)
         _refuse_item_before_open(entity, checked)
-    return [confirm(entity, item_id, session_id, ts=ts, accrual_treatment=accrual_treatment) for item_id in item_ids]
+    from .preparation_runtime import active_preparation_identity
+    items = [_load_item(entity, item_id) for item_id in item_ids]
+    if active_preparation_identity() or _shares_a_source_row(items):
+        # Two members that name one bank row (``abc`` and ``banksync:abc``): one ``confirm`` for each, in order, as
+        # before. The first posts the row and the next one is refused as a row that is already posted.
+        return [confirm(entity, item_id, session_id, ts=ts, accrual_treatment=accrual_treatment) for item_id in item_ids]
+    # The members that ``confirm`` would post as one categorized entry each are written together: one ledger
+    # transaction and one seal for all of them. A split, a transfer pair and a member whose source is already posted
+    # (a confirm that stopped after its ledger write) keep the path of one ``confirm`` each, after the batch.
+    posted = _posted_source_ids(entity, [str(item["source_id"]) for item in items])
+    batch: list[dict] = []
+    others: list[str] = []
+    for item_id, item in zip(item_ids, items):
+        if item.get("proposal_type") in {"split", "transfer-pair"} or str(item["source_id"]) in posted:
+            others.append(item_id)
+        else:
+            batch.append(item)
+    done = {str(item["source_id"]): item
+            for item in _confirm_many(entity, batch, session_id, ts=ts, accrual_treatment=accrual_treatment)}
+    for item_id in others:
+        done[item_id] = confirm(entity, item_id, session_id, ts=ts, accrual_treatment=accrual_treatment)
+    return [done[item_id] for item_id in item_ids]
+
+
+@contextmanager
+def _naming_item(item_id: str):
+    """Name the item in a plain ``ValueError`` that refuses a group, so the message says which row stops it.
+
+    A typed refusal (self-approval, ask-first, an open date, a preparation denial) keeps its type, code and message.
+    """
+    try:
+        yield
+    except ValueError as exc:
+        if type(exc) is not ValueError:
+            raise
+        raise ValueError(f"Queue item '{item_id}': {exc}") from exc
+
+
+def _shares_a_source_row(items: list[dict]) -> bool:
+    """True when two items name the same source row under any spelling (``source_id_variants``)."""
+    owner: dict[str, int] = {}
+    for index, item in enumerate(items):
+        for source_id in item.get("source_ids") or [item.get("source_id")]:
+            for variant in source_id_variants(source_id):
+                if owner.setdefault(variant, index) != index:
+                    return True
+    return False
+
+
+def _posted_source_ids(entity: Entity, source_ids: list[str]) -> set[str]:
+    """The IDs in *source_ids* that the ledger holds under any spelling: ``LedgerStore.source_exists`` for each, on one
+    connection and through the ``source_id`` index."""
+    from .ledger.store import LedgerStore, default_store_path
+
+    path = default_store_path(entity.path)
+    if not path.exists():
+        return set()
+    posted: set[str] = set()
+    with LedgerStore(path).connection() as conn:
+        for source_id in source_ids:
+            for variant in source_id_variants(source_id):
+                # The partial unique index on entries.source_id serves the query only with its own condition, which
+                # a non-empty ID meets; an empty ID keeps the plain query.
+                if variant:
+                    sql = ("SELECT 1 FROM entries WHERE source_id = ? AND source_id IS NOT NULL AND source_id != '' "
+                           "UNION ALL SELECT 1 FROM source_transactions WHERE id = ? LIMIT 1")
+                else:
+                    sql = ("SELECT 1 FROM entries WHERE source_id = ? "
+                           "UNION ALL SELECT 1 FROM source_transactions WHERE id = ? LIMIT 1")
+                if conn.execute(sql, (variant, variant)).fetchone() is not None:
+                    posted.add(source_id)
+                    break
+    return posted
+
+
+def _feed_intake_for_rows(entity: Entity, source_ids: list[Any]) -> dict:
+    """``feed_intake_for`` of many rows, asked in parts small enough for its lookup from the last verified head.
+
+    Each part gives the answer that ``feed_intake_for`` gives for one row of it, which is what one ``confirm`` for each
+    row reads; one call with more rows than the lookup takes would read and verify every record instead.
+    """
+    from .source_ids import _FEED_LOOKUP_ROWS
+
+    index: dict = {}
+    for start in range(0, len(source_ids), _FEED_LOOKUP_ROWS):
+        index.update(feed_intake_for(entity.path, source_ids[start:start + _FEED_LOOKUP_ROWS]))
+    return index
+
+
+def _confirm_many(entity: Entity, items: list[dict], session_id: str, ts: Optional[str] = None, *,
+                  learn: bool = True, accrual_treatment: str | None = None) -> list[dict]:
+    """Confirm categorized items whose sources are not posted yet: what ``confirm`` does for each, in one ledger write.
+
+    Every check of ``confirm`` runs for every item before the write, so one refusal writes nothing. The entries, one
+    ``queue-finalization-intent`` receipt for each item and one seal go into one SQLite transaction: after a stop, the
+    ledger holds all of them or none. The seen ids and the staged rows then change in one write each, and the learned
+    context and the item files change in one group commit (``_save_item_group``). A stop before that commit is finished
+    by the next confirm of each item (``_recover_finalization``). The result is the same as one ``confirm`` for each
+    item in turn.
+    """
+    from .ledger.importer import _atomic_ledger_write, _get_existing_opens
+    from .ledger.staging import StagingStore
+
+    if not items:
+        return []
+    completed_at = ts or _now_iso()
+    prepared: list[tuple[dict, dict, str, dict]] = []
+    for item in items:
+        item_id = str(item.get("source_id") or "")
+        _forbid_self_approval(item)
+        _refuse_item_above_ask_first(entity, item)
+        if item.get("proposal_type") in {"split", "transfer-pair"}:
+            raise ValueError(f"Queue item '{item_id}' needs its own confirmation.")
+        with _naming_item(item_id):
+            _require_accrual_cash_treatment(entity, item, accrual_treatment)
+        if item.get("status") not in ("open", "reopened"):
+            raise ValueError(
+                f"Queue item '{item_id}' has status '{item.get('status')}'; "
+                "only 'open' or 'reopened' items can be confirmed."
+            )
+        category = str(item.get("proposed_category") or "")
+        if not category:
+            raise ValueError(f"Queue item '{item_id}' has no proposed_category.")
+        source_id = str(item["source_id"])
+        with _naming_item(item_id):
+            if item.get("proposal_type") == "related-entity":
+                _validate_related_entity_proposal(entity, item)
+            txn, = _live_proposal_sources(entity, item, [source_id])
+            if item.get("proposal_type") == "intercompany":
+                _validate_intercompany_treatment(txn, category, item.get("related_entity_treatment", ""))
+            receipt = _finalization_receipt(item, [txn], session_id, "confirmed", category, completed_at, learn=learn)
+        prepared.append((item, txn, category, receipt))
+
+    intake = _feed_intake_for_rows(entity, [txn.get("id") for _, txn, _, _ in prepared])
+    built = []
+    for item, txn, category, _ in prepared:
+        with _naming_item(str(item["source_id"])):
+            built.append(_confirmed_entry(entity, txn, category, session_id, accrual_treatment, intake))
+    source_ids = [str(item["source_id"]) for item, _, _, _ in prepared]
+    categories = sorted({category for _, _, category, _ in prepared})
+    _atomic_ledger_write(
+        entity=entity,
+        new_opens=_new_opens_for(_get_existing_opens(entity), [needed for _, needed in built]),
+        new_entries=[entry for entry, _ in built],
+        session_id=session_id,
+        ts=ts,
+        intent_description=f"queue confirm-group items={len(prepared)} category={', '.join(categories)!r}",
+        source_transactions=[dict(txn) for _, txn, _, _ in prepared],
+        finalization_receipts=[receipt for _, _, _, receipt in prepared],
+    )
+    StagingStore(entity.staging_dir).bulk_mark_seen(source_ids)
+    _remove_many_from_pending_categorization(entity, source_ids)
+
+    # The learned context changes in the same group commit as the item files. A stop before that commit leaves the
+    # items open with their sources posted, and the next confirm of each applies its own receipt once
+    # (``_recover_finalization``); the context never counts one confirmation twice.
+    from .preparation_runtime import is_preparation
+    files: list[tuple[str, bytes, Mapping[str, Any] | None]] = []
+    if learn and not is_preparation():
+        ctx = load_learned_context(entity)
+        changed: list[str] = []
+        for item, _, category, receipt in prepared:
+            # Related-entity policies remain explicit for every item (see ``confirm``).
+            if item.get("proposal_type") in {"related-entity", "intercompany"}:
+                continue
+            cp_key = str(item.get("counterparty") or _counterparty_key(item.get("description", ""), ""))
+            if _apply_learned_update(ctx, cp_key, category, corrected=False,
+                                     operation_hash=str(receipt["operation_hash"])) and cp_key not in changed:
+                changed.append(cp_key)
+        if changed:
+            files.append((_LEARNED_CONTEXT_FILE, (json.dumps(ctx, indent=2, sort_keys=True) + "\n").encode("utf-8"),
+                          {"upsert": {name: ctx[name] for name in changed}}))
+
+    for item, _, category, _ in prepared:
+        item["status"] = "confirmed"
+        item["confirmed_category"] = category
+        item["updated_at"] = completed_at
+    _save_item_group(entity, [item for item, _, _, _ in prepared], files)
+    return [item for item, _, _, _ in prepared]
 
 
 # ---------------------------------------------------------------------------
@@ -3561,6 +4179,9 @@ def add_parser(subparsers: Any) -> None:
     corr_p.add_argument("--session", default="queue-session", dest="session_id", help="Session ID")
     corr_p.add_argument("--accrual-treatment", choices=["new_cash_event"], default=None,
                         help="Explicitly classify this accrual bank movement as a new current-period event")
+    compact_p = queue_sub.add_parser(
+        "compact", help="Move decided review items into one archive file for each month (review-queue/archive)")
+    compact_p.add_argument("--entity", required=True, help="Path to entity directory")
     withdraw_p = queue_sub.add_parser("withdraw", help="Withdraw an open proposal without posting it")
     withdraw_p.add_argument("--entity", required=True, help="Path to entity directory")
     withdraw_p.add_argument("--item", required=True, dest="item_id", help="Queue item ID")
@@ -3591,6 +4212,36 @@ def add_parser(subparsers: Any) -> None:
     duplicates_p.add_argument("--json", action="store_true", dest="as_json", help="Print the JSON document")
     duplicates_p.add_argument("--offset", type=int, default=0, help="JSON page start; requires --limit")
     duplicates_p.add_argument("--limit", type=int, help="Return 1..100 candidates per JSON page")
+
+    context_p = queue_sub.add_parser(
+        "context-history",
+        help="Summarize feed rows kept as context only (not posted, no review items). Changes nothing")
+    context_p.add_argument("--entity", required=True, help="Path to entity directory")
+    context_p.add_argument("--account", default=None, help="List the rows of one ledger account")
+    context_p.add_argument("--json", action="store_true", dest="as_json", help="Print the JSON document")
+    context_p.add_argument("--offset", type=int, default=0, help="JSON page start; requires --limit")
+    context_p.add_argument("--limit", type=int, help="Return 1..100 rows per JSON page (with --account)")
+    release_p = queue_sub.add_parser(
+        "context-release",
+        help="Release context-only rows into the normal import path, on purpose")
+    release_p.add_argument("--entity", required=True, help="Path to entity directory")
+    release_p.add_argument("--source-id", action="append", dest="source_ids", default=[],
+                           help="A context row to release; repeat for more. The row skips the duplicate check")
+    release_p.add_argument("--force", action="store_true",
+                           help="Release a --source-id row even when it matches a posted entry or a queued item")
+    release_p.add_argument("--account", default=None, help="With --after: the ledger account")
+    release_p.add_argument("--after", default=None,
+                           help="YYYY-MM-DD. Release every context row on --account dated after this day, "
+                                "with the duplicate check on (use it after you move a cutover date earlier)")
+    adopt_p = queue_sub.add_parser(
+        "context-adopt",
+        help="Move rows that an earlier import held in To check into context history, when their "
+             "mapping is now context_only")
+    adopt_p.add_argument("--entity", required=True, help="Path to entity directory")
+    adopt_p.add_argument("--account", default=None, help="Limit to one ledger account")
+    adopt_p.add_argument("--include-unmatched", action="store_true",
+                         help="Also move holds marked before_cutover_not_in_books: rows the books never had, which "
+                              "may be real. Without it they stay in To check")
 
     # list
     list_p = queue_sub.add_parser("list", help="List queue items")
@@ -3662,8 +4313,23 @@ def _collection_page(items: list[dict], args: Any, field: str, kind: str) -> dic
             "offset": offset, "total_count": len(items), "next_offset": end if end < len(items) else None}
 
 
+# A queue command after which the decided items move into their month archives (compact_closed_items).
+_COMPACTS_AFTER = frozenset({"confirm", "confirm-group", "confirm-split", "confirm-transfer", "correct"})
+
+
 def run(args: Any) -> int:
     """Dispatch queue or quarterly-review command."""
+    code = _run(args)
+    if code == 0 and getattr(args, "command", None) == "queue" and getattr(args, "queue_command", None) in _COMPACTS_AFTER:
+        # The command is done and committed. A failed move leaves the item files where they are, so it never fails the command.
+        try:
+            compact_closed_items(load_entity(args.entity), full=False)
+        except (OSError, ValueError) as exc:
+            print(f"Warning: decided review items were not archived: {exc}", file=sys.stderr)
+    return code
+
+
+def _run(args: Any) -> int:
     cmd = getattr(args, "command", None)
 
     if cmd == "quarterly-review":
@@ -3852,6 +4518,15 @@ def run(args: Any) -> int:
                 _print_error(exc)
                 return 1
 
+        elif qcmd == "compact":
+            try:
+                result = compact_closed_items(entity)
+            except (OSError, ValueError) as exc:
+                _print_error(exc)
+                return 1
+            print(f"Archived {result['archived']} decided review item(s) in {result['archives_written']} archive file(s).")
+            return 0
+
         elif qcmd == "withdraw":
             try:
                 item = withdraw(entity, args.item_id, args.note)
@@ -3860,6 +4535,47 @@ def run(args: Any) -> int:
             except (FileNotFoundError, ValueError) as exc:
                 _print_error(exc)
                 return 1
+
+        elif qcmd in ("context-history", "context-release", "context-adopt"):
+            from . import context_history
+            try:
+                if qcmd == "context-adopt":
+                    document = context_history.adopt_open_holds(entity, args.account, include_unmatched=args.include_unmatched)
+                elif qcmd == "context-release":
+                    if bool(args.source_ids) == bool(args.after):
+                        raise ValueError("Give --source-id (one or more), or --account with --after.")
+                    if args.after:
+                        if not args.account:
+                            raise ValueError("--after needs --account.")
+                        try:
+                            after = date.fromisoformat(args.after)
+                        except ValueError:
+                            raise ValueError("--after must be a date in YYYY-MM-DD form.") from None
+                        ids = context_history.rows_after(entity, args.account, after)
+                        document = context_history.release_context_rows(entity, ids, duplicate_guard=True)
+                    else:
+                        document = context_history.release_context_rows(entity, args.source_ids, force=args.force)
+                elif args.account:
+                    document = _collection_page(context_history.list_context_history(entity, args.account),
+                                                args, "rows", "context_history")
+                else:
+                    document = context_history.summarize_context_history(entity)
+            except ValueError as exc:
+                _print_error(exc)
+                return 1
+            if getattr(args, "as_json", False) or qcmd != "context-history":
+                print(json.dumps(document, indent=2, sort_keys=True))
+                if document.get("refused") or document.get("errors") or document.get("not_released"):
+                    return 1  # Some rows stayed context only; the document says which and why.
+            elif not document.get("accounts") and "rows" not in document:
+                print("No context-only rows.")
+            elif "rows" in document:
+                for row in document["rows"]:
+                    print(f"{row['source_id']}: {row['date']} {row['amount']} {row['description']}")
+            else:
+                for item in document["accounts"]:
+                    print(item["message"])
+            return 0
 
         elif qcmd == "duplicates":
             try:
@@ -3966,7 +4682,7 @@ def run(args: Any) -> int:
                 item = read_queue_item(entity, args.item_id)
                 print(json.dumps(item, indent=2, sort_keys=True))
                 return 0
-            except FileNotFoundError as exc:
+            except (FileNotFoundError, ValueError) as exc:
                 _print_error(exc)
                 return 1
 

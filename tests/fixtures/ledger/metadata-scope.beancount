@@ -1,0 +1,13 @@
+2026-01-01 open Assets:Checking USD
+2026-01-01 open Expenses:Software USD
+
+2026-01-15 * "First purchase"
+  receipt: "entry receipt"
+  Expenses:Software  10.00 USD
+    receipt: "posting receipt"
+  Assets:Checking  -10.00 USD
+
+2026-01-16 * "Second purchase"
+  receipt: "another entry receipt"
+  Expenses:Software  20.00 USD
+  Assets:Checking  -20.00 USD

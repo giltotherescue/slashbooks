@@ -17,7 +17,8 @@ import time
 
 from .ledger.projections import render_store_ledger
 from .ledger import importer
-from .ledger.store import (LedgerStore, SCHEMA_VERSION, ACCRUAL_SCHEMA_VERSION, FINANCIAL_KIND_COLUMN,
+from .ledger.books_policy_check import is_runtime_state
+from .ledger.store import (LedgerStore, has_ledger_audit_history, SCHEMA_VERSION, ACCRUAL_SCHEMA_VERSION, FINANCIAL_KIND_COLUMN,
                            _DDL, parse_catalog_schema)
 from .entity import resolve_basis
 from .ledger.validator import validate
@@ -82,7 +83,7 @@ def _excluded(name):
     parts = PurePosixPath(name).parts
     if re.fullmatch(r"backups/ledger\.sqlite\.(?:schema-v1|schema-repair)\.[0-9a-f]{32}\.sqlite", name):
         return "runtime_state"
-    if name == ".books.lock" or name in ENGINE_METADATA_FILES:
+    if name == ".books.lock" or name in ENGINE_METADATA_FILES or is_runtime_state(name):
         return "runtime_state"
     if name == ENGINE_ARTIFACTS_ROOT or name.startswith(ENGINE_ARTIFACTS_ROOT + "/"):
         return "derived_state"
@@ -300,7 +301,13 @@ def _schema(sql):
         tables = {row[0] for row in expected.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         require({row[0] for row in sql.execute("SELECT name FROM sqlite_master WHERE type='table'")} == tables,
                 "unsupported_schema")
-        require(not sql.execute("SELECT 1 FROM sqlite_master WHERE type IN ('view','trigger')").fetchone(), "unsupported_schema")
+        require(not sql.execute("SELECT 1 FROM sqlite_master WHERE type='view'").fetchone(), "unsupported_schema")
+        # Only the engine's own append-only triggers are allowed, with the exact SQL that the engine installs or an
+        # equivalent SQL that refuses the same writes (``accepted_guard_sql``).
+        from .ledger.store import accepted_guard_sql
+        allowed = accepted_guard_sql()
+        for name, ddl in sql.execute("SELECT name, sql FROM sqlite_master WHERE type='trigger'"):
+            require(name in allowed and " ".join(str(ddl).split()) in allowed[name], "unsupported_schema")
         for table in sorted(tables):
             require([tuple(row) for row in sql.execute(f'PRAGMA table_info("{table}")')] ==
                     list(expected.execute(f'PRAGMA table_info("{table}")')), "unsupported_schema")
@@ -389,7 +396,7 @@ def _ledger(files, report, references, blockers):
             report["checks"]["canonical_schema"] = True
             require(not store.verify_audit_chain(), "audit_chain_invalid")
             require(not sql.execute("SELECT 1 FROM entries LIMIT 1").fetchone() or
-                    sql.execute("SELECT 1 FROM audit_events LIMIT 1").fetchone(), "audit_history_missing")
+                    has_ledger_audit_history(sql), "audit_history_missing")
             report["checks"]["audit_chain"] = True
             integrity = importer.check_store_integrity(store)
             require(integrity.status != "incomplete-write", "ledger_write_incomplete")

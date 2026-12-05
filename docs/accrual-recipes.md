@@ -1155,5 +1155,5 @@ words with `books ask --entity . "What was our cash-basis profit for March 2026?
 
 Export reads the saved reconciliation, so run the reconcile step (recipe 16, step 4)
 for each bank account first. Without it, export stops with the figures it needs.
-Excel output needs `pip install 'agent-books[xlsx]'`; without the extra, export
-writes the same data as CSV files.
+Excel output needs XlsxWriter in the Python that runs `books`; `books xlsx-status` shows
+that Python and the install steps. Without it, export writes the same data as CSV files.

@@ -360,6 +360,60 @@ class TestBooksWrapper(unittest.TestCase):
                 )
 
 
+@unittest.skipIf(sys.platform == "win32", "POSIX launcher; books.cmd is covered by test_native_windows")
+class TestBooksWrapperInterpreter(unittest.TestCase):
+    """The launcher, the XlsxWriter check and the export must share one Python.
+
+    ``books xlsx-status`` reports ``sys.executable`` from inside the launched CLI, so
+    it shows exactly which interpreter an export would use.
+    """
+
+    def setUp(self):
+        import tempfile
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name)
+        self.env = {key: value for key, value in os.environ.items() if key != "SLASHBOOKS_PYTHON"}
+        self.env["HOME"] = str(self.home)
+
+    def _status(self, env):
+        result = subprocess.run(
+            [str(SCRIPTS_DIR / "books"), "xlsx-status", "--format", "json"],
+            cwd=str(self.home), env=env, capture_output=True, text=True,
+        )
+        self.assertIn(result.returncode, (0, 1), result.stderr)
+        return json.loads(result.stdout)
+
+    def test_slashbooks_python_selects_the_interpreter(self):
+        status = self._status({**self.env, "SLASHBOOKS_PYTHON": sys.executable})
+        self.assertEqual(status["python"], sys.executable)
+        self.assertIn(sys.executable, status["install_command"])
+
+    def test_broken_slashbooks_python_fails_instead_of_switching_interpreters(self):
+        env = {**self.env, "SLASHBOOKS_PYTHON": str(self.home / "no-such-python")}
+        result = subprocess.run([str(SCRIPTS_DIR / "books"), "--help"], env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("SLASHBOOKS_PYTHON", result.stderr)
+
+    def test_slashbooks_venv_is_used_when_present(self):
+        import venv
+
+        venv_dir = self.home / ".slashbooks" / "venv"
+        venv.EnvBuilder(with_pip=False, symlinks=True).create(venv_dir)
+        status = self._status(self.env)
+        self.assertEqual(status["python"], str(venv_dir / "bin" / "python"))
+        self.assertIn(str(venv_dir / "bin" / "python"), status["install_command"])
+
+    def test_broken_slashbooks_venv_falls_back_to_system_python(self):
+        python = self.home / ".slashbooks" / "venv" / "bin" / "python"
+        python.parent.mkdir(parents=True)
+        python.write_text("#!/bin/sh\nexit 1\n")
+        python.chmod(0o755)
+        status = self._status(self.env)
+        self.assertNotEqual(status["python"], str(python))
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # (c) Command table assertion
 # ─────────────────────────────────────────────────────────────────────────────
@@ -629,3 +683,211 @@ class ReleaseVersionTests(unittest.TestCase):
             self.assertEqual(json.loads((root / filename).read_text())["version"], version)
         marketplace = json.loads((root / ".claude-plugin/marketplace.json").read_text())
         self.assertEqual(marketplace["plugins"][0]["version"], version)
+
+
+class PublicInstallDocsTests(unittest.TestCase):
+    """README and the homepage give install steps a viewer can paste as-is.
+
+    Every Claude and Codex command below was run against the public repo before
+    it was documented. The marketplace catalog uses a relative ``"./"`` plugin
+    source, which installs from a repository or a local folder; a raw
+    ``marketplace.json`` URL is a different source type that downloads only that
+    file, so its relative source cannot install. Slashbooks is not on PyPI.
+    """
+
+    PAGES = (REPO_ROOT / "README.md", REPO_ROOT / "site" / "index.html")
+    COMMANDS = (
+        "/plugin marketplace add giltotherescue/slashbooks",
+        "/plugin install slashbooks@slashbooks",
+        "codex plugin marketplace add giltotherescue/slashbooks",
+        "codex plugin add slashbooks@slashbooks",
+        "git clone https://github.com/giltotherescue/slashbooks ~/slashbooks",
+        "/plugin marketplace add ~/slashbooks",
+        "codex plugin marketplace add ~/slashbooks",
+    )
+
+    def test_pages_carry_the_verified_install_commands(self):
+        for page in self.PAGES:
+            text = page.read_text(encoding="utf-8")
+            for command in self.COMMANDS:
+                with self.subTest(page=page.name, command=command):
+                    self.assertIn(command, text)
+            with self.subTest(page=page.name, step="cowork repository"):
+                self.assertIn("Add from a repository", text)
+
+    def test_codex_local_fallback_explains_the_same_name_conflict(self):
+        # Codex refuses a second source under an existing marketplace name ("already
+        # added from a different source; remove it before adding this source").
+        for page in self.PAGES:
+            text = page.read_text(encoding="utf-8")
+            with self.subTest(page=page.name):
+                remove = text.index("codex plugin marketplace remove slashbooks")
+                self.assertLess(text.index("codex plugin marketplace add ~/slashbooks"), remove)
+                self.assertIn("already added from a different source", text)
+
+    def test_developer_test_recipe_installs_the_package_first(self):
+        # tests/test_plugin.py imports ``bookkeeping``; CI runs ``pip install -e .`` first.
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        section = readme[readme.index("### For developers"):]
+        section = section[:section.index("The public command is")]
+        self.assertIn("python3 -m venv .venv", section)
+        self.assertLess(section.index("python -m pip install -e ."), section.index("unittest discover -s tests"))
+        workflow = (REPO_ROOT / ".github" / "workflows" / "test.yml").read_text(encoding="utf-8")
+        self.assertIn("python -m pip install -e .", workflow)
+
+    def test_readme_pip_installs_use_a_virtual_environment(self):
+        # Homebrew and some Linux Pythons refuse a bare pip install (PEP 668).
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        for match in re.finditer(r"^.*pip install -e.*$", readme, re.MULTILINE):
+            before = readme[:match.start()]
+            fence = before.rindex("```")
+            with self.subTest(line=match.group(0)):
+                self.assertIn("-m venv", before[fence:] + match.group(0))
+
+    def _readme_demo_terminal_block(self):
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        section = readme[readme.index("## Try the demo"):readme.index("## Install")]
+        start = section.index("```sh", section.index("**In a terminal.**")) + len("```sh")
+        return section[start:section.index("```", start)]
+
+    def _demo_venv_commands(self):
+        block = self._readme_demo_terminal_block()
+        check = re.search(r"^ *(\S+) -c '([^']+)'", block, re.MULTILINE)
+        venv = re.search(r"^ *(\S+) -m venv (~/slashbooks-demo-venv)\b", block, re.MULTILINE)
+        self.assertIsNotNone(check, block)
+        self.assertIsNotNone(venv, block)
+        return block, check, venv
+
+    def test_readme_demo_uses_its_own_environment_and_a_checked_python(self):
+        # Rebuilding the launcher's preferred ~/.slashbooks/venv with another Python
+        # can leave pyvenv.cfg and bin/python on different versions.
+        block, check, venv = self._demo_venv_commands()
+        self.assertNotIn(".slashbooks/venv", block)
+        self.assertNotIn("--clear", block, "venv --clear empties whatever is at the path")
+        self.assertEqual(check.group(1), venv.group(1), "check and venv must use one interpreter")
+        env = venv.group(2)
+        for line in block.splitlines():
+            if "pip install" in line or "activate" in line:
+                with self.subTest(line=line):
+                    self.assertIn(env + "/bin/", line)
+        check_code = check.group(2)
+        import tempfile
+        with tempfile.TemporaryDirectory() as home:
+            run_env = {**os.environ, "HOME": home}
+            ok = subprocess.run([sys.executable, "-c", check_code], capture_output=True, text=True,
+                                env=run_env)
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            for version in ("(3, 10, 14)", "(3, 9, 6)", "(2, 7, 18)"):
+                with self.subTest(version=version):
+                    old = subprocess.run(
+                        [sys.executable, "-c", f"import sys; sys.version_info = {version}\n{check_code}"],
+                        capture_output=True, text=True, env=run_env)
+                    self.assertEqual(old.returncode, 1)
+                    self.assertIn("3.11 or newer", old.stderr)
+
+    def test_readme_demo_venv_guard_leaves_an_occupied_path_intact(self):
+        import shlex
+        import tempfile
+        _, check, venv = self._demo_venv_commands()
+        python = shlex.quote(sys.executable)
+        line = f"{python} -c {shlex.quote(check.group(2))} && {python} -m venv {venv.group(2)}"
+        for kind in ("directory", "symlink", "file"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                home = Path(tmp) / "home"
+                home.mkdir()
+                target = home / "slashbooks-demo-venv"
+                keep_dir = Path(tmp) / "elsewhere"
+                keep_dir.mkdir()
+                (keep_dir / "keep.txt").write_text("mine", encoding="utf-8")
+                if kind == "directory":
+                    target.mkdir()
+                    (target / "keep.txt").write_text("mine", encoding="utf-8")
+                    kept = target / "keep.txt"
+                elif kind == "symlink":
+                    target.symlink_to(keep_dir, target_is_directory=True)
+                    kept = keep_dir / "keep.txt"
+                else:
+                    target.write_text("mine", encoding="utf-8")
+                    kept = target
+                result = subprocess.run(["/bin/sh", "-c", line], capture_output=True, text=True,
+                                        env={**os.environ, "HOME": str(home)})
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("already exists", result.stderr)
+                self.assertEqual(kept.read_text(encoding="utf-8"), "mine")
+                self.assertFalse((home / "slashbooks-demo-venv" / "pyvenv.cfg").exists())
+                self.assertEqual(sorted(p.name for p in keep_dir.iterdir()), ["keep.txt"])
+
+    def test_readme_demo_block_stops_before_using_an_occupied_venv(self):
+        import tempfile
+        block = self._readme_demo_terminal_block()
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            demo_venv = home / "slashbooks-demo-venv"
+            subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(demo_venv)],
+                           check=True, capture_output=True, text=True)
+            bin_dir = home / "bin"
+            bin_dir.mkdir()
+            (bin_dir / "python3").symlink_to(sys.executable)
+            (home / "pip.py").write_text('print("ran pip")\n', encoding="utf-8")
+            with (demo_venv / "bin" / "activate").open("a", encoding="utf-8") as activation:
+                activation.write('\necho "activated venv"\n')
+            (home / "Documents" / "books" / "northstar-demo").mkdir(parents=True)
+            shell = 'git() { echo "ran git"; }\nbooks() { echo "ran books"; }\n' + block
+            result = subprocess.run(
+                ["/bin/bash", "-c", shell], cwd=home, capture_output=True, text=True, timeout=30,
+                env={"HOME": str(home), "PATH": str(bin_dir) + os.pathsep + os.defpath},
+            )
+            self.assertIn("already exists; move it aside first", result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertEqual(result.returncode, 1, result.stderr)
+
+    def test_readme_demo_leaves_the_shell_ready_for_the_queue_command(self):
+        import tempfile
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        follow_up = re.search(r"waiting for review, run `([^`]+)`", readme)
+        self.assertIsNotNone(follow_up)
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / "pip.py").touch()
+            launcher = home / "books"
+            launcher.write_text('#!/bin/sh\nexec "${0%/*}/python" -m bookkeeping.cli "$@"\n',
+                                encoding="utf-8")
+            launcher.chmod(0o700)
+            shell = """git() { mkdir "$3"; }
+python3() {
+    if [ "$1" = -m ]; then
+        "$TEST_PYTHON" -m venv --without-pip "$3" && cp "$HOME/books" "$3/bin/books"
+    else
+        "$TEST_PYTHON" "$@"
+    fi
+}
+""" + self._readme_demo_terminal_block() + '\ntest "$?" -eq 0 || exit 1\n' + follow_up.group(1)
+            shell += ' && test . -ef "$HOME/Documents/books/northstar-demo"\n'
+            result = subprocess.run(
+                ["/bin/bash", "-c", shell], cwd=home, capture_output=True, text=True, timeout=30,
+                env={"HOME": str(home), "PATH": os.defpath, "TEST_PYTHON": sys.executable,
+                     "PYTHONPATH": os.pathsep.join((str(home), str(REPO_ROOT / "src")))},
+            )
+            self.assertIn("Profit and Loss", result.stdout)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_pages_do_not_point_at_a_raw_catalog_or_unpublished_package(self):
+        marketplace = json.loads((PLUGIN_DIR / "marketplace.json").read_text())
+        relative_source = isinstance(marketplace["plugins"][0]["source"], str)
+        for page in self.PAGES:
+            text = page.read_text(encoding="utf-8")
+            with self.subTest(page=page.name):
+                self.assertNotIn("agent-books[", text)
+                self.assertNotIn("pip install agent-books", text)
+                if relative_source:
+                    self.assertNotIn("raw.githubusercontent.com", text)
+                    self.assertNotRegex(text, r"marketplace add https?://\S*marketplace\.json")
+
+    def test_no_shipped_text_offers_the_unpublished_package(self):
+        shipped = [REPO_ROOT / "README.md", *sorted((REPO_ROOT / "docs").glob("*.md"))]
+        shipped += sorted(SKILLS_DIR.rglob("*.md"))
+        shipped += sorted((REPO_ROOT / "src" / "bookkeeping").rglob("*.py"))
+        for path in shipped:
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path=str(path.relative_to(REPO_ROOT))):
+                self.assertNotRegex(text, r"pip install[^\n]*agent-books")

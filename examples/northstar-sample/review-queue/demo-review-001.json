@@ -1,0 +1,22 @@
+{
+  "amount": "-1180.00",
+  "confirmed_category": null,
+  "context": "Seeded fictional demo review item.",
+  "corrected_at": null,
+  "counterparty": "NORTH PIER EVENT SPACE",
+  "created_at": "2026-12-04T12:00:00Z",
+  "date": "2025-06-27",
+  "delta": null,
+  "description": "North Pier Event Space",
+  "original_amount": "-1180.00",
+  "proposed_category": "Expenses:Meals",
+  "reasoning": "Could be a customer event or travel-related venue cost; owner should confirm.",
+  "requires_human_review": false,
+  "session_summary_id": null,
+  "source_hashes": {
+    "demo-review-001": "4489f61eaae30d0ab9f91546f79ba86aa9b2fc273b5733bbb0d99e1510c7fbdf"
+  },
+  "source_id": "demo-review-001",
+  "status": "open",
+  "updated_at": "2026-12-04T12:00:00Z"
+}

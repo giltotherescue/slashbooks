@@ -14,7 +14,7 @@ run_sanity_checks(entity_path, from_date, to_date) -> SanityResult
     Run the sanity-check suite and return a machine-readable result.
 
 add_parser(subparsers) / run(args) — CLI surface.
-    Commands: ``sanity-check`` and ``export``.
+    Commands: ``sanity-check``, ``export`` and ``xlsx-status``.
 
 XlsxWriter guard
 ----------------
@@ -47,6 +47,9 @@ from .. import chart_presentation
 import csv
 import importlib.util
 import json
+import os
+import shlex
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
@@ -75,10 +78,197 @@ from ..brand import product_name, is_default_name
 # Constants
 # ---------------------------------------------------------------------------
 
+# Slashbooks is not published on PyPI, so name the extra's one package directly. Keep this
+# pin equal to the ``xlsx`` extra in pyproject.toml; tests/test_workbook.py checks that.
+XLSXWRITER_REQUIREMENT = "xlsxwriter==3.2.9"
+
+# A virtual environment the ``scripts/books`` launcher uses on its own when it exists.
+# Homebrew and some Linux Pythons refuse ``pip install`` (PEP 668,
+# "externally-managed-environment"); a venv here gives books a Python that accepts it.
+SLASHBOOKS_VENV_POSIX = "~/.slashbooks/venv"
+SLASHBOOKS_VENV_WINDOWS = r"%USERPROFILE%\.slashbooks\venv"
+
+
+def _quote_path(path: str) -> str:
+    """Quote an interpreter path for the shell the current platform uses."""
+    if os.name == "nt":
+        return subprocess.list2cmdline([path])
+    return shlex.quote(path)
+
+
+def xlsx_install_command(python: Optional[str] = None) -> str:
+    """The pip command that installs XlsxWriter into the Python that runs books.
+
+    ``books`` may run under ``python3``, ``python``, ``py -3`` or a configured venv, so
+    a bare ``python -m pip`` can install into a different interpreter than the export
+    uses. ``sys.executable`` is the interpreter running this process.
+    """
+    # Double quotes keep ``==`` literal in sh, zsh, cmd and PowerShell alike.
+    return f'{_quote_path(python or sys.executable)} -m pip install "{XLSXWRITER_REQUIREMENT}"'
+
+
+def xlsx_venv_steps() -> list[str]:
+    """Commands that create the launcher's venv and install XlsxWriter into it."""
+    if os.name == "nt":
+        # Quoted: a Windows user name can contain a space. These are cmd commands.
+        python = SLASHBOOKS_VENV_WINDOWS + r"\Scripts\python.exe"
+        return [
+            f'py -3 -m venv "{SLASHBOOKS_VENV_WINDOWS}"',
+            f'"{python}" -m pip install "{XLSXWRITER_REQUIREMENT}"',
+        ]
+    return [
+        f"python3 -m venv {SLASHBOOKS_VENV_POSIX}",
+        f'{SLASHBOOKS_VENV_POSIX}/bin/python -m pip install "{XLSXWRITER_REQUIREMENT}"',
+    ]
+
+
+# No interpreter path here: this text lands in export output and the tax manifest, which
+# are shared and must not carry a home folder or differ between machines. ``books
+# xlsx-status`` prints the exact command for the Python that runs books.
 XLSX_EXTRA_MESSAGE = (
-    "Install the xlsx extra to also get the Excel workbook: "
-    "pip install 'agent-books[xlsx]'"
+    "Install XlsxWriter to also get the Excel workbook: "
+    f'pip install "{XLSXWRITER_REQUIREMENT}" into the Python that runs books. '
+    "Run `books xlsx-status` for the exact command, and for virtual environment steps "
+    "if pip says externally-managed-environment."
 )
+
+
+def slashbooks_venv_dir() -> Path:
+    """The venv the launchers pick up: ``~/.slashbooks/venv`` (``%USERPROFILE%`` on Windows)."""
+    return Path.home() / ".slashbooks" / "venv"
+
+
+def _venv_python(venv_dir: Path) -> Path:
+    return venv_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def xlsx_install_argv(python: Optional[str] = None) -> list[str]:
+    """The install as an argument list: no shell, so Bash, cmd and PowerShell all agree."""
+    return [python or sys.executable, "-m", "pip", "install", XLSXWRITER_REQUIREMENT]
+
+
+def _run_quiet(argv: list[str], timeout: int = 600) -> subprocess.CompletedProcess:
+    # UTF-8 with replacement: pip output must not crash on a non-UTF-8 Windows code page.
+    return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          check=False, timeout=timeout)
+
+
+def _python_ok(python: Path) -> bool:
+    """The launcher's own probe: the interpreter runs and is Python 3.11 or newer."""
+    try:
+        return _run_quiet([str(python), "-c", "import sys; sys.exit(sys.version_info < (3, 11))"], 60).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def install_xlsxwriter(python: Optional[str] = None) -> dict[str, Any]:
+    """Install XlsxWriter into ``python`` (default: the Python running books) without a shell.
+
+    Agents run ``books xlsx-status --install`` instead of pasting a command, because a
+    Windows path pasted into Git Bash loses its backslashes.
+    """
+    argv = xlsx_install_argv(python)
+    try:
+        result = _run_quiet(argv)
+        output, code = (result.stdout or "") + (result.stderr or ""), result.returncode
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        output, code = str(exc), 1
+    return {
+        "action": "install",
+        "ok": code == 0,
+        "python": argv[0],
+        "argv": argv,
+        "externally_managed": "externally-managed-environment" in output,
+        "output_tail": output.strip().splitlines()[-5:],
+    }
+
+
+def setup_xlsx_venv(venv_dir: Optional[Path] = None) -> dict[str, Any]:
+    """Create the Slashbooks venv (when missing) and install XlsxWriter into it, without a shell."""
+    import venv
+
+    venv_dir = venv_dir or slashbooks_venv_dir()
+    python = _venv_python(venv_dir)
+    created = False
+    if not python.exists() or not _python_ok(python):
+        try:
+            venv_dir.mkdir(parents=True)
+        except FileExistsError:
+            return {"action": "setup-venv", "ok": False, "venv": str(venv_dir), "python": str(python),
+                    "created": False, "output_tail": [
+                        f"{venv_dir} already exists but does not have a usable Python 3.11 or newer."
+                        " Nothing in that location was changed.",
+                        "Move it to a backup location, then rerun `books xlsx-status --setup-venv`"
+                        " to create a fresh environment.",
+                    ]}
+        except OSError as exc:
+            return {"action": "setup-venv", "ok": False, "venv": str(venv_dir), "python": str(python),
+                    "created": False, "output_tail": [f"Could not create the virtual environment: {exc}"]}
+        try:
+            venv.EnvBuilder(with_pip=True).create(venv_dir)
+            created = True
+        except Exception as exc:  # ensurepip missing, no permission, ...
+            return {"action": "setup-venv", "ok": False, "venv": str(venv_dir), "python": str(python),
+                    "created": False, "output_tail": [f"Could not create the virtual environment: {exc}"]}
+    result = install_xlsxwriter(str(python))
+    result.update({"action": "setup-venv", "venv": str(venv_dir), "created": created})
+    override = os.environ.get("SLASHBOOKS_PYTHON")
+    if override:
+        result["note"] = (f"SLASHBOOKS_PYTHON is set to {override}, so the launcher still uses that Python. "
+                          f"Unset it or set it to {python} to use this environment.")
+    return result
+
+
+def xlsx_status() -> dict[str, Any]:
+    """Report the interpreter running books and whether it can write the workbook."""
+    available = _xlsxwriter_available()
+    version = None
+    if available:
+        try:
+            from importlib.metadata import version as _dist_version
+
+            version = _dist_version("xlsxwriter")
+        except Exception:
+            version = None
+    return {
+        "python": sys.executable,
+        "python_version": ".".join(str(part) for part in sys.version_info[:3]),
+        "xlsxwriter_available": available,
+        "xlsxwriter_version": version,
+        "install_command": xlsx_install_command(),
+        "install_argv": xlsx_install_argv(),
+        "install_with": "books xlsx-status --install",
+        "managed_python_with": "books xlsx-status --setup-venv",
+        "managed_python_steps": xlsx_venv_steps(),
+        "venv": SLASHBOOKS_VENV_WINDOWS if os.name == "nt" else SLASHBOOKS_VENV_POSIX,
+        "csv_export_available": True,
+    }
+
+
+def _format_xlsx_status(status: dict[str, Any]) -> str:
+    lines = [f"Python running books: {status['python']} ({status['python_version']})"]
+    if status["xlsxwriter_available"]:
+        found = status["xlsxwriter_version"] or "installed"
+        lines.append(f"Excel workbook: available (XlsxWriter {found})")
+        return "\n".join(lines)
+    lines += [
+        "Excel workbook: not available. CSV export still works.",
+        "",
+        "To add it, install XlsxWriter into that same Python: run `books xlsx-status --install`.",
+        # On Windows the command line is cmd syntax; pasted into Git Bash or PowerShell it breaks.
+        *([] if os.name == "nt" else ["Or run this yourself:", f"  {status['install_command']}"]),
+        "",
+        "If pip stops with externally-managed-environment (Homebrew and some Linux",
+        "Pythons), run `books xlsx-status --setup-venv`, or create the Slashbooks virtual",
+        "environment yourself. The plugin launcher uses it automatically when it exists",
+        "and SLASHBOOKS_PYTHON is not set:",
+        *(f"  {step}" for step in status["managed_python_steps"]),
+        "",
+        "Or point books at any Python 3.11+ that has XlsxWriter by setting SLASHBOOKS_PYTHON",
+        "to its path. Then run `books xlsx-status` again to confirm.",
+    ]
+    return "\n".join(lines)
+
 
 _ACCT_NUM_FMT = "#,##0.00;(#,##0.00)"
 _HEADER_BG_COLOR = "#D9E1F2"
@@ -2436,7 +2626,18 @@ def generate_accountant_package(
 
 
 def add_parser(subparsers: Any) -> None:
-    """Register ``sanity-check`` and ``export`` subcommands."""
+    """Register ``sanity-check``, ``export`` and ``xlsx-status`` subcommands."""
+    xs_p = subparsers.add_parser(
+        "xlsx-status",
+        help="Show which Python runs books and whether it can write the Excel workbook",
+    )
+    xs_p.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
+    xs_action = xs_p.add_mutually_exclusive_group()
+    xs_action.add_argument("--install", action="store_true",
+                           help="Install XlsxWriter into the Python that runs books (runs pip, no shell)")
+    xs_action.add_argument("--setup-venv", dest="setup_venv", action="store_true",
+                           help="Create ~/.slashbooks/venv and install XlsxWriter into it (for managed Pythons)")
+
     # sanity-check
     sc_p = subparsers.add_parser(
         "sanity-check",
@@ -2499,6 +2700,28 @@ def add_parser(subparsers: Any) -> None:
 def run(args: Any) -> int:
     """Dispatch workbook CLI commands."""
     cmd = getattr(args, "command", None)
+
+    if cmd == "xlsx-status":
+        if getattr(args, "install", False) or getattr(args, "setup_venv", False):
+            outcome = install_xlsxwriter() if args.install else setup_xlsx_venv()
+            if args.format == "json":
+                print(json.dumps(outcome, indent=2))
+            else:
+                print(("Installed XlsxWriter into " if outcome["ok"] else "Could not install XlsxWriter into ")
+                      + outcome["python"])
+                print("\n".join(f"  {line}" for line in outcome.get("output_tail", [])))
+                if outcome.get("externally_managed"):
+                    print("This Python refuses pip installs. Run `books xlsx-status --setup-venv` instead.")
+                if outcome.get("note"):
+                    print(outcome["note"])
+                print("Run `books xlsx-status` again to confirm.")
+            return 0 if outcome["ok"] else 1
+        status = xlsx_status()
+        if args.format == "json":
+            print(json.dumps(status, indent=2))
+        else:
+            print(_format_xlsx_status(status))
+        return 0 if status["xlsxwriter_available"] else 1
 
     if cmd == "sanity-check":
         entity = Path(args.entity)

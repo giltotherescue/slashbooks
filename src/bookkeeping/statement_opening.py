@@ -46,11 +46,16 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Mapping
 
+from . import provenance
+
 JsonObject = dict[str, Any]
 
 IMPORT_SOURCE = "statement-opening"
 OPENING_EQUITY = "Equity:Opening-Balances"
 SESSION = "statement-opening"
+
+
+_ENTERED_BY = {"person": "a person", "agent": "an agent", "system": "the system", "unknown": "an unknown caller"}
 
 
 class StatementOpeningError(ValueError):
@@ -128,7 +133,13 @@ def opening_dates(entity_path: Path | str) -> dict[str, date]:
     if not path.is_file():
         return {}
     with LedgerStore(path).connection() as conn:
-        return {item["account"]: date.fromisoformat(item["date"]) for item in reversed(live_openings(conn))}
+        found = {item["account"]: date.fromisoformat(item["date"]) for item in reversed(live_openings(conn))}
+    # An account owned by a recorded QuickBooks history starts on the first history day: the opening
+    # balance already includes every earlier row.
+    from .quickbooks_history import history_start_dates
+    for account, day in history_start_dates(entity_path).items():
+        found.setdefault(account, day)
+    return found
 
 
 def before_opening_refusal(entity_path: Path | str, account: str, days: list[str],
@@ -140,14 +151,25 @@ def before_opening_refusal(entity_path: Path | str, account: str, days: list[str
     early = sorted(day for day in days if day < opening.isoformat())
     if not early:
         return None
+    from .quickbooks_history import history_start_dates
+    if history_start_dates(entity_path).get(account) == opening:
+        # The opening comes from the QuickBooks history, not from a statement: it cannot be replaced here.
+        message = (f"The starting balance of {account} comes from the QuickBooks history, which starts on {opening.isoformat()}. "
+                   f"{len(early)} row(s) are dated before it, from {early[0]}. The history already includes them, "
+                   "so they would count twice. Nothing was imported.")
+        action = (f"Upload a statement that starts on or after {opening.isoformat()}. The starting balance cannot be "
+                  "replaced with a statement opening.")
+    else:
+        message = (f"{account} has an opening balance on {opening.isoformat()}. {len(early)} row(s) are dated before "
+                   f"it, from {early[0]}. The opening balance already includes them, so they would count twice. "
+                   "Nothing was imported.")
+        action = (f"To add the earlier history, move the opening balance to the first day of the earlier statement: "
+                  f"books statement record-opening --entity PATH --account {account} --on YYYY-MM-DD "
+                  "--amount AMOUNT --replace, then import again.")
     return {
         "code": "before_opening_balance",
-        "message": (f"{account} has an opening balance on {opening.isoformat()}. {len(early)} row(s) are dated before "
-                    f"it, from {early[0]}. The opening balance already includes them, so they would count twice. "
-                    "Nothing was imported."),
-        "action": (f"To add the earlier history, move the opening balance to the first day of the earlier statement: "
-                   f"books statement record-opening --entity PATH --account {account} --on YYYY-MM-DD "
-                   "--amount AMOUNT --replace, then import again."),
+        "message": message,
+        "action": action,
         "account": account, "opening_date": opening.isoformat(), "first_row_date": early[0],
         "rows_before_opening": len(early), **detail,
     }
@@ -489,7 +511,8 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
             except (OSError, ValueError, TypeError, KeyError, AttributeError):
                 return _not_eligible(ref, account, "opening_disposition_basis_changed",
                                      "The opening or its outside-books decisions changed. Review them again.")
-        source = "person" if typed is not None else "printed"
+        source = provenance.caller_kind() if typed is not None else "printed"
+        caller = provenance.caller_kind()
         amount_ledger = (presented * presentation_sign(account)).quantize(Decimal("0.01"))
 
         facts = _books_facts(store, account, start)
@@ -594,7 +617,8 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
 
         result: JsonObject = {
             "statement_id": statement_id, "account": account, "date": start.isoformat(),
-            "opening_balance": format(presented, "f"), "opening_source": source, "currency": currency,
+            "opening_balance": format(presented, "f"), "opening_source": source, "caller_kind": caller,
+            "currency": currency,
             "source_id": source_id,
             "postings": [{"account": account, "amount": format(amount_ledger, "f")},
                          {"account": OPENING_EQUITY, "amount": format(-amount_ledger + Decimal("0.00"), "f")}],
@@ -614,7 +638,7 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
 
         name = label or account.split(":")[-1].replace("-", " ")
         narration = (f"Opening balance from the {name} statement" if source == "printed"
-                     else f"Opening balance for {name}, entered by a person")
+                     else f"Opening balance for {name}, entered by {_ENTERED_BY[source]}")
         meta = [("source-id", source_id), ("import-source", IMPORT_SOURCE), ("opening-source", source),
                 ("opening-balance", format(presented, "f"))]
         if statement_id:
@@ -639,6 +663,8 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
                                         currency=currency))
         if errors:
             raise StatementOpeningError("invalid_entry", "; ".join(str(e) for e in errors))
+        from .quickbooks_history import refuse_owned_write
+        refuse_owned_write(entity, [entry], always=True)
         if dry_run:
             # The complete entry that the write records, for a host to bind a person's review to it.
             from .ledger.books_policy_check import reviewed_entry

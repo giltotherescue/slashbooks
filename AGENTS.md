@@ -20,6 +20,12 @@ repository root as a company books directory.
 - Keep the root CLI launcher at `scripts/books`. Claude Desktop and Cowork
   reject a plugin with a top-level `bin/` directory, even when Claude Code
   accepts it. Keep the skill-local `scripts/books` wrappers portable too.
+- Public install steps (README `## Install` and `site/index.html` `#install`)
+  use the `giltotherescue/slashbooks` shorthand and commands that were run
+  against the public repo; `tests/test_plugin.py` checks them. The catalog's
+  `"./"` plugin source installs from a repo or local folder only, so never tell
+  users to paste a raw `marketplace.json` URL. The package is not on PyPI, so
+  never print `pip install agent-books`; name `xlsxwriter` directly.
 - Shared skills live in `skills/*/SKILL.md` and should remain portable across
   Claude Code and Codex. Avoid tool-specific skill frontmatter unless both
   validators accept it.
@@ -50,6 +56,53 @@ The Python package is in `src/bookkeeping/`:
   change is live unless the Pages deployment has also been updated.
 - Do not restore the removed GitHub Pages workflow. When deployment automation
   is set up, it should use Cloudflare Pages and publish `site/`.
+- Storage claims in site copy (including `site/llms.txt`) must match the
+  privacy page: books stay local by default, with an opt-in online server.
+- `site/_worker.js` (Pages advanced mode) serves Markdown twins such as
+  `site/index.md` when `Accept` prefers `text/markdown`, and Markdown 404s.
+  Keep `site/404.html`: without it Pages answers unknown paths with the
+  homepage and status 200. Never add a `_redirects` rewrite to `/index.html`.
+- After editing the homepage FAQ, run `python3 tests/site_jsonld.py --write`
+  so the FAQPage JSON-LD matches the visible questions word for word. When a
+  page's prose changes, update its Markdown twin too. Run
+  `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
+- A platform-specific CLI setup recipe must work from a fresh home directory:
+  include the checkout and use that platform's executable path for the demo.
+  Before creating the macOS/Linux environment, check the same `python3` is
+  3.11 or newer and refuse any existing environment path, including dangling
+  symlinks. Keep the checks and install in one stop-on-error chain.
+- Public site copy never names engine internals such as SQLite.
+- Each agent has a setup guide at `site/setup/<slug>/` (HTML plus `index.md`,
+  listed in `MARKDOWN_PAGES`, `sitemap.xml`, `llms.txt`, and the `/setup/`
+  index). Every guide shows "Not tested end to end yet" until a recorded full
+  agent run exists; do not write "tested", "supported", or "verified".
+  Name Windsurf as "Windsurf (now Devin Desktop)". Pages ship without a
+  screenshot when none exists; never leave a placeholder box. Gil declined to
+  sign in to Claude Desktop, ChatGPT, Cursor and Grok Bot, so those guides carry
+  no app screenshots (`tests/test_site.py` checks this).
+- When changing setup commands, check any terminal capture on the same page.
+  Replace or remove captures that show obsolete commands, in both page twins.
+- `.agents/skills/<skill>` and `.agents/scripts/books` are relative links that
+  let copied skill folders find `scripts/books` (the skill launcher walks three
+  folders up and does not resolve links). Add a link when you add a skill;
+  `tests/test_agents_layout.py` fails otherwise.
+- A new public page goes in `site/sitemap.xml`, `site/llms.txt`, and
+  `HTML_PAGES` in `tests/test_site.py`. If it has a Markdown twin, also add it to
+  `MARKDOWN_PAGES` in `site/_worker.js` and give the HTML a
+  `<link rel="alternate" type="text/markdown">`. When `images/og.png` changes,
+  update `og:image:alt` on every page.
+- `site/sample-report/` and `examples/northstar-sample/` hold real demo output
+  made by `scripts/build-northstar-sample` (it pins `books demo init --as-of`).
+  Edit page copy only outside the `<!-- sample:NAME -->` markers, and rerun the
+  script (with a Python that has XlsxWriter) after any change to the demo data,
+  reports, or export. `tests/test_northstar_sample.py` fails when the sample is
+  stale; it compares the workbook's contents only when XlsxWriter is
+  installed (CI does not install it), so run it with that Python before
+  handoff. Keep the `--override` note visible: that workbook is a draft.
+- A grid column that holds a wide table needs `minmax(0, 1fr)`, not `1fr`;
+  otherwise the column grows to the table's width and the whole page scrolls
+  sideways on phones. When checking CSS edits under a local server, open a
+  fresh browser session: a reload can keep the old stylesheet.
 
 A connector (in `connectors/`) is our code that reads a data source into the
 normalized ledger format; a provider (Stripe, Mercury, BankSync) is the external
@@ -84,9 +137,75 @@ see [docs/connectors.md](docs/connectors.md).
 - `unittest`-based; each `tests/test_<module>.py` mirrors a source module.
 - Put sample inputs and expected golden outputs under `tests/fixtures/<area>/`
   and assert against them.
+- Run tests after `python -m pip install -e .` in an activated `.venv`, as CI
+  does; `tests/test_plugin.py` imports the installed `bookkeeping` package.
+- Never tell users to `pip install` into a bare system Python: Homebrew and some
+  Linux Pythons refuse it (`externally-managed-environment`). This covers
+  `site/` setup copy too; `tests/test_site.py` fails on a site code block whose
+  `pip install` does not use `~/.slashbooks/venv`. Install hints for
+  the plugin go through `books xlsx-status`, which names the interpreter the
+  launcher actually runs; `scripts/books` honors `SLASHBOOKS_PYTHON`, then
+  `~/.slashbooks/venv`, then `python3`/`python`/`py -3`.
+- Skills must not paste interpreter commands from engine output into a shell:
+  Bash strips the backslashes of a Windows path. Give the engine an action flag
+  that runs the command itself from an argument list (`books xlsx-status
+  --install`, `--setup-venv`).
+- Excel setup may reuse a working virtual environment or create a fresh one,
+  but it must never clear or rebuild an existing unusable path. Explain how to
+  move it to a backup before retrying; permission to install is not permission
+  to remove an existing environment.
+- The README terminal demo builds its own `~/slashbooks-demo-venv`, after a
+  one-line check that the same `python3` is 3.11 or newer and that the path is
+  free. Keep the entire pasteable demo block chained so a failed setup cannot
+  install into, activate, or run commands from a refused environment. Keep
+  the chain in the caller's shell: the README's queue command relies on the
+  demo environment and working directory staying active. Never point a trial
+  at `~/.slashbooks/venv`: the launcher prefers it,
+  and a `venv` run with another Python over an existing environment mixes
+  versions. Never use `venv --clear` in docs: it empties whatever is at the
+  path, including a symlink's target.
+- In shell install lines, keep the tilde outside the quotes:
+  `~/slashbooks'[xlsx]'` works in bash, zsh, dash and tcsh. `'~/slashbooks[xlsx]'`
+  stops the shell from expanding `~`, and pip rejects it as "not a valid editable
+  requirement".
+- The README hero (`docs/images/slashbooks-hero.png`, 2114x882) and the site
+  share card (`site/images/og.png`, 1200x630) show real `books` output from the
+  Northstar demo. If you change one, change the other, and update the README alt
+  text and `og:image:alt`/`twitter:image:alt` to match. Public README copy names
+  "your books" or "the books files", never the storage engine.
+- Codex refuses to add a second marketplace source under an existing name;
+  local-copy install steps must say `codex plugin marketplace remove slashbooks`
+  first. Claude Code switches the source on its own.
 - For local manual testing, use `pip install -e .` and
   `books demo init ~/Documents/books/northstar-demo` from this checkout. The
   demo company must live outside the source repo and can be deleted/recreated.
+- Keep demo creation separate from setup in public guides. `books demo init`
+  must reserve a new target directory before writing and refuse all existing
+  targets, including empty folders and dangling symlinks.
+- The README demo GIF in `docs/images/demo/` is recorded from real `books`
+  runs by `make_demo.py`; never hand-edit its frames or transcript. When
+  `tests/test_demo_gif.py` fails, the CLI changed under the story: update the
+  story and rebuild per `docs/images/demo/README.md`. The test replays the
+  transcript's "Recorded ... on" day through `SLASHBOOKS_DEMO_AS_OF` and
+  compares the whole transcript exactly; do not loosen it to phrase checks.
+  `books queue propose
+  --category` does no amount check; only splits are balance-checked.
+- `books ledger migrate` reads only a plain subset of Beancount (see
+  `docs/migrate-from-beancount.md`). Any line the parser would skip must be
+  refused by `validator.unreadable_lines`, never dropped: a skipped `txn`,
+  `include` or four-space posting used to lose a transaction with exit 0.
+  Migration writes rows directly, so it must also enforce the one-currency
+  rule the ledger writer enforces, set the company currency before inserting
+  rows, and apply `pushtag` tags. Read header tags and links only between the
+  matched quoted fields and the first comment delimiter. An `open` line
+  counts as read only when the whole line matches. hledger 2.0's Beancount
+  export drops virtual postings silently, so the guide gates import on a fresh
+  checked export and a nonempty checked conversion. The QuickBooks file
+  guide must verify the home currency before preview and the posting currency
+  before apply; balanced totals alone cannot catch a wrong currency. Guides
+  that claim an import route must be run command by command under a fresh
+  `HOME` against the fixtures in
+  `tests/fixtures/beancount_interop/`.
 - For agent-level local plugin testing, add this checkout as a local marketplace:
   Claude Code uses `/plugin marketplace add /path/to/slashbooks`; Codex uses
   `codex plugin marketplace add /path/to/slashbooks`.

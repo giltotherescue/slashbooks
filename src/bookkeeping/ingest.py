@@ -77,11 +77,11 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from .bank_accounts import clip_windows_to_cutover, split_at_cutover
+from .bank_accounts import clip_windows_to_cutover, context_only_account, context_only_ids, split_at_cutover
 from .entity import flat_bank_account_mappings, load_entity
 from . import queue as queue_module
 from .ledger.importer import import_transactions
-from .source_ids import CONNECTED_FEED_PROVIDERS, namespaced_feed_id
+from .source_ids import CONNECTED_FEED_PROVIDERS, FEED_INTAKE_EVENT, feed_intake_payload, namespaced_feed_id
 
 
 def add_parser(subparsers: Any) -> None:
@@ -362,27 +362,46 @@ def run(args: argparse.Namespace) -> int:
             txns = namespace_feed_ids(txns, provider)
         before_cutover: dict[str, dict[str, Any]] = {}
         cutover_hold_ids: frozenset[str] = frozenset()
+        context_ids: dict[str, str] = {}
         if not getattr(args, "backfill", False):
             kept, hold_ids, before_cutover = split_at_cutover(entity, txns)
             if prepared is None:  # A prepared snapshot keeps every row.
                 txns = kept
             cutover_hold_ids = frozenset(hold_ids)
+            context_ids = context_only_ids(entity, txns)
             windows = clip_windows_to_cutover(entity, windows)
 
         session_id = args.session_id or (
             f"{args.source}-{datetime.now(tz=timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
         )
         categorizer = queue_module.make_categorizer(entity)
-        result = import_transactions(
-            entity,
-            txns,
+        import_args = dict(
             session_id=session_id,
             categorizer=categorizer,
             ts=None,
             legacy_duplicate_guard=provider is not None,
             intake_only=getattr(args, "intake_only", False),
             cutover_hold_ids=cutover_hold_ids,
+            context_only_cutovers=context_ids,
         )
+        if provider:
+            # The durable record that these rows came from a connected feed (source_ids.FEED_INTAKE_EVENT). An entry
+            # made from one of them carries the provider mark only while the row is unchanged. The write lock is held
+            # from the record to the end of the import. If the import fails, the record is removed again, so a failed
+            # ingest leaves no record that a later ingest of the same row could use.
+            from .ledger.importer import _ensure_ledger_store, _entity_write_lock
+            with _entity_write_lock(entity.path):
+                store = _ensure_ledger_store(entity)
+                with store.transaction() as conn:
+                    intake_hash = store.append_audit_event(
+                        FEED_INTAKE_EVENT, feed_intake_payload(provider, session_id, txns), conn)
+                try:
+                    result = import_transactions(entity, txns, **import_args)
+                except BaseException:
+                    store._discard_last_audit_event(FEED_INTAKE_EVENT, intake_hash)
+                    raise
+        else:
+            result = import_transactions(entity, txns, **import_args)
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -394,11 +413,21 @@ def run(args: argparse.Namespace) -> int:
     print(f"  posted to ledger:    {result.new_entries}")
     print(f"  queued for review:   {result.pending_categorization}")
     print(f"  duplicates skipped:  {result.skipped_duplicate}")
+    context_rows: dict[str, int] = {}
+    for txn in txns:
+        if str(txn.get("id") or "") in context_ids:
+            account = context_only_account(entity, txn)
+            context_rows[account] = context_rows.get(account, 0) + 1
     for account, item in sorted(before_cutover.items()):
-        print(f"  before cutover:      {account}: {item['held']} row(s) on or before {item['cutover_date']} "
-              "go to review, none are posted"
-              + (f"; {item['pending_skipped']} pending skipped" if item["pending_skipped"] else "")
-              + " (--backfill imports them normally)")
+        review_rows = item["held"] - context_rows.get(account, 0)
+        if review_rows or item["pending_skipped"]:
+            print(f"  before cutover:      {account}: {review_rows} row(s) on or before {item['cutover_date']} "
+                  "go to review, none are posted"
+                  + (f"; {item['pending_skipped']} pending skipped" if item["pending_skipped"] else "")
+                  + " (--backfill imports them normally)")
+    for account, count in sorted(context_rows.items()):
+        print(f"  context only:        {account}: {count} row(s) on or before the cutover date are history only, "
+              "not posted and not queued (books queue context-history)")
     if result.before_opening:
         first = min(item["date"] for item in result.before_opening)
         print(f"  before opening:      {len(result.before_opening)} row(s) from {first} are dated before their "

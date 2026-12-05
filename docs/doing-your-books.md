@@ -38,8 +38,8 @@ If you just want to try Slashbooks, say:
 The agent will show the onboarding questions with fictional Northstar Metrics
 LLC answers, then create synthetic SQLite-backed books with sample income,
 expenses, owner draws, learned counterparty rules, and three transactions
-waiting for review in a `northstar-demo` company subfolder. It is safe to
-delete and recreate.
+waiting for review in a new `slashbooks-northstar-demo` company subfolder.
+If the folder already exists, use the existing demo as-is or choose a new name.
 
 The agent will route to `/books-onboard` and ask for:
 
@@ -85,7 +85,7 @@ That folder is also where Slashbooks keeps what it learns:
 - `trust-policy.json` controls when repeat transactions can be trusted.
 - `ledger.sqlite` stores the books, account catalog, and audit history.
 - `learned-context/` records usual categories learned from review decisions.
-- `review-queue/` holds transactions waiting for owner judgment.
+- `review-queue/` holds transactions waiting for owner judgment. Decided items move into one archive file for each month, `review-queue/archive/YYYY-MM.json`; do not edit those files by hand.
 
 When you need a plain ledger file for inspection or another tool, generate a
 Beancount snapshot from the ledger store. The Beancount file is an export, not

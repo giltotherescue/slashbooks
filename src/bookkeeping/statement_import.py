@@ -58,9 +58,17 @@ a card.
 
 The record counts as coverage only when the statement period is known: the OFX
 ``DTSTART``/``DTEND``, a printed CSV summary with dates, or
-``--period-start``/``--period-end`` from a person. Otherwise the record waits
+``--period-start``/``--period-end`` from a person (a period from another caller
+kind is not confirmed; see below). Otherwise the record waits
 in ``ingestion/statements/unconfirmed/`` until the same file is imported again
 with the period.
+
+The caller kind (``person`` by default; see ``provenance.py`` and ``docs/provenance.md``)
+says who states the values given with ``--period-start``/``--period-end`` and
+``--opening-balance``/``--closing-balance``. A host that lets an automated agent run the
+command sets ``BOOKS_CALLER_KIND=agent``. The period source is then ``agent``, the balance
+source is ``agent`` (or ``agent_and_file``), the record has ``caller_kind``, and the period is
+not confirmed: only a person confirms a period. Older records keep their stored values.
 
 ``--period-from-rows`` is an explicit choice for a file with no printed period.
 It records the first and last transaction dates as the period, with
@@ -96,8 +104,9 @@ from .connectors import bankcsv, ofx
 from .connectors.bankcsv import StatementFileError
 from . import currency as currency_mod
 from .ledger.normalize import normalize_description
+from . import provenance
 from .tieout import presentation_sign, statement_tieout
-from .source_ids import same_family, source_family, source_id_variants
+from .source_ids import RowIds, keep_former_accounts, same_family, source_family, source_id_variants
 from .work import observe_import
 from .brand import product_name
 
@@ -107,6 +116,7 @@ MAPPING_PREFIX = "statement:"
 NEAR_DATE_DAYS = 3
 STATEMENTS_DIR = Path("ingestion") / "statements"
 WRITER = "books statement import"
+_KIND_PHRASE = {"person": "a person", "agent": "an agent", "system": "the system", "unknown": "an unknown caller"}
 _PROFILE_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 _OVERRIDE_FIELDS = ("date_column", "description_column", "amount_column", "debit_column",
                     "credit_column", "balance_column", "reference_column", "status_column",
@@ -406,6 +416,8 @@ def save_profile(entity_path: Path, path: Path, *, name: str, ledger_account: st
     """Save a confirmed statement profile for one account."""
     from .entity import load_entity
     from .ledger.importer import _entity_write_lock
+    from .ledger.store import refuse_rename_pending
+    refuse_rename_pending(entity_path, [ledger_account])
 
     overrides = {k: v for k, v in (overrides or {}).items() if v not in (None, "")}
     if not _PROFILE_NAME.match(name or ""):
@@ -454,8 +466,10 @@ def save_profile(entity_path: Path, path: Path, *, name: str, ledger_account: st
             "boundary_date": boundary_date,
             "side": side,
             "confirmed": True,
+            "caller_kind": provenance.caller_kind(),
             "source_format": spec["format"],
             "statement_profile": spec,
+            **keep_former_accounts(existing, ledger_account),
         }
         config = json.loads((entity.path / "entity.json").read_text(encoding="utf-8"))
         config.setdefault("csv_account_mappings", {})[MAPPING_PREFIX + name] = record
@@ -542,7 +556,7 @@ def _statement_id(mapping_key: str, file_sha: str, identity: str = "") -> str:
 
 
 def _csv_statement(path: Path, text: str, file_sha: str, name: str, profile: JsonObject,
-                   company: str = "USD") -> JsonObject:
+                   company: str = "USD", row_ids: RowIds | None = None) -> JsonObject:
     layout = profile["statement_profile"]
     kind = _kind(profile["ledger_account"])
     rows, _ = bankcsv.read_rows(text)
@@ -559,8 +573,13 @@ def _csv_statement(path: Path, text: str, file_sha: str, name: str, profile: Jso
         occurrences[key] += 1
         if occurrences[key] == 2:
             identical_groups += 1
-        txn_id = "stmt:" + _hash(profile["ledger_account"], row.date, format(row.amount, "f"),
-                                 norm, row.reference, str(occurrences[key]))
+        # The ID hashes the catalog row id of the account (``RowIds``), so a rename keeps it and another
+        # account with an earlier name of this one does not share it.
+        parts = (row.date, format(row.amount, "f"), norm, row.reference, str(occurrences[key]))
+        # A caller that reads the IDs of rows in the books (import, import check, statement reconciliation) passes
+        # ``row_ids``; without it the ID hashes the account name, as before.
+        txn_id = (row_ids.pick(lambda account: "stmt:" + _hash(account, *parts)) if row_ids is not None
+                  else "stmt:" + _hash(profile["ledger_account"], *parts))
         original = " ".join(part for part in (row.description, row.memo) if part)
         txns.append(_txn(txn_id=txn_id, day=row.date, description=row.description, original=original,
                          amount=row.amount, reference=row.reference, profile_name=name,
@@ -674,8 +693,12 @@ def _existing_pool(entity: Any, ledger_account: str) -> list[JsonObject]:
                 continue
             for posting in entry.postings:
                 if posting.account == ledger_account:
+                    # A QuickBooks history entry can split one bank settlement over several lines, so
+                    # its bank amount is the sum. Any other entry keeps the amount of its first line.
+                    amount = (sum((p.amount for p in entry.postings if p.account == ledger_account), Decimal(0))
+                              if dict(entry.meta).get("import-source") == "qbo-history" else posting.amount)
                     pool.append({"source_id": entry.source_id, "date": entry.date,
-                                 "amount": posting.amount.quantize(bankcsv.MONEY),
+                                 "amount": amount.quantize(bankcsv.MONEY),
                                  "desc": normalize_description(entry.narration),
                                  "family": families.get(entry.source_id) or source_family(entry.source_id)})
                     break
@@ -704,9 +727,60 @@ def _load_list(path: Path) -> list[JsonObject]:
     return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
 
 
+def _match_pool(pool: list[JsonObject], used: set[int], day: date, amount: Decimal, desc: str,
+                mapping_key: str, latest: date | None = None) -> tuple[int | None, str | None]:
+    """The ordinary duplicate rule: the same date, amount and description, or the same amount within
+    NEAR_DATE_DAYS from another source. Each pool item matches one row (``used``)."""
+    match, rule = None, None
+    for index, item in enumerate(pool):
+        if latest is not None and item["date"] > latest:
+            continue
+        if index not in used and item["date"] == day and item["amount"] == amount and item["desc"] == desc:
+            match, rule = index, "same_date_amount_description"
+            break
+    if match is None:
+        near = [(abs((item["date"] - day).days), index) for index, item in enumerate(pool)
+                if (latest is None or item["date"] <= latest)
+                and index not in used and item["amount"] == amount and not same_family(item["family"], mapping_key)
+                and abs((item["date"] - day).days) <= NEAR_DATE_DAYS]
+        if near:
+            match, rule = min(near)[1], f"same_amount_within_{NEAR_DATE_DAYS}_days_other_source"
+    return match, rule
+
+
+def _history_allowed(index: Any, sid: str, account: str, txn: JsonObject) -> list[JsonObject]:
+    """The answers the engine accepts for a row held for QuickBooks history (see allowed_decisions)."""
+    from .quickbooks_history import allowed_decisions
+    amount = _txn_amount(txn)
+    return allowed_decisions(index, {"source_id": sid, "account": account, "date": txn["date"]}, amount,
+                             index.candidates(account, txn["date"], amount))
+
+
+def _statement_period(statement: JsonObject, confirmed_period: tuple[str, str] | None) -> tuple[date, date]:
+    """The days a statement can show: the period a person confirmed, else its printed period, else the
+    first and last row date. A statement cannot contain a bank row outside it."""
+    days = sorted(str(t["date"])[:10] for t in statement["transactions"])
+    for lo, hi in ((confirmed_period or (None, None)), (statement.get("period_start"), statement.get("period_end")),
+                   (days[0] if days else None, days[-1] if days else None)):
+        try:
+            if lo and hi:
+                return date.fromisoformat(str(lo)[:10]), date.fromisoformat(str(hi)[:10])
+        except ValueError:
+            continue
+    return date.min, date.min
+
+
 def plan_duplicates(entity: Any, txns: list[JsonObject], ledger_account: str,
-                    mapping_key: str) -> JsonObject:
-    """Split *txns* into rows to import, rows to skip and rows to hold."""
+                    mapping_key: str, pool_limits: dict[str, date] | None = None, *,
+                    history_copies: bool = True, source_period: tuple[date, date] | None = None,
+                    history_index: Any = None) -> JsonObject:
+    """Split *txns* into rows to import, rows to skip and rows to hold.
+
+    ``pool_limits`` maps a row's ID to the latest date of a book entry that the row may match.
+    A row of a context-only history (``context_history``) uses it so that it never uses up an
+    entry dated after its cutover date, which a real later row has to match.
+    """
+    limits = pool_limits or {}
     from .ledger.importer import _load_pending_categorization
     from .ledger.staging import StagingStore
     from .ledger.store import LedgerStore, default_store_path
@@ -727,9 +801,13 @@ def plan_duplicates(entity: Any, txns: list[JsonObject], ledger_account: str,
                      if aliases.get(s)), "")
 
     batch_ids = {spelling for t in txns for spelling in source_id_variants(t["id"])}
+    from .quickbooks_history import HistoryIndex
+    history_index = history_index or HistoryIndex(entity)
+    history_receipts = history_index.receipts
     pool = [p for p in _existing_pool(entity, ledger_account) if p["source_id"] not in batch_ids]
     used: set[int] = set()
     plan: JsonObject = {"import": [], "held": [], "skipped": Counter()}
+    history_taken: dict[str, set[str]] = {}
     for txn in sorted(txns, key=lambda t: (t["date"], t["id"])):
         sid = txn["id"]
         spellings = source_id_variants(sid)
@@ -737,8 +815,46 @@ def plan_duplicates(entity: Any, txns: list[JsonObject], ledger_account: str,
                 or (store is not None and any(store.source_exists(s) for s in spellings))):
             plan["skipped"]["already_imported"] += 1
             continue
-        if spellings & held_ids:
+        choice = history_index.decision(sid) if history_receipts else None
+        if choice:
+            if history_index.settled_as_duplicate(sid):
+                plan['skipped']['confirmed_duplicate'] += 1
+                continue
+        if spellings & held_ids and not choice:
             plan["skipped"]["already_held_for_review"] += 1
+            continue
+        if history_receipts and history_copies and not choice:
+            # A copy of a bank row that a person matched to QuickBooks history is not posted and not held
+            # again. A second real row may look the same: it is held for a person (see HistoryIndex.pair).
+            known = history_index.copy_record(sid)
+            pair = ("copy", known["original"], known["family"]) if known else history_index.pair(
+                ledger_account, mapping_key, txn, history_taken, source_period)
+            if pair and pair[0] == "copy":
+                if not known:
+                    history_taken.setdefault(pair[1], set()).add(mapping_key)
+                plan["skipped"]["matched_to_history"] += 1
+                plan.setdefault("matched_to_history", []).append(
+                    {"source_id": sid, "duplicate_of": pair[1], "account": ledger_account, "date": txn["date"],
+                     "amount": format(_txn_amount(txn), "f"), "family": mapping_key, "recorded": known is not None,
+                     "description": txn["description"], "transaction": txn})
+                continue
+            if pair:
+                plan["held"].append({"source_id": sid, "existing_source_id": "", "account": ledger_account,
+                    "allowed_decisions": _history_allowed(history_index, sid, ledger_account, txn),
+                    "date": txn["date"], "amount": format(_txn_amount(txn), "f"), "description": txn["description"],
+                    "match_rule": "quickbooks_history_" + ("possible_second_row" if pair[0] == "second_row" else pair[0]),
+                    "history_hold_rule": "possible_second_row" if pair[0] == "second_row" else pair[0],
+                    "matched_original": pair[1], "held_for_quickbooks_history": True, "transaction": txn,
+                    "status": "duplicate-candidate"})
+                continue
+        ownership = (history_index.holds(ledger_account, txn["date"], _txn_amount(txn))
+                     if history_receipts and not choice else None)
+        if ownership:
+            plan["held"].append({"source_id": sid, "existing_source_id": "", "account": ledger_account,
+                "allowed_decisions": _history_allowed(history_index, sid, ledger_account, txn),
+                "date": txn["date"], "amount": format(_txn_amount(txn), "f"),
+                "description": txn["description"], "match_rule": "quickbooks_history_ownership",
+                "held_for_quickbooks_history": True, "transaction": txn, "status": "duplicate-candidate"})
             continue
         status = decision(sid)
         if status == "confirmed-duplicate":
@@ -750,17 +866,8 @@ def plan_duplicates(entity: Any, txns: list[JsonObject], ledger_account: str,
         day = date.fromisoformat(txn["date"])
         amount = _txn_amount(txn)
         desc = normalize_description(txn["description"])
-        match, rule = None, None
-        for index, item in enumerate(pool):
-            if index not in used and item["date"] == day and item["amount"] == amount and item["desc"] == desc:
-                match, rule = index, "same_date_amount_description"
-                break
-        if match is None:
-            near = [(abs((item["date"] - day).days), index) for index, item in enumerate(pool)
-                    if index not in used and item["amount"] == amount and not same_family(item["family"], mapping_key)
-                    and abs((item["date"] - day).days) <= NEAR_DATE_DAYS]
-            if near:
-                match, rule = min(near)[1], f"same_amount_within_{NEAR_DATE_DAYS}_days_other_source"
+        latest = limits.get(sid)
+        match, rule = _match_pool(pool, used, day, amount, desc, mapping_key, latest)
         if match is None:
             plan["import"].append(txn)
             continue
@@ -850,6 +957,7 @@ def load_statement_records(entity_path: Path, *, include_all: bool = False) -> l
 def _store_record(entity_path: Path, record: JsonObject) -> None:
     from . import coverage
 
+    record.setdefault("caller_kind", provenance.caller_kind())
     pending = _unconfirmed_path(entity_path, record["statement_id"])
     existing = coverage.statements_dir(entity_path) / f"{record['statement_id']}.json"
     try:
@@ -940,9 +1048,15 @@ def _contract_record(statement: JsonObject, *, fmt: str, ledger_account: str, la
 
     Balances in the record use the statement presentation: money held for a
     bank account, money owed for a card or loan.
+
+    The caller kind (``provenance.caller_kind``) is stored as ``caller_kind``. A
+    period or balance that the caller states gets that kind as its source. Only a
+    person's stated period is confirmed: another kind is stored with its source
+    and ``period_confirmed: false``, and waits for a person.
     """
     meta = dict(statement["metadata"])
     warnings: list[str] = []
+    kind = provenance.caller_kind()
     dates = sorted(t["date"] for t in statement["transactions"])
     period_start, period_end = meta.get("period_start"), meta.get("period_end")
     opening = _presented(meta.get("opening_balance"), ledger_account)
@@ -970,13 +1084,17 @@ def _contract_record(statement: JsonObject, *, fmt: str, ledger_account: str, la
                                 "those balances were not recorded.")
             opening = closing = None
             meta.update(opening_balance_date=None, closing_balance_date=None, balance_source=None)
-        period_start, period_end, period_source, confirmed = start, end, "person", True
+        period_start, period_end, period_source = start, end, kind
+        confirmed = provenance.is_person(kind)
+        if not confirmed:
+            warnings.append(f"The period was stated by {_KIND_PHRASE[kind]}, not a person, so it is not "
+                            "confirmed. A person must confirm it.")
     if balances[0] is not None:
         opening, meta["opening_balance_date"] = balances[0], period_start
     if balances[1] is not None:
         closing, meta["closing_balance_date"] = balances[1], period_end
     if any(b is not None for b in balances):
-        meta["balance_source"] = "person" if all(b is not None for b in balances) else "person_and_file"
+        meta["balance_source"] = kind if all(b is not None for b in balances) else f"{kind}_and_file"
     total = sum((Decimal(t["amount"]) for t in statement["transactions"]), Decimal("0.00"))
     tie = statement_tieout(
         {"opening_balance": opening, "closing_balance": closing, "transactions_total": format(total, "f"),
@@ -1005,6 +1123,7 @@ def _contract_record(statement: JsonObject, *, fmt: str, ledger_account: str, la
         "statement_id": statement["statement_id"],
         "account": ledger_account,
         "kind": "statement",
+        "caller_kind": kind,
         "period_start": period_start,
         "period_end": period_end,
         "opening_balance": opening,
@@ -1114,6 +1233,10 @@ def import_file(entity_path: Path, path: Path, *, profile: str | None = None, dr
     With ``require_tieout`` a mismatch returns ``needs_review`` before any
     write, and a dry run reports the same.
 
+    The caller kind (``provenance``) says who gave the period and balances above.
+    It is stored as ``caller_kind``, ``period_source`` and ``balance_source``
+    (``agent``, ``agent_and_file``) and returned as ``caller_kind`` in the result.
+
     With ``period_from_rows`` a file with no printed period gets the first and last
     transaction dates as its period (``coverage_basis: "transactions"``, still
     ``period_confirmed: false``). It is refused with a printed period or without rows.
@@ -1170,7 +1293,8 @@ def import_file(entity_path: Path, path: Path, *, profile: str | None = None, dr
             if profiles[profile]["statement_profile"].get("format") != "csv":
                 raise StatementImportError("profile_format_mismatch",
                                            f"Profile '{profile}' is for OFX files, and this file is a CSV.")
-            selected = [_csv_statement(path, text, file_sha, profile, profiles[profile], company)]
+            selected = [_csv_statement(path, text, file_sha, profile, profiles[profile], company,
+                                       RowIds(entity.path, profiles[profile]["ledger_account"]))]
         # One company, one currency: the file's currency must be the company currency, or a company with
         # no entries adopts it. This only checks; the importer adopts inside its write lock, before any posting.
         named = {code for statement in selected for code in statement["named_currencies"]}
@@ -1199,11 +1323,14 @@ def import_file(entity_path: Path, path: Path, *, profile: str | None = None, dr
     with _entity_write_lock(entity.path):
         entity = load_entity(entity_path)
         planned = []
+        from .quickbooks_history import HistoryIndex
+        history_index = HistoryIndex(entity)  # read once for the whole file
         for statement in selected:
             prof = profiles[statement["profile"]]
             txns, outside = _apply_boundary(statement["transactions"], prof)
             planned.append((statement, txns, outside, plan_duplicates(
-                entity, txns, prof["ledger_account"], MAPPING_PREFIX + statement["profile"])))
+                entity, txns, prof["ledger_account"], MAPPING_PREFIX + statement["profile"],
+                source_period=_statement_period(statement, confirmed_period), history_index=history_index)))
         # Rows before an account's opening balance would count twice: refuse the file before any write.
         from .statement_opening import before_opening_refusal, opening_dates
         openings = opening_dates(entity.path)
@@ -1265,6 +1392,9 @@ def import_file(entity_path: Path, path: Path, *, profile: str | None = None, dr
             entry: JsonObject = {"statement": record, "counts": counts, "tieout": record["tieout"],
                                  "warnings": statement["warnings"] + record_warnings,
                                  "held": [{k: v for k, v in h.items() if k != "transaction"} for h in plan["held"]],
+                                 **({"matched_to_history": [{k: v for k, v in m.items() if k != "transaction"}
+                                                            for m in plan["matched_to_history"]]}
+                                    if plan.get("matched_to_history") else {}),
                                  "coverage": ("recorded" if record["period_confirmed"]
                                               else "from_transactions" if record.get("coverage_basis") == "transactions"
                                               else "needs_period")}
@@ -1279,9 +1409,16 @@ def import_file(entity_path: Path, path: Path, *, profile: str | None = None, dr
                 observe_import(plan["skipped"].get("already_imported", 0)
                                + plan["skipped"].get("confirmed_duplicate", 0)
                                + statement["in_file_duplicates"])
+                # Kept before intake runs: a matched bank row has at most one copy from each source.
+                from .quickbooks_history import record_history_copies
+                record_history_copies(entity, [
+                    {"source_id": m["source_id"], "original": m["duplicate_of"], "family": m["family"],
+                     "account": m["account"], "date": m["date"], "amount": m["amount"],
+                     "description": m["description"], "transaction": m["transaction"]}
+                    for m in plan.get("matched_to_history", []) if not m["recorded"]])
                 if plan["import"]:
                     outcome = import_transactions(
-                        entity, plan["import"], session_id=session_id,
+                        entity, plan["import"], session_id=session_id, history_copies=False, history_index=history_index,
                         categorizer=queue_module.make_categorizer(entity), ts=ts,
                         intake_only=intake_only)
                     if outcome.errors:
@@ -1302,7 +1439,8 @@ def import_file(entity_path: Path, path: Path, *, profile: str | None = None, dr
     if output is not None:
         _write_json_atomic(Path(output), {"transactions": all_txns, "count": len(all_txns)})
     return {"status": "dry_run" if dry_run else "imported", "file": path.name, "format": fmt,
-            "session_id": None if dry_run else session_id, "statements": results}
+            "session_id": None if dry_run else session_id, "caller_kind": provenance.caller_kind(),
+            "statements": results}
 
 
 # ---------------------------------------------------------------------------

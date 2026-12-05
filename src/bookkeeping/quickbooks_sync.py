@@ -285,6 +285,18 @@ def _explicit_empty_report(report: dict) -> bool:
     return True
 
 
+def _is_beginning_balance_row(values: dict[str, str]) -> bool:
+    """QuickBooks writes "Beginning Balance" in the date cell of each account's opening row.
+
+    That row restates the balance carried in from before the report period; it is not
+    activity, and the opening balance itself comes from the opening Trial Balance and
+    Balance Sheet. Only this exact label on a row with no transaction type is a balance
+    row, so any other text in the date cell of an activity row still fails to parse.
+    """
+    return (values.get("date", "").strip().casefold() == "beginning balance"
+            and not values.get("type", "").strip())
+
+
 def parse_reference(path: Path, expected: str):
     """Read typed API reference JSON directly into the existing report models."""
     payload = _load(path)
@@ -381,7 +393,7 @@ def parse_reference(path: Path, expected: str):
                     if len(cells) != len(columns):
                         raise ValueError("General Ledger row does not match columns")
                     values = {k: str(cells[i].get("value", "")) for k, i in indices.items()}
-                    if values.get("date"):
+                    if values.get("date") and not _is_beginning_balance_row(values):
                         txn_date = date.fromisoformat(values["date"])
                         if not (date.fromisoformat(start) <= txn_date <= end_date):
                             raise ValueError("General Ledger transaction outside report period")
@@ -974,10 +986,13 @@ def sync_rules(entity, input_path: Path, *, apply: bool = False) -> dict:
 
 
 def add_parser(subparsers) -> None:
-    for command in ("sync-import", "sync-opening", "sync-rules"):
+    for command in ("sync-import", "sync-opening", "sync-rules", "sync-transactions"):
         parser = subparsers.add_parser(command, help="Import a read-only QuickBooks API snapshot reference")
         parser.add_argument("input", type=Path)
         parser.add_argument("--entity", type=Path, required=True, dest="entity_path")
+        if command == "sync-transactions":
+            parser.add_argument("--apply", action="store_true")
+            parser.add_argument("--plan-hash")
         if command == "sync-rules":
             parser.add_argument("--apply", action="store_true", help="Save supported proposals for review; never enables automatic posting")
         if command == "sync-opening":
@@ -990,7 +1005,10 @@ def run(args) -> int:
     from .entity import load_entity
     try:
         entity = load_entity(args.entity_path)
-        if args.qb_command == "sync-opening":
+        if args.qb_command == "sync-transactions":
+            from .quickbooks_history import sync_transactions
+            result = sync_transactions(entity, args.input, apply=args.apply, plan_hash=args.plan_hash)
+        elif args.qb_command == "sync-opening":
             choice = {}
             if args.chart_choice:
                 choice = json.loads(args.chart_choice.read_text())

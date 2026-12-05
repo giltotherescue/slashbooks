@@ -1,0 +1,84 @@
+# Set up Slashbooks in Kilo Code
+
+Status: Works (skills). **Not tested end to end yet.** On a test computer, we checked that Kilo Code finds all 13 skills and that the `books` command starts. No Kilo Code session has run the books from start to finish yet.
+
+Kilo Code loads skills from `.agents/skills/` without any setup. Build that folder once in your books folder, and Kilo finds all 13 books skills. Kilo follows the steps, and code does the math.
+
+## Before you start
+
+You need:
+
+- The Kilo CLI or the Kilo Code extension for VS Code.
+- git.
+- [Python 3.11 or newer](https://www.python.org/downloads/).
+- A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
+
+## Install the Kilo CLI
+
+```
+npm install -g @kilocode/cli
+```
+
+If you use the Kilo Code extension in VS Code, you can skip this. The extension and the CLI read the same skill folders.
+
+## Set up the skills folder
+
+```
+mkdir -p ~/Documents/books && cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks
+mkdir -p .agents/skills .agents/scripts
+for d in .slashbooks/skills/*/; do
+  ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
+done
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books
+```
+
+These commands put a copy of Slashbooks in a hidden `.slashbooks` folder and link each skill into `.agents/skills/`. A link to the `books` command sits next to them in `.agents/scripts/`, so every skill can find it. The links are relative, so you can move the books folder later. [Why this layout?](https://slashbooks.org/setup/#skill-layout)
+
+These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
+
+## Check that Kilo sees the skills
+
+```
+cd ~/Documents/books
+kilo debug skill
+```
+
+The list should show the 13 books skills. Then run `kilo` in the same folder.
+
+![Terminal in ~/Documents/books showing kilo debug skill listing Kilo's built-in kilo-config skill and the 13 books skills from .agents/skills, then the books skill launcher printing its usage line.](https://slashbooks.org/images/setup/kilo-code/01-debug-skill-discovers-books.png)
+
+*Kilo finding the skills on our test computer. The output was trimmed to each skill's name and location.*
+
+## Things to know
+
+- Leave the skill folders inside the Slashbooks copy. If you copy them into `.kilo/skills/`, they lose track of the `books` command.
+- Kilo's own **kilo-config** skill also shows up in the list. That is normal.
+- Coming from Roo Code? Kilo has a [migration guide](https://kilo.ai/articles/roo-to-kilo-migration-guide).
+
+## Try the demo company
+
+After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
+
+```
+cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo
+```
+
+Open `~/Documents/books` in Kilo Code and say:
+
+> Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?
+
+The demo uses a made-up company, so you can learn the steps before you connect real accounts.
+
+## Official docs
+
+- [Kilo docs: Skills](https://kilo.ai/docs/customize/skills)
+- [Kilo docs: CLI](https://kilo.ai/docs/code-with-ai/platforms/cli)
+
+## If it does not work
+
+[Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
+
+See all setup guides: https://slashbooks.org/setup/
+
+Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.

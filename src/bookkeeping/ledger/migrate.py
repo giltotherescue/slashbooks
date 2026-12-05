@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import sqlite3
 import sys
@@ -12,9 +13,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ..brand import product_name
+from ..currency import DEFAULT_CURRENCY, company_currency
 from ..entity import load_entity
+from .model import ValidationError
 from .store import LedgerStore, StoreCounts, default_store_path, replace_store_atomically
-from .validator import parse_ledger, validate
+from .validator import parse_ledger, unreadable_lines, validate
 
 
 @dataclass
@@ -27,6 +31,7 @@ class MigrationResult:
     validation_errors: list[Any] = field(default_factory=list)
     error_message: str = ""
     skipped: bool = False
+    store_exists: bool = False
 
     def __bool__(self) -> bool:
         return self.success
@@ -34,6 +39,29 @@ class MigrationResult:
 
 def _sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _other_currency_errors(parsed: dict[str, Any], currency: str) -> list[ValidationError]:
+    """One error per account, entry or balance line that is not in the company currency.
+
+    The ledger writer refuses such postings; the migration writes rows directly,
+    so it must refuse them too, or reports would add two currencies together.
+    """
+    errors: list[ValidationError] = []
+    for opened in parsed["opens"]:
+        others = [code for code in opened.currencies if code != currency]
+        if others:
+            errors.append(ValidationError(0, f"Account '{opened.account}' is opened in {', '.join(others)}."))
+    for entry in parsed["entries"]:
+        others = sorted({p.currency for p in entry.postings if p.currency != currency})
+        if others:
+            errors.append(ValidationError(
+                0, f"Transaction '{entry.narration}' on {entry.date} has amounts in {', '.join(others)}."))
+    for balance in parsed["balances"]:
+        if balance.currency != currency:
+            errors.append(ValidationError(
+                0, f"Balance line for '{balance.account}' on {balance.date} is in {balance.currency}."))
+    return errors
 
 
 def migrate_beancount_to_store(
@@ -59,7 +87,19 @@ def migrate_beancount_to_store(
             error_message=f"Ledger file not found: {books_path}",
         )
 
-    ledger_text = books_path.read_text(encoding="utf-8")
+    ledger_text = books_path.read_text(encoding="utf-8").removeprefix("\ufeff")
+    unread = unreadable_lines(ledger_text)
+    if unread:
+        return MigrationResult(
+            success=False,
+            store_path=dest,
+            dry_run=dry_run,
+            validation_errors=unread,
+            error_message=(
+                f"Nothing was imported: {len(unread)} line(s) in {books_path.name} are in a form "
+                f"{product_name()} cannot read. Fix or remove them, then run this again."
+            ),
+        )
     errors = validate(ledger_text) if ledger_text.strip() else []
     if errors:
         return MigrationResult(
@@ -71,7 +111,8 @@ def migrate_beancount_to_store(
         )
 
     ledger_sha = _sha256_text(ledger_text)
-    if dest.exists() and not force:
+    store_exists = dest.exists()
+    if store_exists and not force and not dry_run:
         existing = LedgerStore(dest)
         try:
             if existing.get_meta("source_ledger_sha256") == ledger_sha:
@@ -102,12 +143,50 @@ def migrate_beancount_to_store(
                 ),
             )
 
-    parsed = parse_ledger(ledger_text) if ledger_text.strip() else {
-        "opens": [],
-        "entries": [],
-        "balances": [],
-        "title": "Books",
-    }
+    try:
+        parsed = parse_ledger(ledger_text, apply_pushtags=True) if ledger_text.strip() else {
+            "opens": [],
+            "entries": [],
+            "balances": [],
+            "title": "Books",
+        }
+    except ValueError as exc:
+        return MigrationResult(
+            success=False,
+            store_path=dest,
+            dry_run=dry_run,
+            ledger_sha256=ledger_sha,
+            error_message=f"Nothing was imported: {exc}",
+        )
+    config: Any = {}
+    currency = DEFAULT_CURRENCY
+    config_path = entity_path / "entity.json"
+    if config_path.exists():
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            currency = company_currency(config)
+        except ValueError as exc:
+            return MigrationResult(
+                success=False,
+                store_path=dest,
+                dry_run=dry_run,
+                ledger_sha256=ledger_sha,
+                error_message=f"Nothing was imported: the company currency could not be read. {exc}",
+            )
+    other = _other_currency_errors(parsed, currency)
+    if other:
+        return MigrationResult(
+            success=False,
+            store_path=dest,
+            dry_run=dry_run,
+            ledger_sha256=ledger_sha,
+            validation_errors=other,
+            error_message=(
+                f"Nothing was imported: this company keeps its books in {currency}, and {product_name()} does not "
+                f"convert currencies. {len(other)} line(s) use another currency. For books in another "
+                "currency, run books entity set-currency on this new company first."
+            ),
+        )
     counts = StoreCounts(
         accounts=len(parsed["opens"]),
         entries=len(parsed["entries"]),
@@ -116,12 +195,20 @@ def migrate_beancount_to_store(
         audit_events=2,
     )
     if dry_run:
+        current = False
+        if store_exists and not force:
+            try:
+                current = LedgerStore(dest).get_meta("source_ledger_sha256") == ledger_sha
+            except Exception:
+                current = False
         return MigrationResult(
+            skipped=current,
             success=True,
             store_path=dest,
             dry_run=True,
             ledger_sha256=ledger_sha,
             counts=counts,
+            store_exists=store_exists,
         )
 
     tmp = dest.with_suffix(dest.suffix + ".tmp")
@@ -145,6 +232,11 @@ def migrate_beancount_to_store(
                 "INSERT INTO source_transactions (id, payload_json, status, imported_at) VALUES (?, ?, ?, ?)",
                 sources,
             )
+            if isinstance(config, dict) and config.get("currency"):
+                # Keep the company currency that entity.json records; the new store replaces the old meta.
+                # Set it before any row: an open line with no currency takes the book currency.
+                store.set_meta("currency", currency, conn)
+                store.set_meta("currency_source", str(config.get("currency_source") or "set"), conn)
             store.insert_opens(parsed["opens"], conn)
             store.insert_entries(parsed["entries"], conn)
             store.insert_balances(parsed["balances"], conn)
@@ -202,6 +294,12 @@ def add_parser(subparsers: Any) -> None:
     migrate.add_argument("--dry-run", action="store_true")
     migrate.add_argument("--force", action="store_true")
 
+    marked = ledger_sub.add_parser(
+        "mark-migrated",
+        help="Record that the books in this store came from another store (the bank connection proof trusts "
+             "only rows that arrive after this point)")
+    marked.add_argument("--entity", required=True, type=Path)
+
     snapshot = ledger_sub.add_parser("snapshot", help="Render a Beancount snapshot from ledger.sqlite")
     snapshot.add_argument("--entity", required=True, type=Path)
     snapshot.add_argument("--store", type=Path, default=None)
@@ -229,17 +327,26 @@ def run(args: argparse.Namespace) -> int:
         if not result:
             print(result.error_message)
             for error in result.validation_errors[:10]:
-                print(f"  {error}")
+                print(f"  {error.message if getattr(error, 'line', None) == 0 else error}")
+            if len(result.validation_errors) > 10:
+                print(f"  ... and {len(result.validation_errors) - 10} more")
             return 1
         action = "Checked" if result.dry_run else "Migrated"
-        if result.skipped:
+        if result.skipped and not result.dry_run:
             action = "Already current"
         print(f"{action}: {result.store_path}")
         print(f"  accounts: {result.counts.accounts}")
         print(f"  entries:  {result.counts.entries}")
         print(f"  postings: {result.counts.postings}")
         print(f"  balances: {result.counts.balances}")
+        if result.dry_run and result.skipped:
+            print("  note: these books already hold this file. A real run changes nothing.")
+        elif result.dry_run and result.store_exists and not args.force:
+            print("  note: books already exist here. A real run needs --force, which replaces them.")
         return 0
+
+    if args.ledger_command == "mark-migrated":
+        return _run_mark_migrated(args)
 
     if args.ledger_command == "snapshot":
         from .projections import render_store_ledger
@@ -263,3 +370,35 @@ def run(args: argparse.Namespace) -> int:
 
     print(f"Unknown ledger command: {args.ledger_command}")
     return 2
+
+
+def mark_store_migrated(entity_path: Path | str) -> int:
+    """Append a ``store-migrated`` audit event and return its ``max_entry_id``, the newest entry now in the store.
+
+    A host runs this once on every store that it filled from another store (a restored snapshot or bundle). Nothing
+    in a snapshot proves where its rows came from, so the proof from the bank connection (``books balance prove``)
+    trusts a row only when it arrived after the newest boundary. The event changes no ledger table and needs no seal.
+    """
+    from .importer import _entity_write_lock
+    from ..source_ids import MIGRATED_EVENT
+
+    path = default_store_path(Path(entity_path))
+    if not path.is_file():
+        raise ValueError(f"No ledger store at {path}.")
+    store = LedgerStore(path)
+    with _entity_write_lock(Path(entity_path)):
+        with store.transaction(immediate=True) as conn:
+            newest = int(conn.execute("SELECT COALESCE(MAX(id), 0) FROM entries").fetchone()[0])
+            store.append_audit_event(MIGRATED_EVENT, {"max_entry_id": newest}, conn)
+    return newest
+
+
+def _run_mark_migrated(args: argparse.Namespace) -> int:
+    try:
+        entity = load_entity(args.entity)
+        newest = mark_store_migrated(entity.path)
+    except Exception as exc:
+        print(f"Could not record the migration: {exc}", file=sys.stderr)
+        return 1
+    print(f"Recorded: entries up to ID {newest} came from another store; none counts as delivered by the bank connection.")
+    return 0

@@ -224,6 +224,8 @@ def references(documents: dict[str, Any], store: Any, account: str, catalog: set
     from .accrual.store import TABLES, list_records
     found: list[str] = []
     for name, document in documents.items():
+        if name.startswith("review-queue/archive/"):
+            continue  # An archive holds decided items only (queue.compact_closed_items); see the next case.
         if name.startswith("review-queue/") and isinstance(document, dict) \
                 and document.get("status") in _CLOSED_QUEUE_STATUSES:
             continue  # A decided item; a posted decision shows in the postings.
@@ -263,9 +265,20 @@ def is_account_added_event(event: dict[str, Any], account: str) -> bool:
 
 
 def _latest_added_event(events: list[dict[str, Any]], account: str) -> dict[str, Any] | None:
-    """The account-add event that created the account now in the catalog, or ``None``."""
-    added = [e for e in events if is_account_added_event(e, account)]
-    removed = [e for e in events if e["type"] == "account-removed" and e["payload"].get("account") == account]
+    """The account-add event that created the account now in the catalog, or ``None``.
+
+    An account that ``books entity account-rename`` renamed keeps its account-add event: the event of an earlier
+    name counts when it is older than the rename away from that name (``account_rename.rename_lineage``).
+    """
+    from .account_rename import rename_lineage
+    lineage = rename_lineage(events, account)
+
+    def names(event: dict[str, Any], match: Any) -> bool:
+        return any(match(event, name) and (until is None or event["id"] < until) for name, until in lineage)
+
+    added = [e for e in events if names(e, is_account_added_event)]
+    removed = [e for e in events if names(e, lambda event, name: event["type"] == "account-removed"
+                                          and event["payload"].get("account") == name)]
     return added[-1] if added and (not removed or added[-1]["id"] > removed[-1]["id"]) else None
 
 
@@ -288,7 +301,7 @@ def preview(entity_path: Path | str, account: str, added_event: int | None = Non
     from .accrual.intake import canonical_hash
     from .engine_accounts import engine_owned_accounts
     from .ledger.importer import check_store_integrity
-    from .ledger.store import LedgerStore, default_store_path
+    from .ledger.store import LedgerStore, default_store_path, has_ledger_audit_history
     account = _check_name(account)
     root = Path(entity_path).resolve()
     loan = is_loan_account(account)
@@ -366,8 +379,8 @@ def preview(entity_path: Path | str, account: str, added_event: int | None = Non
 
 def _require_audit_history(conn: Any) -> None:
     """The guard of account-add: a ledger with entries must have audit history before its catalog changes."""
-    if conn.execute("SELECT 1 FROM entries LIMIT 1").fetchone() and not conn.execute(
-            "SELECT 1 FROM audit_events LIMIT 1").fetchone():
+    from .ledger.store import has_ledger_audit_history
+    if conn.execute("SELECT 1 FROM entries LIMIT 1").fetchone() and not has_ledger_audit_history(conn):
         raise AccountRemoveError("audit_history_missing",
                                  "The account catalog cannot change on a ledger with entries and no audit history.",
                                  "Repair the audit history first.")
@@ -378,7 +391,7 @@ def apply(entity_path: Path | str, account: str, plan_hash: str | None = None,
     """Remove the account. An account that is not in the catalog returns already_applied."""
     from .accrual.enable import _seal
     from .ledger.importer import _entity_write_lock
-    from .ledger.store import LedgerStore, default_store_path
+    from .ledger.store import LedgerStore, default_store_path, has_ledger_audit_history
     root = Path(entity_path).resolve()
     account = _check_name(account)
     with _entity_write_lock(root, repair=False):

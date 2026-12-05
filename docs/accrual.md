@@ -254,8 +254,8 @@ later payments or schedule changes.
 
 Export needs a saved bank reconciliation for each period, so run `books reconcile`
 for each bank account first (see recipe 16, step 4). The Excel workbook needs the
-optional extra, `pip install 'agent-books[xlsx]'`; without it, export writes the
-same data as CSV files.
+optional XlsxWriter package in the Python that runs `books` (`books xlsx-status` shows
+that Python and the install steps); without it, export writes the same data as CSV files.
 
 ## Cash view
 

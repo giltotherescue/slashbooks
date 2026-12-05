@@ -65,7 +65,7 @@ from .model import Entry, Open, Posting
 from .staging import StagingStore
 from .store import LedgerStore, default_store_path
 from .normalize import normalize_description
-from ..source_ids import source_id_variants
+from ..source_ids import feed_intake_for, feed_provider_meta, source_id_variants
 from ..brand import product_name
 
 # ---------------------------------------------------------------------------
@@ -100,10 +100,18 @@ class ImportResult:
     skipped_duplicate: int = 0
     pending_categorization: int = 0
     duplicate_candidates: int = 0
+    # Rows kept as context only (see ``context_history``): stored, never posted, never a review item.
+    context_only: int = 0
     late_arrivals: int = 0
     # Rows dated before their account's opening balance entry: not posted and not queued,
     # because the opening balance already includes them (see statement_opening).
     before_opening: list[dict[str, Any]] = field(default_factory=list)
+    # Rows recognized as copies of a bank row that a person matched to QuickBooks history: not posted, not held.
+    matched_to_history: list[dict[str, Any]] = field(default_factory=list)
+    # Rows that pair with a matched bank row that already has its copy from this source: held for a person.
+    possible_second_rows: list[dict[str, Any]] = field(default_factory=list)
+    # Rows that pair with a matched bank row only by amount within three days: held for a person.
+    possible_copies: list[dict[str, Any]] = field(default_factory=list)
     orphaned_tmps: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 
@@ -227,6 +235,8 @@ def _atomic_ledger_write(
     expected_digest: str | None = None,
     adopt_currency: str | None = None,
     allow_earlier_open_dates: bool = False,
+    history_receipt: dict[str, Any] | None = None,
+    finalization_receipts: Sequence[dict[str, Any]] = (),
 ) -> str:
     with _entity_write_lock(entity.path):
         return _atomic_ledger_write_unlocked(
@@ -238,6 +248,8 @@ def _atomic_ledger_write(
             intent_description=intent_description,
             source_transactions=source_transactions,
             finalization_receipt=finalization_receipt,
+            finalization_receipts=finalization_receipts,
+            history_receipt=history_receipt,
             supporting_mutations=supporting_mutations,
             expected_digest=expected_digest,
             adopt_currency=adopt_currency,
@@ -369,8 +381,13 @@ def _atomic_ledger_write_unlocked(
     adopt_currency: str | None = None,
     source_status: str = "posted",
     allow_earlier_open_dates: bool = False,
+    history_receipt: dict[str, Any] | None = None,
+    finalization_receipts: Sequence[dict[str, Any]] = (),
 ) -> str:
     """Execute the store-backed atomic-write protocol and return seal hash.
+
+    ``finalization_receipts`` holds one queue finalization receipt for each item of a grouped confirm; each is written
+    as its own ``queue-finalization-intent`` event, as ``finalization_receipt`` is for one item.
 
     ``adopt_currency`` makes a company with no entries take that currency in the same
     transaction as the entries (ledger meta, account catalog, audit event); entity.json
@@ -423,14 +440,19 @@ def _atomic_ledger_write_unlocked(
         # catalog this transaction sees. A refusal rolls back the whole write.
         _refuse_postings_before_open(entity, conn, new_opens, new_entries, source_transactions,
                                      allow_earlier_open_dates=allow_earlier_open_dates)
+        from ..quickbooks_history import refuse_owned_write
+        refuse_owned_write(entity, new_entries, source_transactions, conn=conn, store=store, ts=ts)
+        if history_receipt is not None:
+            store.append_audit_event("qbo-history-recorded", history_receipt, conn, ts=ts)
         # A reversal or a correction must keep a transfer that a source row is matched to (queue.py).
         from ..queue import refuse_claimed_transfer_change
         refuse_claimed_transfer_change(conn, new_entries)
         from ..preparation_runtime import record_preparation
         record_preparation(entity, store, conn, new_entries, source_transactions, ts)
-        if finalization_receipt is not None:
+        receipts = ([finalization_receipt] if finalization_receipt is not None else []) + list(finalization_receipts)
+        for receipt in receipts:
             store.append_audit_event(
-                "queue-finalization-intent", finalization_receipt, conn, ts=ts
+                "queue-finalization-intent", receipt, conn, ts=ts
             )
         store.append_audit_event(
             "intent",
@@ -593,6 +615,9 @@ def import_transactions(
     legacy_duplicate_guard: bool = False,
     intake_only: bool = False,
     cutover_hold_ids: frozenset[str] = frozenset(),
+    context_only_cutovers: dict[str, str] | None = None,
+    history_copies: bool = True,
+    history_index: Any = None,
 ) -> ImportResult:
     """Import transactions while serializing staging, queue, and ledger writes.
 
@@ -600,12 +625,18 @@ def import_transactions(
     date. They are never posted or queued, with or without the guard: each
     goes to the duplicate-review hold, so a late row the old source never sent is
     seen by a person instead of being dropped.
+
+    ``context_only_cutovers`` maps the source ID of a posted row to its account's cutover
+    date, for an account whose mapping says ``history_before_cutover: context_only``. Such a
+    row is stored in ``staging/context-history.json`` and is neither posted, queued nor held:
+    it makes no review item. A row that a person already released (``confirmed-distinct``)
+    follows the normal path.
     """
     _validate_normalized_transactions(normalized_txns)
     with _entity_write_lock(entity.path):
         result = _import_transactions_unlocked(
             entity, normalized_txns, session_id, categorizer, ts, session_date,
-            legacy_duplicate_guard, intake_only, cutover_hold_ids,
+            legacy_duplicate_guard, intake_only, cutover_hold_ids, context_only_cutovers or {}, history_copies, history_index,
         )
     from ..work import observe_import
     observe_import(result.skipped_duplicate)
@@ -622,6 +653,9 @@ def _import_transactions_unlocked(
     legacy_duplicate_guard: bool = False,
     intake_only: bool = False,
     cutover_hold_ids: frozenset[str] = frozenset(),
+    context_only_cutovers: dict[str, str] | None = None,
+    history_copies: bool = True,
+    history_index: Any = None,
 ) -> ImportResult:
     """Import a list of normalized transactions into the entity ledger.
 
@@ -720,11 +754,96 @@ def _import_transactions_unlocked(
     # A row dated on or before a cutover date is held even when the guard is off (a
     # generic ingest), so no learned rule can post it. Without the guard only those rows
     # are planned; every other row follows the unguarded path.
+    context_cutovers = dict(context_only_cutovers or {})
+    from ..quickbooks_history import HistoryIndex
+    from ..statement_import import _txn_amount as _history_amount
+    history_index = history_index or HistoryIndex(entity)
+    history_receipts = history_index.receipts
+    history_hold_ids = set()
+    # Without a recorded QuickBooks history this loop does nothing, so intake is unchanged.
+    for txn in (normalized_txns if history_receipts else ()):
+        try:
+            account = _ledger_account_for_txn(txn, entity.entity_config.get("bank_account_mappings"),
+                                               entity.entity_config.get("csv_account_mappings"))
+            if history_index.decision(str(txn.get("id") or "")):
+                continue
+            try:
+                amount = _history_amount(txn)
+            except (ValueError, ArithmeticError):
+                amount = None
+            if history_index.holds(account, txn.get("date", ""), amount):
+                history_hold_ids.add(str(txn.get("id") or ""))
+        except (ValueError, TypeError):
+            continue
+    from ..quickbooks_history import ORIGINAL_KINDS
+    history_matched: dict[str, dict[str, Any]] = {}
+    history_second: dict[str, dict[str, Any]] = {}
+    if history_copies and history_receipts and any(d["decision"] in ORIGINAL_KINDS for d in history_index.decisions.values()):
+        from ..quickbooks_history import allowed_decisions, channel_of, record_history_copies
+        taken: dict[str, set[str]] = {}
+        fresh: list[dict[str, Any]] = []
+        for txn in sorted(normalized_txns, key=lambda t: (str(t.get("date") or ""), str(t.get("id") or ""))):
+            sid = str(txn.get("id") or "")
+            if not sid or history_index.decision(sid) or txn.get("pending") or any(staging.is_seen(v) for v in source_id_variants(sid)):
+                continue
+            try:
+                account = _ledger_account_for_txn(txn, entity.entity_config.get("bank_account_mappings"),
+                                                   entity.entity_config.get("csv_account_mappings"))
+                amount = _history_amount(txn)
+            except (ValueError, TypeError, ArithmeticError):
+                continue
+            family = channel_of(txn, sid)
+            known = history_index.copy_record(sid)
+            pair = ("copy", known["original"], known["family"]) if known else history_index.pair(account, family, txn, taken)
+            if not pair:
+                continue
+            row = {"source_id": sid, "duplicate_of": pair[1], "account": account,
+                   "date": str(txn.get("date") or "")[:10], "amount": format(amount, "f")}
+            row_allowed = allowed_decisions(history_index, {"source_id": sid, "account": account, "date": row["date"]}, amount,
+                                            history_index.candidates(account, row["date"], amount))
+            if pair[0] == "copy":
+                history_matched[sid] = row
+                if not known:
+                    taken.setdefault(pair[1], set()).add(family)
+                    fresh.append({"source_id": sid, "original": pair[1], "family": family, "account": account,
+                                  "date": row["date"], "amount": row["amount"],
+                                  "description": str(txn.get("reference") or txn.get("description") or ""), "transaction": dict(txn)})
+            else:
+                history_second[sid] = {**row, "matched_original": pair[1], "description": str(txn.get("description") or ""),
+                                       "transaction": dict(txn), "hold_rule": pair[0], "allowed_decisions": row_allowed}
+                history_hold_ids.add(sid)
+        record_history_copies(entity, fresh)
+    result.possible_second_rows = [{k: v for k, v in r.items() if k not in {"transaction", "hold_rule"}}
+                                   for r in history_second.values() if r["hold_rule"] == "second_row"]
+    result.possible_copies = [{k: v for k, v in r.items() if k not in {"transaction", "hold_rule"}}
+                              for r in history_second.values() if r["hold_rule"] == "possible_copy"]
+    cutover_hold_ids = frozenset(cutover_hold_ids) | frozenset(context_cutovers) | frozenset(history_hold_ids)
+    # A context-only row stays in the duplicate plan, so that it uses up the book entry it matches and a
+    # later row is judged as in review mode. It may use up only an entry dated on or before its cutover
+    # date (``pool_limits``): an entry after it is for a real later row to match. Its plan result is
+    # never used: it makes no hold.
+    from .. import context_history
+    # A damaged context file stops the import here, before any write. A missing file is empty.
+    context_known = context_history.known_ids(entity)
+    context_new: list[dict[str, Any]] = []
+    normal_path_known: list[str] = []
     guarded = bool(legacy_duplicate_guard or cutover_hold_ids)
     feed_holds = (_plan_feed_holds(
         entity, normalized_txns if legacy_duplicate_guard else
-        [t for t in normalized_txns if str(t.get("id") or "") in cutover_hold_ids], cutover_hold_ids)
+        [t for t in normalized_txns if str(t.get("id") or "") in cutover_hold_ids], cutover_hold_ids,
+        {sid: date.fromisoformat(day) for sid, day in context_cutovers.items()}, history_index)
         if guarded else {})
+    for hold_id in history_hold_ids:
+        if feed_holds.get(hold_id) is not None:
+            feed_holds[hold_id]["held_for_quickbooks_history"] = True
+    for sid, second in history_second.items():
+        feed_holds[sid] = {
+            "source_id": sid, "existing_source_id": "", "account": second["account"], "date": second["date"],
+            "amount": second["amount"], "description": second["description"], "transaction": second["transaction"],
+            "match_rule": "quickbooks_history_" + ("possible_second_row" if second["hold_rule"] == "second_row" else second["hold_rule"]),
+            "history_hold_rule": "possible_second_row" if second["hold_rule"] == "second_row" else second["hold_rule"],
+            "matched_original": second["matched_original"], "held_for_quickbooks_history": True,
+            "status": "duplicate-candidate"}
     # A row that is already held for review stays held on every later sync, under
     # either spelling of its ID, until a person resolves it.
     open_hold_ids = ({str(c.get("source_id") or "") for c in _load_json_list(
@@ -754,6 +873,7 @@ def _import_transactions_unlocked(
     source_ids_to_mark: list[str] = []
     source_ids_in_batch: set[str] = set()
     source_transactions_to_write: list[dict[str, Any]] = []
+    feed_intake = feed_intake_for(entity.path, [txn.get("id") for txn in normalized_txns if isinstance(txn, dict)])
 
     for txn in normalized_txns:
         source_id = str(txn.get("id") or "")
@@ -772,6 +892,14 @@ def _import_transactions_unlocked(
         # A BankSync row has two spellings (``abc`` and ``banksync:abc``); every
         # lookup tries both.
         spellings = source_id_variants(source_id)
+        if source_id in history_matched:
+            result.skipped_duplicate += 1
+            result.matched_to_history.append(history_matched[source_id])
+            continue
+        history_choice = history_index.decision(source_id) if history_receipts else None
+        if history_choice and history_index.settled_as_duplicate(source_id):
+            result.skipped_duplicate += 1
+            continue
         if (
             any(staging.is_seen(s) for s in spellings)
             or (source_id and spellings & source_ids_in_batch)
@@ -790,6 +918,22 @@ def _import_transactions_unlocked(
             txn, entity.entity_config.get("bank_account_mappings"),
             entity.entity_config.get("csv_account_mappings"),
         )
+        if source_id in context_cutovers:
+            status = _legacy_alias_status(entity, source_id)
+            if status == "confirmed-distinct":
+                normal_path_known.append(source_id)  # A person released it: it follows the normal path.
+            elif spellings & context_known or spellings & open_hold_ids or status == "confirmed-duplicate":
+                result.skipped_duplicate += 1  # Already context, already held for review, or decided.
+                continue
+            else:
+                before_staged_write()  # A first row in a new currency adopts it, as a held row does.
+                context_new.append(context_history.make_record(
+                    txn, account=bank_account, cutover_date=context_cutovers[source_id],
+                    session_id=session_id, created_at=_now_iso()))
+                result.context_only += 1
+                continue
+        elif spellings & context_known:
+            normal_path_known.append(source_id)  # A stored context row now takes the normal path.
         opening_day = openings.get(bank_account)
         if opening_day is not None:
             # Read the date as a date. A row with no date, or a date that is not valid, is an error:
@@ -890,6 +1034,7 @@ def _import_transactions_unlocked(
         meta: list[tuple[str, str]] = [
             ("source-id", source_id),
             ("import-session", session_id),
+            *feed_provider_meta(feed_intake, txn),
         ]
 
         # Late-arrival flag.
@@ -942,6 +1087,9 @@ def _import_transactions_unlocked(
         source_transactions_to_write.append(dict(txn))
         result.new_entries += 1
 
+    if context_new:
+        context_history.append_records(entity, context_new)
+
     # Write to ledger if we have new entries.
     if entries_to_write:
         # Build Open directives for any accounts not already in the ledger.
@@ -965,6 +1113,19 @@ def _import_transactions_unlocked(
 
         # Mark all source IDs as seen.
         staging.bulk_mark_seen(source_ids_to_mark)
+
+    if context_known and not context_history.releasing():
+        # A stored context row that is now posted, queued or held is no longer "not imported". This also
+        # repairs a record that an earlier run left stale: its row is seen and skipped above, so only this
+        # step meets it again.
+        sent = set(normal_path_known)
+        for txn in normalized_txns:
+            sid = str(txn.get("id") or "")
+            if sid and source_id_variants(sid) & context_known:
+                sent.add(sid)
+        if sent:
+            done = context_history.outcome_ids(entity, sorted(sent))
+            context_history.mark_released(entity, sorted(done), session_id=session_id, how="normal-path")
 
     return result
 
@@ -995,7 +1156,8 @@ _SAME_DAY_RULE = "legacy_id_same_account_date_amount_description"
 
 
 def _plan_feed_holds(entity: Entity, txns: list[dict[str, Any]],
-                     cutover_hold_ids: frozenset[str] = frozenset()) -> dict[str, dict[str, Any]]:
+                     cutover_hold_ids: frozenset[str] = frozenset(),
+                     pool_limits: dict[str, date] | None = None, history_index: Any = None) -> dict[str, dict[str, Any]]:
     """Rows of a connected-feed batch that may repeat activity already recorded.
 
     This is the statement-import duplicate plan (``plan_duplicates``): a row is
@@ -1032,7 +1194,7 @@ def _plan_feed_holds(entity: Entity, txns: list[dict[str, Any]],
             {**txn, "id": source_id, "date": day, "description": text})
     holds: dict[str, dict[str, Any]] = {}
     for (account, family), rows in groups.items():
-        plan = plan_duplicates(entity, rows, account, family)
+        plan = plan_duplicates(entity, rows, account, family, pool_limits, history_copies=False, history_index=history_index)
         for row in plan["import"]:
             # Dated on or before the cutover and not matched to anything: a late row the old
             # source may never have sent. A person decides; it is never dropped or posted.
@@ -1117,9 +1279,14 @@ def _ledger_account_for_txn(
         else:
             candidates = list((csv_mappings or {}).values())
         for candidate in candidates:
+            # A CSV row carries the ledger account of its mapping at parse time. After ``books entity
+            # account-rename``, the confirmed mapping lists the earlier names in ``former_ledger_accounts``, so a
+            # row parsed before the rename still matches it and posts to the current name.
+            former = candidate.get("former_ledger_accounts") if isinstance(candidate, dict) else None
             if (isinstance(candidate, dict) and candidate.get("confirmed") is True
                     and not candidate.get("proposed") and account_id
-                    and candidate.get("ledger_account") == account_id):
+                    and (candidate.get("ledger_account") == account_id
+                         or (isinstance(former, list) and account_id in former))):
                 csv_account = candidate["ledger_account"]
                 break
         if csv_account is None and mapping_key is not None:
@@ -1187,7 +1354,8 @@ def check_integrity(entity: Entity) -> IntegrityResult:
     return check_store_integrity(LedgerStore(store_path))
 
 
-def check_store_integrity(store: LedgerStore) -> IntegrityResult:
+def check_store_integrity(store: LedgerStore, *, chain_errors: list[str] | None = None,
+                          allow_rename_pending: bool = False) -> IntegrityResult:
     """Verify audit history and the latest seal using the supplied store.
 
     The caller controls connection policy, including read-only access. This
@@ -1196,10 +1364,16 @@ def check_store_integrity(store: LedgerStore) -> IntegrityResult:
 
     Returns ``ok`` for a matching seal without pending writes,
     ``incomplete-write`` for a missing seal or subsequent write events, and
-    ``halt`` for a broken chain, unreadable history, or invalid seal digest.
+    ``halt`` for a broken chain, unreadable history, or invalid seal digest. A caller that just verified the
+    chain passes its errors as ``chain_errors`` so the chain is not verified twice.
+
+    An account rename that is not finished (``RENAME_PENDING_KEY`` in the ledger meta) is also
+    ``incomplete-write``: company files can still name the old account. Only ``books entity account-rename``,
+    which finishes the rename, passes ``allow_rename_pending``.
     """
     try:
-        chain_errors = store.verify_audit_chain()
+        if chain_errors is None:
+            chain_errors = store.verify_audit_chain()
         if chain_errors:
             return IntegrityResult(
                 status="halt",
@@ -1211,6 +1385,10 @@ def check_store_integrity(store: LedgerStore) -> IntegrityResult:
         events = store.load_audit_events()
     except Exception as exc:
         return IntegrityResult(status="halt", message=f"Could not verify ledger store: {exc}")
+    # A ``feed-intake`` or ``store-migrated`` event changes no ledger table and has no seal. It is in the chain
+    # checked above, but it is not a ledger write: it never makes a store an unfinished write, and it needs no seal.
+    from .store import NON_LEDGER_EVENT_TYPES
+    events = [event for event in events if event.get("type") not in NON_LEDGER_EVENT_TYPES]
 
     if not events:
         return IntegrityResult(status="ok", message="Ledger store integrity confirmed.")
@@ -1256,6 +1434,24 @@ def check_store_integrity(store: LedgerStore) -> IntegrityResult:
             status="halt",
             message="Ledger store content does not match the latest sealed digest.",
         )
+    if not allow_rename_pending:
+        from .store import RENAME_PENDING_KEY
+        try:
+            with store.connection() as conn:
+                pending = conn.execute("SELECT value FROM meta WHERE key = ?", (RENAME_PENDING_KEY,)).fetchone()
+        except Exception as exc:
+            return IntegrityResult(status="halt", message=f"Could not verify ledger store: {exc}")
+        if pending is not None:
+            try:
+                record = json.loads(str(pending[0]))
+                old, new = record["from"], record["to"]
+            except (ValueError, KeyError, TypeError):
+                old, new = "OLD", "NEW"
+            return IntegrityResult(
+                status="incomplete-write",
+                message=(f"The rename of {old} to {new} is not finished. Finish it with: books entity account-rename "
+                         f"PATH --account {old} --to {new} --apply."),
+            )
     return IntegrityResult(status="ok", message="Ledger store integrity confirmed.")
 
 
@@ -1421,14 +1617,16 @@ def reverse_and_correct(
 
 
 def _find_live_entry(store: LedgerStore, source_id: str) -> Entry:
-    """Find the current non-reversal entry for a source ID."""
-    entries = store.load_entries()
+    """Find the current non-reversal entry for a source ID.
+
+    Two indexed reads (the entries of this source ID, and the reversing entries), not a load of the whole ledger.
+    """
     # A BankSync row has two spellings (``abc`` and ``banksync:abc``); either finds it.
     spellings = source_id_variants(source_id)
-    if any(dict(entry.meta).get("reverses") in spellings for entry in entries):
+    if store.is_reversed(spellings):
         raise ValueError(f"Entry with source-id={source_id!r} has already been reversed")
     original: Entry | None = None
-    for entry in entries:
+    for entry in store.load_entries_by_source(spellings):
         if entry.source_id not in spellings or "reverses" in {key for key, _ in entry.meta}:
             continue
         original = entry

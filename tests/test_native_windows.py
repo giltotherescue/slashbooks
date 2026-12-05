@@ -140,6 +140,46 @@ class NativeWindowsTests(unittest.TestCase):
                                 env={**os.environ, 'PYTHONPATH': str(repo / 'src')}, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_native_launcher_honors_slashbooks_python(self):
+        repo = Path(__file__).resolve().parents[1]
+        launcher = repo / 'scripts/books.cmd'
+        env = {**os.environ, 'SLASHBOOKS_PYTHON': sys.executable, 'USERPROFILE': str(self.root)}
+        result = subprocess.run(['cmd', '/c', str(launcher), 'xlsx-status', '--format', 'json'],
+                                cwd=self.root, env=env, capture_output=True, text=True)
+        seen = f'exit {result.returncode}\nstdout: {result.stdout!r}\nstderr: {result.stderr!r}'
+        self.assertIn(result.returncode, (0, 1), seen)
+        self.assertEqual(os.path.normcase(json.loads(result.stdout)['python']), os.path.normcase(sys.executable), seen)
+        env['SLASHBOOKS_PYTHON'] = str(self.root / 'missing python.exe')
+        result = subprocess.run(['cmd', '/c', str(launcher), '--help'], cwd=self.root, env=env, capture_output=True, text=True)
+        seen = f'exit {result.returncode}\nstdout: {result.stdout!r}\nstderr: {result.stderr!r}'
+        self.assertNotEqual(result.returncode, 0, seen)
+        self.assertIn('SLASHBOOKS_PYTHON', result.stderr, seen)
+
+    def test_git_bash_install_and_recheck_use_the_launcher_python(self):
+        # The export skill runs these from Bash. A pasted Windows install command loses its
+        # backslashes there, so install goes through the launcher as an argument list.
+        repo = Path(__file__).resolve().parents[1]
+        bash = Path(os.environ.get('ProgramFiles', r'C:\Program Files')) / 'Git/bin/bash.exe'
+        launcher = str(repo / 'scripts/books').replace('\\', '/')
+        env = {k: v for k, v in os.environ.items() if k != 'SLASHBOOKS_PYTHON'}
+
+        def books(*args):
+            result = subprocess.run([str(bash), launcher, *args, '--format', 'json'],
+                                    cwd=self.root, env=env, capture_output=True, text=True)
+            seen = f'exit {result.returncode}\nstdout: {result.stdout!r}\nstderr: {result.stderr!r}'
+            return result, seen
+
+        before, seen = books('xlsx-status')
+        self.assertIn(before.returncode, (0, 1), seen)
+        self.assertTrue(before.stdout.strip().startswith('{'), seen)
+        python = json.loads(before.stdout)['python']
+        installed, seen = books('xlsx-status', '--install')
+        self.assertEqual(installed.returncode, 0, seen)
+        self.assertEqual(os.path.normcase(json.loads(installed.stdout)['python']), os.path.normcase(python), seen)
+        after, seen = books('xlsx-status')
+        self.assertEqual(after.returncode, 0, seen)
+        self.assertTrue(json.loads(after.stdout)['xlsxwriter_available'], seen)
+
     def test_full_migration_export_and_private_snapshot_read(self):
         from tests.test_hosted_migration import MigrationPreflightTests
         fixture = MigrationPreflightTests()

@@ -16,8 +16,11 @@ Covers:
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import importlib.util
+import io
+from contextlib import redirect_stdout
 import json
 import sys
 import tempfile
@@ -1337,7 +1340,182 @@ class TestXlsxwriterAbsent(unittest.TestCase):
             output = captured.getvalue()
             self.assertIn("pip install", output,
                           f"Enablement message not printed. stdout: {output!r}")
-            self.assertIn("agent-books[xlsx]", output)
+            self.assertIn("xlsxwriter==", output)
+            # Slashbooks is not on PyPI, so the message must not name its own package.
+            self.assertNotIn("agent-books", output)
+
+    def test_xlsx_install_message_pins_the_pyproject_extra(self):
+        """The printed install command uses the same XlsxWriter pin as the [xlsx] extra."""
+        import tomllib
+        from src.bookkeeping.reports import workbook as wb_mod
+
+        with open(Path(__file__).resolve().parent.parent / "pyproject.toml", "rb") as fh:
+            extra = tomllib.load(fh)["project"]["optional-dependencies"]["xlsx"]
+        self.assertEqual(len(extra), 1)
+        self.assertIn(f'pip install "{extra[0]}"', wb_mod.XLSX_EXTRA_MESSAGE)
+
+    def test_install_command_targets_the_python_running_books(self):
+        """The install command targets sys.executable, the interpreter the export runs in.
+
+        The launcher may pick python3, python, py -3, a configured SLASHBOOKS_PYTHON or
+        the Slashbooks venv, so a bare ``python -m pip`` could miss it.
+        """
+        from src.bookkeeping.reports import workbook as wb_mod
+
+        # The export message is shared output: no machine path in it. xlsx-status has it.
+        self.assertNotIn(sys.executable, wb_mod.XLSX_EXTRA_MESSAGE)
+        self.assertIn(sys.executable, wb_mod.xlsx_install_command())
+        self.assertIn("externally-managed-environment", wb_mod.XLSX_EXTRA_MESSAGE)
+        self.assertIn("books xlsx-status", wb_mod.XLSX_EXTRA_MESSAGE)
+        spaced = "/Applications/My Python/bin/python3"
+        command = wb_mod.xlsx_install_command(spaced)
+        self.assertTrue(command.endswith(' -m pip install "xlsxwriter==3.2.9"'), command)
+        self.assertNotEqual(command.split(" -m pip")[0], spaced, "a path with a space must be quoted")
+
+    def test_xlsx_status_reports_interpreter_and_managed_python_steps(self):
+        from src.bookkeeping.reports import workbook as wb_mod
+
+        for available in (False, True):
+            with self.subTest(available=available), \
+                    patch.object(wb_mod, "_xlsxwriter_available", return_value=available):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    code = wb_mod.run(argparse.Namespace(command="xlsx-status", format="json",
+                                                         install=False, setup_venv=False))
+                status = json.loads(out.getvalue())
+                self.assertEqual(code, 0 if available else 1)
+                self.assertEqual(status["python"], sys.executable)
+                self.assertIs(status["xlsxwriter_available"], available)
+                self.assertTrue(status["csv_export_available"])
+                self.assertEqual(status["install_command"], wb_mod.xlsx_install_command())
+                self.assertEqual(status["install_argv"], wb_mod.xlsx_install_argv())
+                self.assertEqual(status["install_with"], "books xlsx-status --install")
+                steps = "\n".join(status["managed_python_steps"])
+                self.assertIn("-m venv", steps)
+                self.assertIn('pip install "xlsxwriter==3.2.9"', steps)
+
+        with patch.object(wb_mod, "_xlsxwriter_available", return_value=False):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                wb_mod.run(argparse.Namespace(command="xlsx-status", format="text", install=False,
+                                              setup_venv=False))
+        text = out.getvalue()
+        for phrase in ("CSV export still works", "externally-managed-environment", "SLASHBOOKS_PYTHON",
+                       wb_mod.xlsx_install_command()):
+            self.assertIn(phrase, text)
+
+    def test_install_runs_pip_from_an_argument_list_without_a_shell(self):
+        """--install hands pip an argv list, so a Windows path never passes through Bash."""
+        import subprocess as sp
+        from src.bookkeeping.reports import workbook as wb_mod
+
+        calls = []
+
+        def fake_run(argv, **kwargs):
+            calls.append((argv, kwargs))
+            return sp.CompletedProcess(argv, 0, "Successfully installed xlsxwriter-3.2.9\n", "")
+
+        windows_python = r"C:\Users\Books\AppData\Local\Programs\Python\Python311\python.exe"
+        with patch.object(wb_mod.subprocess, "run", side_effect=fake_run):
+            result = wb_mod.install_xlsxwriter(windows_python)
+        argv, kwargs = calls[0]
+        self.assertEqual(argv, [windows_python, "-m", "pip", "install", "xlsxwriter==3.2.9"])
+        self.assertNotIn("shell", kwargs)
+        self.assertTrue(result["ok"])
+        self.assertFalse(result["externally_managed"])
+
+        def refused(argv, **kwargs):
+            return sp.CompletedProcess(argv, 1, "", "error: externally-managed-environment\n")
+
+        with patch.object(wb_mod.subprocess, "run", side_effect=refused):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = wb_mod.run(argparse.Namespace(command="xlsx-status", format="json", install=True,
+                                                     setup_venv=False))
+        refused_result = json.loads(out.getvalue())
+        self.assertEqual(code, 1)
+        self.assertTrue(refused_result["externally_managed"])
+        self.assertEqual(refused_result["argv"][0], sys.executable)
+
+    def test_setup_venv_installs_into_the_venv_python(self):
+        import subprocess as sp
+        from src.bookkeeping.reports import workbook as wb_mod
+
+        venv_dir = self.tmp_path / "home" / ".slashbooks" / "venv"
+        python = wb_mod._venv_python(venv_dir)
+
+        def fake_create(builder, target):
+            python.parent.mkdir(parents=True)
+            python.write_text("")
+
+        calls = []
+
+        def fake_run(argv, **kwargs):
+            if argv[1] == "-c":  # the version probe
+                return sp.CompletedProcess(argv, 0, "", "")
+            calls.append(argv)
+            return sp.CompletedProcess(argv, 0, "ok\n", "")
+
+        import venv
+        with patch.object(venv.EnvBuilder, "create", fake_create), \
+                patch.object(wb_mod.subprocess, "run", side_effect=fake_run), \
+                patch.dict("os.environ", {"SLASHBOOKS_PYTHON": "/elsewhere/python"}):
+            result = wb_mod.setup_xlsx_venv(venv_dir)
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["created"])
+        self.assertEqual(calls, [[str(python), "-m", "pip", "install", "xlsxwriter==3.2.9"]])
+        self.assertIn("SLASHBOOKS_PYTHON", result["note"])
+
+        calls.clear()
+        with patch.object(wb_mod.subprocess, "run", side_effect=fake_run), \
+                patch.dict("os.environ", {}, clear=False):
+            again = wb_mod.setup_xlsx_venv(venv_dir)
+        self.assertFalse(again["created"], "an existing venv is reused, not rebuilt")
+        self.assertEqual(len(calls), 1)
+
+    def test_setup_venv_preserves_an_existing_unusable_environment(self):
+        import venv
+        from src.bookkeeping.reports import workbook as wb_mod
+
+        for has_python in (True, False):
+            with self.subTest(has_python=has_python):
+                venv_dir = self.tmp_path / str(has_python) / "venv"
+                python = wb_mod._venv_python(venv_dir)
+                python.parent.mkdir(parents=True)
+                if has_python:
+                    python.write_text("old interpreter")
+                existing_file = venv_dir / "keep.txt"
+                existing_file.write_text("existing data")
+
+                output = io.StringIO()
+                with patch.object(wb_mod, "slashbooks_venv_dir", return_value=venv_dir), \
+                        patch.object(wb_mod, "_python_ok", return_value=False), \
+                        patch.object(venv.EnvBuilder, "create") as create, \
+                        patch.object(wb_mod, "install_xlsxwriter", return_value={"ok": False}) as install, \
+                        redirect_stdout(output):
+                    code = wb_mod.run(argparse.Namespace(command="xlsx-status", format="json",
+                                                         install=False, setup_venv=True))
+                self.assertEqual(code, 1)
+                result = json.loads(output.getvalue())
+                self.assertFalse(result["ok"])
+                self.assertFalse(result["created"])
+                self.assertEqual(existing_file.read_text(), "existing data")
+                if has_python:
+                    self.assertEqual(python.read_text(), "old interpreter")
+                create.assert_not_called()
+                install.assert_not_called()
+                guidance = " ".join(result["output_tail"])
+                self.assertIn(str(venv_dir), guidance)
+                self.assertIn("backup", guidance)
+                self.assertIn("books xlsx-status --setup-venv", guidance)
+
+    def test_install_reports_a_timeout_instead_of_crashing(self):
+        from src.bookkeeping.reports import workbook as wb_mod
+        import subprocess as sp
+
+        with patch.object(wb_mod.subprocess, "run", side_effect=sp.TimeoutExpired(["pip"], 600)):
+            result = wb_mod.install_xlsxwriter("/x/python")
+        self.assertFalse(result["ok"])
 
     def test_no_xlsx_file_created_when_absent(self):
         """No .xlsx file in output when xlsxwriter absent."""

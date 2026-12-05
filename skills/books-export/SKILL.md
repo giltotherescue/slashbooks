@@ -106,26 +106,42 @@ explicit owner confirmation that they understand the implication.
 Once all sanity checks pass (or the owner explicitly confirms they want to proceed
 with an override and understands what is being bypassed):
 
-For local books, if the owner expects the Excel workbook, first check whether the
-optional workbook dependency is available:
+For local books, if the owner expects the Excel workbook, first ask the engine
+whether the Python that runs `books` can write it. Do not check with a bare
+`python` or `python3`: the launcher may run a different interpreter.
 
 ```
-python -c "import xlsxwriter"
+scripts/books xlsx-status --format json
 ```
 
-If that command fails, explain that CSV exports will still be generated, but the
-`.xlsx` workbook needs the optional dependency. The cross-platform install command
-is:
+It exits 0 when `xlsxwriter_available` is true and 1 when it is false. When it is
+false, explain that the CSV exports will still be generated, but the `.xlsx`
+workbook needs the optional XlsxWriter package. With the owner's permission,
+install it through the launcher, which runs pip in the same interpreter the
+export uses, with no shell quoting (Windows paths survive Git Bash):
 
 ```
-python -m pip install "agent-books[xlsx]"
+scripts/books xlsx-status --install --format json
 ```
 
-For a development checkout of this repo, use:
+Do not copy `install_command` into a shell; it is for people reading the output.
+If the result has `"externally_managed": true` (Homebrew and some Linux
+Pythons), do not use `--break-system-packages`. Instead, with the owner's
+permission, create the Slashbooks virtual environment, which `scripts/books`
+uses automatically once it exists:
 
 ```
-python -m pip install -e ".[xlsx]"
+scripts/books xlsx-status --setup-venv --format json
 ```
+
+If setup refuses because the virtual environment already exists but is unusable,
+show the owner the backup and retry guidance. Do not move or delete it yourself;
+the export can still run as CSV only.
+
+If the result has a `note` (`SLASHBOOKS_PYTHON` still points elsewhere), tell
+the owner. Then run `scripts/books xlsx-status --format json` again and continue
+only when it reports the workbook as available, or tell the owner the export
+will be CSV only.
 
 For remote books, skip local dependency checks/installation. The engine runtime
 needs XLSX support; use its actual export result. If only CSV is delivered, report
@@ -191,9 +207,9 @@ server path or metadata-only listing. Do not claim delivery before bytes arrive:
   structured open questions for owner/accountant follow-up. If requested, it also
   includes an audit-log tab showing the hash-chained write history." Only if the
   result reports a missing workbook dependency, say: "The CSV export was created,
-  but Excel support is not installed in the engine." For local books, use
-  `python -m pip install "agent-books[xlsx]"` and generate the export again if
-  you want the `.xlsx` file. For remote books, report the engine dependency gap.
+  but Excel support is not installed in the engine." For local books, follow the
+  `scripts/books xlsx-status` steps above and generate the export again if the
+  owner wants the `.xlsx` file. For remote books, report the engine dependency gap.
 - **CSV exports** — "Each tab is also saved as a separate spreadsheet file in case
   your accountant prefers CSV format or wants to import into their own software."
 - **Location** — State the full path to the output folder so the owner knows where

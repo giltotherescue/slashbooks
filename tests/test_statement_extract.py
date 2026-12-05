@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from bookkeeping import coverage  # noqa: E402
+from bookkeeping import provenance  # noqa: E402
 from bookkeeping import statement_extract as sx  # noqa: E402
 from bookkeeping import statement_import as si  # noqa: E402
 from bookkeeping.cli import main  # noqa: E402
@@ -256,8 +257,54 @@ class ImportTests(unittest.TestCase):
         self.assertEqual((stored["extraction_method"], stored["balance_source"], stored["period_source"]),
                          ("model", "extracted", "printed"))
         self.assertTrue(stored["tieout"]["balanced"])
+        self.assertEqual(stored["caller_kind"], "person")
         march = self.march()["accounts"][0]["months"][0]
         self.assertEqual((march["status"], march["verified"]), ("complete", True))
+
+    def test_an_extracted_statement_records_the_caller_kind(self):
+        with provenance.use_caller_kind("agent"):
+            result = self.imp("bank_verified.json", evidence=None)
+        [path] = list((self.entity / "ingestion" / "statements" / "unconfirmed").glob("*.json"))
+        self.assertEqual(json.loads(path.read_text())["caller_kind"], "agent")
+        self.assertEqual(result["statement"]["caller_kind"], "agent")
+
+    def test_an_agent_caller_cannot_confirm_an_extracted_period(self):
+        data = fixture("bank_verified.json")
+        data["confirmation"] = {"name": "A Person"}  # untrusted input cannot confirm the period
+        data["period_source"] = "derived"
+        with provenance.use_caller_kind("agent"):
+            result = self.imp(data, evidence=None)
+        self.assertEqual(result["coverage"], "needs_period")
+        self.assertFalse(result["statement"]["period_confirmed"])
+        self.assertEqual(result["statement"]["caller_kind"], "agent")
+        self.assertTrue(any("not a person" in w for w in result["warnings"]))
+        records, _ = coverage.load_statements(self.entity)
+        self.assertEqual(records, [])
+        person = self.imp(fixture("bank_verified.json"), evidence=None)
+        self.assertEqual(person["coverage"], "recorded")
+
+    def test_an_agent_caller_with_a_printed_period_is_confirmed_and_stamped(self):
+        data = fixture("bank_verified.json")
+        data["period_source"] = "printed"
+        with provenance.use_caller_kind("agent"):
+            result = self.imp(data, evidence=None)
+        self.assertEqual(result["coverage"], "recorded")
+        self.assertTrue(result["statement"]["period_confirmed"])
+        self.assertEqual((result["statement"]["caller_kind"], result["statement"]["period_source"]),
+                         ("agent", "printed"))
+        [record], _ = coverage.load_statements(self.entity)
+        self.assertEqual(record.statement_id, result["statement_id"])
+
+    def test_an_agent_caller_without_a_printed_period_stays_unconfirmed(self):
+        for label, change in (("missing", {}), ("derived", {"period_source": "derived"})):
+            with self.subTest(label):
+                data = fixture("bank_verified.json")
+                data.update(change)
+                with provenance.use_caller_kind("system"):
+                    result = self.imp(data, evidence=None, dry_run=True)
+                self.assertEqual(result["coverage"], "needs_period")
+                self.assertFalse(result["statement"]["period_confirmed"])
+                self.assertTrue(any("not a person" in w for w in result["warnings"]))
 
     def test_import_is_idempotent(self):
         self.imp("bank_verified.json")

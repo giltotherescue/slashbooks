@@ -19,6 +19,26 @@ Evidence, strongest first
    ``max_quiet_days`` counts as covered from its first to its last date. This
    evidence is weak: the report marks such months as not verified.
 
+Month-end proof
+---------------
+Coverage says which days have source evidence. A month row also says what its
+month-end balance was checked against, in ``proof_basis``, when a clean
+reconciliation record on the month's last day still agrees with the books.
+The order, strongest first, is ``statement``, ``feed_reading`` and
+``feed_computed`` (``reconcile.PROOF_BASES``), then a reconciliation that does
+not say (no ``proof_basis`` key). A ``feed_computed`` month also has
+``opening_evidence`` (``statement`` or ``derived``), which the engine derives
+from the books and statements (``feed_proof.opening_evidence``); a ``derived``
+one adds the readiness note ``opening_not_independent``. A statement
+outranks the bank connection: a bank connection record whose balance equals the
+closing of a statement from an archived original on that day is ``statement``.
+For a month with a bank connection basis, a ``statement_feed_differs`` error gives
+the figures, and the month has no ``proof_basis``, when a statement closing on
+the month end differs from the record, or when any dated statement balance from
+the day before the month through its last day differs from the books (also a
+statement whose cycle does not end on a month end, and also when the statement
+tie-out matches).
+
 Statement record contract (schema_version 1)
 --------------------------------------------
 Importers, connectors and hosts write one JSON object per file (or a JSON list
@@ -359,6 +379,8 @@ def record_statement(entity_path: Path | str, record: Mapping[str, Any], *, repl
     """
     entity = load_entity(entity_path)
     parsed = parse_statement(dict(record))
+    from .ledger.store import refuse_rename_pending
+    refuse_rename_pending(entity.path, [parsed.account])
     store_path = default_store_path(entity.path)
     if (check_catalog and store_path.is_file()
             and parsed.account not in LedgerStore(store_path).load_account_names()):
@@ -369,8 +391,13 @@ def record_statement(entity_path: Path | str, record: Mapping[str, Any], *, repl
     existed = destination.exists()
     if existed and not replace:
         raise ValueError(f"Statement {parsed.statement_id} already exists; pass replace to update it.")
+    from . import provenance
+
     document = {**{k: v for k, v in (extra or {}).items() if k not in CONTRACT_FIELDS},
                 **parsed.to_document()}
+    # A writer that already stamped the kind keeps its stamp; otherwise the current caller is recorded.
+    if document.get("caller_kind") not in provenance.KINDS:
+        document["caller_kind"] = provenance.caller_kind()
     tmp = destination.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     os.replace(tmp, destination)
@@ -595,14 +622,18 @@ def check_coverage(
     max_quiet_days: int = DEFAULT_MAX_QUIET_DAYS,
     account_from: Mapping[str, date] | None = None,
     exclude_waiting: Callable[[Mapping[str, Any]], bool] | None = None,
+    outside: Mapping[str, date] | None = None,
 ) -> dict[str, Any]:
     """Return the coverage document for each expected account and month.
 
     ``account_from`` gives a later first day for an account (for example its authorized books start). That
     account needs evidence from that day, and its statements and continuity are checked from that day, the
     same as a later ``from_date``. Each day must be from ``from_date`` through ``to_date``. Other accounts use
-    ``from_date``. ``exclude_waiting`` is an exact predicate for a readable staged row that the statement
-    tie-out must not count as waiting (``tieout.load_waiting_checked``). It never changes a balance.
+    ``from_date``. The row of such an account has ``books_start``. ``outside`` names an account whose books
+    start after ``to_date``: its row has the status ``outside_period``, ``books_start`` and no months, and it
+    needs no evidence. ``readiness.books_start_scope`` gives both from a books start policy.
+    ``exclude_waiting`` is an exact predicate for a readable staged row that the statement tie-out must not
+    count as waiting (``tieout.load_waiting_checked``). It never changes a balance.
     """
     if from_date > to_date:
         raise ValueError("The period start must not be after its end.")
@@ -611,6 +642,9 @@ def check_coverage(
     account_from = dict(account_from or {})
     if any(not isinstance(day, date) or not from_date <= day <= to_date for day in account_from.values()):
         raise ValueError("An account start must be a date from the period start through its end.")
+    outside = dict(outside or {})
+    if any(not isinstance(day, date) or day <= to_date for day in outside.values()):
+        raise ValueError("An account outside the period must start after the period end.")
     entity = load_entity(entity_path)
     declared = _declared(entity.entity_config)
     records, findings = load_statements(entity.path)
@@ -634,11 +668,25 @@ def check_coverage(
         })
     tx_dates = _transaction_dates(entity.path, expected)
     books_postings = tieout_module.load_postings(entity.path, expected)
+    reconciliations = _reconciliation_index(entity.path)
     books_waiting = tieout_module.load_waiting_checked(entity, expected, exclude=exclude_waiting)[0]
 
     account_rows = []
     totals = {"complete": 0, "partial": 0, "missing": 0}
     for account in expected:
+        if account in outside:
+            account_rows.append({
+                "account": account,
+                "label": _label(entity.entity_config, account, [r for r in records if r.account == account]),
+                "sources": sorted({str(row["source"]) for row in declared
+                                   if row.get("account") == account and row.get("source")}),
+                "status": "outside_period",
+                "verified": False,
+                "books_start": outside[account].isoformat(),
+                "statements": [],
+                "months": [],
+            })
+            continue
         first_day = account_from.get(account, from_date)
         months = _months(first_day, to_date)
         sources = sorted({str(row["source"]) for row in declared if row.get("account") == account and row.get("source")})
@@ -688,7 +736,7 @@ def check_coverage(
                     f"{label} coverage for {spans} is inferred from transaction dates only; "
                     "add a statement or feed window to confirm it."
                 )
-            month_rows.append({
+            month_row = {
                 "month": month,
                 "from": first.isoformat(),
                 "to": last.isoformat(),
@@ -701,7 +749,20 @@ def check_coverage(
                 "reasons": reasons,
                 "notes": notes,
                 "tieout": _month_tieout(account_records, statement_ties, first, last),
-            })
+            }
+            if last == _month_bounds(last.year, last.month)[1]:
+                proof, opening, conflict = _month_proof(
+                    account, label, reconciliations.get((account, last.isoformat())), account_records,
+                    books_postings[account], last)
+                if proof is not None:
+                    month_row["proof_basis"] = proof
+                if proof == "feed_computed":
+                    # Derived from the books and statements, never from the record (feed_proof.opening_evidence).
+                    from .feed_proof import opening_evidence
+                    month_row["opening_evidence"] = opening_evidence(entity.path, account, last)
+                if conflict is not None:
+                    findings.append(conflict)
+            month_rows.append(month_row)
         continuity = _continuity(account, label, account_records, first_day, to_date)
         findings.extend(continuity)
         statuses = {row["status"] for row in month_rows}
@@ -712,6 +773,7 @@ def check_coverage(
             "sources": sources,
             "status": account_status,
             "verified": all(row["verified"] for row in month_rows),
+            **({"books_start": first_day.isoformat()} if account in account_from else {}),
             "statements": sorted(
                 ({"statement_id": r.statement_id, "kind": r.kind, "from": r.period_start.isoformat(),
                   "to": r.period_end.isoformat(),
@@ -751,6 +813,85 @@ def check_coverage(
     }
 
 
+def _reconciliation_index(entity_path: Path) -> dict[tuple[str, str], Mapping[str, Any]]:
+    """Reconciliation records by (account, as_of). An unreadable file gives none; readiness reports it."""
+    try:
+        records = json.loads((entity_path / "reports" / "reconciliation.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError):
+        return {}
+    if not isinstance(records, list):
+        return {}
+    return {(str(item.get("account")), str(item.get("as_of"))): item for item in records if isinstance(item, dict)}
+
+
+def _decimal(value: Any) -> Decimal | None:
+    try:
+        amount = Decimal(str(value))
+    except (InvalidOperation, ValueError):
+        return None
+    return amount if amount.is_finite() else None
+
+
+def _month_proof(account: str, label: str, record: Mapping[str, Any] | None, records: Sequence[StatementRecord],
+                 postings: "tieout_module.Series", day: date) -> tuple[str | None, str | None, dict[str, Any] | None]:
+    """The ``proof_basis`` and ``opening_evidence`` of the month that ends on ``day``, and a finding.
+
+    The finding is a ``statement_feed_differs`` error for a month with a bank connection basis when a statement
+    contradicts it: a statement closing on ``day`` differs from the record's balance, or any dated statement balance
+    (an opening on the day before a statement's first day, or a closing) from the day before the month through
+    ``day`` differs from the books on its day. Such a month has no ``proof_basis``.
+    """
+    from .reconcile import FEED_PROOF_BASES, _STATEMENT_ARCHIVE_REF, record_basis
+
+    if record is None:
+        return None, None, None
+    basis = record_basis(dict(record))
+    source = _decimal(record.get("source_balance"))
+    sign = tieout_module.presentation_sign(account)
+    statements = sorted((r for r in records if r.kind == "statement"), key=lambda r: r.statement_id)
+    closings = [r for r in statements if r.period_end == day and r.closing_balance is not None]
+    conflict = None
+    if basis in FEED_PROOF_BASES:
+        month_start = day.replace(day=1)
+        dated = sorted(
+            [(r.period_end, r, r.closing_balance) for r in statements if r.closing_balance is not None]
+            + [(r.period_start - timedelta(days=1), r, r.opening_balance) for r in statements
+               if r.opening_balance is not None], key=lambda item: (item[0], item[1].statement_id))
+        problems = [(r, when, balance, None if source is None else source * sign)
+                    for r in closings for when, balance in [(day, r.closing_balance)]
+                    if source is None or r.closing_balance != source * sign]
+        problems += [(r, when, balance, postings.through(when) * sign) for when, r, balance in dated
+                     if month_start - timedelta(days=1) <= when <= day and balance != postings.through(when) * sign]
+        if problems:
+            statement, when, balance, other = problems[0]
+            conflict = {
+                "code": "statement_feed_differs",
+                "severity": "error",
+                "account": account,
+                "refs": [statement.statement_id],
+                "from": when.isoformat(),
+                "to": when.isoformat(),
+                "statement_balance": str(balance),
+                "feed_balance": None if other is None else str(other),
+                "difference": None if other is None else str(balance - other),
+                "message": (
+                    f"{label} statement {statement.statement_id} shows {_money(balance)} on {_fmt_day(when)}, "
+                    f"{when.year}, but the books checked against the bank connection have "
+                    + ("no readable balance." if other is None else
+                       f"{_money(other)} (difference {_money(balance - other)}).")
+                ),
+            }
+    ledger_balance = _decimal(record.get("ledger_balance"))
+    current = (record.get("status") == "clean" and ledger_balance is not None
+               and ledger_balance == postings.through(day))
+    if not current or conflict is not None:
+        return None, None, conflict
+    # A statement outranks the bank connection only when it comes from an archived original.
+    if basis in FEED_PROOF_BASES and any(_STATEMENT_ARCHIVE_REF.fullmatch(r.evidence_ref or "") for r in closings):
+        return "statement", None, None
+    return basis, None, None
+
+
 def readiness_items(document: Mapping[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Convert a coverage document into readiness blockers and warnings.
 
@@ -772,6 +913,16 @@ def readiness_items(document: Mapping[str, Any]) -> tuple[list[dict[str, Any]], 
                 warnings.append({
                     "code": "source_month_inferred",
                     "message": " ".join(month["notes"]),
+                    "refs": [account["account"]],
+                })
+            if month.get("proof_basis") == "feed_computed" and month.get("opening_evidence") == "derived":
+                # A note, not a blocker: the month end was checked against the bank connection from an opening that
+                # no statement backs, so a transaction that the connection never delivered would not be found.
+                warnings.append({
+                    "code": "opening_not_independent",
+                    "message": (f"{account['label']} {month['month']} was checked against the bank connection from "
+                                "an opening that no statement backs. A transaction that the connection never "
+                                "delivered would not be found."),
                     "refs": [account["account"]],
                 })
         for statement in account.get("statements", []):
@@ -822,11 +973,18 @@ def render_text(document: Mapping[str, Any]) -> str:
     )
     for account in document["accounts"]:
         lines.append("")
-        lines.append(f"{account['label']} ({_account_label(account['account'])}): {account['status']}")
+        status = account["status"].replace("_", " ")
+        lines.append(f"{account['label']} ({_account_label(account['account'])}): {status}")
+        if account.get("books_start"):
+            start = date.fromisoformat(account["books_start"])
+            lines.append(f"  Books start {_fmt_day(start)}, {start.year}, after this period. No evidence is needed."
+                         if account["status"] == "outside_period" else
+                         f"  Books start {_fmt_day(start)}, {start.year}. Earlier months need no evidence.")
         for month in account["months"]:
             mark = month["status"] if month["verified"] or month["status"] != "complete" else "complete (inferred)"
             basis = ", ".join(month["basis"]) or "none"
-            lines.append(f"  {month['month']}  {mark:<20} basis: {basis}")
+            proof = f"  month end checked against: {month['proof_basis']}" if month.get("proof_basis") else ""
+            lines.append(f"  {month['month']}  {mark:<20} basis: {basis}{proof}")
             for reason in [*month["reasons"], *month["notes"]]:
                 lines.append(f"      - {reason}")
             tie = month.get("tieout") or {}
@@ -881,12 +1039,22 @@ def run(args: Any) -> int:
     command = args.coverage_command
     try:
         if command == "check":
+            from .ledger.books_policy import active_policy
+            from .readiness import books_start_scope
+
+            from_date, to_date = date.fromisoformat(args.from_date), date.fromisoformat(args.to_date)
+            if from_date > to_date:
+                raise ValueError("The period start must not be after its end.")
+            # The same account starts as readiness: the books start policy of this run (SLASHBOOKS_BOOKS_POLICY).
+            account_from, outside, _ = books_start_scope(args.entity, active_policy(), from_date, to_date)
             document = check_coverage(
                 args.entity,
-                date.fromisoformat(args.from_date),
-                date.fromisoformat(args.to_date),
+                from_date,
+                to_date,
                 accounts=args.account or None,
                 max_quiet_days=args.max_quiet_days,
+                account_from=account_from,
+                outside=outside,
             )
             rendered = (json.dumps(document, indent=2, sort_keys=True) + "\n"
                         if args.fmt == "json" else render_text(document))

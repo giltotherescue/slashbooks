@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from tamper_support import drop_append_only_guard  # noqa: E402
 from contextlib import closing
 from copy import deepcopy
 from datetime import date
@@ -150,8 +154,10 @@ class MigrationBundleTests(unittest.TestCase):
                 (self.root / "ledger.sqlite").write_bytes(original)
                 with self.store.transaction() as sql:
                     if change == "stale-content":
+                        drop_append_only_guard(sql)
                         sql.execute("UPDATE entries SET narration='Changed synthetic narration'")
                     elif change == "missing-seal":
+                        drop_append_only_guard(sql)
                         sql.execute("DELETE FROM audit_events WHERE type='ledger-store-sealed'")
                     elif change == "missing-digest":
                         self.store.append_audit_event("ledger-store-sealed", {}, sql)
@@ -372,8 +378,12 @@ class MigrationBundleTests(unittest.TestCase):
                       for table in bundle.TABLES}
         _, loaded = self.export()
         self.assertEqual(self.snapshot(), before)
-        self.assertEqual(loaded["manifest"]["excluded"], {"runtime_state": 1})
-        self.assertEqual(set(loaded["files"]), set(before) - {".books.lock"})
+        # Runtime state stays out of a bundle: the lock and the saved audit head (``source_ids.VERIFIED_HEAD_FILE``).
+        from bookkeeping.source_ids import VERIFIED_HEAD_FILE
+        runtime = {".books.lock", VERIFIED_HEAD_FILE} & set(before)
+        self.assertIn(VERIFIED_HEAD_FILE, runtime)
+        self.assertEqual(loaded["manifest"]["excluded"], {"runtime_state": len(runtime)})
+        self.assertEqual(set(loaded["files"]), set(before) - runtime)
         restored = self.root.parent / "restored"
         for name, data in loaded["files"].items():
             if name != "ledger.sqlite":
@@ -797,6 +807,7 @@ class MigrationBundleTests(unittest.TestCase):
                 path = self.root.parent / "tampered.sqlite"
                 path.write_bytes(loaded["files"]["ledger.sqlite"])
                 with closing(sqlite3.connect(path)) as sql, sql:
+                    drop_append_only_guard(sql)
                     sql.execute(query)
                 files = {**loaded["files"], "ledger.sqlite": path.read_bytes()}
                 manifest = deepcopy(loaded["manifest"])

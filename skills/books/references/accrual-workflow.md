@@ -235,7 +235,8 @@ Source coverage is additive: each `books entity source-coverage` call joins its
 range to the ranges already stored (`ranges` lists them); a gap between ranges
 blocks a period that spans it. Export needs a saved bank reconciliation, so run
 `books reconcile` (with the statement reference and hash) before `books export`;
-the Excel workbook needs `pip install 'agent-books[xlsx]'`, otherwise export writes CSV files.
+the Excel workbook needs XlsxWriter in the Python that runs `books` (`books xlsx-status` shows
+that Python and the install steps), otherwise export writes CSV files.
 A `books reconcile` result that says "Likely sign mistake" means the figure was
 entered with the wrong sign: ledger liabilities, including card balances, are negative.
 
