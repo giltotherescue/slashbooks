@@ -148,10 +148,6 @@ After installing, create a separate folder for the fictional company. If the dem
 ~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo
 ```
 
-![Terminal showing git clone of Slashbooks into ~/slashbooks, a Python virtual environment, pip install -e '.[xlsx]' finishing, and books demo init creating ~/Documents/books/northstar-demo with books that start on 2025-01-01.](https://slashbooks.org/images/setup/books-cli/01-install-books-cli-and-demo.png)
-
-*Installing the books command and making the demo company on our test computer.*
-
 ### Windows (Command Prompt)
 
 Clone the source unless you already have a copy in `%USERPROFILE%\slashbooks`:

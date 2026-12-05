@@ -24,6 +24,10 @@ DEMO_COMPANY_NAME = "Northstar Metrics LLC"
 DEMO_AS_OF_ENV = "SLASHBOOKS_DEMO_AS_OF"
 
 
+class DemoSeedError(RuntimeError):
+    pass
+
+
 @dataclass(frozen=True)
 class DemoPeriod:
     as_of: date
@@ -97,7 +101,7 @@ def run(args: argparse.Namespace) -> int:
             return 2
         try:
             result = init_demo(args.path, as_of=as_of)
-        except OSError as exc:
+        except (OSError, DemoSeedError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
         except SystemExit:
@@ -190,6 +194,17 @@ def init_demo(target: str | Path, *, as_of: date | None = None) -> DemoInitResul
         target_path.mkdir(parents=True, exist_ok=False)
     except FileExistsError as exc:
         raise FileExistsError(f"'{target_path}' already exists. Choose a new folder for the demo company.") from exc
+    try:
+        return _seed_demo(target_path, period)
+    except (Exception, SystemExit) as exc:
+        raise DemoSeedError(
+            f"Could not finish creating the demo: {exc}\n"
+            f"The partial demo folder was left at '{target_path}'. "
+            "Choose an unused folder or move the partial folder before retrying."
+        ) from exc
+
+
+def _seed_demo(target_path: Path, period: DemoPeriod) -> DemoInitResult:
     onboarding_answers = _demo_onboarding_answers(period)
     session_id = f"demo-seed-{period.start_year}-{period.current_year}-ytd"
     imported_at = f"{period.as_of.isoformat()}T12:00:00Z"

@@ -80,6 +80,8 @@ The Python package is in `src/bookkeeping/`:
   screenshot when none exists; never leave a placeholder box. Gil declined to
   sign in to Claude Desktop, ChatGPT, Cursor and Grok Bot, so those guides carry
   no app screenshots (`tests/test_site.py` checks this).
+- When changing setup commands, check any terminal capture on the same page.
+  Replace or remove captures that show obsolete commands, in both page twins.
 - `.agents/skills/<skill>` and `.agents/scripts/books` are relative links that
   let copied skill folders find `scripts/books` (the skill launcher walks three
   folders up and does not resolve links). Add a link when you add a skill;
