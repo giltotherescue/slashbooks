@@ -1198,8 +1198,10 @@ pre.say code {
 }
 
 @media (max-width: 760px) {
+  /* minmax(0, ...) lets the column shrink below its tables' width, so wide
+     statements scroll inside .table-scroll instead of widening the page. */
   .pair {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

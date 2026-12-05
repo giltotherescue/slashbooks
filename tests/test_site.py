@@ -11,7 +11,9 @@ import re
 import shutil
 import subprocess
 import sys
+import textwrap
 import unittest
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -32,11 +34,11 @@ AGENT_SLUGS = [
 # Dropped on purpose: no guides for discontinued products.
 DROPPED_SLUGS = ["roo-code"]
 AGENT_PAGES = [f"setup/{slug}/" for slug in AGENT_SLUGS]
-HTML_PAGES = ["", "setup/", "contact/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/", *AGENT_PAGES]
+HTML_PAGES = ["", "setup/", "contact/", "sample-report/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/", *AGENT_PAGES]
 INNER_PAGES = HTML_PAGES[1:]
 # Prose files written for agents and people in this change; held to the copy rules.
 NEW_COPY = ["setup/index.html", "setup/index.md", "contact/index.html", "contact/index.md",
-            "404.html", "404.md", "index.md", "llms.txt",
+            "404.html", "404.md", "index.md", "llms.txt", "sample-report/index.md",
             *[page + "index.html" for page in AGENT_PAGES], *[page + "index.md" for page in AGENT_PAGES]]
 
 
@@ -168,7 +170,7 @@ class LinkTests(unittest.TestCase):
         text = (SITE / "llms.txt").read_text(encoding="utf-8")
         urls = re.findall(r"\]\((https?://[^)\s]+)\)", text)
         site_urls = [u for u in urls if u.startswith(ORIGIN)]
-        for page in ("/setup/", "/contact/", "/vs-quickbooks/", "/vs-bench/", "/privacy/"):
+        for page in ("/setup/", "/contact/", "/sample-report/", "/vs-quickbooks/", "/vs-bench/", "/privacy/"):
             self.assertIn(ORIGIN + page, site_urls)
         for url in site_urls:
             self.assertIsNotNone(site_file_for(url), url)
@@ -183,6 +185,22 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(sorted(locs), sorted(ORIGIN + "/" + p for p in HTML_PAGES))
         for loc in locs:
             self.assertIsNotNone(site_file_for(loc), loc)
+
+    def test_every_markdown_twin_is_listed_and_exists(self):
+        worker = (SITE / "_worker.js").read_text(encoding="utf-8")
+        block = worker[worker.index("MARKDOWN_PAGES = {"):worker.index("};")]
+        pairs = re.findall(r'"(/[^"]*)":\s*"(/[^"]*\.md)"', block)
+        self.assertIn(("/sample-report/", "/sample-report/index.md"), pairs)
+        sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+        llms = (SITE / "llms.txt").read_text(encoding="utf-8")
+        for page, twin in pairs:
+            self.assertTrue((SITE / twin.lstrip("/")).is_file(), twin)
+            self.assertIn(f"<loc>{ORIGIN}{page}</loc>", sitemap, page)
+            if page != "/":
+                self.assertIn(f"]({ORIGIN}{page})", llms, page)
+                self.assertIn(f"]({ORIGIN}{twin})", llms, twin)
+            html = parse(page.lstrip("/") + "index.html")
+            self.assertEqual(html.links.get("alternate"), ORIGIN + twin, page)
 
     def test_robots_stays_open(self):
         robots = (SITE / "robots.txt").read_text(encoding="utf-8")
@@ -203,14 +221,58 @@ class LinkTests(unittest.TestCase):
 
 class InstallCopyTests(unittest.TestCase):
     CLAUDE_CODE = "/plugin marketplace add giltotherescue/slashbooks\n/plugin install slashbooks@slashbooks"
+    CLI_INSTALL = (
+        "git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&\n"
+        "python3 -m venv ~/.slashbooks/venv &&\n"
+        "~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&\n"
+        "~/.slashbooks/venv/bin/books --help"
+    )
+    WINDOWS_CLONE = r'git clone https://github.com/giltotherescue/slashbooks "%USERPROFILE%\slashbooks"'
+    WINDOWS_VENV = r'py -3 -m venv "%USERPROFILE%\.slashbooks\venv"'
+    WINDOWS_INSTALL = (
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" && ^'
+        '\n'
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help && ^'
+        '\n'
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"'
+    )
 
     def test_llms_and_setup_carry_the_install_steps(self):
         for rel in ("llms.txt", "setup/index.md", "setup/index.html", "index.md"):
             text = (SITE / rel).read_text(encoding="utf-8")
             self.assertIn(self.CLAUDE_CODE, text, rel)
             self.assertIn("codex plugin marketplace add giltotherescue/slashbooks", text, rel)
-            self.assertIn("pip install -e '.[xlsx]'", text, rel)
+            self.assertIn(self.CLI_INSTALL, text, rel)
             self.assertIn("git clone https://github.com/giltotherescue/slashbooks", text, rel)
+
+    def test_cli_installs_use_a_virtual_environment_and_stop_on_error(self):
+        # Ubuntu 24.04, Homebrew and other PEP 668 Pythons refuse a bare pip install.
+        for path in SITE.rglob("*"):
+            if path.suffix not in (".html", ".md", ".txt"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            for block in re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", text, re.DOTALL):
+                # Markdown list items indent their code blocks; compare the command itself.
+                code = textwrap.dedent(block[0]) if block[0] else unescape(block[1])
+                if "pip install" not in code:
+                    continue
+                rel = path.relative_to(SITE)
+                self.assertIn(code.strip(), (self.CLI_INSTALL, self.WINDOWS_INSTALL), rel)
+                self.assertNotRegex(code, r"(?m)^pip install", rel)
+                self.assertNotIn("--clear", code, rel)
+
+    def test_windows_setup_includes_clone_environment_install_and_demo(self):
+        for rel in ("setup/index.html", "setup/index.md"):
+            with self.subTest(page=rel):
+                text = (SITE / rel).read_text(encoding="utf-8")
+                windows = text.split("Windows (Command Prompt)", 1)[1]
+                # Stop at the next section; the skill-layout section follows on /setup/.
+                windows = re.split(r"<h2[ >]|\n## ", windows, maxsplit=1)[0]
+                blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", windows, re.DOTALL)
+                self.assertEqual(
+                    [markdown.strip() if markdown else unescape(html) for markdown, html in blocks],
+                    [self.WINDOWS_CLONE, self.WINDOWS_VENV, self.WINDOWS_INSTALL],
+                )
 
     def test_codex_cowork_and_local_copy_steps_match_the_homepage(self):
         codex = "codex plugin marketplace add giltotherescue/slashbooks\ncodex plugin add slashbooks@slashbooks"
@@ -477,7 +539,7 @@ class SetupGuideTests(unittest.TestCase):
         "openclaw": ["openclaw config set skills.load.extraDirs '[\"~/Documents/books/.slashbooks/skills\"]'"],
         "hermes": ["skills:\n  external_dirs:\n    - ~/Documents/books/.slashbooks/skills"],
         "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md", "/run books demo init northstar-demo"],
-        "grok-bot": ["pip install -e '.[xlsx]'", "Execution on this computer"],
+        "grok-bot": ["~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'", "Execution on this computer"],
         "dots": ["Allow access", "/setup/codex/"],
         "kilo-code": ["npm install -g @kilocode/cli", "kilo debug skill"],
         "qwen-code": ["npm install -g @qwen-code/qwen-code@latest", "/books"],

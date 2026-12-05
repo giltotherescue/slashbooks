@@ -124,26 +124,50 @@ The demo uses a made-up company, so you can try the steps before you connect rea
 
 ## The books command line
 
-Other agents can use the `books` command line. It is the same engine the plugin uses. Install it from a copy of the source code:
+Other agents can use the `books` command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux, run:
 
 ```
-git clone https://github.com/giltotherescue/slashbooks slashbooks
-cd slashbooks
-pip install -e '.[xlsx]'
-books --help
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
 ```
 
-The command is `books`. It is not on PyPI, so install it from the source code as shown. The `[xlsx]` part adds Excel export.
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. The command is `books`. It is not on PyPI, so install it from the source code as shown. The `[xlsx]` part adds Excel export.
 
-Make a demo company to practice on:
+On macOS or Linux, make a demo company to practice on:
 
 ```
-books demo init ~/Documents/books/northstar-demo
+~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo
 ```
 
 ![Terminal showing git clone of Slashbooks into ~/slashbooks, a Python virtual environment, pip install -e '.[xlsx]' finishing, and books demo init creating ~/Documents/books/northstar-demo with books that start on 2025-01-01.](https://slashbooks.org/images/setup/books-cli/01-install-books-cli-and-demo.png)
 
 *Installing the books command and making the demo company on our test computer.*
+
+### Windows (Command Prompt)
+
+Clone the source unless you already have a copy in `%USERPROFILE%\slashbooks`:
+
+```
+git clone https://github.com/giltotherescue/slashbooks "%USERPROFILE%\slashbooks"
+```
+
+Create the environment only if `%USERPROFILE%\.slashbooks\venv` does not exist. If it already exists, skip this command and reuse it. If the existing environment is broken or uses a Python older than 3.11, move it to a backup location before creating a new one.
+
+```
+py -3 -m venv "%USERPROFILE%\.slashbooks\venv"
+```
+
+Once the source and environment are ready, copy all three lines together to install `books`, check that it runs, and create the demo company. The commands stop at the first error.
+
+```
+"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" && ^
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help && ^
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"
+```
+
+To type `books` alone, add `~/.slashbooks/venv/bin` (Windows: the `Scripts` folder) to your `PATH`. The plugin uses this same environment when it exists.
 
 ## How the skills find the books command
 
@@ -164,7 +188,7 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books
 
 The links are relative, so you can move the books folder later. The Slashbooks copy sits in a hidden `.slashbooks` folder. It is not a company folder. These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
 
-If an agent still cannot find `scripts/books`, install the `books` command with `pip install -e '.[xlsx]'` from the Slashbooks copy and tell the agent to use `books`.
+If an agent still cannot find `scripts/books`, install the `books` command as shown in [The books command line](#the-books-command-line) and tell the agent to use `books`.
 
 ## Next steps
 

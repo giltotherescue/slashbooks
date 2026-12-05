@@ -20,6 +20,7 @@ export const MARKDOWN_PAGES = {
   "/": "/index.md",
   "/setup/": "/setup/index.md",
   "/contact/": "/contact/index.md",
+  "/sample-report/": "/sample-report/index.md",
   // One setup guide per agent.
   "/setup/claude-cowork/": "/setup/claude-cowork/index.md",
   "/setup/claude-code/": "/setup/claude-code/index.md",

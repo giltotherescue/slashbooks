@@ -28,6 +28,8 @@ It does not cover retail, ecommerce, inventory, job costing, multi-currency, pay
 
 The `/books` plugin works in Claude Cowork, Claude Code, and Codex. Other agents can use the `books` command line. Full steps are in the [setup guide](https://slashbooks.org/setup/).
 
+You need Python 3.11 or newer on your computer and one of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude plan), Claude Code, or Codex.
+
 Claude Code:
 
 ```
@@ -64,13 +66,22 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
-The `books` command line installs from a copy of the source code:
+If Codex says `slashbooks` is already added from a different source, remove that entry, then run the two Codex lines again:
 
 ```
-git clone https://github.com/giltotherescue/slashbooks slashbooks
-cd slashbooks
-pip install -e '.[xlsx]'
+codex plugin marketplace remove slashbooks
 ```
+
+The `books` command line installs from a copy of the source code into its own Python environment. Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux:
+
+```
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
+```
+
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line.
 
 ## Try the demo company
 
@@ -80,6 +91,7 @@ Open your books folder in your agent app and say "Let's setup the books for the 
 
 - [Setup guide](https://slashbooks.org/setup/)
 - [How to do your books with Slashbooks](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md)
+- [Sample books and reports for a demo company](https://slashbooks.org/sample-report/)
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/)
 - [Slashbooks vs outsourced bookkeeping](https://slashbooks.org/vs-bench/)
 - [Source code on GitHub](https://github.com/giltotherescue/slashbooks)

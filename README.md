@@ -47,14 +47,23 @@ transactions for you to review.
 **In a terminal.** You need Python 3.11 or newer and git. On macOS or Linux, run:
 
 ```sh
-git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
-python3 -m venv ~/.slashbooks/venv
-~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'
-source ~/.slashbooks/venv/bin/activate
-books demo init ~/Documents/books/northstar-demo
-cd ~/Documents/books/northstar-demo
+python3 -c 'import os, sys; sys.exit(sys.version_info < (3, 11) and "Python 3.11 or newer is needed" or os.path.lexists(os.path.expanduser("~/slashbooks-demo-venv")) and "~/slashbooks-demo-venv already exists; move it aside first")' &&
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/slashbooks-demo-venv &&
+~/slashbooks-demo-venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+. ~/slashbooks-demo-venv/bin/activate &&
+books demo init ~/Documents/books/northstar-demo &&
+cd ~/Documents/books/northstar-demo &&
 books report pnl --entity . --from 2025-01-01 --to 2025-12-31 --format text
 ```
+
+The block stops at the first error. It checks that `python3` is 3.11 or newer
+and that `~/slashbooks-demo-venv` is free before building a demo-only
+environment. It leaves the plugin's own Python setup alone. If the version
+check fails, install a newer Python and replace both `python3` commands with
+its name, such as `python3.12`. If the environment path already exists, move
+it aside before retrying. If you already cloned Slashbooks into `~/slashbooks`,
+omit the `git clone` line when you retry.
 
 The last command prints Northstar's profit and loss for 2025 (expense lines
 shortened here):

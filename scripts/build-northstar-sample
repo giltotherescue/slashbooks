@@ -18,7 +18,10 @@ Usage (from a checkout, with a Python 3.11+ that has XlsxWriter):
     python3 scripts/build-northstar-sample --check  # fail if the sample is stale
 
 --check rebuilds into a temporary folder and compares everything except the
-workbook itself and the "Generated" time, which change on every run.
+"Generated" time, which changes on every run. With XlsxWriter it also compares
+the workbook's contents (its creation stamps and "Generated" cell aside);
+without it, the workbook is only checked against its site copy and the CSVs
+still carry the numbers.
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from decimal import Decimal
 from pathlib import Path
 
@@ -51,6 +55,12 @@ SLICE_MONTH = "2025-01"
 WORKBOOK = f"accountant-export-{PERIOD_FROM}_{PERIOD_TO}.xlsx"
 GENERATED_PARTS = ("input", "reports", "review-queue", "export")
 GENERATED_RE = re.compile(r"^Generated,.*$", re.MULTILINE)
+# The two things in an XlsxWriter workbook that change on every run: the
+# document's creation stamps and the Summary sheet's "Generated" cell.
+WORKBOOK_STAMP_RES = (
+    (re.compile(rb"(<dcterms:(?:created|modified)[^>]*>)[^<]*(</dcterms:)"), rb"\1<time>\2"),
+    (re.compile(rb">\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC<"), rb"><time><"),
+)
 
 
 # ── Running the CLI ───────────────────────────────────────────────────────────
@@ -501,6 +511,32 @@ def snapshot(directory: Path, skip_suffixes: tuple[str, ...] = (".xlsx",)) -> di
     return out
 
 
+def workbook_contents(path: Path) -> dict[str, bytes]:
+    """Each part of an .xlsx file, with the per-run timestamps blanked out."""
+    out = {}
+    with zipfile.ZipFile(path) as archive:
+        for name in sorted(archive.namelist()):
+            data = archive.read(name)
+            for pattern, repl in WORKBOOK_STAMP_RES:
+                data = pattern.sub(repl, data)
+            out[name] = data
+    return out
+
+
+def workbook_problems(fresh: Path, committed: Path) -> list[str]:
+    """Compare a fresh workbook with the committed one, part by part."""
+    label = f"examples/northstar-sample/export/{WORKBOOK}"
+    if not committed.exists():
+        return [f"{label} is missing"]
+    try:
+        have = workbook_contents(committed)
+    except zipfile.BadZipFile:
+        return [f"{label} is not a valid workbook"]
+    want = workbook_contents(fresh)
+    return [f"{label} part {name} differs from a fresh run"
+            for name in sorted(set(want) | set(have)) if want.get(name) != have.get(name)]
+
+
 def site_file_sources(sample: Path) -> dict[str, Path]:
     """Map each download under site/sample-report/files/ to its source in the sample."""
     out = {f"csv/{p.name}": p for p in sorted((sample / "export" / "csv").glob("*.csv"))}
@@ -545,6 +581,12 @@ def main(argv: list[str] | None = None) -> int:
                 for key in sorted(set(want) | set(have)):
                     if want.get(key) != have.get(key):
                         problems.append(f"examples/northstar-sample/{key} differs from a fresh run")
+            fresh_workbook = fresh / "export" / WORKBOOK
+            if fresh_workbook.exists():
+                problems += workbook_problems(fresh_workbook, EXAMPLE_DIR / "export" / WORKBOOK)
+            else:
+                print("XlsxWriter is not installed, so the workbook's contents were not compared "
+                      "(its CSV twins were).", file=sys.stderr)
             for page, regions in ((PAGE, html_regions(fresh)), (TWIN, md_regions(fresh, fresh / "input" / "demo-transactions.csv"))):
                 # The version line changes with every release; a rebuild refreshes it.
                 regions.pop("made-with")

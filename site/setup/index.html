@@ -157,14 +157,14 @@ codex plugin add slashbooks@slashbooks</code></pre>
       <p>The demo uses a made-up company, so you can try the steps before you connect real accounts.</p>
 
       <h2 id="cli">The books command line</h2>
-      <p>Other agents can use the <code>books</code> command line. It is the same engine the plugin uses. Install it from a copy of the source code:</p>
-      <pre><code>git clone https://github.com/giltotherescue/slashbooks slashbooks
-cd slashbooks
-pip install -e '.[xlsx]'
-books --help</code></pre>
-      <p>The command is <code>books</code>. It is not on PyPI, so install it from the source code as shown. The <code>[xlsx]</code> part adds Excel export.</p>
-      <p>Make a demo company to practice on:</p>
-      <pre><code>books demo init ~/Documents/books/northstar-demo</code></pre>
+      <p>Other agents can use the <code>books</code> command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain <code>pip install</code>. On macOS or Linux, run:</p>
+      <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help</code></pre>
+      <p>The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. The command is <code>books</code>. It is not on PyPI, so install it from the source code as shown. The <code>[xlsx]</code> part adds Excel export.</p>
+      <p>On macOS or Linux, make a demo company to practice on:</p>
+      <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo</code></pre>
       <figure class="shot">
         <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
           <picture>
@@ -174,6 +174,17 @@ books --help</code></pre>
         </div>
         <figcaption>Installing the books command and making the demo company on our test computer. Scroll sideways to read the long lines. <a href="../images/setup/books-cli/01-install-books-cli-and-demo.png">Open full size</a>.</figcaption>
       </figure>
+
+      <h3>Windows (Command Prompt)</h3>
+      <p>Clone the source unless you already have a copy in <code>%USERPROFILE%\slashbooks</code>:</p>
+      <pre><code>git clone https://github.com/giltotherescue/slashbooks "%USERPROFILE%\slashbooks"</code></pre>
+      <p>Create the environment only if <code>%USERPROFILE%\.slashbooks\venv</code> does not exist. If it already exists, skip this command and reuse it. If the existing environment is broken or uses a Python older than 3.11, move it to a backup location before creating a new one.</p>
+      <pre><code>py -3 -m venv "%USERPROFILE%\.slashbooks\venv"</code></pre>
+      <p>Once the source and environment are ready, copy all three lines together to install <code>books</code>, check that it runs, and create the demo company. The commands stop at the first error.</p>
+      <pre><code>"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" &amp;&amp; ^
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help &amp;&amp; ^
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"</code></pre>
+      <p>To type <code>books</code> alone, add <code>~/.slashbooks/venv/bin</code> (Windows: the <code>Scripts</code> folder) to your <code>PATH</code>. The plugin uses this same environment when it exists.</p>
 
       <h2 id="skill-layout">How the skills find the books command</h2>
       <p>Each Slashbooks skill starts the <code>books</code> command through a small script in its own folder. That script looks for the Slashbooks <code>scripts/books</code> file three folders up. Plugin installs keep the whole Slashbooks folder together, so they just work. Some agents copy or link one skill folder at a time. Then the script cannot find <code>books</code>, and the agent sees an error.</p>
@@ -187,7 +198,7 @@ done
 ln -s ../../.slashbooks/scripts/books .agents/scripts/books
 .agents/skills/books/scripts/books demo init northstar-demo</code></pre>
       <p>The links are relative, so you can move the books folder later. The Slashbooks copy sits in a hidden <code>.slashbooks</code> folder. It is not a company folder. These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
-      <p>If an agent still cannot find <code>scripts/books</code>, install the <code>books</code> command with <code>pip install -e '.[xlsx]'</code> from the Slashbooks copy and tell the agent to use <code>books</code>.</p>
+      <p>If an agent still cannot find <code>scripts/books</code>, install the <code>books</code> command as shown in <a href="#cli">The books command line</a> and tell the agent to use <code>books</code>.</p>
 
       <h2 id="next">Next steps</h2>
       <ul>

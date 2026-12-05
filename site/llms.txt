@@ -46,15 +46,25 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
-If Codex says `slashbooks` is already added from a different source, run `codex plugin marketplace remove slashbooks`, then the two Codex lines again.
-
-The `books` command line installs from a git clone. It is not on PyPI.
+If Codex says `slashbooks` is already added from a different source, remove that entry, then run the two Codex lines again:
 
 ```
-git clone https://github.com/giltotherescue/slashbooks slashbooks
-cd slashbooks
-pip install -e '.[xlsx]'
-books --help
+codex plugin marketplace remove slashbooks
+```
+
+The `books` command line installs from a git clone. It is not on PyPI. Install it into its own Python environment, because Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux:
+
+```
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
+```
+
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. Then try the demo company:
+
+```
+~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo
 ```
 
 ## Links
@@ -62,10 +72,11 @@ books --help
 - [Site](https://slashbooks.org/)
 - [Setup guide](https://slashbooks.org/setup/): install steps for every agent, the CLI, and the shared skills folder layout ([Markdown](https://slashbooks.org/setup/index.md))
 - [How to do your books](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md): the monthly routine, from setup to tax time
+- [Sample books and reports](https://slashbooks.org/sample-report/): the bank lines, reports, and accountant workbook for a made-up demo company, with nothing to install ([Markdown](https://slashbooks.org/sample-report/index.md))
 - [Source code](https://github.com/giltotherescue/slashbooks)
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/)
 - [Slashbooks vs Bench](https://slashbooks.org/vs-bench/)
-- [Contact](https://slashbooks.org/contact/): questions and bug reports go to GitHub issues
+- [Contact](https://slashbooks.org/contact/): questions and bug reports go to GitHub issues ([Markdown](https://slashbooks.org/contact/index.md))
 - [Privacy](https://slashbooks.org/privacy/)
 
 ## Setup guides by agent
