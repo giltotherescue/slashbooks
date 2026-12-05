@@ -58,6 +58,22 @@ The Python package is in `src/bookkeeping/`:
   is set up, it should use Cloudflare Pages and publish `site/`.
 - Storage claims in site copy (including `site/llms.txt`) must match the
   privacy page: books stay local by default, with an opt-in online server.
+- `site/_worker.js` (Pages advanced mode) serves Markdown twins such as
+  `site/index.md` when `Accept` prefers `text/markdown`, and Markdown 404s.
+  Keep `site/404.html`: without it Pages answers unknown paths with the
+  homepage and status 200. Never add a `_redirects` rewrite to `/index.html`.
+- After editing the homepage FAQ, run `python3 tests/site_jsonld.py --write`
+  so the FAQPage JSON-LD matches the visible questions word for word. When a
+  page's prose changes, update its Markdown twin too. Run
+  `python3 -m unittest tests.test_site` (it also runs the Node worker tests).
+- A platform-specific CLI setup recipe must work from a fresh home directory:
+  include the checkout and use that platform's executable path for the demo.
+- Public site copy never names engine internals such as SQLite.
+- A new public page goes in `site/sitemap.xml`, `site/llms.txt`, and
+  `HTML_PAGES` in `tests/test_site.py`. If it has a Markdown twin, also add it to
+  `MARKDOWN_PAGES` in `site/_worker.js` and give the HTML a
+  `<link rel="alternate" type="text/markdown">`. When `images/og.png` changes,
+  update `og:image:alt` on every page.
 - `site/sample-report/` and `examples/northstar-sample/` hold real demo output
   made by `scripts/build-northstar-sample` (it pins `books demo init --as-of`).
   Edit page copy only outside the `<!-- sample:NAME -->` markers, and rerun the
@@ -107,7 +123,9 @@ see [docs/connectors.md](docs/connectors.md).
 - Run tests after `python -m pip install -e .` in an activated `.venv`, as CI
   does; `tests/test_plugin.py` imports the installed `bookkeeping` package.
 - Never tell users to `pip install` into a bare system Python: Homebrew and some
-  Linux Pythons refuse it (`externally-managed-environment`). Install hints for
+  Linux Pythons refuse it (`externally-managed-environment`). This covers
+  `site/` setup copy too; `tests/test_site.py` fails on a site code block whose
+  `pip install` does not use `~/.slashbooks/venv`. Install hints for
   the plugin go through `books xlsx-status`, which names the interpreter the
   launcher actually runs; `scripts/books` honors `SLASHBOOKS_PYTHON`, then
   `~/.slashbooks/venv`, then `python3`/`python`/`py -3`.

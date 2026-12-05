@@ -2,13 +2,79 @@
 
 > Slashbooks is a free, open-source tool for keeping your books. By default, your books stay in files on your own computer. If you choose to connect an optional online server, the data you send there is handled by that server's operator (see the [privacy page](https://slashbooks.org/privacy/)).
 
-A deterministic engine checks the numbers. The same input gives the same result every time.
+A deterministic engine checks the numbers. The same input gives the same result every time. The AI agent runs the steps and explains the results. Each company keeps its books in its own folder that you own.
 
-Slashbooks comes as a /books plugin for Claude Code, Cowork, and Codex.
+Slashbooks comes as a /books plugin for Claude Cowork, Claude Code, and Codex. Other agents can use the `books` command line. Slashbooks fits a straightforward SaaS or service business with one company in one currency. It is beta software under the Apache-2.0 license.
+
+## Install
+
+Claude Code:
+
+```
+/plugin marketplace add giltotherescue/slashbooks
+/plugin install slashbooks@slashbooks
+```
+
+Claude Cowork: in the Claude desktop app, open the Cowork tab, then Customize, then Plugins. Click Add, then Add marketplace. Choose Add from a repository, type `giltotherescue/slashbooks`, and add it. Then find Slashbooks in the list and click Install.
+
+Codex:
+
+```
+codex plugin marketplace add giltotherescue/slashbooks
+codex plugin add slashbooks@slashbooks
+```
+
+Start a new session after you install so the plugin loads.
+
+If those steps do not work, install from a copy on your computer. This works in Claude Code and Codex. Download a copy first:
+
+```
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
+```
+
+Then add that folder as the marketplace. In Claude Code:
+
+```
+/plugin marketplace add ~/slashbooks
+/plugin install slashbooks@slashbooks
+```
+
+Or in Codex:
+
+```
+codex plugin marketplace add ~/slashbooks
+codex plugin add slashbooks@slashbooks
+```
+
+If Codex says `slashbooks` is already added from a different source, remove that entry, then run the two Codex lines again:
+
+```
+codex plugin marketplace remove slashbooks
+```
+
+The `books` command line installs from a git clone. It is not on PyPI. Install it into its own Python environment, because Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux:
+
+```
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
+```
+
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. Then try the demo company:
+
+```
+~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo
+```
 
 ## Links
 
 - [Site](https://slashbooks.org/)
+- [Setup guide](https://slashbooks.org/setup/): install steps for each app and the CLI ([Markdown](https://slashbooks.org/setup/index.md))
+- [How to do your books](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md): the monthly routine, from setup to tax time
+- [Sample books and reports](https://slashbooks.org/sample-report/): the bank lines, reports, and accountant workbook for a made-up demo company, with nothing to install ([Markdown](https://slashbooks.org/sample-report/index.md))
 - [Source code](https://github.com/giltotherescue/slashbooks)
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/)
 - [Slashbooks vs Bench](https://slashbooks.org/vs-bench/)
+- [Contact](https://slashbooks.org/contact/): questions and bug reports go to GitHub issues ([Markdown](https://slashbooks.org/contact/index.md))
+- [Privacy](https://slashbooks.org/privacy/)

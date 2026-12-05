@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks</title>
+  <meta name="description" content="How to install the Slashbooks plugin in Claude Cowork, Claude Code, or Codex, and the books command line for other agents.">
+  <link rel="canonical" href="https://slashbooks.org/setup/">
+  <meta property="og:title" content="Set up Slashbooks">
+  <meta property="og:description" content="How to install the Slashbooks plugin in Claude Cowork, Claude Code, or Codex, and the books command line for other agents.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://slashbooks.org/setup/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/index.md" title="Set up Slashbooks in Markdown">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../">Home</a></li>
+        <li><a href="../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../setup/" aria-current="page">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <h1>Set up Slashbooks</h1>
+      <p class="lead">Slashbooks keeps your books with a deterministic engine. The same records always give the same totals. Your books stay in files on your computer by default.</p>
+      <p>Slashbooks is a free plugin for your AI app. It is not listed in an app store, so you add it from GitHub. It takes a couple of minutes.</p>
+      <p>Install the plugin once. Then keep your books in their own folder, such as <code>~/Documents/books/</code>, with one folder for each company. Keep that folder outside the Slashbooks source code.</p>
+      <p>You need <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> on your computer and one of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude plan), Claude Code, or Codex.</p>
+
+      <div class="install-block">
+        <h2 id="cowork">Claude Cowork</h2>
+        <ol>
+          <li>Open the Claude desktop app and click the <strong>Cowork</strong> tab.</li>
+          <li>Open <strong>Customize</strong>, then <strong>Plugins</strong>.</li>
+          <li>Click <strong>Add</strong> (it may look like <strong>+</strong>), then <strong>Add marketplace</strong>.</li>
+          <li>Choose <strong>Add from a repository</strong>. Type <code>giltotherescue/slashbooks</code> and add it.</li>
+          <li>Find <strong>Slashbooks</strong> in the list and click <strong>Install</strong>.</li>
+        </ol>
+        <p>Claude may offer to sync updates and ask for access to GitHub. You can skip that. You do not need it to install. To get a new version later, open the Slashbooks marketplace and click <strong>Check for updates</strong>.</p>
+        <p>If you see &ldquo;URL not found,&rdquo; check that you picked <strong>Add marketplace</strong> and <strong>Add from a repository</strong>. Then type <code>giltotherescue/slashbooks</code> with nothing before or after it.</p>
+      </div>
+
+      <div class="install-block">
+        <h2 id="claude-code">Claude Code</h2>
+        <p>Type these two lines in Claude Code, one at a time. Then start a new session so the plugin loads.</p>
+        <pre><code>/plugin marketplace add giltotherescue/slashbooks
+/plugin install slashbooks@slashbooks</code></pre>
+      </div>
+
+      <div class="install-block">
+        <h2 id="codex">Codex</h2>
+        <p>Run these two lines in your terminal. Then start a new Codex session so the plugin loads.</p>
+        <pre><code>codex plugin marketplace add giltotherescue/slashbooks
+codex plugin add slashbooks@slashbooks</code></pre>
+      </div>
+
+      <div class="install-block">
+        <h2 id="local-copy">Install from a copy on your computer</h2>
+        <p>Use this if you want to read the code first, or if the steps above do not work for you. It works in Claude Code and Codex. First, download a copy:</p>
+        <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks</code></pre>
+        <p>Then, in Claude Code:</p>
+        <pre><code>/plugin marketplace add ~/slashbooks
+/plugin install slashbooks@slashbooks</code></pre>
+        <p>Or in Codex:</p>
+        <pre><code>codex plugin marketplace add ~/slashbooks
+codex plugin add slashbooks@slashbooks</code></pre>
+        <p>If Codex says <code>slashbooks</code> is already added from a different source, remove that entry, then run the two Codex lines again:</p>
+        <pre><code>codex plugin marketplace remove slashbooks</code></pre>
+        <p>Still stuck? <a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a> with a screenshot of the error.</p>
+      </div>
+
+      <h2 id="demo">Try the demo company</h2>
+      <p>Open your books folder in Claude Cowork, Claude Code, or Codex and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can try the steps before you connect real accounts.</p>
+
+      <h2 id="cli">The books command line</h2>
+      <p>Other agents can use the <code>books</code> command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain <code>pip install</code>. On macOS or Linux, run:</p>
+      <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help</code></pre>
+      <p>The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. The command is <code>books</code>. It is not on PyPI, so install it from the source code as shown. The <code>[xlsx]</code> part adds Excel export.</p>
+      <p>On macOS or Linux, make a demo company to practice on:</p>
+      <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo</code></pre>
+
+      <h3>Windows (Command Prompt)</h3>
+      <p>Clone the source unless you already have a copy in <code>%USERPROFILE%\slashbooks</code>:</p>
+      <pre><code>git clone https://github.com/giltotherescue/slashbooks "%USERPROFILE%\slashbooks"</code></pre>
+      <p>Create the environment only if <code>%USERPROFILE%\.slashbooks\venv</code> does not exist. If it already exists, skip this command and reuse it. If the existing environment is broken or uses a Python older than 3.11, move it to a backup location before creating a new one.</p>
+      <pre><code>py -3 -m venv "%USERPROFILE%\.slashbooks\venv"</code></pre>
+      <p>Once the source and environment are ready, copy all three lines together to install <code>books</code>, check that it runs, and create the demo company. The commands stop at the first error.</p>
+      <pre><code>"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" &amp;&amp; ^
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help &amp;&amp; ^
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\northstar-demo"</code></pre>
+      <p>To type <code>books</code> alone, add <code>~/.slashbooks/venv/bin</code> (Windows: the <code>Scripts</code> folder) to your <code>PATH</code>. The plugin uses this same environment when it exists.</p>
+
+      <h2 id="next">Next steps</h2>
+      <ul>
+        <li>Read <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">how to do your books with Slashbooks</a>. It covers setup, the monthly close, questions, and tax time.</li>
+        <li>Stuck? See <a href="../contact/">contact</a> to open an issue on GitHub.</li>
+        <li>AI agents can read this page <a href="index.md">in Markdown</a>.</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../setup/">Setup</a> &middot; <a href="../contact/">Contact</a> &middot; <a href="../privacy/">Privacy</a> &middot; <a href="../terms/">Terms</a> &middot; <a href="../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI. Claude is a trademark of Anthropic, PBC.</p>
+  </footer>
+</body>
+</html>
