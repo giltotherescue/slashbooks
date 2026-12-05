@@ -1,0 +1,34 @@
+; Maple Lane Design: a made-up one-person studio. Synthetic test data.
+; The same books as ordinary.beancount, in hledger's usual style.
+
+account assets:bank:checking
+account liabilities:creditcard
+account equity:opening balances
+account income:design
+account expenses:software
+account expenses:rent
+account expenses:meals
+
+2025-01-01 Opening balance
+    assets:bank:checking          $5,000.00
+    equity:opening balances
+
+2025-01-03 Figma | Design software, January
+    liabilities:creditcard          $-15.00
+    expenses:software
+
+2025-01-05 Oak Street Properties | Studio rent, January
+    expenses:rent                 $1,200.00
+    assets:bank:checking
+
+2025-01-12 Riverside Bakery | Logo project, final invoice  ; client:
+    assets:bank:checking          $2,400.00
+    income:design
+
+2025-01-20 * Corner Cafe | Client lunch
+    expenses:meals                   $42.50
+    liabilities:creditcard
+
+2025-01-28 Pay credit card
+    liabilities:creditcard           $57.50
+    assets:bank:checking          = $6,142.50

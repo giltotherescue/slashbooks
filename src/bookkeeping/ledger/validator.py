@@ -16,6 +16,7 @@ Public API:
   validate(text) -> list[ValidationError]
   validate_file(path) -> list[ValidationError]
   parse_ledger(text) -> dict with keys: opens, entries, balances
+  unreadable_lines(text) -> list[ValidationError] for lines the parser skips
 """
 
 import re
@@ -56,8 +57,9 @@ _BALANCE_RE = re.compile(
 _TXN_HEADER_RE = re.compile(
     r'^(\d{4}-\d{2}-\d{2})\s+(\*|!)\s+"((?:[^"\\]|\\.)*)"(?:\s+"((?:[^"\\]|\\.)*)")?'
 )
+# A posting may end with spaces or a "; comment"; hand-written files often do.
 _POSTING_RE = re.compile(
-    rf'^\s{{2}}{_ACCOUNT_RE}\s+{_AMOUNT_RE}\s+{_CURRENCY_RE}$'
+    rf'^\s{{2}}{_ACCOUNT_RE}\s+{_AMOUNT_RE}\s+{_CURRENCY_RE}(?:\s+;.*)?\s*$'
 )
 _META_RE = re.compile(r'^\s{2}([a-z][a-z0-9\-_]*):\s+"((?:[^"\\]|\\.)*)"$')
 _POSTING_META_RE = re.compile(r'^\s{4}([a-z][a-z0-9\-_]*):\s+"((?:[^"\\]|\\.)*)"$')
@@ -65,6 +67,7 @@ _TAG_LINK_RE = re.compile(r'(#[^\s]+|\^[^\s]+)')
 _PUSHTAG_RE = re.compile(r'^pushtag\s+(#\S+)')
 _POPTAG_RE = re.compile(r'^poptag\s+(#\S+)')
 _COMMENT_RE = re.compile(r'^\s*;')
+_COMMODITY_RE = re.compile(rf'^{_DATE_RE}\s+commodity\s+\S+')
 _BLANK_RE = re.compile(r'^\s*$')
 
 _TOLERANCE_OPT_RE = re.compile(
@@ -587,6 +590,83 @@ def validate(text: str) -> list[ValidationError]:
                     )
                 )
 
+    return errors
+
+
+_UNREAD_DIRECTIVE_HINTS = {
+    "include": "Copy the entries from the included file into this file.",
+    "plugin": "Beancount plugins do not run here. Write out the open lines and entries yourself.",
+    "pad": "Write the amount as a normal transaction instead.",
+    "txn": "Use * or ! as the transaction flag.",
+    "balance": "Write a balance line as 'DATE balance ACCOUNT 1200.00 USD', with two decimals and no tolerance.",
+    "open": "Write an open line as 'DATE open ACCOUNT', with an optional three-letter currency.",
+    "*": "Write a transaction line as 'DATE * \"Description\"', with an optional payee in quotes first.",
+    "!": "Write a transaction line as 'DATE ! \"Description\"', with an optional payee in quotes first.",
+}
+
+
+_READ_KEYWORDS = {"balance", "open", "*", "!", "option"}
+
+
+def unreadable_lines(text: str) -> list[ValidationError]:
+    """Return one error for each line that :func:`parse_ledger` would skip.
+
+    The parser skips lines it does not recognize.  For the engine's own files
+    that is harmless, but a hand-written Beancount file can hold postings,
+    whole transactions or ``include`` lines in a form the parser does not
+    read, and skipping them changes the books.  ``books ledger migrate``
+    refuses a file with any such line instead of importing part of it.
+    ``commodity`` lines are accepted and ignored: they carry no amounts.
+    """
+    from ..brand import product_name
+
+    name = product_name()
+    errors: list[ValidationError] = []
+    in_entry = False
+    has_posting = False
+    for line_no, raw in enumerate(text.splitlines(), 1):
+        if _BLANK_RE.match(raw):
+            in_entry = False
+            continue
+        if _COMMENT_RE.match(raw):
+            continue
+        if raw[:1] in (" ", "\t"):
+            if in_entry:
+                if _POSTING_RE.match(raw):
+                    has_posting = True
+                    continue
+                if (has_posting and _POSTING_META_RE.match(raw)) or _META_RE.match(raw):
+                    continue
+                errors.append(ValidationError(
+                    line_no,
+                    f"{name} cannot read this line: {raw.strip()!r}. Write a posting as two spaces, "
+                    "the account, an amount with two decimals and a three-letter currency, "
+                    "like '  Expenses:Rent  1200.00 USD'. Write metadata as two spaces, a lowercase key "
+                    "and a value in double quotes.",
+                ))
+            else:
+                errors.append(ValidationError(
+                    line_no,
+                    f"{name} cannot read this indented line: {raw.strip()!r}. It reads indented lines "
+                    "only inside a transaction. Remove it, or turn it into a comment with ';'.",
+                ))
+            continue
+        in_entry = False
+        if _TXN_HEADER_RE.match(raw):
+            in_entry = True
+            has_posting = False
+            continue
+        if (_OPTION_RE.match(raw) or _PUSHTAG_RE.match(raw) or _POPTAG_RE.match(raw)
+                or _OPEN_RE.match(raw) or _BALANCE_RE.match(raw) or _COMMODITY_RE.match(raw)):
+            continue
+        words = raw.split()
+        keyword = words[1] if len(words) > 1 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", words[0]) else words[0]
+        hint = _UNREAD_DIRECTIVE_HINTS.get(keyword, "Remove the line, or turn it into a comment with ';'.")
+        errors.append(ValidationError(
+            line_no,
+            f"{name} cannot read this {keyword!r} line. {hint}" if keyword in _READ_KEYWORDS
+            else f"{name} does not read {keyword!r} lines. {hint}",
+        ))
     return errors
 
 
