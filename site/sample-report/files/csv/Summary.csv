@@ -1,0 +1,23 @@
+Metric,Value
+Business,Northstar Metrics LLC
+Produced by,Slashbooks
+Project link,https://github.com/giltotherescue/slashbooks
+Accounting basis,Cash basis
+Bookkeeping scope,Simple cash-basis bookkeeping export; not a tax return or assurance report
+Tax prep scope,Handoff support only; tax treatment and filing positions remain preparer-reviewed
+Legal structure,Single-member LLC
+Country,US
+Tax jurisdiction,US
+Operating currency,USD
+Period start,2025-01-01
+Period end,2025-12-31
+Package status,OVERRIDE
+Warnings,1
+Failures,2
+Net income,272345.83
+Ending cash,266129.69
+Opening cumulative net income,0.00
+GL posting rows,388
+Open questions,0
+Reconciliation items needing review,1
+1099 candidates,0

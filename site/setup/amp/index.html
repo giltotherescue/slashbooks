@@ -106,9 +106,8 @@ mkdir -p .agents/skills .agents/scripts
 for d in .slashbooks/skills/*/; do
   ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
 done
-ln -s ../../.slashbooks/scripts/books .agents/scripts/books
-.agents/skills/books/scripts/books demo init northstar-demo</code></pre>
-      <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. The last line makes a demo company to practice on. <a href="../../setup/#skill-layout">Why this layout?</a></p>
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
+      <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. <a href="../../setup/#skill-layout">Why this layout?</a></p>
       <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
       <h2 id="check-that-amp-sees-the-skills">Check that Amp sees the skills</h2>
       <p>Start Amp in <code>~/Documents/books</code> and ask:</p>
@@ -121,14 +120,23 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books
         <li>Amp reads skills from many folders, and the first match wins. Keep one copy of the books skills.</li>
         <li>For skills in every project, Amp uses <code>~/.config/agents/skills/</code>.</li>
       </ul>
-      <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command and tell the agent to use <code>books</code> instead:</p>
-      <pre><code>cd ~/Documents/books/.slashbooks
-pip install -e '.[xlsx]'</code></pre>
+      <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command in its own Python environment. Then tell the agent to use <code>~/.slashbooks/venv/bin/books</code> instead. The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.</p>
+      <pre><code>python3 -c 'import os, sys
+if sys.version_info &lt; (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+python3 -m venv ~/.slashbooks/venv &amp;&amp;
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
+~/.slashbooks/venv/bin/books --help</code></pre>
 
       <h2 id="try-it">Try the demo company</h2>
+      <p>After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
+      <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
       <p>Open <code>~/Documents/books</code> in Amp and say:</p>
       <blockquote>
-        <p>Let's setup the books for the demo company.</p>
+        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
       </blockquote>
       <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
 

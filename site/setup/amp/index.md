@@ -23,10 +23,9 @@ for d in .slashbooks/skills/*/; do
   ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
 done
 ln -s ../../.slashbooks/scripts/books .agents/scripts/books
-.agents/skills/books/scripts/books demo init northstar-demo
 ```
 
-These commands put a copy of Slashbooks in a hidden `.slashbooks` folder and link each skill into `.agents/skills/`. A link to the `books` command sits next to them in `.agents/scripts/`, so every skill can find it. The links are relative, so you can move the books folder later. The last line makes a demo company to practice on. [Why this layout?](https://slashbooks.org/setup/#skill-layout)
+These commands put a copy of Slashbooks in a hidden `.slashbooks` folder and link each skill into `.agents/skills/`. A link to the `books` command sits next to them in `.agents/scripts/`, so every skill can find it. The links are relative, so you can move the books folder later. [Why this layout?](https://slashbooks.org/setup/#skill-layout)
 
 These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
 
@@ -42,18 +41,31 @@ Start Amp in `~/Documents/books` and ask:
 - Amp reads skills from many folders, and the first match wins. Keep one copy of the books skills.
 - For skills in every project, Amp uses `~/.config/agents/skills/`.
 
-If the agent says `scripts/books` is missing, install the `books` command and tell the agent to use `books` instead:
+If the agent says `scripts/books` is missing, install the `books` command in its own Python environment. Then tell the agent to use `~/.slashbooks/venv/bin/books` instead. The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli).
 
 ```
-cd ~/Documents/books/.slashbooks
-pip install -e '.[xlsx]'
+python3 -c 'import os, sys
+if sys.version_info < (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
 ```
 
 ## Try the demo company
 
+After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
+
+```
+cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo
+```
+
 Open `~/Documents/books` in Amp and say:
 
-> Let's setup the books for the demo company.
+> Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?
 
 The demo uses a made-up company, so you can learn the steps before you connect real accounts.
 

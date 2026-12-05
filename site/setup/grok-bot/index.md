@@ -17,22 +17,44 @@ You need:
 
 ## Set it up
 
-1. On your computer, get Slashbooks and install the `books` command:
+1. On your computer, get Slashbooks and install the `books` command in its own Python environment. On Windows, use the [Windows Command Prompt steps](https://slashbooks.org/setup/#cli) instead. On a Mac, run the lines below. They stop at the first error. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli).
 
    ```
-   git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
-   cd ~/slashbooks
-   pip install -e '.[xlsx]'
+   python3 -c 'import os, sys
+   if sys.version_info < (3, 11):
+       sys.exit("Python 3.11 or newer is needed")
+   if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+       sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
+   git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+   python3 -m venv ~/.slashbooks/venv &&
+   ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+   ~/.slashbooks/venv/bin/books --help
    ```
 
 2. In the Grok Bot desktop app, open **Settings**, then **Computer**, then **Your computer**.
-3. Set **Execution on this computer** to **Ask every time** (the default) or **Always allow**.
+3. Keep **Execution on this computer** set to **Ask every time** (the default). Do not pick **Always allow**: it lets every one of your Bots run any command on this computer without asking.
 4. Optional: paste the text of [the main books skill](https://github.com/giltotherescue/slashbooks/blob/main/skills/books/SKILL.md) into a chat, and ask the Bot to save it as a private skill named "books".
-5. Ask the Bot to use your computer to set up the demo company in `~/Documents/books/`.
+## Try the demo company
+
+After setup, ask the Bot to run the command below on your computer. It creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. When Grok asks, approve only that command.
+
+On a Mac:
+
+```
+~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo
+```
+
+On Windows (Command Prompt):
+
+```
+"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"
+```
+
+For later work, tell the Bot to use that same `books` path, since the command is not on your `PATH`.
 
 ## Things to know
 
-- By default, the Bot asks before each command it runs on your computer.
+- The Bot asks before each command it runs on your computer while **Ask every time** is on. Read each command before you approve it.
 - All your Bots share one cloud computer. Keep your books on your own computer, and do not keep the only copy in the cloud.
 
 ## Official docs

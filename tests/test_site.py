@@ -7,11 +7,15 @@ and llms.txt / sitemap links that point at pages that exist.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import textwrap
 import unittest
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -200,6 +204,22 @@ class LinkTests(unittest.TestCase):
         for loc in locs:
             self.assertIsNotNone(site_file_for(loc), loc)
 
+    def test_every_markdown_twin_is_listed_and_exists(self):
+        worker = (SITE / "_worker.js").read_text(encoding="utf-8")
+        block = worker[worker.index("MARKDOWN_PAGES = {"):worker.index("};")]
+        pairs = re.findall(r'"(/[^"]*)":\s*"(/[^"]*\.md)"', block)
+        self.assertIn(("/sample-report/", "/sample-report/index.md"), pairs)
+        sitemap = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+        llms = (SITE / "llms.txt").read_text(encoding="utf-8")
+        for page, twin in pairs:
+            self.assertTrue((SITE / twin.lstrip("/")).is_file(), twin)
+            self.assertIn(f"<loc>{ORIGIN}{page}</loc>", sitemap, page)
+            if page != "/":
+                self.assertIn(f"]({ORIGIN}{page})", llms, page)
+                self.assertIn(f"]({ORIGIN}{twin})", llms, twin)
+            html = parse(page.lstrip("/") + "index.html")
+            self.assertEqual(html.links.get("alternate"), ORIGIN + twin, page)
+
     def test_robots_stays_open(self):
         robots = (SITE / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("Allow: /", robots)
@@ -219,14 +239,103 @@ class LinkTests(unittest.TestCase):
 
 class InstallCopyTests(unittest.TestCase):
     CLAUDE_CODE = "/plugin marketplace add giltotherescue/slashbooks\n/plugin install slashbooks@slashbooks"
+    CLI_INSTALL = (
+        "python3 -c 'import os, sys\n"
+        "if sys.version_info < (3, 11):\n"
+        '    sys.exit("Python 3.11 or newer is needed")\n'
+        'if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):\n'
+        '    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")\' &&\n'
+        "git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&\n"
+        "python3 -m venv ~/.slashbooks/venv &&\n"
+        "~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&\n"
+        "~/.slashbooks/venv/bin/books --help"
+    )
+    WINDOWS_CLONE = r'git clone https://github.com/giltotherescue/slashbooks "%USERPROFILE%\slashbooks"'
+    WINDOWS_VENV = r'py -3 -m venv "%USERPROFILE%\.slashbooks\venv"'
+    WINDOWS_INSTALL = (
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]" && ^'
+        '\n'
+        r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" --help'
+    )
+    WINDOWS_DEMO = r'"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"'
+    POSIX_DEMO = "~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo"
 
     def test_llms_and_setup_carry_the_install_steps(self):
         for rel in ("llms.txt", "setup/index.md", "setup/index.html", "index.md"):
             text = (SITE / rel).read_text(encoding="utf-8")
             self.assertIn(self.CLAUDE_CODE, text, rel)
             self.assertIn("codex plugin marketplace add giltotherescue/slashbooks", text, rel)
-            self.assertIn("pip install -e '.[xlsx]'", text, rel)
+            self.assertIn(self.CLI_INSTALL, unescape(text) if rel.endswith(".html") else text, rel)
             self.assertIn("git clone https://github.com/giltotherescue/slashbooks", text, rel)
+
+    @unittest.skipUnless(shutil.which("sh"), "requires a POSIX shell")
+    def test_posix_setup_checks_python_and_environment_before_cloning(self):
+        setup = (SITE / "setup/index.html").read_text(encoding="utf-8")
+        code = unescape(re.search(r"<pre><code>(python3 -c .*?)</code></pre>", setup, re.DOTALL)[1])
+        harness = """
+python3() {
+    if [ "$1" = -c ]; then
+        "$TEST_PYTHON" -c "import sys; sys.version_info = ($TEST_VERSION); $2"
+    else
+        printf '%s\\n' 'venv reached'
+    fi
+}
+git() { printf '%s\\n' 'clone reached'; return 42; }
+"""
+        cases = (
+            ("3, 10", "absent", 1, "Python 3.11 or newer is needed"),
+            ("3, 11", "directory", 1, "reuse it or move it to a backup"),
+            ("3, 11", "dangling symlink", 1, "reuse it or move it to a backup"),
+            ("3, 11", "absent", 42, ""),
+        )
+        for version, existing, exit_code, error in cases:
+            with self.subTest(version=version, existing=existing), tempfile.TemporaryDirectory() as home:
+                venv = Path(home) / ".slashbooks/venv"
+                if existing == "directory":
+                    venv.mkdir(parents=True)
+                elif existing == "dangling symlink":
+                    venv.parent.mkdir()
+                    venv.symlink_to(venv.parent / "missing")
+                result = subprocess.run(
+                    ["sh", "-c", harness + code],
+                    env={**os.environ, "HOME": home, "TEST_PYTHON": sys.executable, "TEST_VERSION": version},
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, exit_code, result.stderr)
+                self.assertEqual(result.stdout, "clone reached\n" if exit_code == 42 else "")
+                if error:
+                    self.assertIn(error, result.stderr)
+                else:
+                    self.assertEqual(result.stderr, "")
+
+    def test_cli_installs_use_a_virtual_environment_and_stop_on_error(self):
+        # Ubuntu 24.04, Homebrew and other PEP 668 Pythons refuse a bare pip install.
+        for path in SITE.rglob("*"):
+            if path.suffix not in (".html", ".md", ".txt"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            for block in re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", text, re.DOTALL):
+                # Markdown list items indent their code blocks; compare the command itself.
+                code = textwrap.dedent(block[0]) if block[0] else unescape(block[1])
+                if "pip install" not in code:
+                    continue
+                rel = path.relative_to(SITE)
+                self.assertIn(code.strip(), (self.CLI_INSTALL, self.WINDOWS_INSTALL), rel)
+                self.assertNotRegex(code, r"(?m)^pip install", rel)
+                self.assertNotIn("--clear", code, rel)
+
+    def test_windows_setup_includes_clone_environment_install_and_demo(self):
+        for rel in ("setup/index.html", "setup/index.md"):
+            with self.subTest(page=rel):
+                text = (SITE / rel).read_text(encoding="utf-8")
+                windows = text.split("Windows (Command Prompt)", 1)[1]
+                # Stop at the next section; the skill-layout section follows on /setup/.
+                windows = re.split(r"<h2[ >]|\n## ", windows, maxsplit=1)[0]
+                blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", windows, re.DOTALL)
+                self.assertEqual(
+                    [markdown.strip() if markdown else unescape(html) for markdown, html in blocks],
+                    [self.WINDOWS_CLONE, self.WINDOWS_VENV, self.WINDOWS_INSTALL, self.WINDOWS_DEMO],
+                )
 
     def test_codex_cowork_and_local_copy_steps_match_the_homepage(self):
         codex = "codex plugin marketplace add giltotherescue/slashbooks\ncodex plugin add slashbooks@slashbooks"
@@ -383,11 +492,11 @@ class CopyRuleTests(unittest.TestCase):
 UNTESTED = "Not tested end to end yet"
 # Real terminal captures from the build spec. Each one must be committed and used.
 CAPTURED_SHOTS = [
-    "books-cli/01-install-books-cli-and-demo", "claude-code/01-plugin-install-cli",
+    "claude-code/01-plugin-install-cli",
     "codex/01-plugin-install-cli", "copilot-cli/01-plugin-marketplace-install",
     "antigravity/01-plugin-install-cli", "gemini-cli/01-skills-install-user",
     "cline/01-skill-add-local-clone", "opencode/01-debug-skill-discovers-books",
-    "goose/01-layout-and-skills-list", "openclaw/02-extradirs-skills",
+    "goose/01-layout-and-skills-list",
     "hermes/01-external-dirs-skills-list",
     "kilo-code/01-debug-skill-discovers-books", "qwen-code/01-debug-skills-loaded",
     "crush/01-logs-skills-loaded", "zed/01-agent-slash-menu", "zed/02-project-tree",
@@ -445,6 +554,12 @@ class SetupGuideTests(unittest.TestCase):
         for page in AGENT_PAGES:
             self.assertIn(f"({ORIGIN}/{page})", text, page)
             self.assertIn(f"({ORIGIN}/{page}index.md)", text, page)
+
+    def test_markdown_homepage_lists_the_setup_index_and_every_guide(self):
+        text = (SITE / "index.md").read_text(encoding="utf-8")
+        self.assertIn(f"({ORIGIN}/setup/)", text)
+        for page in AGENT_PAGES:
+            self.assertIn(f"({ORIGIN}/{page})", text, page)
 
     def test_setup_index_links_every_guide_with_a_status_label(self):
         html = (SITE / "setup" / "index.html").read_text(encoding="utf-8")
@@ -572,10 +687,13 @@ class SetupGuideTests(unittest.TestCase):
                   "cline skill add ~/Documents/books/.slashbooks"],
         "opencode": ["opencode debug skill", '{ "skills": ['],
         "goose": ["ln -s ~/slashbooks ~/.agents/plugins/slashbooks", "goose skills list"],
-        "openclaw": ["openclaw config set skills.load.extraDirs '[\"~/Documents/books/.slashbooks/skills\"]'"],
+        "openclaw": ["openclaw config get skills.load.extraDirs",
+                     "openclaw config set 'skills.load.extraDirs[0]' '~/Documents/books/.slashbooks/skills'",
+                     "openclaw gateway restart", "openclaw skills list"],
         "hermes": ["skills:\n  external_dirs:\n    - ~/Documents/books/.slashbooks/skills"],
-        "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md", "/run books demo init northstar-demo"],
-        "grok-bot": ["pip install -e '.[xlsx]'", "Execution on this computer"],
+        "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md"],
+        "grok-bot": ["~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'", "Execution on this computer",
+                     "Windows Command Prompt steps"],
         "dots": ["Allow access", "/setup/codex/"],
         "kilo-code": ["npm install -g @kilocode/cli", "kilo debug skill"],
         "qwen-code": ["npm install -g @qwen-code/qwen-code@latest", "/books"],
@@ -599,6 +717,48 @@ class SetupGuideTests(unittest.TestCase):
                 self.assertIn(snippet, page_md, f"{slug} md: {snippet}")
             label = re.search(r'<span class="status-label">([^<]+)</span>', page_html).group(1)
             self.assertIn(f"Status: {label}.", page_md, slug)
+
+    def test_openclaw_guide_does_not_replace_existing_skill_folders(self):
+        for name in ("index.html", "index.md"):
+            text = unescape((SITE / "setup" / "openclaw" / name).read_text(encoding="utf-8"))
+            self.assertNotIn("openclaw config set skills.load.extraDirs ", text)
+            self.assertNotIn("02-extradirs-skills", text)
+            self.assertIn("the number of folders listed", text)
+            self.assertIn("only if the list is empty or the setting is not found", text)
+            self.assertIn("If the Slashbooks folder is already listed, skip", text)
+
+    def test_setup_index_does_not_show_retired_cli_capture(self):
+        for name in ("index.html", "index.md"):
+            text = (SITE / "setup" / name).read_text(encoding="utf-8")
+            self.assertNotIn("01-install-books-cli-and-demo", text)
+
+    def test_grok_guide_keeps_per_command_approval(self):
+        # "Always allow" lets every Grok Bot run any command on the computer.
+        import html as htmllib
+        for name in ("index.html", "index.md"):
+            text = htmllib.unescape((SITE / "setup" / "grok-bot" / name).read_text(encoding="utf-8"))
+            self.assertIn("Do not pick", text, name)
+            self.assertNotRegex(text, r"\bor (<[^>]+>|\*\*)?Always allow", name)
+            self.assertIn("approve only that command", text, name)
+
+    def test_setup_demo_commands_use_dedicated_folder_and_stand_alone(self):
+        layout_demo = "cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo"
+        expected = {slug: [layout_demo] for slug in self.LAYOUT_PAGES}
+        expected.update({
+            "": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO, layout_demo],
+            "aider": ["/run books demo init ~/Documents/books/slashbooks-northstar-demo"],
+            "grok-bot": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO],
+        })
+        for slug, commands in expected.items():
+            for name in ("index.html", "index.md"):
+                path = SITE / "setup" / slug / name
+                with self.subTest(page=path.relative_to(SITE)):
+                    text = path.read_text(encoding="utf-8")
+                    blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", text, re.DOTALL)
+                    demos = [unescape((markdown or html).strip()) for markdown, html in blocks
+                             if "demo init" in (markdown or html)]
+                    self.assertEqual(demos, commands)
+                    self.assertIn("If the demo folder already exists, choose a different unused name.", text)
 
     def test_setup_copy_avoids_not_x_but_y(self):
         for rel, text in setup_copy().items():

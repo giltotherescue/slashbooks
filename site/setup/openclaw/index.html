@@ -100,20 +100,15 @@
       </ul>
 
       <h2 id="point-openclaw-at-the-skills">Point OpenClaw at the skills</h2>
-      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
-git clone https://github.com/giltotherescue/slashbooks .slashbooks
-openclaw config set skills.load.extraDirs '["~/Documents/books/.slashbooks/skills"]'
-openclaw skills list</code></pre>
+      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books &amp;&amp;
+  git clone https://github.com/giltotherescue/slashbooks .slashbooks</code></pre>
+      <p>Check which extra skill folders OpenClaw already loads:</p>
+      <pre><code>openclaw config get skills.load.extraDirs</code></pre>
+      <p>If the Slashbooks folder is already listed, skip the next command. Otherwise, replace <code>0</code> in the command with the number of folders listed. Use <code>0</code> only if the list is empty or the setting is not found. For example, if two folders are listed, use <code>[2]</code> to add Slashbooks after them without replacing either one.</p>
+      <pre><code>openclaw config set 'skills.load.extraDirs[0]' '~/Documents/books/.slashbooks/skills'</code></pre>
+      <p>If you changed the setting and your gateway is running as a service, run <code>openclaw gateway restart</code>. If you started the gateway in a terminal, stop it there and rerun the command you used to start it.</p>
+      <pre><code>openclaw skills list</code></pre>
       <p>The list should show the books skills with the source <strong>openclaw-extra</strong>. Then ask OpenClaw to set up the demo company in <code>~/Documents/books</code>.</p>
-      <figure class="shot">
-        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
-          <picture>
-            <source srcset="../../images/setup/openclaw/02-extradirs-skills.webp" type="image/webp">
-            <img src="../../images/setup/openclaw/02-extradirs-skills.png" width="1469" height="154" alt="Terminal showing openclaw config set skills.load.extraDirs pointing at ~/Documents/books/.slashbooks/skills, then openclaw skills list naming the 13 books skills with source openclaw-extra." loading="lazy" decoding="async">
-          </picture>
-        </div>
-        <figcaption>The extraDirs setting on our test computer. Scroll sideways to read the long lines. <a href="../../images/setup/openclaw/02-extradirs-skills.png">Open full size</a>.</figcaption>
-      </figure>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>Skip <code>openclaw skills install</code> for Slashbooks. It copies one skill at a time into <code>~/.openclaw/workspace/skills/</code>, and the copy loses track of the <code>books</code> command.</li>

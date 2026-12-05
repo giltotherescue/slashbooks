@@ -124,9 +124,16 @@ ln -s ~/slashbooks/scripts/books ~/.gemini/scripts/books</code></pre>
         <figcaption>The user install on our test computer. With the link from step 2 in place, the skills could start books. Scroll sideways to read the long lines. <a href="../../images/setup/gemini-cli/01-skills-install-user.png">Open full size</a>.</figcaption>
       </figure>
       <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
-      <p>Simpler option: skip the link, install the <code>books</code> command with pip, and tell Gemini to use <code>books</code>:</p>
-      <pre><code>cd ~/slashbooks
-pip install -e '.[xlsx]'</code></pre>
+      <p>Simpler option: skip the link. Install the <code>books</code> command in its own Python environment, and tell Gemini to use <code>~/.slashbooks/venv/bin/books</code>. You already have the copy from step 2, so leave out the <code>git clone</code> line. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>:</p>
+      <pre><code>python3 -c 'import os, sys
+if sys.version_info &lt; (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+python3 -m venv ~/.slashbooks/venv &amp;&amp;
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
+~/.slashbooks/venv/bin/books --help</code></pre>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>Gemini skips skills in a project's <code>.gemini/skills/</code> folder until you trust that folder. In an untrusted folder, <code>gemini skills list</code> said "No skills discovered." Install for your user as shown, or trust the folder.</li>

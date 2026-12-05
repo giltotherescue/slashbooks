@@ -17,12 +17,18 @@ You need:
 
 ## Set it up
 
-1. Get Slashbooks and install the `books` command:
+1. Get Slashbooks and install the `books` command in its own Python environment. The lines stop at the first error. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli). Then add `~/.slashbooks/venv/bin` to your `PATH`, so you can type `books` alone:
 
    ```
-   git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
-   cd ~/slashbooks
-   pip install -e '.[xlsx]'
+   python3 -c 'import os, sys
+   if sys.version_info < (3, 11):
+       sys.exit("Python 3.11 or newer is needed")
+   if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+       sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
+   git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+   python3 -m venv ~/.slashbooks/venv &&
+   ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+   ~/.slashbooks/venv/bin/books --help
    ```
 
 2. Start Aider in your books folder with the main skill loaded as read-only:
@@ -32,10 +38,10 @@ You need:
    aider --read ~/slashbooks/skills/books/SKILL.md
    ```
 
-3. Ask Aider to set up the demo company. When it suggests a `books` command, run it with `/run`:
+3. After setup, use `/run` in Aider to create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
 
    ```
-   /run books demo init northstar-demo
+   /run books demo init ~/Documents/books/slashbooks-northstar-demo
    ```
 
 ## Things to know

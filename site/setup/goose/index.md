@@ -38,7 +38,6 @@ for d in .slashbooks/skills/*/; do
   ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
 done
 ln -s ../../.slashbooks/scripts/books .agents/scripts/books
-.agents/skills/books/scripts/books demo init northstar-demo
 ```
 
 ![Terminal showing Slashbooks cloned into ~/Documents/books/.slashbooks, the .agents skill and script links being made, books demo init northstar-demo running, and goose skills list naming all 13 books skills.](https://slashbooks.org/images/setup/goose/01-layout-and-skills-list.png)
@@ -52,9 +51,15 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books
 
 ## Try the demo company
 
+After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
+
+```
+cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo
+```
+
 Open `~/Documents/books` in Goose and say:
 
-> Let's setup the books for the demo company.
+> Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?
 
 The demo uses a made-up company, so you can learn the steps before you connect real accounts.
 

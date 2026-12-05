@@ -1,0 +1,3 @@
+Error: Sanity checks have failures. Fix them before generating the export, or run with --override to proceed anyway.
+  [FAIL] queue_empty: There are 3 item(s) waiting for review in the queue. Review and confirm all items before generating the final export, or use --override to proceed anyway.
+  [FAIL] reconciliation_clean: No reconciliation records were found. Reconcile each source account before generating the final export.

@@ -189,7 +189,7 @@ test("static files pass through untouched", async () => {
 });
 
 test("Markdown files fetched directly carry a Markdown content type", async () => {
-  for (const p of ["/index.md", "/setup/index.md", "/contact/index.md"]) {
+  for (const p of ["/index.md", "/setup/index.md", "/contact/index.md", "/sample-report/index.md"]) {
     const res = await get(p, BROWSER);
     assert.equal(res.status, 200, p);
     assert.match(res.headers.get("Content-Type"), /^text\/markdown\b/, p);

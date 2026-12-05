@@ -1,0 +1,36 @@
+2025-01-01 open Assets:Bank:Checking
+2025-01-01 open Equity:Opening-balances
+
+2025-01-01 * "Opening balance"
+  Assets:Bank:Checking      5000.00 USD
+  Equity:Opening-balances  -5000.00 USD
+
+2025-01-03 open Expenses:Software
+2025-01-03 open Liabilities:Creditcard
+
+2025-01-03 * "Figma" "Design software, January"
+  Liabilities:Creditcard  -15.00 USD
+  Expenses:Software        15.00 USD
+
+2025-01-05 open Expenses:Rent
+
+2025-01-05 * "Oak Street Properties" "Studio rent, January"
+  Expenses:Rent          1200.00 USD
+  Assets:Bank:Checking  -1200.00 USD
+
+2025-01-12 open Income:Design
+
+2025-01-12 * "Riverside Bakery" "Logo project, final invoice"
+  client: ""
+  Assets:Bank:Checking   2400.00 USD
+  Income:Design         -2400.00 USD
+
+2025-01-20 open Expenses:Meals
+
+2025-01-20 * "Corner Cafe" "Client lunch"
+  Expenses:Meals           42.50 USD
+  Liabilities:Creditcard  -42.50 USD
+
+2025-01-28 * "Pay credit card"
+  Liabilities:Creditcard   57.50 USD
+  Assets:Bank:Checking    -57.50 USD

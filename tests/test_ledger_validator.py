@@ -16,7 +16,7 @@ if str(SRC) not in sys.path:
 
 from bookkeeping.ledger.model import Balance, Entry, Open, Posting  # noqa: E402
 from bookkeeping.ledger.writer import render_ledger, render_session  # noqa: E402
-from bookkeeping.ledger.validator import parse_ledger, validate, validate_file  # noqa: E402
+from bookkeeping.ledger.validator import parse_ledger, unreadable_lines, validate, validate_file  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -66,6 +66,25 @@ class TestValidateEmpty(unittest.TestCase):
     def test_empty_string_no_errors(self) -> None:
         errors = validate("")
         self.assertEqual(errors, [])
+
+
+class TestValidateTransactionMetadata(unittest.TestCase):
+    fixture = ROOT / "tests" / "fixtures" / "ledger" / "metadata-scope.beancount"
+
+    def test_duplicate_key_reports_repeated_line(self) -> None:
+        text = self.fixture.read_text(encoding="utf-8").replace(
+            '    receipt: "posting receipt"', '  receipt: "duplicate entry receipt"',
+        )
+        errors = validate(text)
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(errors[0].line, 7)
+        self.assertIn("duplicate metadata key 'receipt'", errors[0].message)
+        with self.assertRaises(ValueError) as raised:
+            parse_ledger(text)
+        self.assertEqual(str(raised.exception), str(errors[0]))
+
+    def test_same_key_on_a_posting_or_another_entry_is_allowed(self) -> None:
+        self.assertEqual(validate_file(self.fixture), [])
 
 
 # ---------------------------------------------------------------------------
@@ -758,6 +777,53 @@ class TestGoldenFile(unittest.TestCase):
 
         errors = validate_file(GOLDEN_PATH)
         self.assertEqual(errors, [], f"Golden file has validation errors: {errors}")
+
+
+class TestUnreadableLines(unittest.TestCase):
+    """Lines the parser would skip are reported, so a migration can refuse them."""
+
+    def test_writer_output_has_no_unreadable_lines(self) -> None:
+        opens, entries, balances = _minimal_ledger()
+        entries.append(Entry(
+            date=date(2026, 1, 20), narration="Tool", payee="Vendor", tags=("ops",), links=("inv-1",),
+            meta=(("source-id", "txn_002"),),
+            postings=(Posting("Expenses:Software", Decimal("10.00"), meta=(("qb-name", "Software"),)),
+                      Posting("Assets:Checking", Decimal("-10.00")))))
+        balances = [Balance(date=date(2026, 2, 1), account="Assets:Checking", amount=Decimal("1490.00"))]
+        text = render_ledger(opens, entries, balances, title="Test Books")
+        self.assertEqual(unreadable_lines(text), [])
+
+    def test_commodity_and_comments_are_accepted(self) -> None:
+        text = '; note\n2026-01-01 commodity USD\n2026-01-01 open Assets:Checking USD\n'
+        self.assertEqual(unreadable_lines(text), [])
+
+    def test_posting_may_end_with_comment_or_spaces(self) -> None:
+        text = ('2026-01-01 open Assets:A USD\n2026-01-01 open Assets:B USD\n\n'
+                '2026-01-02 * "Move"\n  Assets:A  -1.00 USD ; why\n  Assets:B  1.00 USD   \n')
+        self.assertEqual(unreadable_lines(text), [])
+        self.assertEqual(len(parse_ledger(text)["entries"][0].postings), 2)
+
+    def test_reports_each_unread_form(self) -> None:
+        text = (
+            'include "other.beancount"\n'                      # 1
+            '2026-01-01 open Assets:A USD\n'
+            '  institution: "Bank"\n'                          # 3 metadata outside a transaction
+            '2026-01-02 txn "Typed flag"\n'                    # 4
+            '\n'
+            '2026-01-03 * "Elided"\n'
+            '  Assets:A  -1.00 USD\n'
+            '  Assets:B\n'                                     # 8
+            '    Assets:C  1.00 USD\n'                         # 9
+            '  invoice: 12\n'                                  # 10
+            '2026-01-04 balance Assets:A 1.00 ~ 0.01 USD\n'    # 11
+        )
+        errors = unreadable_lines(text)
+        self.assertEqual([e.line for e in errors], [1, 3, 4, 8, 9, 10, 11])
+        self.assertIn("'include'", errors[0].message)
+        self.assertIn("Copy the entries", errors[0].message)
+        self.assertIn("only inside a transaction", errors[1].message)
+        self.assertIn("* or !", errors[2].message)
+        self.assertIn("cannot read this 'balance' line", errors[6].message)
 
 
 if __name__ == "__main__":

@@ -50,15 +50,30 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
-If Codex says `slashbooks` is already added from a different source, run `codex plugin marketplace remove slashbooks`, then the two Codex lines again.
-
-The `books` command line installs from a git clone. It is not on PyPI.
+If Codex says `slashbooks` is already added from a different source, remove that entry, then run the two Codex lines again:
 
 ```
-git clone https://github.com/giltotherescue/slashbooks slashbooks
-cd slashbooks
-pip install -e '.[xlsx]'
-books --help
+codex plugin marketplace remove slashbooks
+```
+
+The `books` command line installs from a git clone. It is not on PyPI. Install it into its own Python environment, because Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux:
+
+```
+python3 -c 'import os, sys
+if sys.version_info < (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
+```
+
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If `~/.slashbooks/venv` already exists, follow the [setup guide](https://slashbooks.org/setup/#cli) to reuse it or move it to a backup before retrying. After installing, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name:
+
+```
+~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo
 ```
 
 ## Pages
@@ -66,7 +81,7 @@ books --help
 - [Home](https://slashbooks.org/) ([Markdown](https://slashbooks.org/index.md)): what Slashbooks is, real report output, install steps
 - [How it works](https://slashbooks.org/how-it-works/) ([Markdown](https://slashbooks.org/how-it-works/index.md)): the engine, the books folder, and the agent; a month in the books; tracing a report line to its bank lines
 - [Setup guides](https://slashbooks.org/setup/) ([Markdown](https://slashbooks.org/setup/index.md)): install steps for every agent, the CLI, and the shared skills folder layout
-- [Sample report](https://slashbooks.org/sample-report/) ([Markdown](https://slashbooks.org/sample-report/index.md)): engine output for the made-up demo company, Northstar Metrics LLC
+- [Sample report](https://slashbooks.org/sample-report/) ([Markdown](https://slashbooks.org/sample-report/index.md)): the bank lines, reports, and accountant workbook for a made-up demo company, with nothing to install
 - [FAQ](https://slashbooks.org/faq/) ([Markdown](https://slashbooks.org/faq/index.md)): short answers about the math, cost, data, agents, and accounting
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/) ([Markdown](https://slashbooks.org/vs-quickbooks/index.md))
 - [Slashbooks vs outsourced bookkeeping](https://slashbooks.org/vs-bench/) ([Markdown](https://slashbooks.org/vs-bench/index.md))

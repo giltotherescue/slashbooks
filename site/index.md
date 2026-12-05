@@ -74,7 +74,9 @@ It does not cover retail, ecommerce, inventory, job costing, more than one curre
 
 ## Install
 
-You need Python 3.11 or newer and an AI agent. Install the plugin once. Keep your books in a separate folder, such as `~/Documents/books/`, with one subfolder for each company. Other agents: see the [setup guides](https://slashbooks.org/setup/).
+You need Python 3.11 or newer on your computer and one of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude plan), Claude Code, or Codex.
+
+Install the plugin once. Keep your books in a separate folder, such as `~/Documents/books/`, with one subfolder for each company. Other agents: see the [setup guides](https://slashbooks.org/setup/).
 
 Claude Code:
 
@@ -112,15 +114,27 @@ codex plugin marketplace add ~/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
 
-If Codex says `slashbooks` is already added from a different source, run `codex plugin marketplace remove slashbooks`, then the two Codex lines again.
-
-The `books` command line installs from a copy of the source code. It is not on PyPI.
+If Codex says `slashbooks` is already added from a different source, remove that entry, then run the two Codex lines again:
 
 ```
-git clone https://github.com/giltotherescue/slashbooks slashbooks
-cd slashbooks
-pip install -e '.[xlsx]'
+codex plugin marketplace remove slashbooks
 ```
+
+The `books` command line installs from a copy of the source code into its own Python environment. Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux:
+
+```
+python3 -c 'import os, sys
+if sys.version_info < (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
+```
+
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If `~/.slashbooks/venv` already exists, follow the [setup guide](https://slashbooks.org/setup/#cli) to reuse it or move it to a backup before retrying.
 
 ## Try the demo company
 
@@ -170,6 +184,27 @@ More answers: [FAQ](https://slashbooks.org/faq/)
 
 - [How it works](https://slashbooks.org/how-it-works/)
 - [Setup guides](https://slashbooks.org/setup/)
+  - [Claude Cowork](https://slashbooks.org/setup/claude-cowork/)
+  - [Claude Code](https://slashbooks.org/setup/claude-code/)
+  - [Codex](https://slashbooks.org/setup/codex/)
+  - [GitHub Copilot CLI](https://slashbooks.org/setup/copilot-cli/)
+  - [Antigravity](https://slashbooks.org/setup/antigravity/)
+  - [Cursor](https://slashbooks.org/setup/cursor/)
+  - [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/)
+  - [Cline](https://slashbooks.org/setup/cline/)
+  - [OpenCode](https://slashbooks.org/setup/opencode/)
+  - [Amp](https://slashbooks.org/setup/amp/)
+  - [Goose](https://slashbooks.org/setup/goose/)
+  - [OpenClaw](https://slashbooks.org/setup/openclaw/)
+  - [Hermes](https://slashbooks.org/setup/hermes/)
+  - [Kilo Code](https://slashbooks.org/setup/kilo-code/)
+  - [Qwen Code](https://slashbooks.org/setup/qwen-code/)
+  - [Crush](https://slashbooks.org/setup/crush/)
+  - [Zed](https://slashbooks.org/setup/zed/)
+  - [Gemini CLI](https://slashbooks.org/setup/gemini-cli/)
+  - [Grok Bot](https://slashbooks.org/setup/grok-bot/)
+  - [Dots](https://slashbooks.org/setup/dots/)
+  - [Aider](https://slashbooks.org/setup/aider/)
 - [Sample report](https://slashbooks.org/sample-report/)
 - [FAQ](https://slashbooks.org/faq/)
 - [How to do your books with Slashbooks](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md)

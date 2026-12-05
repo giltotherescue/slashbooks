@@ -1,0 +1,24 @@
+Balance Sheet  as of  2025-12-31
+================================
+Accounting basis: cash
+
+Assets
+----------------------------------------
+  Assets › Bank › Operating-Checking           266,129.69
+  Total Assets                                 266,129.69
+
+Liabilities
+----------------------------------------
+  Liabilities › CreditCard › Business-Card      10,783.86
+  Total Liabilities                             10,783.86
+
+Equity
+----------------------------------------
+  Equity › Owner-Contributions                  25,000.00
+  Equity › Owner-Draws                         -42,000.00
+  Net Income (current period)                  272,345.83
+  Total Equity                                 255,345.83
+
+--------------------------------------------------------
+Total Assets                                   266,129.69
+Total Liabilities And Equity                   266,129.69

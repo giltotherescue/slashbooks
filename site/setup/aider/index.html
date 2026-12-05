@@ -102,17 +102,23 @@
 
       <h2 id="set-it-up">Set it up</h2>
       <ol>
-        <li>Get Slashbooks and install the <code>books</code> command:
-          <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
-cd ~/slashbooks
-pip install -e '.[xlsx]'</code></pre>
+        <li>Get Slashbooks and install the <code>books</code> command in its own Python environment. The lines stop at the first error. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>. Then add <code>~/.slashbooks/venv/bin</code> to your <code>PATH</code>, so you can type <code>books</code> alone:
+          <pre><code>python3 -c 'import os, sys
+if sys.version_info &lt; (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+python3 -m venv ~/.slashbooks/venv &amp;&amp;
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
+~/.slashbooks/venv/bin/books --help</code></pre>
         </li>
         <li>Start Aider in your books folder with the main skill loaded as read-only:
           <pre><code>cd ~/Documents/books
 aider --read ~/slashbooks/skills/books/SKILL.md</code></pre>
         </li>
-        <li>Ask Aider to set up the demo company. When it suggests a <code>books</code> command, run it with <code>/run</code>:
-          <pre><code>/run books demo init northstar-demo</code></pre>
+        <li>After setup, use <code>/run</code> in Aider to create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
+          <pre><code>/run books demo init ~/Documents/books/slashbooks-northstar-demo</code></pre>
         </li>
       </ol>
       <h2 id="things-to-know">Things to know</h2>

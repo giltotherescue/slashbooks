@@ -1,0 +1,22 @@
+{
+  "amount": "2800.00",
+  "confirmed_category": null,
+  "context": "Seeded fictional demo review item.",
+  "corrected_at": null,
+  "counterparty": "WIRE TRANSFER - ASTER LABS",
+  "created_at": "2026-12-04T12:00:00Z",
+  "date": "2025-09-28",
+  "delta": null,
+  "description": "Wire Transfer - Aster Labs",
+  "original_amount": "2800.00",
+  "proposed_category": "Income:Consulting",
+  "reasoning": "Incoming wire looks like project revenue, but the payer is new in the demo books.",
+  "requires_human_review": false,
+  "session_summary_id": null,
+  "source_hashes": {
+    "demo-review-002": "5a6242769285d985c90e208aee7cb6215d0a49622897afc63dd353f455cd6ab5"
+  },
+  "source_id": "demo-review-002",
+  "status": "open",
+  "updated_at": "2026-12-04T12:00:00Z"
+}

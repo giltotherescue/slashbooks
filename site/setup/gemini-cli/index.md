@@ -43,11 +43,18 @@ You need:
 
 These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
 
-Simpler option: skip the link, install the `books` command with pip, and tell Gemini to use `books`:
+Simpler option: skip the link. Install the `books` command in its own Python environment, and tell Gemini to use `~/.slashbooks/venv/bin/books`. You already have the copy from step 2, so leave out the `git clone` line. If it says `~/.slashbooks/venv` already exists, see [how to reuse it](https://slashbooks.org/setup/#cli):
 
 ```
-cd ~/slashbooks
-pip install -e '.[xlsx]'
+python3 -c 'import os, sys
+if sys.version_info < (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &&
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/.slashbooks/venv &&
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+~/.slashbooks/venv/bin/books --help
 ```
 
 ## Things to know

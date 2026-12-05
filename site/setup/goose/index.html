@@ -114,8 +114,7 @@ mkdir -p .agents/skills .agents/scripts
 for d in .slashbooks/skills/*/; do
   ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
 done
-ln -s ../../.slashbooks/scripts/books .agents/scripts/books
-.agents/skills/books/scripts/books demo init northstar-demo</code></pre>
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <figure class="shot">
         <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
           <picture>
@@ -132,9 +131,11 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books
       </ul>
 
       <h2 id="try-it">Try the demo company</h2>
+      <p>After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
+      <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
       <p>Open <code>~/Documents/books</code> in Goose and say:</p>
       <blockquote>
-        <p>Let's setup the books for the demo company.</p>
+        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
       </blockquote>
       <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
 
