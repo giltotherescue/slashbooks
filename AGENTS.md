@@ -241,12 +241,11 @@ see [docs/connectors.md](docs/connectors.md).
 
 - CI minutes cost money. Test, Plugin Security Scan and Secret scan cancel a
   pull request's older run when a newer push arrives; runs on `main` are never
-  cancelled. Do not skip draft pull requests. Most Markdown here (README,
-  `site/`, `docs/`, skills, this file) is test input, so Test's `paths-ignore`
-  may list only top-level files no test reads; the scans take no path filter.
-  `tests/test_ci_workflows.py` enforces this. If Test ever becomes a required
-  check, a pull request that touches only ignored files will wait forever for
-  it; drop the filter then.
+  cancelled. Do not skip draft pull requests. Do not add `paths` or
+  `paths-ignore` to these workflows: `main` requires `Python unit tests` and
+  `Gitleaks`, and a workflow skipped by a path filter leaves its required check
+  pending forever, so the pull request cannot merge. Most Markdown here is test
+  input anyway. `tests/test_ci_workflows.py` enforces this.
 
 ## Validation And Release Checks
 

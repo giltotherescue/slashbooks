@@ -2,27 +2,8 @@ name: Test
 
 on:
   pull_request:
-    paths-ignore:
-      # Only files no test reads. Most Markdown here (README, site/, docs/,
-      # skills/, AGENTS.md) is test input, so it must not be listed.
-      # tests/test_ci_workflows.py checks this list.
-      - CHANGELOG.md
-      - CONTRIBUTING.md
-      - DESIGN.md
-      - NOTICE
-      - SECURITY.md
-      - TRADEMARKS.md
-      - ".impeccable/**"
   push:
     branches: ["main"]
-    paths-ignore:
-      - CHANGELOG.md
-      - CONTRIBUTING.md
-      - DESIGN.md
-      - NOTICE
-      - SECURITY.md
-      - TRADEMARKS.md
-      - ".impeccable/**"
   workflow_dispatch:
 
 concurrency:

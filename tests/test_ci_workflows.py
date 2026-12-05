@@ -20,14 +20,6 @@ def trigger_block(text, event):
     return match.group(1) if match else None
 
 
-def paths_ignore(text, event):
-    block = trigger_block(text, event) or ""
-    if "paths-ignore:" not in block:
-        return []
-    entries = re.findall(r"^      - (.+)$", block.split("paths-ignore:", 1)[1], re.MULTILINE)
-    return [entry.strip('"') for entry in entries]
-
-
 class WorkflowCostControlTests(unittest.TestCase):
     def read(self, name):
         return (WORKFLOWS / name).read_text(encoding="utf-8")
@@ -60,36 +52,13 @@ class WorkflowCostControlTests(unittest.TestCase):
                 with self.subTest(workflow=name, job=job.split(":", 1)[0]):
                     self.assertRegex(job, r"\n    timeout-minutes: \d+\n")
 
-    def test_scans_see_every_change(self):
-        # A secret in a Markdown file is still a secret.
-        for name in ("secret-scan.yml", "plugin-security-scan.yml"):
-            self.assertNotRegex(self.read(name), r"(?m)^\s+paths(-ignore)?:", name)
-
-    def test_unit_tests_skip_only_files_no_test_reads(self):
-        text = self.read("test.yml")
-        ignored = paths_ignore(text, "pull_request")
-        self.assertTrue(ignored)
-        self.assertEqual(ignored, paths_ignore(text, "push"))
-        self.assertNotIn("paths:", text)
-        # Tests reach files directly or through src/ and scripts/.
-        test_sources = {
-            path: path.read_text(encoding="utf-8", errors="replace")
-            for folder in ("tests", "src", "scripts")
-            for path in (ROOT / folder).rglob("*")
-            if path.is_file() and (path.suffix in {".py", ".mjs", ".js"} or path.parent.name == "scripts")
-        }
-        for entry in ignored:
-            with self.subTest(entry=entry):
-                # Top-level files or folders only; anything deeper or wider
-                # (docs/**, **.md) would hide test inputs.
-                self.assertRegex(entry, r"^[A-Za-z.][A-Za-z.]*(/\*\*)?$")
-                literal = entry.removesuffix("/**")
-                self.assertTrue((ROOT / literal).exists(), entry)
-                for path, source in test_sources.items():
-                    if path == Path(__file__).resolve():
-                        continue
-                    # A GitHub link to the file (site footer) is not a read.
-                    self.assertNotRegex(source, rf"(?<!/blob/main/){re.escape(literal)}", path)
+    def test_no_workflow_filters_by_path(self):
+        # main requires "Python unit tests" and "Gitleaks". A path-filtered
+        # workflow never starts, so its required check stays pending and the
+        # pull request cannot merge. A secret in a Markdown file is still a
+        # secret, and most Markdown here is test input anyway.
+        for name in GATED:
+            self.assertNotRegex(self.read(name), r"(?m)^\s+(paths|paths-ignore|branches-ignore):", name)
 
 
 if __name__ == "__main__":
