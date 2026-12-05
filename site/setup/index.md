@@ -16,37 +16,37 @@ You need [Python 3.11 or newer](https://www.python.org/downloads/) on your compu
 
 These apps install Slashbooks as a plugin. The plugin brings the skills and the `books` command.
 
-- [Claude Cowork](https://slashbooks.org/setup/claude-cowork/): Works (plugin). Add Slashbooks from GitHub in the Cowork plugin settings. No terminal needed.
-- [Claude Code](https://slashbooks.org/setup/claude-code/): Works (plugin). Two commands in Claude Code add the plugin. Start a new session after.
-- [Codex](https://slashbooks.org/setup/codex/): Works (plugin). Two terminal commands add the plugin to the Codex CLI and app.
-- [GitHub Copilot CLI](https://slashbooks.org/setup/copilot-cli/): Works (plugin). Copilot CLI reads the Slashbooks marketplace. Two commands install it.
-- [Antigravity](https://slashbooks.org/setup/antigravity/): Works (plugin). One command installs the plugin from its GitHub address.
+- [Claude Cowork](https://slashbooks.org/setup/claude-cowork/): From docs only. Add Slashbooks from GitHub in the Cowork plugin settings. No terminal needed.
+- [Claude Code](https://slashbooks.org/setup/claude-code/): Install checked. Two commands in Claude Code add the plugin. Start a new session after.
+- [Codex](https://slashbooks.org/setup/codex/): Install checked. Two terminal commands add the plugin to the Codex CLI and app.
+- [GitHub Copilot CLI](https://slashbooks.org/setup/copilot-cli/): Install checked. Copilot CLI reads the Slashbooks marketplace. Two commands install it.
+- [Antigravity](https://slashbooks.org/setup/antigravity/): Install checked. One command installs the plugin from its GitHub address.
 
 ### Add the skills folder
 
 These apps read skill folders. You point them at the Slashbooks skills, or set up the shared layout in your books folder.
 
-- [Cursor](https://slashbooks.org/setup/cursor/): Works (skills). Cursor reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
-- [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/): Works (skills). Reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
-- [Cline](https://slashbooks.org/setup/cline/): Works (skills). `cline skill add` copies the skills in. Add one link so they find the books command.
-- [OpenCode](https://slashbooks.org/setup/opencode/): Works (skills). OpenCode finds the skills in `.agents/skills/`, or wherever `opencode.json` points.
-- [Amp](https://slashbooks.org/setup/amp/): Works (skills). Amp reads `.agents/skills/` in your project. Set up the shared layout.
-- [Goose](https://slashbooks.org/setup/goose/): Works (skills). Link the Slashbooks copy as a Goose plugin, or use the shared layout.
-- [OpenClaw](https://slashbooks.org/setup/openclaw/): Works (skills). Point `skills.load.extraDirs` at the Slashbooks skills folder.
-- [Hermes](https://slashbooks.org/setup/hermes/): Works (skills). Add the Slashbooks skills folder to `skills.external_dirs`.
-- [Kilo Code](https://slashbooks.org/setup/kilo-code/): Works (skills). Kilo reads `.agents/skills/` by default. Set up the shared layout and check with `kilo debug skill`.
-- [Qwen Code](https://slashbooks.org/setup/qwen-code/): Works (skills). Qwen Code reads `.agents/skills/`. Set up the shared layout, then type `/books`.
-- [Crush](https://slashbooks.org/setup/crush/): Works (skills). Crush loads skills from `.agents/skills/` in your project. Set up the shared layout.
-- [Zed](https://slashbooks.org/setup/zed/): Works (skills). Zed's agent reads `.agents/skills/`. Set up the shared layout and trust the folder.
+- [Cursor](https://slashbooks.org/setup/cursor/): From docs only. Cursor reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
+- [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/): From docs only. Reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
+- [Cline](https://slashbooks.org/setup/cline/): Install checked. `cline skill add` copies the skills in. Add one link so they find the books command.
+- [OpenCode](https://slashbooks.org/setup/opencode/): Install checked. OpenCode finds the skills in `.agents/skills/`, or wherever `opencode.json` points.
+- [Amp](https://slashbooks.org/setup/amp/): Partly checked. Amp reads `.agents/skills/` in your project. Set up the shared layout.
+- [Goose](https://slashbooks.org/setup/goose/): Install checked. Link the Slashbooks copy as a Goose plugin, or use the shared layout.
+- [OpenClaw](https://slashbooks.org/setup/openclaw/): Install checked. Point `skills.load.extraDirs` at the Slashbooks skills folder.
+- [Hermes](https://slashbooks.org/setup/hermes/): Install checked. Add the Slashbooks skills folder to `skills.external_dirs`.
+- [Kilo Code](https://slashbooks.org/setup/kilo-code/): Install checked. Kilo reads `.agents/skills/` by default. Set up the shared layout and check with `kilo debug skill`.
+- [Qwen Code](https://slashbooks.org/setup/qwen-code/): Install checked. Qwen Code reads `.agents/skills/`. Set up the shared layout, then type `/books`.
+- [Crush](https://slashbooks.org/setup/crush/): Install checked. Crush loads skills from `.agents/skills/` in your project. Set up the shared layout.
+- [Zed](https://slashbooks.org/setup/zed/): Install checked. Zed's agent reads `.agents/skills/`. Set up the shared layout and trust the folder.
 
 ### Partial
 
 These work with extra steps or have limits. Each page says why.
 
-- [Gemini CLI](https://slashbooks.org/setup/gemini-cli/): Partial. Installs the skills as copies. Add one link so they find the books command.
-- [Grok Bot](https://slashbooks.org/setup/grok-bot/): Partial. Runs commands on your Mac or Windows computer through the desktop app.
-- [Dots](https://slashbooks.org/setup/dots/): Partial. A dot can start a local Codex task on a computer you connect.
-- [Aider](https://slashbooks.org/setup/aider/): Partial. No skills system. Load the main skill with `/read` and run books with `/run`.
+- [Gemini CLI](https://slashbooks.org/setup/gemini-cli/): Install checked. Installs the skills as copies. Add one link so they find the books command.
+- [Grok Bot](https://slashbooks.org/setup/grok-bot/): From docs only. Runs commands on your Mac or Windows computer through the desktop app.
+- [Dots](https://slashbooks.org/setup/dots/): From docs only. A dot can start a local Codex task on a computer you connect.
+- [Aider](https://slashbooks.org/setup/aider/): From docs only. No skills system. Load the main skill with `/read` and run books with `/run`.
 
 ## Claude Cowork
 

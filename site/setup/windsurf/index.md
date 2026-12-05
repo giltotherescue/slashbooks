@@ -1,6 +1,6 @@
 # Set up Slashbooks in Windsurf (now Devin Desktop)
 
-Status: Works (skills). **Not tested end to end yet.** We have not tried these steps on a test computer yet. They follow the Devin docs, where the Windsurf (now Devin Desktop) docs moved.
+Status: From docs only. **Not tested end to end yet.** We have not tried these steps on a test computer yet. They follow the Devin docs, where the Windsurf (now Devin Desktop) docs moved.
 
 Windsurf (now Devin Desktop) reads skills from your workspace, including `.agents/skills/`. You set up that folder once in your books folder. The agent follows the steps, and code does the math.
 

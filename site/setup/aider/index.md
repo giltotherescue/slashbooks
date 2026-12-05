@@ -1,6 +1,6 @@
 # Set up Slashbooks in Aider
 
-Status: Partial. **Not tested end to end yet.** We could not start Aider on our test computer because it needs a model key. The steps follow Aider's own docs.
+Status: From docs only. **Not tested end to end yet.** We could not start Aider on our test computer because it needs a model key. The steps follow Aider's own docs.
 
 Why partial: Aider will not find skills on its own. You load the skill text and run the commands yourself.
 

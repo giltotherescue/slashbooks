@@ -1,6 +1,6 @@
 # Set up Slashbooks in Amp
 
-Status: Works (skills). **Not tested end to end yet.** On a test computer, we tried `amp skill add` and `amp skills list`, but Amp asked for a login, so we stopped there. The steps below follow Amp's own docs.
+Status: Partly checked. **Not tested end to end yet.** On a test computer, we tried `amp skill add` and `amp skills list`, but Amp asked for a login, so we stopped there. The steps below follow Amp's own docs.
 
 Amp reads project skills from `.agents/skills/`. Set that folder up in your books folder and start Amp there. Amp follows the steps, and code does the math.
 

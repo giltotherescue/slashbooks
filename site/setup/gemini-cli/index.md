@@ -1,6 +1,6 @@
 # Set up Slashbooks in Gemini CLI
 
-Status: Partial. **Not tested end to end yet.** On a test computer, we checked the install, that Gemini CLI finds the skills, and that the `books` command starts. No Gemini CLI session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Gemini CLI finds the skills, and that the `books` command starts. No Gemini CLI session has run the books from start to finish yet.
 
 Why partial: The install copies each skill on its own. Without the extra link in step 2, the skills cannot start the `books` command.
 

@@ -568,7 +568,9 @@ class SetupGuideTests(unittest.TestCase):
         md = (SITE / "setup" / "index.md").read_text(encoding="utf-8")
         for slug in AGENT_SLUGS:
             self.assertRegex(html, rf'<a href="{slug}/">[^<]+</a> <span class="status-label">[^<]+</span>', slug)
-            self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\): (Works|Partial)", slug)
+            # Each label names the evidence we have, never "Works".
+            self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\): (Install checked|Partly checked|From docs only)\.", slug)
+        self.assertNotIn("Works (", html + md)
         for anchor in ('id="pick-your-agent"', 'id="skill-layout"', 'id="demo"', 'id="cli"'):
             self.assertIn(anchor, html)
 

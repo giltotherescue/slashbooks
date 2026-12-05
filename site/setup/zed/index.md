@@ -1,6 +1,6 @@
 # Set up Slashbooks in Zed
 
-Status: Works (skills). **Not tested end to end yet.** On a test computer, we opened a Slashbooks folder with the `.agents` layout in Zed, and the books skills showed up in the agent's slash menu. No Zed session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we opened a Slashbooks folder with the `.agents` layout in Zed, and the books skills showed up in the agent's slash menu. No Zed session has run the books from start to finish yet.
 
 The agent in the Zed editor loads skills from `.agents/skills/` in your project, or from `~/.agents/skills/`. Set up that folder in your books folder and open it in Zed. Zed follows the steps, and code does the math.
 

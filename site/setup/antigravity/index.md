@@ -1,6 +1,6 @@
 # Set up Slashbooks in Antigravity
 
-Status: Works (plugin). **Not tested end to end yet.** On a test computer, we checked the install, that Antigravity finds the skills, and that the `books` command starts. No Antigravity session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Antigravity finds the skills, and that the `books` command starts. No Antigravity session has run the books from start to finish yet.
 
 The Antigravity CLI can install Slashbooks straight from GitHub. It turns the Claude Code plugin into its own format as it installs. Antigravity follows the steps, and code does the math.
 

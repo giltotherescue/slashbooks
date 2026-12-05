@@ -1,6 +1,6 @@
 # Set up Slashbooks in Hermes
 
-Status: Works (skills). **Not tested end to end yet.** On a test computer, we checked the install, that Hermes finds the skills, and that the `books` command starts. No Hermes session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Hermes finds the skills, and that the `books` command starts. No Hermes session has run the books from start to finish yet.
 
 Hermes can read skills from folders you list in its config file. List the skills inside your Slashbooks copy, and Hermes finds all 13. Hermes follows the steps, and code does the math.
 

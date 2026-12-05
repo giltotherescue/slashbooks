@@ -1,6 +1,6 @@
 # Set up Slashbooks in Grok Bot
 
-Status: Partial. **Not tested end to end yet.** We have not tried these steps yet. They follow the Grok Bot docs.
+Status: From docs only. **Not tested end to end yet.** We have not tried these steps yet. They follow the Grok Bot docs.
 
 Why partial: Grok Bot works from a cloud computer. It reaches your own computer only through the desktop app. Its skills are saved inside the app, and its docs do not show a way to load Slashbooks skill folders.
 

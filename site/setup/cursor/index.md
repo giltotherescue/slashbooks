@@ -1,6 +1,6 @@
 # Set up Slashbooks in Cursor
 
-Status: Works (skills). **Not tested end to end yet.** We have not tried these steps on a test computer yet. They follow Cursor's own docs.
+Status: From docs only. **Not tested end to end yet.** We have not tried these steps on a test computer yet. They follow Cursor's own docs.
 
 Cursor reads skills from a few folders, and `.agents/skills/` is one of them. You set up that folder once in your books folder. Cursor follows the steps, and code does the math.
 

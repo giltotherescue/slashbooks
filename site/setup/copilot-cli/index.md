@@ -1,6 +1,6 @@
 # Set up Slashbooks in GitHub Copilot CLI
 
-Status: Works (plugin). **Not tested end to end yet.** On a test computer, we checked the install, that Copilot CLI finds the skills, and that the `books` command starts. No Copilot CLI session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Copilot CLI finds the skills, and that the `books` command starts. No Copilot CLI session has run the books from start to finish yet.
 
 GitHub Copilot CLI can install Slashbooks from its marketplace, the same way Claude Code does. You get all 13 skills and the `books` command in one step. Copilot follows the steps, and code does the math.
 

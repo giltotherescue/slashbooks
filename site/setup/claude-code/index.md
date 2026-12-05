@@ -1,6 +1,6 @@
 # Set up Slashbooks in Claude Code
 
-Status: Works (plugin). **Not tested end to end yet.** On a test computer, we checked the install, that Claude Code finds the skills, and that the `books` command starts. No Claude Code session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Claude Code finds the skills, and that the `books` command starts. No Claude Code session has run the books from start to finish yet.
 
 In Claude Code, Slashbooks is a plugin you add with two commands. The plugin brings its own `books` command, so you do not need a separate install. Claude Code follows the steps, and code does the math.
 

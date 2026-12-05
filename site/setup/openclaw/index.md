@@ -1,6 +1,6 @@
 # Set up Slashbooks in OpenClaw
 
-Status: Works (skills). **Not tested end to end yet.** On a test computer, we checked the install, that OpenClaw finds the skills, and that the `books` command starts. No OpenClaw session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that OpenClaw finds the skills, and that the `books` command starts. No OpenClaw session has run the books from start to finish yet.
 
 OpenClaw can load skills from an extra folder. Point it at the skills inside your Slashbooks copy, and they keep the `books` command next to them. OpenClaw follows the steps, and code does the math.
 
