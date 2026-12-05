@@ -16,6 +16,7 @@ from typing import Any
 from ..brand import product_name
 from ..currency import DEFAULT_CURRENCY, company_currency
 from ..entity import load_entity
+from ..source_ids import source_id_variants
 from .model import ValidationError
 from .store import LedgerStore, StoreCounts, default_store_path, replace_store_atomically
 from .validator import parse_ledger, unreadable_lines, validate
@@ -32,6 +33,7 @@ class MigrationResult:
     error_message: str = ""
     skipped: bool = False
     store_exists: bool = False
+    dropped_posted_sources: int = 0
 
     def __bool__(self) -> bool:
         return self.success
@@ -39,6 +41,15 @@ class MigrationResult:
 
 def _sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _unreadable_store_message(dest: Path, error: sqlite3.DatabaseError) -> str:
+    return (
+        f"Existing store could not be read: {dest}. ({error}) Nothing was replaced. "
+        "If access was interrupted, restore it and retry. If the store is damaged, stop any other process using "
+        "the books, move the damaged store to a backup location with any SQLite sidecar files, then rerun "
+        "migration. Records that exist only in the old store cannot be recovered from the Beancount file."
+    )
 
 
 def _other_currency_errors(parsed: dict[str, Any], currency: str) -> list[ValidationError]:
@@ -131,6 +142,13 @@ def migrate_beancount_to_store(
                 ledger_sha256=ledger_sha,
                 error_message=f"Store already exists: {dest}. Re-run with --force to replace it.",
             )
+        except sqlite3.DatabaseError as exc:
+            return MigrationResult(
+                success=False,
+                store_path=dest,
+                ledger_sha256=ledger_sha,
+                error_message=_unreadable_store_message(dest, exc),
+            )
         except Exception as exc:
             return MigrationResult(
                 success=False,
@@ -139,7 +157,7 @@ def migrate_beancount_to_store(
                 ledger_sha256=ledger_sha,
                 error_message=(
                     f"Existing store could not be inspected: {dest}. "
-                    f"Re-run with --force to replace it. ({exc})"
+                    f"Nothing was replaced. ({exc})"
                 ),
             )
 
@@ -211,26 +229,52 @@ def migrate_beancount_to_store(
             store_exists=store_exists,
         )
 
-    tmp = dest.with_suffix(dest.suffix + ".tmp")
-    if tmp.exists():
-        tmp.unlink()
-    store = LedgerStore(tmp)
-    store.initialize()
+    sources = []
+    original_primary_ids: set[str] = set()
     try:
-        # Source-only rows (including transfer-match claims) have no Beancount
-        # representation. Copy their exact payload, status and timestamp before
-        # sealing the rebuilt store. Fail closed if the old store cannot be read.
-        sources = []
         if dest.exists():
             with closing(sqlite3.connect(dest.resolve().as_uri() + "?mode=ro", uri=True)) as old:
+                old.execute("BEGIN")
                 if old.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='source_transactions'").fetchone():
                     sources = old.execute(
                         "SELECT id, payload_json, status, imported_at FROM source_transactions"
                     ).fetchall()
+                    original_primary_ids = {
+                        spelling for (source_id,) in old.execute(
+                            "SELECT source_id FROM entries WHERE source_id IS NOT NULL AND source_id != ''"
+                        ) for spelling in source_id_variants(source_id)
+                    }
+    except sqlite3.DatabaseError as exc:
+        return MigrationResult(
+            success=False,
+            store_path=dest,
+            ledger_sha256=ledger_sha,
+            error_message=_unreadable_store_message(dest, exc),
+        )
+
+    entry_ids = {spelling for entry in parsed["entries"] if entry.source_id
+                 for spelling in source_id_variants(entry.source_id)}
+    paired_ids = {spelling for entry in parsed["entries"] for key, value in entry.meta
+                  if key == "paired-source-id" and value for spelling in source_id_variants(value)}
+
+    def keep_source(source_id: str, status: str) -> bool:
+        if status != "posted":
+            return True
+        spellings = source_id_variants(source_id)
+        represented_by_pair = spellings.isdisjoint(original_primary_ids) and not spellings.isdisjoint(paired_ids)
+        return represented_by_pair or not spellings.isdisjoint(entry_ids)
+
+    retained_sources = [row for row in sources if keep_source(row[0], row[2])]
+    tmp = dest.with_suffix(dest.suffix + ".tmp")
+    if tmp.exists():
+        tmp.unlink()
+    store = LedgerStore(tmp)
+    try:
+        store.initialize()
         with store.transaction() as conn:
             conn.executemany(
                 "INSERT INTO source_transactions (id, payload_json, status, imported_at) VALUES (?, ?, ?, ?)",
-                sources,
+                retained_sources,
             )
             if isinstance(config, dict) and config.get("currency"):
                 # Keep the company currency that entity.json records; the new store replaces the old meta.
@@ -281,6 +325,7 @@ def migrate_beancount_to_store(
         dry_run=False,
         ledger_sha256=ledger_sha,
         counts=final_store.counts(),
+        dropped_posted_sources=len(sources) - len(retained_sources),
     )
 
 
@@ -342,7 +387,9 @@ def run(args: argparse.Namespace) -> int:
         if result.dry_run and result.skipped:
             print("  note: these books already hold this file. A real run changes nothing.")
         elif result.dry_run and result.store_exists and not args.force:
-            print("  note: books already exist here. A real run needs --force, which replaces them.")
+            print("  note: books already exist here. A real run needs --force and a readable existing store.")
+        if result.dropped_posted_sources:
+            print(f"  warning: Dropped {result.dropped_posted_sources} posted source row(s) with no entry in the rebuild.")
         return 0
 
     if args.ledger_command == "mark-migrated":

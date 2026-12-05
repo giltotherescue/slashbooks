@@ -206,6 +206,10 @@ see [docs/connectors.md](docs/connectors.md).
   that claim an import route must be run command by command under a fresh
   `HOME` against the fixtures in
   `tests/fixtures/beancount_interop/`.
+- Work capture must read reversal history before a command runs: a ledger
+  rebuild can reuse entry IDs. When rebuilding source rows, preserve claims
+  that have no entry by design, but do not let orphaned `posted` rows suppress
+  imports after their entries are removed.
 - For agent-level local plugin testing, add this checkout as a local marketplace:
   Claude Code uses `/plugin marketplace add /path/to/slashbooks`; Codex uses
   `codex plugin marketplace add /path/to/slashbooks`.

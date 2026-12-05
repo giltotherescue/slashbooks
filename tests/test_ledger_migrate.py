@@ -98,29 +98,23 @@ option "inferred_tolerance_default" "USD:0.005"
             self.assertEqual(projected["entries"][0].postings[0].meta, (("qb-name", "Checking"),))
             self.assertIn(("reverses", "orig-1"), projected["entries"][1].meta)
 
-    def test_existing_unreadable_store_requires_force(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            entity = _make_entity(Path(tmp))
-            (entity / "ledger.sqlite").write_text("not sqlite", encoding="utf-8")
-
-            result = migrate_beancount_to_store(entity)
-
-            self.assertFalse(result.success)
-            self.assertIn("--force", result.error_message)
-            self.assertEqual((entity / "ledger.sqlite").read_text(encoding="utf-8"), "not sqlite")
-
     def test_force_migration_preserves_source_rows_and_transfer_claims(self) -> None:
         from bookkeeping.queue import _transfer_claims
 
         with tempfile.TemporaryDirectory() as tmp:
             entity = _make_entity(Path(tmp))
+            ledger = entity / "books.beancount"
+            ledger.write_text(ledger.read_text(encoding="utf-8").replace(
+                '  source-id: "txn_001"', '  source-id: "txn_001"\n  paired-source-id: "paired-row"',
+            ), encoding="utf-8")
             self.assertTrue(migrate_beancount_to_store(entity))
             store = LedgerStore(entity / "ledger.sqlite")
             rows = [
                 ("matched-row", '{"id":"matched-row","transferMatch":{"source_id":"txn_001"}}',
                  "matched_to_entry", "2026-01-02T00:00:00Z"),
-                ("source-only", '{"id":"source-only","amount":"12.00"}',
+                ("banksync:txn_001", '{"id":"banksync:txn_001","amount":"2500.00"}',
                  "posted", "2026-01-03T00:00:00Z"),
+                ("paired-row", '{"id":"paired-row"}', "posted", "2026-01-03T00:00:00Z"),
             ]
             with store.transaction() as conn:
                 conn.executemany("INSERT INTO source_transactions VALUES (?, ?, ?, ?)", rows)
@@ -136,20 +130,51 @@ option "inferred_tolerance_default" "USD:0.005"
                 result = migrate_beancount_to_store(entity, force=True)
                 self.assertTrue(result.success, result.error_message)
                 self.assertEqual(read_rows(), before)
-                self.assertTrue(store.source_exists("source-only"))
                 self.assertEqual(_transfer_claims({sid: (json.loads(payload), status)
                                                   for sid, payload, status, _ in read_rows()}), claims)
                 self.assertEqual(store.verify_audit_chain(), [])
 
-    def test_force_migration_refuses_unreadable_source_store(self) -> None:
+    def test_force_migration_drops_only_orphaned_posted_rows_and_reports_them(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            entity = _make_entity(Path(tmp))
+            ledger = entity / "books.beancount"
+            text = ledger.read_text(encoding="utf-8").replace(
+                '  source-id: "txn_001"', '  source-id: "txn_001"\n  paired-source-id: "txn_002"',
+            )
+            ledger.write_text(text, encoding="utf-8")
+            self.assertTrue(migrate_beancount_to_store(entity))
+            store = LedgerStore(entity / "ledger.sqlite")
+            with store.transaction() as conn:
+                conn.execute("INSERT INTO source_transactions VALUES (?, ?, ?, ?)",
+                             ("banksync:txn_002", '{"id":"banksync:txn_002"}', "posted", "2026-01-20T00:00:00Z"))
+            self.assertTrue(store.source_exists("banksync:txn_002"))
+            ledger.write_text(text.split('2026-01-20 *', 1)[0], encoding="utf-8")
+
+            out = StringIO()
+            with redirect_stdout(out):
+                rc = main(["ledger", "migrate", "--entity", str(entity), "--force"])
+            self.assertEqual(rc, 0, out.getvalue())
+            self.assertIn("Dropped 1 posted source row", out.getvalue())
+            self.assertFalse(store.source_exists("banksync:txn_002"))
+            self.assertFalse(store.source_exists("txn_002"))
+            self.assertEqual(store.verify_audit_chain(), [])
+
+    def test_unreadable_store_requires_backup_even_with_force(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             entity = _make_entity(Path(tmp))
             dest = entity / "ledger.sqlite"
             dest.write_bytes(b"not sqlite")
-            result = migrate_beancount_to_store(entity, force=True)
-            self.assertFalse(result.success)
-            self.assertEqual(dest.read_bytes(), b"not sqlite")
-            self.assertFalse(dest.with_suffix(".sqlite.tmp").exists())
+            for force in (False, True):
+                with self.subTest(force=force):
+                    result = migrate_beancount_to_store(entity, force=force)
+                    self.assertFalse(result.success)
+                    self.assertIn("move the damaged store to a backup location", result.error_message)
+                    self.assertNotIn("Re-run with --force", result.error_message)
+                    self.assertEqual(dest.read_bytes(), b"not sqlite")
+                    self.assertFalse(dest.with_suffix(".sqlite.tmp").exists())
+            backup = dest.rename(dest.with_suffix(".sqlite.backup"))
+            self.assertTrue(migrate_beancount_to_store(entity))
+            self.assertEqual(backup.read_bytes(), b"not sqlite")
 
     def test_migration_is_idempotent_for_same_ledger(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

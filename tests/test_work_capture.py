@@ -25,7 +25,10 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from bookkeeping import change_capture, changeset, queue, work  # noqa: E402
 from bookkeeping.entity import load_entity  # noqa: E402
+from bookkeeping.ledger.migrate import migrate_beancount_to_store  # noqa: E402
+from bookkeeping.ledger.projections import render_store_ledger  # noqa: E402
 from bookkeeping.ledger.store import LedgerStore  # noqa: E402
+from bookkeeping.ledger.writer import render_entry  # noqa: E402
 import test_work  # noqa: E402
 from test_work import CHECKING, FIRST_IMPORT, Books, _txn, run_cli  # noqa: E402
 
@@ -144,7 +147,7 @@ class FastPathTests(Fixture):
         for path in ("incremental", "saved"):
             with self.subTest(path=path):
                 fresh = replace(original, meta=tuple(pair for pair in original.meta if pair[0] != "source-id")
-                                + (("source-id", f"syn-001-{path}"), ("correction-of", "syn-001")))
+                                + (("source-id", f"syn-001-{path}"), ("correction-of", "banksync:syn-001")))
 
                 def record() -> None:
                     with store.transaction() as conn:
@@ -154,6 +157,32 @@ class FastPathTests(Fixture):
                          if path == "saved" else nullcontext())
                 with probe:
                     self.assertEqual(self.kinds(self.both(record, path=path)), ["recorded"])
+
+    def _rebuild_after_undo(self, *, path: str) -> None:
+        store = LedgerStore(self.entity / "ledger.sqlite")
+        text = render_store_ledger(store.path)
+        original = next(entry for entry in store.load_entries() if entry.source_id == "syn-001")
+        self.books.run("ledger", "reverse", "--entity", str(self.entity), "--source-id", "syn-001")
+        filler = replace(original, meta=(("source-id", "fills-old-reversal-id"),))
+        fresh = replace(original, meta=(("source-id", "fresh"), ("correction-of", "syn-001")))
+        (self.entity / "books.beancount").write_text(
+            f"{text}\n{render_entry(filler)}\n{render_entry(fresh)}\n", encoding="utf-8",
+        )
+
+        def rebuild() -> None:
+            result = migrate_beancount_to_store(self.entity, force=True)
+            self.assertTrue(result.success, result.error_message)
+
+        probe = (mock.patch.object(work, "_events_from_probe", side_effect=RuntimeError("probe failed"))
+                 if path == "saved" else nullcontext())
+        with probe:
+            self.assertEqual(self.kinds(self.both(rebuild, path=path)), ["recorded"])
+
+    def test_rebuilt_ledger_uses_reversal_history_from_before_the_command(self) -> None:
+        self._rebuild_after_undo(path="incremental")
+
+    def test_saved_capture_of_rebuilt_ledger_uses_old_reversal_history(self) -> None:
+        self._rebuild_after_undo(path="saved")
 
     def test_the_capture_reads_no_snapshot_and_no_ledger_source_list(self) -> None:
         self.both(lambda: None, nonempty=False)  # Build the index.

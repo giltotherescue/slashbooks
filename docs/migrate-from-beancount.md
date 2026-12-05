@@ -70,7 +70,7 @@ company folder must be outside the Slashbooks source folder.
      entries:  6
      postings: 12
      balances: 2
-     note: books already exist here. A real run needs --force, which replaces them.
+     note: books already exist here. A real run needs --force and a readable existing store.
    ```
 
    The note is expected. Step 2 made a starter set of accounts, and the real
@@ -96,7 +96,11 @@ company folder must be outside the Slashbooks source folder.
    See the table under "Limits" for lines you still need to fix by hand.
 
 6. Import for real. Use `--force` only on a new company folder like this one.
-   It replaces everything in the folder's books.
+   It replaces the ledger with the entries from the file. It preserves source
+   records such as transfer matches, but drops and counts posted source records
+   that have no corresponding entry in the rebuild. It does not reset review
+   or staging history. If the old ledger cannot be read, the import stops without
+   replacing it. Follow the backup instructions in the error before retrying.
 
    ```sh
    books ledger migrate --entity ~/Documents/books/maple-lane --force

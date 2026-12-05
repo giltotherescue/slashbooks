@@ -35,6 +35,8 @@ import sqlite3
 import sys
 from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
+from .source_ids import source_id_variants
+
 SCHEMA_VERSION = 1
 
 # Every kind in schema version 1, in display order.
@@ -196,7 +198,7 @@ def _load_ledger(
             if strict and "no such table" not in str(exc):
                 raise
             return 0, frozenset(), (), frozenset()
-        reversed_ids = _load_reversed_sources(conn, max_id)
+        reversed_ids = _load_reversed_sources(conn)
         if entries_after is None:
             return max_id, source_ids, (), reversed_ids
         return max_id, source_ids, _load_entries(conn, entries_after), reversed_ids
@@ -204,29 +206,26 @@ def _load_ledger(
         conn.close()
 
 
-def _load_reversed_sources(conn: sqlite3.Connection, max_id: int) -> frozenset[str]:
+def _load_reversed_sources(conn: sqlite3.Connection) -> frozenset[str]:
     reversed_ids = set()
     for (raw,) in conn.execute(
-        """SELECT metadata_json FROM entries WHERE id <= ? AND instr(metadata_json, '"reverses"') > 0""",
-        (max_id,),
+        """SELECT metadata_json FROM entries WHERE instr(metadata_json, '"reverses"') > 0""",
     ):
         try:
             target = dict(json.loads(raw or "[]")).get("reverses")
             if target:
-                reversed_ids.add(str(target))
+                reversed_ids.update(source_id_variants(target))
         except (ValueError, TypeError):
             continue
     return frozenset(reversed_ids)
 
 
-def _prior_reversed_sources(path: Path, entries: tuple[EntryRow, ...], max_id: int) -> frozenset[str]:
-    if not any("correction-of" in entry.meta for entry in entries):
-        return frozenset()
+def _read_reversed_sources(path: Path) -> frozenset[str]:
     conn = _connect_read_only(path)
     if conn is None:
         return frozenset()
     try:
-        return _load_reversed_sources(conn, max_id)
+        return _load_reversed_sources(conn)
     finally:
         conn.close()
 
@@ -626,7 +625,7 @@ def work_events(
         # A replacement after an earlier Undo is a fresh recording. A real
         # correction reverses the live entry in this command, not a prior one.
         elif (("correction-of" in entry.meta
-               and entry.meta["correction-of"] not in before.reversed_source_ids)
+               and source_id_variants(entry.meta["correction-of"]).isdisjoint(before.reversed_source_ids))
               or entry_sources & corrected_sources):
             corrections.append(entry)
         elif entry_sources & confirmed_sources:
@@ -794,7 +793,8 @@ def capture(entity_path: Path | str | None, *, incremental: bool = True) -> Iter
     decides whether it commits them. With ``entity_path=None`` the result is
     always an empty list.
 
-    By default the cost of the capture depends on the rows that the command changed, not on the size of the books.
+    By default the capture reads the rows that the command changed, plus the indexed reversal history from before
+    the command. It does not need to read the whole ledger.
     It uses the capture of ``bookkeeping.change_capture`` (a saved copy of the small tables in
     ``.change-capture.sqlite``, a log of the rows that the command writes, and file signatures), and it shares the
     run with a change set capture of the same command. If that is not possible (the folder cannot hold the index,
@@ -822,11 +822,14 @@ def capture(entity_path: Path | str | None, *, incremental: bool = True) -> Iter
         except Exception:  # noqa: BLE001 - a part that the strict reader refuses is read in full below
             run = None
     before_error: Exception | None = None
-    if run is None:
-        try:
+    reversed_ids: frozenset[str] = frozenset()
+    try:
+        if run is None:
             before = take_snapshot(root, strict=True)
-        except Exception as exc:  # noqa: BLE001 - the command still runs; the receipt says that it is incomplete
-            before_error = exc
+        else:
+            reversed_ids = _read_reversed_sources(root / "ledger.sqlite")
+    except Exception as exc:  # noqa: BLE001 - the command still runs; the receipt says that it is incomplete
+        before_error = exc
     observations: dict[str, int] = {}
     token = _observations.set((*_observations.get(), observations))
     try:
@@ -835,11 +838,11 @@ def capture(entity_path: Path | str | None, *, incremental: bool = True) -> Iter
         _observations.reset(token)
         try:
             try:
+                if before_error is not None:
+                    raise before_error
                 if run is not None:
-                    holder.events, holder.path = _finish_incremental(run, root, observations)
+                    holder.events, holder.path = _finish_incremental(run, root, observations, reversed_ids)
                 else:
-                    if before_error is not None:
-                        raise before_error
                     assert before is not None
                     after = take_snapshot(root, entries_after=before.max_entry_id, strict=True)
                     holder.events = work_events(before, after, observations=observations)
@@ -869,11 +872,13 @@ def _truthy_id(rows: Mapping[str, Any]) -> dict[str, dict]:
     return {str(key): row for key, row in rows.items() if isinstance(row, dict) and row.get("id")}
 
 
-def _finish_incremental(run: Any, root: Path, observations: Mapping[str, int]) -> tuple[list[dict[str, Any]], str]:
+def _finish_incremental(
+    run: Any, root: Path, observations: Mapping[str, int], reversed_ids: frozenset[str],
+) -> tuple[list[dict[str, Any]], str]:
     found: dict[str, list[dict[str, Any]]] = {}
 
     def probe(state: Any) -> None:
-        found["events"] = _events_from_probe(state, root, observations)
+        found["events"] = _events_from_probe(state, root, observations, reversed_ids)
 
     try:
         run.finish(False, None, None, probe=probe)
@@ -882,11 +887,13 @@ def _finish_incremental(run: Any, root: Path, observations: Mapping[str, int]) -
             return found["events"], "incremental"  # The events do not depend on the part that failed.
         if run.committed:
             raise
-        return _events_from_saved(run, root, observations), "saved"
+        return _events_from_saved(run, root, observations, reversed_ids), "saved"
     return found["events"], "incremental"
 
 
-def _events_from_probe(state: Any, root: Path, observations: Mapping[str, int]) -> list[dict[str, Any]]:
+def _events_from_probe(
+    state: Any, root: Path, observations: Mapping[str, int], reversed_ids: frozenset[str],
+) -> list[dict[str, Any]]:
     index, old_side, new_side = state.index, state.before, state.after
     max_id = int(state.position["max_entry_id"])
     entries = _load_new_entries(root / "ledger.sqlite", max_id)
@@ -916,7 +923,7 @@ def _events_from_probe(state: Any, root: Path, observations: Mapping[str, int]) 
     before = Snapshot(
         max_entry_id=max_id, pending=old_pending, queue=_work_queue(old_side.queue),
         reconciliations=old_recon, duplicates=_duplicate_rows(old_side.duplicates.values()),
-        reversed_source_ids=_prior_reversed_sources(root / "ledger.sqlite", entries, max_id),
+        reversed_source_ids=reversed_ids,
     )
     after = Snapshot(
         entries=entries, pending=new_pending, queue=_work_queue(new_side.queue),
@@ -927,13 +934,16 @@ def _events_from_probe(state: Any, root: Path, observations: Mapping[str, int]) 
     return work_events(before, after, observations=observations, known=known)
 
 
-def _events_from_saved(run: Any, root: Path, observations: Mapping[str, int]) -> list[dict[str, Any]]:
+def _events_from_saved(
+    run: Any, root: Path, observations: Mapping[str, int], reversed_ids: frozenset[str],
+) -> list[dict[str, Any]]:
     """The incremental read failed: compare the saved copy of the old state with a full read of the new state."""
     index = run.saved_index()
     try:
         saved = Snapshot(
             max_entry_id=int(run.position["max_entry_id"]),
             entry_source_ids=index.all_sources(),
+            reversed_source_ids=reversed_ids,
             pending=_truthy_id(index.section("pending")),
             queue=_work_queue(index.section("queue")),
             reconciliations=index.section("recon"),
@@ -945,7 +955,6 @@ def _events_from_saved(run: Any, root: Path, observations: Mapping[str, int]) ->
     ledger = root / "ledger.sqlite"
     entries = _load_new_entries(ledger, saved.max_entry_id)
     after = dataclasses.replace(take_snapshot(root, strict=True), entries=entries)
-    saved = dataclasses.replace(saved, reversed_source_ids=_prior_reversed_sources(ledger, entries, saved.max_entry_id))
     return work_events(saved, after, observations=observations)
 
 
