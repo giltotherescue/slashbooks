@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Antigravity</title>
+  <meta name="description" content="How to install the Slashbooks plugin in Antigravity with the agy command.">
+  <link rel="canonical" href="https://slashbooks.org/setup/antigravity/">
+  <meta property="og:title" content="Set up Slashbooks in Antigravity">
+  <meta property="og:description" content="How to install the Slashbooks plugin in Antigravity with the agy command.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/antigravity/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/antigravity/index.md" title="Set up Slashbooks in Antigravity in Markdown">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Antigravity</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Works (plugin)</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>On a test computer, we checked the install, that Antigravity finds the skills, and that the <code>books</code> command starts. No Antigravity session has run the books from start to finish yet.</p>
+      </div>
+      <p class="lead">The Antigravity CLI can install Slashbooks straight from GitHub. It turns the Claude Code plugin into its own format as it installs. Antigravity follows the steps, and code does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>The Antigravity CLI (<code>agy</code>).</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="install-from-the-terminal">Install from the terminal</h2>
+      <pre><code>agy plugin install https://github.com/giltotherescue/slashbooks
+agy plugin list</code></pre>
+      <p>The list should show <strong>slashbooks (enabled)</strong> with 13 skills. Then start <code>agy</code> in your books folder.</p>
+      <figure class="shot">
+        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
+          <picture>
+            <source srcset="../../images/setup/antigravity/01-plugin-install-cli.webp" type="image/webp">
+            <img src="../../images/setup/antigravity/01-plugin-install-cli.png" width="1914" height="249" alt="Terminal showing agy plugin install with the Slashbooks GitHub address installing 13 skills, then agy plugin list showing slashbooks enabled at version 0.9.2 with source claude-code." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption>The plugin install on our test computer, with Antigravity CLI 1.5.24. Scroll sideways to read the long lines. <a href="../../images/setup/antigravity/01-plugin-install-cli.png">Open full size</a>.</figcaption>
+      </figure>
+      <h2 id="the-antigravity-app">The Antigravity app</h2>
+      <p>The app and the CLI share the same plugins, so a CLI install should show up in the app too. Nobody has checked this in the app yet. Look under <strong>Customizations</strong>, then <strong>Installed</strong>.</p>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li><code>agy plugin validate</code> says the repo looks like a Claude Code plugin and will not load as is. You can ignore that. <code>agy plugin install</code> converts it, and the install worked.</li>
+        <li>Antigravity reads workspace skills from <code>.agents/skills/</code> and your own skills from <code>~/.gemini/config/skills/</code>.</li>
+        <li>The Antigravity installer may add a line to your shell profile to put <code>agy</code> on your PATH.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Antigravity and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://antigravity.google/docs/plugins/">Antigravity docs: Plugins</a></li>
+        <li><a href="https://antigravity.google/docs/skills/">Antigravity docs: Skills</a></li>
+        <li><a href="https://antigravity.google/docs/customization-discovery/">Antigravity docs: How customizations are found</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+  </footer>
+</body>
+</html>

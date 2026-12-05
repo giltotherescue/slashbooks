@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Zed</title>
+  <meta name="description" content="How to give the Zed agent the Slashbooks skills with a skills folder in your books folder.">
+  <link rel="canonical" href="https://slashbooks.org/setup/zed/">
+  <meta property="og:title" content="Set up Slashbooks in Zed">
+  <meta property="og:description" content="How to give the Zed agent the Slashbooks skills with a skills folder in your books folder.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/zed/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/zed/index.md" title="Set up Slashbooks in Zed in Markdown">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Zed</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Works (skills)</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>On a test computer, we opened a Slashbooks folder with the <code>.agents</code> layout in Zed, and the books skills showed up in the agent's slash menu. No Zed session has run the books from start to finish yet.</p>
+      </div>
+      <p class="lead">The agent in the Zed editor loads skills from <code>.agents/skills/</code> in your project, or from <code>~/.agents/skills/</code>. Set up that folder in your books folder and open it in Zed. Zed follows the steps, and code does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>Zed, and a model for its agent. Signing in to Zed is optional.</li>
+        <li>git.</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="set-up-the-skills-folder">Set up the skills folder</h2>
+      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks
+mkdir -p .agents/skills .agents/scripts
+for d in .slashbooks/skills/*/; do
+  ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
+done
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books
+.agents/skills/books/scripts/books demo init northstar-demo</code></pre>
+      <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. The last line makes a demo company to practice on. <a href="../../setup/#skill-layout">Why this layout?</a></p>
+      <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <h2 id="open-the-books-folder-in-zed">Open the books folder in Zed</h2>
+      <ol>
+        <li>Open <code>~/Documents/books</code> in Zed.</li>
+        <li>When Zed asks whether to trust the folder, say yes. Zed loads project skills only in a trusted folder.</li>
+        <li>Open a new agent thread and type <code>/</code>. The books skills show under <strong>Skills</strong>.</li>
+      </ol>
+      <figure class="shot">
+        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
+          <picture>
+            <source srcset="../../images/setup/zed/01-agent-slash-menu.webp" type="image/webp">
+            <img src="../../images/setup/zed/01-agent-slash-menu.png" width="600" height="290" alt="Zed agent thread with a slash typed. The menu lists the compact command, the built-in create-skill skill, and books-ask, books-backtest, books-checkup, books-close, books-cloud, books-dashboard and books-export, each labeled slashbooks." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption>The slash menu in a new Zed agent thread on our test computer. The list goes on past books-export. <a href="../../images/setup/zed/01-agent-slash-menu.png">Open full size</a>.</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
+          <picture>
+            <source srcset="../../images/setup/zed/02-project-tree.webp" type="image/webp">
+            <img src="../../images/setup/zed/02-project-tree.png" width="236" height="420" alt="Zed project panel for a Slashbooks folder, with the .agents folder near the top next to skills, scripts and the other source folders." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption>The project panel. We opened a Slashbooks copy, which carries the same <code>.agents</code> layout. <a href="../../images/setup/zed/02-project-tree.png">Open full size</a>.</figcaption>
+      </figure>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>Zed reads skills only from <code>.agents/skills/</code> folders. It does not use the Claude plugin marketplace, so the skills folder is the way in.</li>
+        <li>If the books skills do not show, check that you trusted the folder.</li>
+        <li>Zed follows links in skill folders, so the linked layout above works as is.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Zed and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://zed.dev/docs/ai/skills">Zed docs: Skills</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+  </footer>
+</body>
+</html>

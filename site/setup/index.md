@@ -6,7 +6,47 @@ Slashbooks is a free plugin for your AI app. It is not listed in an app store, s
 
 Install the plugin once. Then keep your books in their own folder, such as `~/Documents/books/`, with one folder for each company. Keep that folder outside the Slashbooks source code.
 
-You need [Python 3.11 or newer](https://www.python.org/downloads/) on your computer and one of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude plan), Claude Code, or Codex.
+You need [Python 3.11 or newer](https://www.python.org/downloads/) on your computer and an AI agent. Pick yours below. Each guide follows that agent's own docs. The steps for Claude Cowork, Claude Code, and Codex are also on this page.
+
+**Not tested end to end yet.** On a test computer, we checked the install, skill discovery, and the `books` command for some of these agents. Each guide says what was checked. No agent has run the books from start to finish in a recorded test yet.
+
+## Pick your agent
+
+### Install as a plugin
+
+These apps install Slashbooks as a plugin. The plugin brings the skills and the `books` command.
+
+- [Claude Cowork](https://slashbooks.org/setup/claude-cowork/): Works (plugin). Add Slashbooks from GitHub in the Cowork plugin settings. No terminal needed.
+- [Claude Code](https://slashbooks.org/setup/claude-code/): Works (plugin). Two commands in Claude Code add the plugin. Start a new session after.
+- [Codex](https://slashbooks.org/setup/codex/): Works (plugin). Two terminal commands add the plugin to the Codex CLI and app.
+- [GitHub Copilot CLI](https://slashbooks.org/setup/copilot-cli/): Works (plugin). Copilot CLI reads the Slashbooks marketplace. Two commands install it.
+- [Antigravity](https://slashbooks.org/setup/antigravity/): Works (plugin). One command installs the plugin from its GitHub address.
+
+### Add the skills folder
+
+These apps read skill folders. You point them at the Slashbooks skills, or set up the shared layout in your books folder.
+
+- [Cursor](https://slashbooks.org/setup/cursor/): Works (skills). Cursor reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
+- [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/): Works (skills). Reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
+- [Cline](https://slashbooks.org/setup/cline/): Works (skills). `cline skill add` copies the skills in. Add one link so they find the books command.
+- [OpenCode](https://slashbooks.org/setup/opencode/): Works (skills). OpenCode finds the skills in `.agents/skills/`, or wherever `opencode.json` points.
+- [Amp](https://slashbooks.org/setup/amp/): Works (skills). Amp reads `.agents/skills/` in your project. Set up the shared layout.
+- [Goose](https://slashbooks.org/setup/goose/): Works (skills). Link the Slashbooks copy as a Goose plugin, or use the shared layout.
+- [OpenClaw](https://slashbooks.org/setup/openclaw/): Works (skills). Point `skills.load.extraDirs` at the Slashbooks skills folder.
+- [Hermes](https://slashbooks.org/setup/hermes/): Works (skills). Add the Slashbooks skills folder to `skills.external_dirs`.
+- [Kilo Code](https://slashbooks.org/setup/kilo-code/): Works (skills). Kilo reads `.agents/skills/` by default. Set up the shared layout and check with `kilo debug skill`.
+- [Qwen Code](https://slashbooks.org/setup/qwen-code/): Works (skills). Qwen Code reads `.agents/skills/`. Set up the shared layout, then type `/books`.
+- [Crush](https://slashbooks.org/setup/crush/): Works (skills). Crush loads skills from `.agents/skills/` in your project. Set up the shared layout.
+- [Zed](https://slashbooks.org/setup/zed/): Works (skills). Zed's agent reads `.agents/skills/`. Set up the shared layout and trust the folder.
+
+### Partial
+
+These work with extra steps or have limits. Each page says why.
+
+- [Gemini CLI](https://slashbooks.org/setup/gemini-cli/): Partial. Installs the skills as copies. Add one link so they find the books command.
+- [Grok Bot](https://slashbooks.org/setup/grok-bot/): Partial. Runs commands on your Mac or Windows computer through the desktop app.
+- [Dots](https://slashbooks.org/setup/dots/): Partial. A dot can start a local Codex task on a computer you connect.
+- [Aider](https://slashbooks.org/setup/aider/): Partial. No skills system. Load the main skill with `/read` and run books with `/run`.
 
 ## Claude Cowork
 
@@ -20,6 +60,8 @@ Claude may offer to sync updates and ask for access to GitHub. You can skip that
 
 If you see "URL not found," check that you picked Add marketplace and Add from a repository. Then type `giltotherescue/slashbooks` with nothing before or after it.
 
+[Full Claude Cowork guide](https://slashbooks.org/setup/claude-cowork/), with more tips.
+
 ## Claude Code
 
 Type these two lines in Claude Code, one at a time. Then start a new session so the plugin loads.
@@ -29,6 +71,8 @@ Type these two lines in Claude Code, one at a time. Then start a new session so 
 /plugin install slashbooks@slashbooks
 ```
 
+[Full Claude Code guide](https://slashbooks.org/setup/claude-code/), with more tips.
+
 ## Codex
 
 Run these two lines in your terminal. Then start a new Codex session so the plugin loads.
@@ -37,6 +81,8 @@ Run these two lines in your terminal. Then start a new Codex session so the plug
 codex plugin marketplace add giltotherescue/slashbooks
 codex plugin add slashbooks@slashbooks
 ```
+
+[Full Codex guide](https://slashbooks.org/setup/codex/), with more tips.
 
 ## Install from a copy on your computer
 
@@ -70,7 +116,7 @@ Still stuck? [Open an issue on GitHub](https://github.com/giltotherescue/slashbo
 
 ## Try the demo company
 
-Open your books folder in Claude Cowork, Claude Code, or Codex and say:
+Open your books folder in Claude Cowork, Claude Code, Codex, or another agent and say:
 
 > Let's setup the books for the demo company.
 
@@ -102,6 +148,10 @@ On macOS or Linux, make a demo company to practice on:
 ~/.slashbooks/venv/bin/books demo init ~/Documents/books/northstar-demo
 ```
 
+![Terminal showing git clone of Slashbooks into ~/slashbooks, a Python virtual environment, pip install -e '.[xlsx]' finishing, and books demo init creating ~/Documents/books/northstar-demo with books that start on 2025-01-01.](https://slashbooks.org/images/setup/books-cli/01-install-books-cli-and-demo.png)
+
+*Installing the books command and making the demo company on our test computer.*
+
 ### Windows (Command Prompt)
 
 Clone the source unless you already have a copy in `%USERPROFILE%\slashbooks`:
@@ -125,6 +175,27 @@ Once the source and environment are ready, copy all three lines together to inst
 ```
 
 To type `books` alone, add `~/.slashbooks/venv/bin` (Windows: the `Scripts` folder) to your `PATH`. The plugin uses this same environment when it exists.
+
+## How the skills find the books command
+
+Each Slashbooks skill starts the `books` command through a small script in its own folder. That script looks for the Slashbooks `scripts/books` file three folders up. Plugin installs keep the whole Slashbooks folder together, so they just work. Some agents copy or link one skill folder at a time. Then the script cannot find `books`, and the agent sees an error.
+
+The fix is a small layout in your books folder. It puts the skills and a link to the `books` command side by side under `.agents/`:
+
+```
+mkdir -p ~/Documents/books && cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks
+mkdir -p .agents/skills .agents/scripts
+for d in .slashbooks/skills/*/; do
+  ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
+done
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books
+.agents/skills/books/scripts/books demo init northstar-demo
+```
+
+The links are relative, so you can move the books folder later. The Slashbooks copy sits in a hidden `.slashbooks` folder. It is not a company folder. These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
+
+If an agent still cannot find `scripts/books`, install the `books` command as shown in [The books command line](#the-books-command-line) and tell the agent to use `books`.
 
 ## Next steps
 

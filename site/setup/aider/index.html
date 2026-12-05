@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Slashbooks in Aider</title>
+  <meta name="description" content="How to use Slashbooks with Aider by reading the main skill and running the books command.">
+  <link rel="canonical" href="https://slashbooks.org/setup/aider/">
+  <meta property="og:title" content="Set up Slashbooks in Aider">
+  <meta property="og:description" content="How to use Slashbooks with Aider by reading the main skill and running the books command.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/setup/aider/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/setup/aider/index.md" title="Set up Slashbooks in Aider in Markdown">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="../../"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="../../vs-bench/">vs outsourced bookkeeping</a></li>
+        <li><a href="https://github.com/giltotherescue/slashbooks">GitHub</a></li>
+        <li><a class="nav-cta" href="../../setup/">Install</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="narrow">
+      <p class="crumb"><a href="../">All setup guides</a></p>
+      <h1>Set up Slashbooks in Aider</h1>
+      <div class="setup-status" role="note">
+        <p><span class="status-label">Partial</span> <strong class="status-untested">Not tested end to end yet</strong></p>
+        <p>We could not start Aider on our test computer because it needs a model key. The steps follow Aider's own docs.</p>
+        <p><strong>Why partial:</strong> Aider will not find skills on its own. You load the skill text and run the commands yourself.</p>
+      </div>
+      <p class="lead">Aider has no skills or plugins. It can still read the main Slashbooks skill and run the <code>books</code> command for you. The <code>books</code> command does the math.</p>
+
+      <h2 id="before-you-start">Before you start</h2>
+      <p>You need:</p>
+      <ul>
+        <li>Aider and a model key.</li>
+        <li>git.</li>
+        <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
+        <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
+      </ul>
+
+      <h2 id="set-it-up">Set it up</h2>
+      <ol>
+        <li>Get Slashbooks and install the <code>books</code> command in its own Python environment. The lines stop at the first error. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>. Then add <code>~/.slashbooks/venv/bin</code> to your <code>PATH</code>, so you can type <code>books</code> alone:
+          <pre><code>python3 -c 'import os, sys
+if sys.version_info &lt; (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+python3 -m venv ~/.slashbooks/venv &amp;&amp;
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
+~/.slashbooks/venv/bin/books --help</code></pre>
+        </li>
+        <li>Start Aider in your books folder with the main skill loaded as read-only:
+          <pre><code>cd ~/Documents/books
+aider --read ~/slashbooks/skills/books/SKILL.md</code></pre>
+        </li>
+        <li>Ask Aider to set up the demo company. When it suggests a <code>books</code> command, run it with <code>/run</code>:
+          <pre><code>/run books demo init northstar-demo</code></pre>
+        </li>
+      </ol>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>Load the skill with <code>--read</code> (or <code>/read</code> in the chat). Aider then treats it as reference and does not edit it.</li>
+        <li>The other skills cover the monthly close, questions, and exports. Load one with <code>/read ~/slashbooks/skills/books-close/SKILL.md</code> when you need it.</li>
+        <li>Aider edits files from its chat. Keep each company in its own folder and check its changes.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://aider.chat/docs/usage/conventions.html">Aider docs: Specifying coding conventions (--read)</a></li>
+        <li><a href="https://aider.chat/docs/usage/lint-test.html">Aider docs: Linting and testing (/run)</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Slashbooks is beta software. Not tax, legal, or accounting advice.</p>
+    <p><a href="../">All setup guides</a> &middot; <a href="https://github.com/giltotherescue/slashbooks/issues">GitHub issues</a> &middot; <a href="../../contact/">Contact</a> &middot; <a href="../../privacy/">Privacy</a> &middot; <a href="../../terms/">Terms</a> &middot; <a href="../../llms.txt">llms.txt</a></p>
+    <p>Slashbooks is an independent open-source project, not affiliated with or endorsed by Anthropic or OpenAI, or by the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+  </footer>
+</body>
+</html>
