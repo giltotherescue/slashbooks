@@ -24,6 +24,9 @@ A connector is the Slashbooks side; a provider is the outside service it talks t
   [imports](imports.md).
 - **CSV** for Amex activity exports, and as a fallback for any account you cannot
   connect live. See [imports](imports.md).
+- **Bank and card statements** for historical activity the live feed cannot
+  reach. Import CSV with a saved column profile, or use OFX, QFX, or QBO
+  (Web Connect) with a profile for each account. See [statement file imports](imports.md#statement-files-csv-ofx-qfx-and-qbo).
 
 This list grows over time, and you are not limited to it (see Custom connectors
 below).

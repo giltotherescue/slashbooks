@@ -455,13 +455,13 @@ from an unpaid bill to the month-end close.
 
 To test your checkout through an agent, add it as a local marketplace with the
 steps in [Install from a copy on your computer](#install-from-a-copy-on-your-computer).
-[CONTRIBUTING.md](CONTRIBUTING.md) covers local demo books, local plugin testing,
-and how to open the plugin page when the Codex app hides a local marketplace.
+The [development notes](docs/development.md) cover local demo books and plugin testing.
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Do not commit API keys, bank exports,
 QuickBooks exports, company ledgers, generated reports, or entity directories.
+Find operator and developer guides in the [documentation index](docs/README.md).
 
 ## Support
 

@@ -1,0 +1,31 @@
+name: Agent setup problem
+description: Get help with a step in an agent setup guide.
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic examples only. Do not paste real transactions, balances, company files, or credentials.
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+    validations:
+      required: true
+  - type: input
+    id: guide
+    attributes:
+      label: Setup guide
+      description: Paste the guide link or give its title.
+    validations:
+      required: true
+  - type: textarea
+    id: step
+    attributes:
+      label: Which step failed, and what happened?
+      description: Include the command and relevant error text after removing any private data.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Operating system and versions
+      description: Include your shell and the output of `python3 --version` (or `py -3 --version` on Windows). If you know your Slashbooks plugin version or checkout revision, include it too.
