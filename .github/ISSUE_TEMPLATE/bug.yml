@@ -1,0 +1,24 @@
+name: Bug report
+description: Report unexpected behavior in Slashbooks.
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic examples only. Do not paste real transactions, balances, company files, or credentials. Report security issues privately using the security policy.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the command and the smallest synthetic example that shows the problem. Remove private data from any error output.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include your OS, Python version, Slashbooks version, and agent (if you used one).

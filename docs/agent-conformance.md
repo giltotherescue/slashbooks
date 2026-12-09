@@ -100,7 +100,7 @@ python3 -m slashbooks_conformance run --agent codex --json report.json
 ```
 
 The Codex adapter does not load a plugin directory. Install the plugin build into
-Codex first (see [CONTRIBUTING.md](../CONTRIBUTING.md)). The Codex adapter has
+Codex first (see [local plugin testing](development.md#local-plugin-testing)). The Codex adapter has
 unit tests only for command construction.
 
 API loop, with the plugin skills as the system prompt:

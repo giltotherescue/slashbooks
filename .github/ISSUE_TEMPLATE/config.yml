@@ -1,0 +1,4 @@
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/giltotherescue/slashbooks/blob/main/SECURITY.md
+    about: Follow the security policy instead of opening a public issue.

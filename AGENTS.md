@@ -132,7 +132,7 @@ math live in the modules, never in `cli.py` or in skills. Skills invoke the
 `books` CLI; they never compute results themselves.
 
 To add a reusable connector or an account-catalog starter, follow the recipes in
-[CONTRIBUTING.md](CONTRIBUTING.md). A one-off, company-specific connector
+[the development notes](docs/development.md). A one-off, company-specific connector
 instead lives in that company's `ingestion/custom/` and feeds `books ingest`;
 see [docs/connectors.md](docs/connectors.md).
 

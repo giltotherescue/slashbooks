@@ -240,6 +240,15 @@ class DetectionTests(unittest.TestCase):
 
 
 class OfxTests(unittest.TestCase):
+    def test_detects_ofx_and_qfx_fixtures(self):
+        for name in ("checking.ofx", "card.qfx"):
+            with self.subTest(name=name):
+                self.assertTrue(ofx.looks_like_ofx(fixture(name).read_text(encoding="utf-8")))
+
+    def test_does_not_detect_csv_as_ofx(self):
+        text = fixture("chase_like_checking.csv").read_text(encoding="utf-8")
+        self.assertFalse(ofx.looks_like_ofx(text))
+
     def test_sgml_checking_statement(self):
         [stmt] = ofx.parse_ofx(fixture("checking.ofx").read_text(encoding="utf-8"))
         self.assertEqual(stmt.kind, "bank")
@@ -312,6 +321,25 @@ class ImportTests(unittest.TestCase):
 
     def imp(self, name: str, profile: str | None = None, **kwargs):
         return si.import_file(self.entity, fixture(name), profile=profile, ts="2026-02-01T00:00:00Z", **kwargs)
+
+    def test_csv_import_signs_unsigned_amounts_using_direction_column(self):
+        name = "checking_direction_column.csv"
+        profile = "checking-direction"
+        self.map(name, profile, sign="direction_column")
+
+        result = self.imp(name, profile)
+
+        self.assertEqual(result["status"], "imported")
+        queue_path = self.entity / "staging" / "pending-categorization.json"
+        queued = json.loads(queue_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(queued), 5)
+        self.assertEqual({row["date"]: row["amount"] for row in queued}, {
+            "2026-01-05": "120.00",
+            "2026-01-06": "-18.25",
+            "2026-01-07": "-42.00",
+            "2026-01-08": "65.50",
+            "2026-01-09": "-9.75",
+        })
 
     def test_csv_import_records_metadata_and_is_idempotent(self):
         saved = self.map("chase_like_checking.csv", "chase-checking")

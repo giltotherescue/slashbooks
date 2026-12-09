@@ -1,0 +1,25 @@
+name: Connector request
+description: Suggest a provider or file format for importing data.
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic examples only. Do not paste real transactions, balances, company files, or credentials.
+  - type: input
+    id: source
+    attributes:
+      label: Provider and source file or API
+      description: Name the provider and the type of export or API you want to use.
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What do you want to import, and why?
+      description: If a current import option does not work, tell us which one you tried and what was missing.
+    validations:
+      required: true
+  - type: textarea
+    id: format
+    attributes:
+      label: Public documentation or a synthetic example
+      description: Share a link to public documentation or a made-up sample that shows the layout.
