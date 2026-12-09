@@ -426,10 +426,10 @@ and ask only for missing material facts; do not expand company authority. See
 These procedures are the single source for the rules they cover. Run each command
 and follow its output. Do not rely on memory of the text, and do not copy it here.
 
-- `scripts/books procedures show categorize-record` (version 2)
-- `scripts/books procedures show reconcile` (version 1)
-- `scripts/books procedures show non-blocking` (version 1)
-- `scripts/books procedures show month-end-check` (version 1)
-- `scripts/books procedures show catch-up` (version 2)
-- `scripts/books procedures show communication` (version 2)
-- `scripts/books procedures show hard-rules` (version 4)
+- `scripts/books procedures show categorize-record` (version 3)
+- `scripts/books procedures show reconcile` (version 2)
+- `scripts/books procedures show non-blocking` (version 2)
+- `scripts/books procedures show month-end-check` (version 2)
+- `scripts/books procedures show catch-up` (version 3)
+- `scripts/books procedures show communication` (version 3)
+- `scripts/books procedures show hard-rules` (version 5)

@@ -160,7 +160,7 @@ class TaughtCategoryTests(unittest.TestCase):
 
     def test_procedure_carries_the_rule(self) -> None:
         proc = procedures.get_procedure("categorize-record")
-        self.assertEqual(proc["version"], 2)
+        self.assertEqual(proc["version"], 3)
         self.assertTrue(any("queue taught" in rule for rule in proc["rules"]))
 
 

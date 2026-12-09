@@ -75,10 +75,10 @@ class ProcedureSourceTests(unittest.TestCase):
         onboarding = procedures.get_procedure("onboarding-profile")["rules"]
         communication = procedures.get_procedure("communication")["rules"]
         self.assertTrue(any("current approved policy" in rule for rule in hard))
-        self.assertTrue(any("person-only" in rule and "grants itself" in rule for rule in hard))
+        self.assertTrue(any("person-only" in rule and "grant itself" in rule for rule in hard))
         self.assertTrue(any("Local files and version-checked CLI file operations" in rule for rule in onboarding))
-        self.assertTrue(any("keep onboarding incomplete" in rule for rule in onboarding))
-        self.assertTrue(any("plain business words" in rule for rule in communication))
+        self.assertTrue(any("onboarding stays incomplete" in rule for rule in onboarding))
+        self.assertTrue(any("plain business words" in rule.lower() for rule in communication))
         self.assertTrue(any("without inferring their role, access or authority" in rule for rule in communication))
 
 

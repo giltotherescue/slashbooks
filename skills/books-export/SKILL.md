@@ -383,9 +383,9 @@ the owner, propose a value with its evidence, and note it for the preparer to co
 These procedures are the single source for the rules they cover. Run each command
 and follow its output. Do not rely on memory of the text, and do not copy it here.
 
-- `scripts/books procedures show catch-up` (version 2)
-- `scripts/books procedures show communication` (version 2)
-- `scripts/books procedures show hard-rules` (version 4)
+- `scripts/books procedures show catch-up` (version 3)
+- `scripts/books procedures show communication` (version 3)
+- `scripts/books procedures show hard-rules` (version 5)
 
 
 When the owner needs to correct the fiscal calendar, use
