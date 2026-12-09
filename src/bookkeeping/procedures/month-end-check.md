@@ -1,11 +1,11 @@
 ---
 name: month-end-check
-version: 1
+version: 2
 title: Month-end check
 ---
-- Prepare only the period range that the run or the user selected.
-- For a month-to-date run, treat the result as provisional. Do not run final readiness and do not try to close the period.
-- For a completed period, run the engine readiness assessment after imports, proposals, reviews and reconciliations are current.
-- If the service evaluates readiness after your session, do not claim the period is ready. Report your preparation state only.
+- Preparation covers only the period range that the run or the user selected.
+- A month-to-date run gives a provisional result. Final readiness does not run and the period is not closed.
+- For a completed period, the engine readiness assessment runs after imports, proposals, reviews and reconciliations are current.
+- If the service evaluates readiness after the session, the period is not claimed to be ready. Only the preparation state is reported.
 - A successful command means only that the command succeeded. It does not mean the period is ready.
-- Report blockers in plain language, with the missing fact for each one.
+- Blockers are reported in plain language, with the missing fact for each one.

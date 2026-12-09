@@ -1,89 +1,89 @@
 {
-  "bundle_sha256": "9e0646e2176c8ddafe4e1b2eda57433ec1525288d540cfa97eec2cbb4aa9b0b5",
+  "bundle_sha256": "27aef4d58ef6de0c990b55bb8d36ca20d6f9c597b4705c430a0df54c13d71bb5",
   "procedures": [
     {
       "name": "catch-up",
-      "version": 2,
+      "version": 3,
       "title": "Catch up from statement files",
-      "sha256": "e53930180331bb675ae1b991e60023f6ad35235f7ad964122e182456aec51e1c"
+      "sha256": "823c0656ef0450e11c4b6272db44aa43a87661dd18304350edd967fcae6cfa54"
     },
     {
       "name": "categorize-record",
-      "version": 2,
+      "version": 3,
       "title": "Categorize and record transactions",
-      "sha256": "83e770636a4f9fdcae01abb764387fe37a978193a12c90a8d328324288add047"
+      "sha256": "f34054d9beacefd7df7c22552b24205b1cd51903af8daedf52bc9997f3389643"
     },
     {
       "name": "communication",
-      "version": 2,
+      "version": 3,
       "title": "Clear communication",
-      "sha256": "643197594b0bbd52ed6226d1c0221bb59cb034881787c1d1d7d618d51b52e86b"
+      "sha256": "50645cde82a96099db82ba0598bc9b88a2e53f0c756ae2618d2f3946085706f2"
     },
     {
       "name": "document-intake",
-      "version": 1,
+      "version": 2,
       "title": "Document intake",
-      "sha256": "364b53e363d3ec1eaab3d36188a0207d64f0497895424e5169a1bf782b3f026a"
+      "sha256": "d181aea55395faa3e0c79e8ef59cec3a6ddc7feadead4f01a9d5681e5a6bfa28"
     },
     {
       "name": "draft-insights",
-      "version": 1,
+      "version": 2,
       "title": "Draft insights",
-      "sha256": "e8bdf25402db6b0cbc855d7f290317f74c44231371e76f744abb00d82e6d6767"
+      "sha256": "714c4623668b75090e0e4f6fd79a717dc32f2d0c480bfcc76d718bd882efbf63"
     },
     {
       "name": "emailed-answers",
-      "version": 2,
+      "version": 3,
       "title": "Emailed answers",
-      "sha256": "952a69f25783b61ccd153047a56d15cb0f4d898d37ef1e7f80b8e76ebe0053cb"
+      "sha256": "e8f4eefc2c6e0ff4dcd62012d622b43199f196bd1eaa197f87e7152b5e746a0d"
     },
     {
       "name": "grouped-replies",
-      "version": 1,
+      "version": 2,
       "title": "Grouped replies",
-      "sha256": "8e57bc419afa54c0b62de8e314645a0f8cbc342bcc3f623e0f42bc1f7ba93f6e"
+      "sha256": "3be1a8f47b1d9357100877220cd2796ca1a9fc4e7871a431ce8ea9a9d63b96ed"
     },
     {
       "name": "hard-rules",
-      "version": 4,
+      "version": 5,
       "title": "Hard rules for every agent",
-      "sha256": "a9b863d6c63fd773f10710f7e0e3407a6bb393ac8ee9b5c75bb4fa5cb52e2572"
+      "sha256": "cf1e9a0c4e53eebba669d64c1cb75ac9831397c590426dd6bc57da2f66ffd4f1"
     },
     {
       "name": "mail-triage",
-      "version": 2,
+      "version": 3,
       "title": "Mail triage",
-      "sha256": "8098f5ec0e017400e05c9076100acc28bdffb6e40aa221ab40c5f8bc1abad4de"
+      "sha256": "94c313537b71e244e98143c1fd9199b6cc3206ee7ebfe744bce063dad2964319"
     },
     {
       "name": "month-end-check",
-      "version": 1,
+      "version": 2,
       "title": "Month-end check",
-      "sha256": "425fb8a3924002568a1e7b6462634ceb37782556b73da0bc0c4470a655c98ecb"
+      "sha256": "ae665212f7322b2efdaf31e8f5e3cec946254792e0fd9cfa0f54ae2d84a76b39"
     },
     {
       "name": "non-blocking",
-      "version": 1,
+      "version": 2,
       "title": "Do not block unrelated work",
-      "sha256": "167025bb5eedcc72d22250fb58cfd77863c97ea7dd455bd05645aa0ec0453474"
+      "sha256": "64c1453f1d1512a57a63d004f85055871dbd76fd216c100ebbf063e07c9d5e1d"
     },
     {
       "name": "onboarding-profile",
-      "version": 2,
+      "version": 3,
       "title": "Onboarding and business profile",
-      "sha256": "ff062fc4a7476077c5ce398c120808ce79ec4985205520e16bca771b6c9e8864"
+      "sha256": "52f153a5ffe86587c94f03c4faa0f41def0b763ac79a4ffc4b924dcb436cf700"
     },
     {
       "name": "question-rules",
-      "version": 2,
+      "version": 3,
       "title": "Asking and answering questions",
-      "sha256": "801f7b05983eabd9fe3b965428654a60509731ece25900ac5e6c5ff375a854ff"
+      "sha256": "09fbd2475264d8d948b3648d1832a13b37cc28c57f8399f7632331498d1949e9"
     },
     {
       "name": "reconcile",
-      "version": 1,
+      "version": 2,
       "title": "Reconcile balances",
-      "sha256": "a7856c163dd24c7b11898ae80c6fa7c3295c4441aee2cef9f18525b5f9110209"
+      "sha256": "cdb9c0e8c9a7e66647ece5e86074e4d74c110e642e338a207ebdef84ad8a9b8a"
     }
   ]
 }

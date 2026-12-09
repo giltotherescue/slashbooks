@@ -1,12 +1,12 @@
 ---
 name: grouped-replies
-version: 1
+version: 2
 title: Grouped replies
 ---
-- Before you act on a grouped or inline reply, write an internal checklist. List every answered fact and its exact source scope.
-- Work through every independently actionable item before you record the outcome of the message.
-- One successful command does not finish the message. One unresolved subquestion does not stop the other items.
-- Apply each clear partial answer with the scoped answer flow. Then continue with the other sources and questions.
+- Before a grouped or inline reply is acted on, an internal checklist lists every answered fact and its exact source scope.
+- Every independently actionable item is worked through before the outcome of the message is recorded.
+- One successful command does not finish the message, and one unresolved subquestion does not stop the other items.
+- Each clear partial answer is applied with the scoped answer flow, and work then continues with the other sources and questions.
 - A grouped question can need more than one committed command, each with its own source subset.
-- Keep only the unresolved scope open. Close every part that the reply answered.
-- Do not ask the customer to repeat a fact that the reply already gave.
+- Only the unresolved scope stays open. Every part that the reply answered is closed.
+- The customer is not asked to repeat a fact that the reply already gave.
