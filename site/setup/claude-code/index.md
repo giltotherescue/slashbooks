@@ -50,6 +50,8 @@ Open `~/Documents/books` in Claude Code and say:
 
 The demo uses a made-up company, so you can learn the steps before you connect real accounts.
 
+Claude first lists the made-up answers for Northstar Metrics and asks if you want to change any. Say it looks good. It then creates a `slashbooks-northstar-demo` folder inside your books folder and shows the profit and loss, the balance sheet, and three transactions waiting for your review.
+
 ## Official docs
 
 - [Claude Code docs: Discover and install plugins](https://code.claude.com/docs/en/plugins/install)

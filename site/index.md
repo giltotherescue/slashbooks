@@ -170,7 +170,7 @@ By default, each company's books are files in a folder on your computer. You can
 
 ### Which AI agents can use it?
 
-Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the `books` command line. Each agent has its own [setup guide](https://slashbooks.org/setup/). No agent has run the books from start to finish in a recorded test yet.
+Claude Cowork, Claude Code, Codex, and Antigravity install it as a plugin. Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the `books` command line. Each agent has its own [setup guide](https://slashbooks.org/setup/). No agent has run the books from start to finish in a recorded test yet.
 
 ### Can I hand my books to my accountant at year end?
 

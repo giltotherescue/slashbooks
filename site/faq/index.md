@@ -26,7 +26,7 @@ Slashbooks is built for a small business. Its accounts, reports, and accountant 
 
 ### Which AI agents can use it?
 
-Claude Cowork, Claude Code, Codex, GitHub Copilot CLI, and Antigravity install it as a plugin. Cursor, Windsurf (now Devin Desktop), Cline, OpenCode, Amp, Goose, OpenClaw, Hermes, Kilo Code, Qwen Code, Crush, and Zed read its skills folder. Gemini CLI, Grok Bot, Dots, and Aider need extra steps.
+Claude Cowork, Claude Code, Codex, and Antigravity install it as a plugin. Windsurf (now Devin Desktop), Cline, OpenCode, Amp, Goose, OpenClaw, Hermes, Kilo Code, Qwen Code, Crush, and Zed read its skills folder. Gemini CLI, Grok Bot, Dots, and Aider need extra steps.
 
 Each agent has its own setup guide. No agent has run the books from start to finish in a recorded test yet, and each guide says what we checked.
 
