@@ -29,7 +29,7 @@ SITE = ROOT / "site"
 ORIGIN = "https://slashbooks.org"
 # The per-agent setup guides, in the order of the build spec.
 AGENT_SLUGS = [
-    "claude-cowork", "claude-code", "codex", "cursor", "grok-bot", "copilot-cli", "gemini-cli",
+    "claude-cowork", "claude-code", "codex", "grok-bot", "gemini-cli",
     "dots", "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
     "antigravity", "aider", "kilo-code", "qwen-code", "crush", "zed",
 ]
@@ -495,7 +495,7 @@ UNTESTED = "Not tested end to end yet"
 # Real terminal captures from the build spec. Each one must be committed and used.
 CAPTURED_SHOTS = [
     "claude-code/01-plugin-install-cli",
-    "codex/01-plugin-install-cli", "copilot-cli/01-plugin-marketplace-install",
+    "codex/01-plugin-install-cli",
     "antigravity/01-plugin-install-cli", "gemini-cli/01-skills-install-user",
     "cline/01-skill-add-local-clone", "opencode/01-debug-skill-discovers-books",
     "goose/01-layout-and-skills-list",
@@ -504,7 +504,7 @@ CAPTURED_SHOTS = [
     "crush/01-logs-skills-loaded", "zed/01-agent-slash-menu", "zed/02-project-tree",
 ]
 # Gil declined to sign in to these apps, so their guides carry no app screenshots.
-NO_GUI_SHOTS = ["claude-cowork", "cursor", "grok-bot", "dots"]
+NO_GUI_SHOTS = ["claude-cowork", "grok-bot", "dots"]
 
 
 class _Figures(HTMLParser):
@@ -538,7 +538,7 @@ def setup_copy() -> dict[str, str]:
 
 class SetupGuideTests(unittest.TestCase):
     def test_every_agent_has_an_html_page_and_a_markdown_twin(self):
-        self.assertEqual(len(AGENT_SLUGS), 21)
+        self.assertEqual(len(AGENT_SLUGS), 19)
         for page in AGENT_PAGES:
             html = (SITE / page / "index.html").read_text(encoding="utf-8")
             md = (SITE / page / "index.md").read_text(encoding="utf-8")
@@ -683,7 +683,6 @@ class SetupGuideTests(unittest.TestCase):
         "claude-code": ["/plugin marketplace add giltotherescue/slashbooks\n/plugin install slashbooks@slashbooks",
                         "claude plugin install slashbooks@slashbooks"],
         "codex": ["codex plugin marketplace add giltotherescue/slashbooks\ncodex plugin add slashbooks@slashbooks"],
-        "copilot-cli": ["copilot plugin marketplace add giltotherescue/slashbooks\ncopilot plugin install slashbooks@slashbooks"],
         "antigravity": ["agy plugin install https://github.com/giltotherescue/slashbooks"],
         "gemini-cli": ["gemini skills install https://github.com/giltotherescue/slashbooks --path skills",
                        "ln -s ~/slashbooks/scripts/books ~/.gemini/scripts/books"],
@@ -704,7 +703,7 @@ class SetupGuideTests(unittest.TestCase):
         "crush": ["npm install -g @charmland/crush", "crush logs", "Successfully loaded skill name=books"],
         "zed": ["https://zed.dev/docs/ai/skills", "trust the folder"],
     }
-    LAYOUT_PAGES = ["cursor", "windsurf", "amp", "goose", "opencode", "kilo-code", "qwen-code", "crush", "zed"]
+    LAYOUT_PAGES = ["windsurf", "amp", "goose", "opencode", "kilo-code", "qwen-code", "crush", "zed"]
     LAYOUT_LINK = "ln -s ../../.slashbooks/scripts/books .agents/scripts/books"
 
     def test_each_guide_carries_its_commands_in_both_twins(self):

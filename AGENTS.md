@@ -97,7 +97,7 @@ The Python package is in `src/bookkeeping/`:
   agent run exists; do not write "tested", "supported", or "verified".
   Name Windsurf as "Windsurf (now Devin Desktop)". Pages ship without a
   screenshot when none exists; never leave a placeholder box. Gil declined to
-  sign in to Claude Desktop, ChatGPT, Cursor and Grok Bot, so those guides carry
+  sign in to Claude Desktop, ChatGPT and Grok Bot, so those guides carry
   no app screenshots (`tests/test_site.py` checks this).
 - When changing setup commands, check any terminal capture on the same page.
   Replace or remove captures that show obsolete commands, in both page twins.

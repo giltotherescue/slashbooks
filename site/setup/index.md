@@ -19,14 +19,12 @@ These apps install Slashbooks as a plugin. The plugin brings the skills and the 
 - [Claude Cowork](https://slashbooks.org/setup/claude-cowork/): From docs only. Add Slashbooks from GitHub in the Cowork plugin settings. No terminal needed.
 - [Claude Code](https://slashbooks.org/setup/claude-code/): Install checked. Two commands in Claude Code add the plugin. Start a new session after.
 - [Codex](https://slashbooks.org/setup/codex/): Install checked. Two terminal commands add the plugin to the Codex CLI and app.
-- [GitHub Copilot CLI](https://slashbooks.org/setup/copilot-cli/): Install checked. Copilot CLI reads the Slashbooks marketplace. Two commands install it.
 - [Antigravity](https://slashbooks.org/setup/antigravity/): Install checked. One command installs the plugin from its GitHub address.
 
 ### Add the skills folder
 
 These apps read skill folders. You point them at the Slashbooks skills, or set up the shared layout in your books folder.
 
-- [Cursor](https://slashbooks.org/setup/cursor/): From docs only. Cursor reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
 - [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/): From docs only. Reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
 - [Cline](https://slashbooks.org/setup/cline/): Install checked. `cline skill add` copies the skills in. Add one link so they find the books command.
 - [OpenCode](https://slashbooks.org/setup/opencode/): Install checked. OpenCode finds the skills in `.agents/skills/`, or wherever `opencode.json` points.

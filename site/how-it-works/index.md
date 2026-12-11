@@ -6,7 +6,7 @@ Slashbooks has three parts. Your AI agent talks with you. The engine does the ac
 
 - **The engine.** A program called `books` that runs on your computer. It imports activity, posts entries, checks balances, and builds reports. It does not call any AI model. The same input always gives the same numbers.
 - **Your books folder.** One folder for each company, such as `~/Documents/books/acme-co/`. It holds the company's settings, books, source documents, review queue, and reports. You own it and choose how to back it up.
-- **Your AI agent.** Claude Code, Codex, Cursor, or another agent from the [setup guides](https://slashbooks.org/setup/). It reads the Slashbooks skills, runs `books` commands, and asks you about anything unclear. The skills tell it what to run. They never do the math themselves.
+- **Your AI agent.** Claude Code, Codex, or another agent from the [setup guides](https://slashbooks.org/setup/). It reads the Slashbooks skills, runs `books` commands, and asks you about anything unclear. The skills tell it what to run. They never do the math themselves.
 
 ## A month in the books
 
