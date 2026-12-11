@@ -41,10 +41,10 @@ NAV = [
 GUIDES = [
     ("Install as a plugin", [
         ("claude-cowork", "Claude Cowork"), ("claude-code", "Claude Code"), ("codex", "Codex"),
-        ("copilot-cli", "GitHub Copilot CLI"), ("antigravity", "Antigravity"),
+        ("antigravity", "Antigravity"),
     ]),
     ("Add the skills folder", [
-        ("cursor", "Cursor"), ("windsurf", "Windsurf (now Devin Desktop)"), ("cline", "Cline"),
+        ("windsurf", "Windsurf (now Devin Desktop)"), ("cline", "Cline"),
         ("opencode", "OpenCode"), ("amp", "Amp"), ("goose", "Goose"), ("openclaw", "OpenClaw"),
         ("hermes", "Hermes"), ("kilo-code", "Kilo Code"), ("qwen-code", "Qwen Code"),
         ("crush", "Crush"), ("zed", "Zed"),
