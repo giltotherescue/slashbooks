@@ -38,12 +38,14 @@ DROPPED_SLUGS = ["roo-code"]
 AGENT_PAGES = [f"setup/{slug}/" for slug in AGENT_SLUGS]
 # Pages added in the multi-page redesign; each has a Markdown twin.
 DOC_PAGES = ["how-it-works/", "faq/", "sample-report/"]
-HTML_PAGES = ["", "setup/", *DOC_PAGES, "contact/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/", *AGENT_PAGES]
+COMPARE_PAGES = ["vs-bench/", "vs-quickbooks/", "vs-beancount/", "vs-hledger/"]
+QA_PAGES = ["switch-from-quickbooks/", "can-an-ai-agent-do-bookkeeping/", "accountant-tax-handoff/"]
+HTML_PAGES = ["", "setup/", *DOC_PAGES, "contact/", "privacy/", "terms/", *COMPARE_PAGES, *QA_PAGES, *AGENT_PAGES]
 INNER_PAGES = HTML_PAGES[1:]
 # Prose files written for agents and people in this change; held to the copy rules.
 NEW_COPY = ["setup/index.html", "setup/index.md", "contact/index.html", "contact/index.md",
             "404.html", "404.md", "index.html", "index.md", "llms.txt",
-            "vs-quickbooks/index.html", "vs-quickbooks/index.md", "vs-bench/index.html", "vs-bench/index.md",
+            *[page + name for page in (*COMPARE_PAGES, *QA_PAGES) for name in ("index.html", "index.md")],
             *[page + name for page in DOC_PAGES for name in ("index.html", "index.md")],
             *[page + "index.html" for page in AGENT_PAGES], *[page + "index.md" for page in AGENT_PAGES]]
 
@@ -428,7 +430,7 @@ class ChromeTests(unittest.TestCase):
             self.assertIn(prefix, routes["exclude"])
 
     def test_new_pages_follow_the_copy_rules(self):
-        for page in ["", *DOC_PAGES, "vs-quickbooks/", "vs-bench/"]:
+        for page in ["", *DOC_PAGES, *COMPARE_PAGES, *QA_PAGES]:
             for name in ("index.html", "index.md"):
                 text = (SITE / page / name).read_text(encoding="utf-8")
                 self.assertNotRegex(text, r"(?i)\bnot\b[^.\n<]{0,60}\bbut\b", page + name)
@@ -766,6 +768,291 @@ class SetupGuideTests(unittest.TestCase):
     def test_setup_copy_avoids_not_x_but_y(self):
         for rel, text in setup_copy().items():
             self.assertNotRegex(text, r"(?i)\bnot\b[^.\n]{0,60}\bbut\b", rel)
+
+
+class SearchAndComparisonPageTests(unittest.TestCase):
+    NEW_SEARCH_PAGES = ["vs-beancount/", "vs-hledger/", *QA_PAGES]
+
+    def test_each_new_page_has_real_report_provenance_and_reachable_links(self):
+        faq_hrefs = parse("faq/index.html").hrefs
+        qb_hrefs = parse("vs-quickbooks/index.html").hrefs
+        for page in self.NEW_SEARCH_PAGES:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            self.assertIn('class="report"', html, page)
+            self.assertIn("Slashbooks 0.10.0", html, page)
+            self.assertIn("Slashbooks 0.10.0", md, page)
+            self.assertRegex(html, r'class="comparison\b', page)
+            self.assertIn("data-label=", html, page)
+            self.assertTrue(md.startswith("# "), page)
+            self.assertIn(f"/{page}", faq_hrefs, f"faq/index.html lacks /{page}")
+            if page != "vs-quickbooks/":
+                self.assertIn(f"/{page}", qb_hrefs, f"vs-quickbooks/index.html lacks /{page}")
+
+    def test_comparison_and_qa_pages_are_not_thin_or_duplicate(self):
+        import difflib
+        bodies = {}
+        for page in [*COMPARE_PAGES, *QA_PAGES]:
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            self.assertGreaterEqual(len(md.split()), 450, f"{page} is too thin")
+            bodies[page] = [line.strip() for line in md.splitlines() if line.strip()]
+        pages = list(bodies)
+        for i, a in enumerate(pages):
+            for b in pages[i + 1:]:
+                ratio = difflib.SequenceMatcher(None, bodies[a], bodies[b]).ratio()
+                self.assertLess(ratio, 0.35, f"{a} and {b} overlap ({ratio:.0%})")
+
+    @staticmethod
+    def _non_report_blocks(rel: str) -> list[str]:
+        text = (SITE / rel).read_text(encoding="utf-8")
+        if rel.endswith(".html"):
+            without_reports = re.sub(r'<figure class="report">.*?</figure>', "", text, flags=re.DOTALL)
+            return [unescape(m.group(1)).strip()
+                    for m in re.finditer(r"<pre[^>]*><code>(.*?)</code></pre>", without_reports, re.DOTALL)]
+        blocks = [m.group(1).strip() for m in re.finditer(r"```\n(.*?)```", text, re.DOTALL)]
+        return [b for b in blocks if not b.startswith("$ ")]
+
+    @staticmethod
+    def _install_bin_stubs(bin_dir: Path, scripts: dict[str, str]) -> str:
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        for name, body in scripts.items():
+            script = bin_dir / name
+            script.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8")
+            script.chmod(0o755)
+        return f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"
+
+    @unittest.skipUnless(os.name != "nt" and shutil.which("sh"), "requires a POSIX shell")
+    def test_beancount_migration_recipe_reserves_folder_stages_flatten_and_guards_import(self):
+        html_blocks = self._non_report_blocks("vs-beancount/index.html")
+        md_blocks = self._non_report_blocks("vs-beancount/index.md")
+        self.assertEqual(html_blocks, md_blocks)
+        self.assertEqual(len(html_blocks), 3)
+        dry_cmd, flatten_cmd, import_cmd = html_blocks
+        self.assertNotIn("--force", import_cmd)
+        for name in ("index.html", "index.md"):
+            raw = unescape((SITE / "vs-beancount" / name).read_text(encoding="utf-8"))
+            self.assertNotIn("> books.beancount", raw, name)
+            self.assertNotIn("migrate --entity ~/Documents/books/maple-lane --force", raw, name)
+
+        stub_scripts = {
+            "bean-check": '[ "${BEAN_CHECK_FAIL:-0}" = 1 ] && exit 1; [ -f "$1" ]',
+            "bean-query": (
+                '[ "${BEAN_QUERY_MODE:-ok}" = fail ] && exit 1\n'
+                '[ "${BEAN_QUERY_MODE:-ok}" = empty ] && exit 0\n'
+                "printf '%s\\n' '2025-01-01 open Assets:Bank:Checking USD'"
+            ),
+            "books": (
+                'printf \'books %s\\n\' "$*" >> "$HOME/books.log"\n'
+                'if [ "$1 $2" = "ledger migrate" ]; then\n'
+                '    case "$*" in\n'
+                '        *--dry-run*) [ "${DRY_RUN_FAIL:-0}" = 1 ] && exit 1 ;;\n'
+                '    esac\n'
+                'fi\n'
+                'exit 0'
+            ),
+        }
+        for existing in ("directory", "dangling symlink"):
+            with self.subTest(existing=existing), tempfile.TemporaryDirectory() as home:
+                home_path = Path(home)
+                path_env = self._install_bin_stubs(home_path / "bin", stub_scripts)
+                (home_path / "main.beancount").write_text("2025-01-01 open Assets:Bank:Checking USD\n", encoding="utf-8")
+                dest = home_path / "Documents/books/maple-lane"
+                dest.parent.mkdir(parents=True)
+                if existing == "directory":
+                    dest.mkdir()
+                    (dest / "books.beancount").write_text("existing-company\n", encoding="utf-8")
+                else:
+                    dest.symlink_to(dest.parent / "missing-target")
+                res = subprocess.run(
+                    ["sh", "-c", f"{dry_cmd}\n{import_cmd}"],
+                    env={**os.environ, "HOME": home, "PATH": path_env},
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertNotEqual(res.returncode, 0)
+                self.assertFalse((home_path / "books.log").exists())
+                if existing == "directory":
+                    self.assertEqual((dest / "books.beancount").read_text(encoding="utf-8"), "existing-company\n")
+
+        for mode in ("fail", "empty"):
+            with self.subTest(flatten=mode), tempfile.TemporaryDirectory() as home:
+                home_path = Path(home)
+                path_env = self._install_bin_stubs(home_path / "bin", stub_scripts)
+                (home_path / "main.beancount").write_text("original-ledger\n", encoding="utf-8")
+                script = (
+                    f"DRY_RUN_FAIL=1\nexport DRY_RUN_FAIL\n{dry_cmd}\n"
+                    f"DRY_RUN_FAIL=0\nBEAN_QUERY_MODE={mode}\nexport DRY_RUN_FAIL BEAN_QUERY_MODE\n{flatten_cmd}\n"
+                    f"{import_cmd}"
+                )
+                res = subprocess.run(
+                    ["sh", "-c", script],
+                    env={**os.environ, "HOME": home, "PATH": path_env},
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertNotEqual(res.returncode, 0)
+                installed = home_path / "Documents/books/maple-lane/books.beancount"
+                self.assertEqual(installed.read_text(encoding="utf-8"), "original-ledger\n")
+                log = (home_path / "books.log").read_text(encoding="utf-8")
+                self.assertNotIn(f"books ledger migrate --entity {installed.parent}\n", log)
+
+        with tempfile.TemporaryDirectory() as home:
+            home_path = Path(home)
+            path_env = self._install_bin_stubs(home_path / "bin", stub_scripts)
+            (home_path / "main.beancount").write_text("original-ledger\n", encoding="utf-8")
+            script = (
+                f"DRY_RUN_FAIL=1\nexport DRY_RUN_FAIL\n{dry_cmd}\n"
+                f"DRY_RUN_FAIL=0\nBEAN_QUERY_MODE=ok\nexport DRY_RUN_FAIL BEAN_QUERY_MODE\n{flatten_cmd}\n"
+                f"{import_cmd}"
+            )
+            res = subprocess.run(
+                ["sh", "-c", script],
+                env={**os.environ, "HOME": home, "PATH": path_env},
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            installed = home_path / "Documents/books/maple-lane/books.beancount"
+            self.assertIn("Assets:Bank:Checking", installed.read_text(encoding="utf-8"))
+            log = (home_path / "books.log").read_text(encoding="utf-8")
+            self.assertIn(f"books ledger migrate --entity {installed.parent}\n", log)
+
+        fixture_dir = ROOT / "tests" / "fixtures" / "beancount_interop"
+        with self.subTest(engine="real-books"), tempfile.TemporaryDirectory() as home:
+            home_path = Path(home)
+            shutil.copyfile(fixture_dir / "ordinary.beancount", home_path / "main.beancount")
+            path_env = self._install_bin_stubs(home_path / "bin", {"bean-check": '[ -s "$1" ]'})
+            (home_path / "bin" / "books").symlink_to(ROOT / "scripts" / "books")
+            env = {
+                **os.environ,
+                "HOME": home,
+                "PATH": path_env,
+                "SLASHBOOKS_PYTHON": sys.executable,
+                "PYTHONPATH": str(ROOT / "src"),
+            }
+            first = subprocess.run(
+                ["sh", "-c", f"{dry_cmd}\n{import_cmd}"],
+                env=env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+            self.assertIn("entries:  6", first.stdout)
+            # Re-running against the existing company folder must refuse and preserve its 6 entries.
+            (home_path / "main.beancount").write_text("2025-01-01 open Assets:Bank:Checking USD\n", encoding="utf-8")
+            second = subprocess.run(
+                ["sh", "-c", f"{dry_cmd}\n{import_cmd}"],
+                env=env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertNotEqual(second.returncode, 0)
+            snap = home_path / "snapshot.beancount"
+            subprocess.run(
+                [str(home_path / "bin" / "books"), "ledger", "snapshot",
+                 "--entity", str(home_path / "Documents/books/maple-lane"), "--output", str(snap)],
+                env=env, check=True, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(
+                snap.read_text(encoding="utf-8"),
+                (fixture_dir / "ordinary.snapshot.beancount").read_text(encoding="utf-8"),
+            )
+
+            # Run the final block again in the same shell after adding a seventh entry.
+            # Restore the original source so a forced replacement would drop the new entry.
+            source = home_path / "main.beancount"
+            shutil.copyfile(fixture_dir / "ordinary.beancount", source)
+            later_entry = (
+                '\n2025-02-02 * "Later design sale"\n'
+                '  Assets:Bank:Checking  25.00 USD\n'
+                '  Income:Design  -25.00 USD\n'
+            )
+            (home_path / "with-sale.beancount").write_text(
+                source.read_text(encoding="utf-8") + later_entry, encoding="utf-8",
+            )
+            add_activity = (
+                'entity="$HOME/Documents/books/maple-lane"\n'
+                'cp "$HOME/with-sale.beancount" "$entity/books.beancount" &&\n'
+                'books ledger migrate --entity "$entity" --force &&\n'
+                'cp "$HOME/main.beancount" "$entity/books.beancount"'
+            )
+            snapshot = 'books ledger snapshot --entity "$entity" --output "$HOME/snapshot.beancount"'
+            for phase in ("before first import", "before replay"):
+                with self.subTest(activity=phase):
+                    shutil.rmtree(home_path / "Documents/books/maple-lane")
+                    steps = [dry_cmd]
+                    if phase == "before replay":
+                        steps.append(import_cmd)
+                    steps.append(add_activity)
+                    script = "\n".join(f"{{\n{step}\n}} || exit 2" for step in steps)
+                    script += f"\nif {{\n{import_cmd}\n}}; then exit 3; fi\n{snapshot}"
+                    result = subprocess.run(
+                        ["sh", "-c", script], env=env, capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("entries:  7", result.stdout)
+                    self.assertIn(later_entry.strip(), snap.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(os.name != "nt" and shutil.which("sh"), "requires a POSIX shell")
+    def test_hledger_migration_recipe_checks_virtual_postings_before_export(self):
+        html_blocks = self._non_report_blocks("vs-hledger/index.html")
+        md_blocks = self._non_report_blocks("vs-hledger/index.md")
+        self.assertEqual(html_blocks, md_blocks)
+        self.assertEqual(len(html_blocks), 1)
+        convert_cmd = html_blocks[0]
+        for name in ("index.html", "index.md"):
+            raw = unescape((SITE / "vs-hledger" / name).read_text(encoding="utf-8"))
+            self.assertNotIn("/dev/stdin", raw, name)
+            migrate_part = raw.split("How the hledger-to-Slashbooks import works today", 1)[1]
+            self.assertLess(
+                migrate_part.index("docs/migrate-from-hledger.md"),
+                migrate_part.index("2025-01-01 open Assets:Bank:Checking"),
+                name,
+            )
+
+        hledger_stubs = {
+            "hledger": (
+                'printf \'hledger %s\\n\' "$*" >> "$HOME/hledger.log"\n'
+                'case "$*" in\n'
+                '    *" reg real:0"*)\n'
+                '        [ "${HAS_VIRTUAL:-0}" = 1 ] && printf \'%s\\n\' \'2025-01-05 (budget:rent) $-8.00\'\n'
+                '        exit 0 ;;\n'
+                '    *" print --export -x -O beancount"*)\n'
+                '        printf \'%s\\n\' \'2025-01-01 open Assets:Bank:Checking\'\n'
+                '        exit 0 ;;\n'
+                'esac\n'
+                'exit 0'
+            ),
+            "bean-check": '[ -s "$1" ]',
+            "bean-query": 'cat "$1"',
+        }
+        with tempfile.TemporaryDirectory() as home:
+            home_path = Path(home)
+            path_env = self._install_bin_stubs(home_path / "bin", hledger_stubs)
+            (home_path / "main.journal").write_text("2025-01-01 Opening\n", encoding="utf-8")
+            res = subprocess.run(
+                ["sh", "-c", convert_cmd],
+                env={**os.environ, "HOME": home, "PATH": path_env, "HAS_VIRTUAL": "1"},
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertNotEqual(res.returncode, 0)
+            log = (home_path / "hledger.log").read_text(encoding="utf-8")
+            self.assertIn("reg real:0", log)
+            self.assertNotIn("print --export", log)
+
+        with tempfile.TemporaryDirectory() as home:
+            home_path = Path(home)
+            path_env = self._install_bin_stubs(home_path / "bin", hledger_stubs)
+            (home_path / "main.journal").write_text("2025-01-01 Opening\n", encoding="utf-8")
+            res = subprocess.run(
+                ["sh", "-c", f"{convert_cmd} && test -s \"$migration_dir/import.beancount\""],
+                env={**os.environ, "HOME": home, "PATH": path_env, "HAS_VIRTUAL": "0"},
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+
+    def test_quickbooks_cutover_states_buffer_limits_at_claim(self):
+        for name, splitter in (("index.html", '<h2 id="two-routes">'), ("index.md", "## Choose how to switch")):
+            raw = unescape((SITE / "switch-from-quickbooks" / name).read_text(encoding="utf-8"))
+            self.assertNotIn("never counted twice", raw, name)
+            intro = raw.split(splitter, 1)[0].lower()
+            self.assertIn("3", intro, name)
+            self.assertIn("45", intro, name)
+            self.assertIn("reconcile", intro, name)
+            self.assertIn("split", intro, name)
 
 
 if __name__ == "__main__":

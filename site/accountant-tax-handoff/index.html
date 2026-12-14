@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accountant and tax handoff for AI bookkeeping | Slashbooks</title>
+  <meta name="description" content="What Slashbooks open-source bookkeeping gives your CPA at tax time: Excel close workbooks, daily coverage checks, and Lacerte or UltraTax trial balances.">
+  <link rel="canonical" href="https://slashbooks.org/accountant-tax-handoff/">
+  <meta property="og:title" content="What do I hand my accountant at tax time without QuickBooks?">
+  <meta property="og:description" content="Give your CPA reconciled financial statements, an Excel close workbook, source-coverage proof, and Lacerte or UltraTax trial-balance imports.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/accountant-tax-handoff/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <meta name="twitter:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/accountant-tax-handoff/index.md" title="Accountant and tax-time handoff in Markdown">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/setup/">Setup guides</a></li>
+        <li><a href="/sample-report/">Sample report</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <a class="github-link" href="https://github.com/giltotherescue/slashbooks"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><span class="star-count" data-star-count hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .9l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8l-4.4 2.5 1.1-4.9L.9 6l5-.5z"/></svg><span data-star-number></span><span class="visually-hidden"> stars</span></span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="with-toc">
+    <div class="narrow">
+      <header class="page-head">
+        <h1>What do I hand my accountant at tax time without QuickBooks?</h1>
+        <p class="lead">You send a checked Excel workbook and matching CSV schedules containing your financial statements, general ledger, bank reconciliations, 1099 vendor totals, and tie-out checks, backed by a daily source-coverage check and a draft trial balance mapped to US federal tax return lines.</p>
+      </header>
+
+      <p>Some accounting firms can work from reports if your books match your bank statements, they can trace entries back to those statements, and the amounts are grouped by tax return line. Other firms still require direct access to QuickBooks Online. Ask your accountant what they need before you switch. Slashbooks runs pre-handoff sanity checks first so open review items, missing statement months, or unreconciled accounts are caught before you send the package. Optionally, you and your accountant can also share the same books on an online server that runs the Slashbooks client.</p>
+
+      <h2 id="checks-first">Step 1: Pre-export sanity and coverage checks</h2>
+      <p>Before writing handoff files, <code>books coverage check</code>, <code>books readiness</code>, and <code>/books-export</code> verify the books across the period:</p>
+      <ul>
+        <li><strong>Complete calendar coverage.</strong> Every bank and card account is checked month by month for missing days, statement overlaps, or closing-to-opening balance breaks between consecutive statements.</li>
+        <li><strong>Clean reconciliations and empty queue.</strong> Readiness confirms every expected account month is reconciled, and export sanity checks require clean, integrity-checked reconciliation records, zero staged uncategorized rows, and zero open review-queue items (unless you explicitly request a draft with <code>--override</code>).</li>
+        <li><strong>Scope warnings.</strong> If the company profile flags payroll or indirect tax (VAT, GST, HST, or sales tax), sanity checks warn when provider reports or jurisdiction notes are missing.</li>
+      </ul>
+
+      <h2 id="workbook">Step 2: The accountant workbook and CSV package</h2>
+      <p>When checks pass, Slashbooks generates portable CSV files alongside an Excel workbook (when the optional <code>xlsx</code> extra is installed; see a live draft on the <a href="/sample-report/">sample report page</a>):</p>
+      <ul>
+        <li><strong>Core financial statements:</strong> Profit and Loss, Balance Sheet, Trial Balance, and General Ledger (which can be scoped to a requested month or quarter for larger books; print Cash Flow separately with <code>books report cashflow</code> when requested).</li>
+        <li><strong>Review and tie-out tabs:</strong> Summary metrics, formula tie-outs, a reconciliation and source-file index, filterable ledger and review sheets, and an optional tamper-evident audit-history sheet linking every entry to its source activity.</li>
+        <li><strong>Accrual schedules (when accrual is enabled):</strong> Receivables and payables aging by recorded due date (current, 1-30, 31-60, 61-90, and over 90 days), prepaid, deferred, and straight-line depreciation schedules, control-account reconciliations, and accounting coverage notes.</li>
+      </ul>
+
+      <h2 id="tax-export">Step 3: Tax-line trial balance and tax software imports</h2>
+      <p>For US federal business returns, <code>books tax export</code> maps book accounts to tax year 2025 federal form lines for <strong>Schedule C</strong> (<code>schc</code>), <strong>Form 1065</strong> (<code>1065</code>), <strong>Form 1120-S</strong> (<code>1120s</code>), and <strong>Form 1120</strong> (<code>1120</code>), and saves any firm line overrides in the company folder for next year.</p>
+
+      <figure class="report">
+        <p class="report-command">books tax export <span class="arg">--entity ~/Documents/books/northstar-demo</span> <span class="arg">--year 2025</span> <span class="arg">--form schc</span></p>
+        <table class="trace">
+          <caption class="visually-hidden">Draft Schedule C tax-line summary for Northstar Metrics LLC in 2025</caption>
+          <thead>
+            <tr><th scope="col">Line</th><th scope="col">Schedule C description</th><th scope="col" class="num">Book amount</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>schc/I/1</td><td>Gross receipts or sales</td><td class="num">368,290.00</td></tr>
+            <tr><td>schc/II/11</td><td>Contract labor</td><td class="num">64,380.00</td></tr>
+            <tr><td>schc/II/18</td><td>Office expense</td><td class="num">881.28</td></tr>
+            <tr><td>schc/II/23</td><td>Taxes and licenses</td><td class="num">1,200.00</td></tr>
+            <tr><td>schc/II/24a</td><td>Travel</td><td class="num">2,681.10</td></tr>
+            <tr><td>schc/II/24b</td><td>Deductible meals (full book amount)</td><td class="num">513.60</td></tr>
+            <tr><td>schc/II/27b</td><td>Other expenses: Hosting, Payment Fees, Software, Fees</td><td class="num">26,288.19</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td colspan="2">Net Schedule C book income before preparer adjustments</td><td class="num">272,345.83</td></tr>
+          </tfoot>
+        </table>
+        <figcaption>Draft return-line rows from <code>tax-line-summary-schc-2025-01-01_2025-12-31.csv</code> on the fictional Northstar Metrics LLC demo company. Slashbooks 0.10.0, run December 14, 2026.</figcaption>
+      </figure>
+
+      <table class="comparison comparison-neutral">
+        <caption class="visually-hidden">Tax preparation software outputs from books tax export</caption>
+        <thead>
+          <tr>
+            <th scope="col">Preparer software</th>
+            <th scope="col">What <code>books tax export</code> writes</th>
+            <th scope="col">How the preparer uses it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Lacerte</th>
+            <td data-label="What books tax export writes"><code>lacerte-tbu-*.csv</code></td>
+            <td data-label="How the preparer uses it">Import via Lacerte Trial Balance Utility (account number, name, type <code>A/L/R/E</code>, and signed balance); assign fields with SmartMap.</td>
+          </tr>
+          <tr>
+            <th scope="row">UltraTax CS</th>
+            <td data-label="What books tax export writes"><code>ultratax-tb-import-*.csv</code></td>
+            <td data-label="How the preparer uses it">Import via Trial Balance Excel Import; save firm UltraTax codes once with <code>books tax set --ultratax-code</code> to reuse annually.</td>
+          </tr>
+          <tr>
+            <th scope="row">Drake Tax and ProConnect</th>
+            <td data-label="What books tax export writes"><code>tax-line-summary-*.csv</code> and <code>tax-handoff-*.xlsx</code></td>
+            <td data-label="How the preparer uses it">Key amounts from the form-line summary or paste into Drake's macro-enabled trial balance template.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>If your company keeps accrual books for management reporting and files taxes on the cash method, a person can record <code>books entity set-tax-method PATH --method cash --apply</code>. The tax export then derives a cash-method trial balance tied to the cent against your accrual books and adds <strong>Tax Assumptions</strong>, <strong>Fixed Assets</strong>, and <strong>Deposits</strong> worksheets listing every flag the preparer must review.</p>
+
+      <h2 id="preparer-decides">What your tax preparer still decides</h2>
+      <p>Every tax export begins with an explicit draft disclaimer. Slashbooks exports engine-computed book amounts and recorded facts; it never computes tax or gives tax advice. Your CPA or tax preparer still decides:</p>
+      <ul>
+        <li>Meals deduction limits (for example the 50% limit on line 24b), deductibility, and book-to-tax adjustments.</li>
+        <li>Tax depreciation, placed-in-service dates, Section 179, bonus depreciation, and the de minimis safe harbor.</li>
+        <li>Cash-method eligibility, the 12-month prepaid rule, and any Form 3115 or Section 481(a) method-change filing.</li>
+        <li>State and local returns, Schedule K-1 partner or shareholder allocations, Forms 1125-A and 4562, and Schedule M-1/M-2/M-3 computations.</li>
+      </ul>
+
+      <p>Share the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/for-accountants.md">guide for accountants</a> and <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/tax-handoff.md">tax handoff specification</a> on GitHub with your CPA, or see <a href="/switch-from-quickbooks/">how to switch from QuickBooks</a> and <a href="/vs-bench/">Slashbooks vs outsourced bookkeeping</a>.</p>
+
+      <div class="callout">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice, and we cannot promise a particular firm will sign off without adjustments. Test software imports on a small sample first.</p>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/sample-report/">Inspect the sample workbook</a>
+        <a class="btn btn-secondary" href="/setup/">Set up in your agent</a>
+      </div>
+    </div>
+      <nav class="page-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#checks-first">Pre-export checks</a></li>
+          <li><a href="#workbook">Accountant workbook</a></li>
+          <li><a href="#tax-export">Tax-line trial balance</a></li>
+          <li><a href="#preparer-decides">What the CPA decides</a></li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+          <p>A free, open-source bookkeeping engine your AI agent runs. Your books stay in files on your computer by default.</p>
+        </div>
+        <nav aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/sample-report/">Sample report</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">Doing your books</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-setup">
+          <h2 id="footer-setup">Set up</h2>
+          <ul>
+            <li><a href="/setup/">All setup guides</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/#cli">The books command</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <ul>
+            <li><a href="https://github.com/giltotherescue/slashbooks">Source on GitHub</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/issues">Issues</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/LICENSE">License (Apache-2.0)</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-more">
+          <h2 id="footer-more">More</h2>
+          <ul>
+            <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+            <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/llms.txt">llms.txt for AI agents</a></li>
+            <li><a href="/accountant-tax-handoff/index.md">This page in Markdown</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice.</p>
+        <p>Slashbooks is an independent open-source project. It is not affiliated with or endorsed by Anthropic, OpenAI, or the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

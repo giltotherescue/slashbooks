@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slashbooks vs Beancount | Open-source bookkeeping</title>
+  <meta name="description" content="Compare Slashbooks open-source bookkeeping and Beancount: local company folders vs text files, review queues, SaaS accrual, and Beancount v2 exports.">
+  <link rel="canonical" href="https://slashbooks.org/vs-beancount/">
+  <meta property="og:title" content="Slashbooks vs Beancount">
+  <meta property="og:description" content="How Slashbooks and Beancount differ on source of truth, bank intake, business accrual, tax-preparer exports, and moving a Beancount file over.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/vs-beancount/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <meta name="twitter:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/vs-beancount/index.md" title="Slashbooks vs Beancount in Markdown">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/setup/">Setup guides</a></li>
+        <li><a href="/sample-report/">Sample report</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <a class="github-link" href="https://github.com/giltotherescue/slashbooks"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><span class="star-count" data-star-count hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .9l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8l-4.4 2.5 1.1-4.9L.9 6l5-.5z"/></svg><span data-star-number></span><span class="visually-hidden"> stars</span></span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="with-toc">
+    <div class="narrow">
+      <header class="page-head">
+        <h1>Slashbooks vs Beancount</h1>
+        <p class="lead">Both are free, open-source double-entry systems where deterministic Python code checks every balance. Beancount treats plain-text files you edit as the ledger; Slashbooks gives an AI coding agent a business bookkeeping engine with bank intake, a review queue, and accountant exports.</p>
+      </header>
+
+      <p>If you track investment lots, market prices, or multiple currencies in text files under version control, stay with Beancount. If you run a single-company SaaS or service business in one two-decimal currency and want an AI agent to pull bank activity, hold unfamiliar rows for your review, reconcile statements, and export files for your CPA, Slashbooks is built for that workflow and can still write out a Beancount v2 snapshot anytime.</p>
+
+      <h2 id="glance">At a glance</h2>
+      <table class="comparison">
+        <caption class="visually-hidden">Comparison of Beancount and Slashbooks</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Topic</span></th>
+            <th scope="col">Beancount</th>
+            <th scope="col">Slashbooks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Source of truth</th>
+            <td data-label="Beancount">One or more <code>.beancount</code> text files that you edit directly or generate with scripts.</td>
+            <td data-label="Slashbooks">A local company folder (or optional shared online server) holding the books, review queue, learned rules, source records, and hash-chained audit log.</td>
+          </tr>
+          <tr>
+            <th scope="row">Day-to-day workflow</th>
+            <td data-label="Beancount">Edit directives in an editor, run your own importers, and check with <code>bean-check</code> and <code>bean-query</code>.</td>
+            <td data-label="Slashbooks">Ask your coding agent in plain English (<code>/books-close</code>, <code>/books-review</code>, <code>/books-ask</code>, <code>/books-export</code>). The <code>books</code> engine does all arithmetic.</td>
+          </tr>
+          <tr>
+            <th scope="row">Bank and card intake</th>
+            <td data-label="Beancount">Bring your own Python importer scripts or community tools to convert CSV and OFX downloads into text entries.</td>
+            <td data-label="Slashbooks">Built-in connectors for BankSync feeds, Stripe, Mercury, and CSV, OFX, QFX, or QBO statements, with built-in checking-to-card transfer matching.</td>
+          </tr>
+          <tr>
+            <th scope="row">Review and audit trail</th>
+            <td data-label="Beancount">Diffs live in your version-control history alongside your text edits.</td>
+            <td data-label="Slashbooks">Unfamiliar payees wait in a review queue before posting. Posted entries change through linked reversals, recorded in a tamper-evident audit log.</td>
+          </tr>
+          <tr>
+            <th scope="row">Currencies and investments</th>
+            <td data-label="Beancount">Multiple currencies and commodities in one file, cost basis <code>{...}</code>, market prices <code>@</code>, lots, and custom plugins.</td>
+            <td data-label="Slashbooks">One two-decimal currency per company (USD by default, with zero conversion). No investment lots, cost basis, or market-price directives.</td>
+          </tr>
+          <tr>
+            <th scope="row">Business accrual and tax handoff</th>
+            <td data-label="Beancount">General double-entry primitives; you model schedules, aging, and tax mappings yourself.</td>
+            <td data-label="Slashbooks">Opt-in SaaS and service accrual (AR/AP aging, prepaid, deferred, and straight-line depreciation schedules) plus CPA workbooks and US federal tax-line trial balances.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="files">Text file as source vs company folder with text export</h2>
+      <p>In Beancount, the text file is the database. Every account opening, transaction, balance assertion, and metadata line lives in text you maintain, and tools parse that file fresh on each run.</p>
+      <p>Slashbooks keeps a structured company folder on your computer by default. Alongside the ledger entries, the folder tracks which bank feed or statement file delivered each row, which unfamiliar transactions are waiting in <code>review-queue/</code>, which counterparty rules you have confirmed, and which bank months have a saved statement reconciliation. When you want plain text for inspection, backup, or <code>bean-query</code>, run <code>books ledger snapshot</code> to render a deterministic Beancount v2 file.</p>
+
+      <figure class="report">
+        <p class="report-command">books ledger snapshot <span class="arg">--entity ~/Documents/books/maple-lane</span> <span class="arg">--output maple-lane.beancount</span></p>
+        <pre role="region" tabindex="0" aria-label="Beancount v2 snapshot rendered by Slashbooks"><code>option "title" "Maple Lane Design"
+option "operating_currency" "USD"
+option "inferred_tolerance_default" "USD:0.005"
+
+2025-01-01 open Assets:Bank:Checking USD
+2025-01-01 open Equity:Opening-Balances USD
+2025-01-01 open Expenses:Meals USD
+2025-01-01 open Expenses:Rent USD
+2025-01-01 open Expenses:Software USD
+2025-01-01 open Income:Design USD
+2025-01-01 open Liabilities:CreditCard USD
+
+2025-01-03 * "Figma" "Design software, January"
+  Liabilities:CreditCard  -15.00 USD
+  Expenses:Software  15.00 USD
+
+2025-01-12 * "Riverside Bakery" "Logo project, final invoice" #client
+  Assets:Bank:Checking  2400.00 USD
+  Income:Design  -2400.00 USD</code></pre>
+        <figcaption>Excerpt from the synthetic Maple Lane Design fixture rendered by Slashbooks 0.10.0, verified December 14, 2026. The exported file is a read-only copy; edits to it do not flow back into Slashbooks.</figcaption>
+      </figure>
+
+      <h2 id="workflow">Writing importer scripts vs running an agent workflow</h2>
+      <p>Plain-text accounting shines when you enjoy owning your pipeline in code, writing custom rules for each bank CSV, and reviewing git diffs. For many technical founders, the friction starts six months later when a bank changes its CSV columns or three months of business card downloads pile up uncategorized.</p>
+      <p>Slashbooks ships the business bookkeeping pipeline around the ledger:</p>
+      <ul>
+        <li><strong>Built-in intake and deduplication.</strong> Read bank feeds via BankSync, pull Stripe and Mercury activity, or import CSV, OFX, QFX, and QBO statement files. When a credit card bill is paid from checking, the engine matches the transfer candidates for confirmation so the payment is never counted twice.</li>
+        <li><strong>Conservative review queue.</strong> Known repeat vendors can post under rules you approved in cash books. Ambiguous or new payees wait in the queue with a proposed category and reason until you confirm or correct them.</li>
+        <li><strong>Month-end readiness and CPA handoff.</strong> <code>books coverage check</code> and <code>books readiness</code> verify every day of every bank and card account is covered and reconciled before <code>/books-export</code> produces the Excel workbook, CSV schedules, and <a href="/accountant-tax-handoff/">mapped federal tax trial balance</a>.</li>
+      </ul>
+
+      <h2 id="fit">Which tool fits your books</h2>
+      <div class="fit-grid">
+        <div>
+          <h3>Choose Beancount if</h3>
+          <ul class="fit-list fit-list-yes">
+            <li>You want a plain-text file you hand-edit in your editor to remain the single source of truth.</li>
+            <li>You track stock or crypto lots, cost basis (<code>{...}</code>), market prices (<code>@</code>), or multiple currencies.</li>
+            <li>You keep personal or household finances across brokerage, retirement, and foreign accounts.</li>
+            <li>You rely on Beancount plugins or custom directive pipelines.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Choose Slashbooks if</h3>
+          <ul class="fit-list fit-list-yes">
+            <li>You run one SaaS or service company in one two-decimal currency (such as USD, EUR, GBP, or CAD).</li>
+            <li>You want Claude Code, Codex, Claude Cowork, or another coding agent to run monthly closes while code checks the math.</li>
+            <li>You need business accrual schedules (unpaid invoices and bills, prepaid expenses, deferred revenue, straight-line depreciation) tied to control accounts.</li>
+            <li>You want a CPA Excel workbook and Schedule C, 1065, 1120-S, or 1120 trial balance at tax time.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2 id="migrate">Moving a Beancount ledger into Slashbooks</h2>
+      <p>Slashbooks includes a built-in importer (<code>books ledger migrate</code>) for a plain subset of Beancount v2. Your original Beancount file is never modified.</p>
+      <p>First check your file with <code>bean-check</code>, reserve a new company folder outside the Slashbooks repo (if <code>~/Documents/books/maple-lane</code> already exists, pick a different unused path so you never overwrite existing books), copy the file to <code>books.beancount</code>, then initialize the company and run the dry run in the same terminal.</p>
+      <pre role="region" tabindex="0" aria-label="Beancount dry-run migration commands"><code>unset new_books dry_run_ok &amp;&amp;
+  target_dir=~/Documents/books/maple-lane &amp;&amp;
+  bean-check ~/main.beancount &amp;&amp;
+  test -s ~/main.beancount &amp;&amp;
+  mkdir -p "$(dirname "$target_dir")" &amp;&amp;
+  mkdir "$target_dir" &amp;&amp;
+  cp ~/main.beancount "$target_dir/books.beancount" &amp;&amp;
+  test -s "$target_dir/books.beancount" &amp;&amp;
+  books entity init "$target_dir" --name "Maple Lane Design" &amp;&amp;
+  new_books="$target_dir" &amp;&amp;
+  books ledger migrate --entity "$new_books" --dry-run &amp;&amp;
+  dry_run_ok=1</code></pre>
+      <p>Slashbooks never drops an unsupported line silently. If a file contains a directive or format it cannot read, the dry run exits without importing anything and names each line number:</p>
+      <ul>
+        <li><strong>Fixed automatically by flattening first:</strong> <code>include</code> files, <code>plugin</code> output, the <code>txn</code> keyword flag, omitted last-posting amounts, four-space or tab posting indents, and comma-formatted numbers like <code>1,200.00</code>.</li>
+        <li><strong>Requires a small manual edit:</strong> <code>pad</code> directives (write as an explicit transaction), whole numbers without cents like <code>1200 USD</code> (write <code>1200.00 USD</code>), unquoted metadata values, posting flags like <code>! Expenses:Rent</code>, balance tolerances (<code>~</code>), and <code>close</code>, <code>price</code>, <code>note</code>, <code>event</code>, <code>document</code>, or <code>custom</code> lines.</li>
+        <li><strong>Outside Slashbooks scope:</strong> cost basis <code>{...}</code>, price conversions <code>@</code>, amounts with more than two decimal places, or a second currency in the same company.</li>
+      </ul>
+      <p>If the dry run flags one of the flattenable forms above, stage and validate a nonempty flattened copy in a temporary folder before installing it at <code>"$new_books/books.beancount"</code> and rerunning the dry run:</p>
+      <pre role="region" tabindex="0" aria-label="Staged Beancount flatten and dry-run commands"><code>unset dry_run_ok &amp;&amp;
+  : "${new_books:?Reserve a new company folder first}" &amp;&amp;
+  stage_dir=$(mktemp -d "$HOME/beancount-migration.XXXXXX") &amp;&amp;
+  bean-query ~/main.beancount PRINT &gt; "$stage_dir/flat.beancount" &amp;&amp;
+  test -s "$stage_dir/flat.beancount" &amp;&amp;
+  bean-check "$stage_dir/flat.beancount" &amp;&amp;
+  mv "$stage_dir/flat.beancount" "$new_books/books.beancount" &amp;&amp;
+  rmdir "$stage_dir" &amp;&amp;
+  books ledger migrate --entity "$new_books" --dry-run &amp;&amp;
+  dry_run_ok=1</code></pre>
+      <p>Once the checked dry run succeeds and its printed account, entry, and posting counts match your ledger, run the final block in the same terminal. It can run only once per setup. Keep the folder unused until the import finishes. If the import stops, start again with a new folder.</p>
+      <pre role="region" tabindex="0" aria-label="Gated Beancount migration import commands"><code>test "${dry_run_ok:-}" = 1 &amp;&amp;
+  import_dir="${new_books:?Reserve a new company folder first}" &amp;&amp;
+  unset new_books dry_run_ok &amp;&amp;
+  test -s "$import_dir/books.beancount" &amp;&amp;
+  books ledger migrate --entity "$import_dir" --dry-run &amp;&amp;
+  books ledger migrate --entity "$import_dir"</code></pre>
+      <p>After importing, you can export a snapshot back out with <code>books ledger snapshot</code> and diff <code>bean-query</code> account totals against your original file to confirm every account matches to the cent. See the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/migrate-from-beancount.md">step-by-step Beancount migration guide</a> on GitHub, or compare with <a href="/vs-hledger/">hledger</a> and <a href="/vs-quickbooks/">QuickBooks</a>.</p>
+
+      <div class="callout">
+        <p>Slashbooks is beta software under Apache-2.0. Review its output and keep an accountant in the loop before filing taxes.</p>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/setup/">Set up in your agent</a>
+        <a class="btn btn-secondary" href="/sample-report/">See a sample report</a>
+      </div>
+    </div>
+      <nav class="page-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#glance">At a glance</a></li>
+          <li><a href="#files">Source of truth vs export</a></li>
+          <li><a href="#workflow">Scripts vs agent workflow</a></li>
+          <li><a href="#fit">Which tool fits</a></li>
+          <li><a href="#migrate">Moving from Beancount</a></li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+          <p>A free, open-source bookkeeping engine your AI agent runs. Your books stay in files on your computer by default.</p>
+        </div>
+        <nav aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/sample-report/">Sample report</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">Doing your books</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-setup">
+          <h2 id="footer-setup">Set up</h2>
+          <ul>
+            <li><a href="/setup/">All setup guides</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/#cli">The books command</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <ul>
+            <li><a href="https://github.com/giltotherescue/slashbooks">Source on GitHub</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/issues">Issues</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/LICENSE">License (Apache-2.0)</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-more">
+          <h2 id="footer-more">More</h2>
+          <ul>
+            <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+            <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/llms.txt">llms.txt for AI agents</a></li>
+            <li><a href="/vs-beancount/index.md">This page in Markdown</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice.</p>
+        <p>Slashbooks is an independent open-source project. It is not affiliated with or endorsed by Anthropic, OpenAI, or the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
