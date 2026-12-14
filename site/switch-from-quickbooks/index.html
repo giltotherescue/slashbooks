@@ -50,7 +50,7 @@
         <p class="lead">Keep QuickBooks open until the numbers match. Export your QuickBooks Online reports on the same basis you use now, cash or accrual. Confirm your currency, check your starting balances or past transactions in Slashbooks, and compare past months before closing new ones.</p>
       </header>
 
-      <p>Slashbooks checks that your starting balance sheet matches QuickBooks to the cent. The switch takes several steps, and Slashbooks never sends changes back to QuickBooks. If you import past transactions, Slashbooks holds bank and card activity for review during the imported dates and for 3 calendar days after the last date, for any amount. It also holds activity for up to 45 days after that date if it exactly matches an unmatched QuickBooks entry on the same account. Reconcile your statements to catch payments that clear after 45 days, split or fee-adjusted payments after day 3, and checks you wrote before your start date that clear later.</p>
+      <p>Slashbooks checks report dates and basis and makes sure your opening entry balances, then you or your agent must tie each account to your QuickBooks Balance Sheet and resolve any differences before relying on the new books. The switch takes several steps, and Slashbooks never sends changes back to QuickBooks. If you import past transactions, Slashbooks holds bank and card activity for review during the imported dates and for 3 calendar days after the last date, for any amount. It also holds activity for up to 45 days after that date if it exactly matches an unmatched QuickBooks entry on the same account. Reconcile your statements to catch payments that clear after 45 days, split or fee-adjusted payments after day 3, and checks you wrote before your start date that clear later.</p>
 
       <h2 id="two-routes">Choose how to switch</h2>
       <table class="comparison comparison-neutral">
@@ -80,7 +80,7 @@
           </tr>
           <tr>
             <th scope="row">How it avoids counting activity twice</th>
-            <td data-label="Start with opening balances">The import stops if the books already have entries on or before your start date. Accounts open on that date, so earlier activity cannot post automatically. Use the statement <code>--boundary</code> or bank feed <code>--cutover-date</code> setting to skip earlier activity or hold it for review.</td>
+            <td data-label="Start with opening balances">The import stops if the books already have entries on or before your start date. Accounts open on that date, so earlier activity cannot post automatically. For a January 1, 2026 start, map statements with <code>--boundary 2025-12-31 --side after</code> to skip earlier rows, or set <code>--cutover-date 2025-12-31</code> on a bank feed mapping to hold rows on or before December 31 for review.</td>
             <td data-label="Bring over past transactions">Bank and card activity waits for review during the imported dates and for 3 calendar days after the last date. An exact match to an unmatched QuickBooks entry on the same account can be held for up to 45 days. Reconcile your statements for late or split payments.</td>
           </tr>
         </tbody>
@@ -91,7 +91,7 @@
       <ol>
         <li><strong>Create the company folder and set your home currency.</strong> A plain <code>$</code> sign in a CSV could mean US, Canadian, or Australian dollars. Confirm your three-letter currency code in QuickBooks first. Have your agent preview <code>books entity set-currency</code>. Approve the currency change before your agent previews any balances.</li>
         <li><strong>Check your exports.</strong> Drop the three files into <code>ingestion/quickbooks/</code> and run <code>books qb inventory ~/Documents/books/acme-co/ingestion/quickbooks --cutover 2026-01-01</code>. If a report was exported on the wrong date or wrong basis, the command marks it <code>[BLOCKED]</code> and tells you why.</li>
-        <li><strong>Preview, import, and compare the balance sheets.</strong> Run <code>books qb import-opening ... --dry-run</code> to confirm <code>"balanced": true</code> and check that every entry in the preview uses your home currency. After importing, print the Slashbooks balance sheet on your start date and compare it directly with your QuickBooks export:</li>
+        <li><strong>Preview, import, and tie out the balance sheets.</strong> Run <code>books qb import-opening ... --dry-run</code> to confirm <code>"balanced": true</code> and check that every entry in the preview uses your home currency. After importing, print the Slashbooks balance sheet on your start date, tie each account and total to your QuickBooks Balance Sheet, and resolve any differences before relying on the new books:</li>
       </ol>
 
       <figure class="report">

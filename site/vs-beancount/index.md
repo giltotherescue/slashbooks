@@ -76,7 +76,7 @@ Slashbooks ships the business bookkeeping pipeline around the ledger:
 
 Slashbooks includes a built-in importer (`books ledger migrate`) for a plain subset of Beancount v2. Your original Beancount file is never modified.
 
-First check your file with `bean-check`, reserve a new company folder outside the Slashbooks repo (if `~/Documents/books/maple-lane` already exists, pick a different unused path so you never overwrite existing books), copy the file to `books.beancount`, then initialize the company and run the dry run in the same terminal.
+First check your file with `bean-check`, reserve a new company folder outside the Slashbooks repo (if `~/Documents/books/maple-lane` already exists, pick a different unused path so you never overwrite existing books), and initialize the company in the same terminal:
 
 ```
 unset new_books dry_run_ok &&
@@ -85,10 +85,32 @@ unset new_books dry_run_ok &&
   test -s ~/main.beancount &&
   mkdir -p "$(dirname "$target_dir")" &&
   mkdir "$target_dir" &&
-  cp ~/main.beancount "$target_dir/books.beancount" &&
-  test -s "$target_dir/books.beancount" &&
+  : > "$target_dir/books.beancount" &&
   books entity init "$target_dir" --name "Maple Lane Design" &&
-  new_books="$target_dir" &&
+  new_books="$target_dir"
+```
+
+New companies start in `USD`. If your Beancount file uses another supported two-decimal currency (such as `EUR`, `GBP`, or `CAD`), set and confirm that currency right after initialization, before copying your file or running the preview. Preview the change first (replace `EUR` with your three-letter code):
+
+```
+: "${new_books:?Reserve a new company folder first}" &&
+  books entity set-currency "$new_books" --currency EUR
+```
+
+Review the JSON preview, then copy its `plan_hash` value in place of `PLAN_HASH` (and keep the same currency code) to confirm and apply the company currency:
+
+```
+: "${new_books:?Reserve a new company folder first}" &&
+  books entity set-currency "$new_books" --currency EUR --apply --plan-hash PLAN_HASH
+```
+
+Next, copy your file to `books.beancount` inside the company folder and run the dry-run preview:
+
+```
+unset dry_run_ok &&
+  : "${new_books:?Reserve a new company folder first}" &&
+  cp ~/main.beancount "$new_books/books.beancount" &&
+  test -s "$new_books/books.beancount" &&
   books ledger migrate --entity "$new_books" --dry-run &&
   dry_run_ok=1
 ```

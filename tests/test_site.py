@@ -826,9 +826,12 @@ class SearchAndComparisonPageTests(unittest.TestCase):
         html_blocks = self._non_report_blocks("vs-beancount/index.html")
         md_blocks = self._non_report_blocks("vs-beancount/index.md")
         self.assertEqual(html_blocks, md_blocks)
-        self.assertEqual(len(html_blocks), 3)
-        dry_cmd, flatten_cmd, import_cmd = html_blocks
+        self.assertEqual(len(html_blocks), 6)
+        init_cmd, currency_preview_cmd, currency_apply_cmd, dry_cmd, flatten_cmd, import_cmd = html_blocks
         self.assertNotIn("--force", import_cmd)
+        self.assertIn("books entity set-currency", currency_preview_cmd)
+        self.assertNotIn("--apply", currency_preview_cmd)
+        self.assertIn("--apply --plan-hash PLAN_HASH", currency_apply_cmd)
         for name in ("index.html", "index.md"):
             raw = unescape((SITE / "vs-beancount" / name).read_text(encoding="utf-8"))
             self.assertNotIn("> books.beancount", raw, name)
@@ -864,7 +867,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
                 else:
                     dest.symlink_to(dest.parent / "missing-target")
                 res = subprocess.run(
-                    ["sh", "-c", f"{dry_cmd}\n{import_cmd}"],
+                    ["sh", "-c", f"{init_cmd}\n{dry_cmd}\n{import_cmd}"],
                     env={**os.environ, "HOME": home, "PATH": path_env},
                     capture_output=True, text=True, timeout=10,
                 )
@@ -879,6 +882,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
                 path_env = self._install_bin_stubs(home_path / "bin", stub_scripts)
                 (home_path / "main.beancount").write_text("original-ledger\n", encoding="utf-8")
                 script = (
+                    f"{init_cmd}\n"
                     f"DRY_RUN_FAIL=1\nexport DRY_RUN_FAIL\n{dry_cmd}\n"
                     f"DRY_RUN_FAIL=0\nBEAN_QUERY_MODE={mode}\nexport DRY_RUN_FAIL BEAN_QUERY_MODE\n{flatten_cmd}\n"
                     f"{import_cmd}"
@@ -899,6 +903,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
             path_env = self._install_bin_stubs(home_path / "bin", stub_scripts)
             (home_path / "main.beancount").write_text("original-ledger\n", encoding="utf-8")
             script = (
+                f"{init_cmd}\n"
                 f"DRY_RUN_FAIL=1\nexport DRY_RUN_FAIL\n{dry_cmd}\n"
                 f"DRY_RUN_FAIL=0\nBEAN_QUERY_MODE=ok\nexport DRY_RUN_FAIL BEAN_QUERY_MODE\n{flatten_cmd}\n"
                 f"{import_cmd}"
@@ -928,7 +933,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
                 "PYTHONPATH": str(ROOT / "src"),
             }
             first = subprocess.run(
-                ["sh", "-c", f"{dry_cmd}\n{import_cmd}"],
+                ["sh", "-c", f"{init_cmd} &&\n{dry_cmd} &&\n{import_cmd}"],
                 env=env, capture_output=True, text=True, timeout=30,
             )
             self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
@@ -936,7 +941,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
             # Re-running against the existing company folder must refuse and preserve its 6 entries.
             (home_path / "main.beancount").write_text("2025-01-01 open Assets:Bank:Checking USD\n", encoding="utf-8")
             second = subprocess.run(
-                ["sh", "-c", f"{dry_cmd}\n{import_cmd}"],
+                ["sh", "-c", f"{init_cmd} &&\n{dry_cmd} &&\n{import_cmd}"],
                 env=env, capture_output=True, text=True, timeout=30,
             )
             self.assertNotEqual(second.returncode, 0)
@@ -973,7 +978,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
             for phase in ("before first import", "before replay"):
                 with self.subTest(activity=phase):
                     shutil.rmtree(home_path / "Documents/books/maple-lane")
-                    steps = [dry_cmd]
+                    steps = [init_cmd, dry_cmd]
                     if phase == "before replay":
                         steps.append(import_cmd)
                     steps.append(add_activity)
@@ -986,6 +991,50 @@ class SearchAndComparisonPageTests(unittest.TestCase):
                     self.assertIn("entries:  7", result.stdout)
                     self.assertIn(later_entry.strip(), snap.read_text(encoding="utf-8"))
 
+        with self.subTest(engine="real-books-eur"), tempfile.TemporaryDirectory() as home:
+            home_path = Path(home)
+            eur_source = re.sub(r"\bUSD\b", "EUR", (fixture_dir / "ordinary.beancount").read_text(encoding="utf-8"))
+            (home_path / "main.beancount").write_text(eur_source, encoding="utf-8")
+            path_env = self._install_bin_stubs(home_path / "bin", {"bean-check": '[ -s "$1" ]'})
+            (home_path / "bin" / "books").symlink_to(ROOT / "scripts" / "books")
+            env = {
+                **os.environ,
+                "HOME": home,
+                "PATH": path_env,
+                "SLASHBOOKS_PYTHON": sys.executable,
+                "PYTHONPATH": str(ROOT / "src"),
+            }
+            without_currency = subprocess.run(
+                ["sh", "-c", f"{init_cmd} &&\n{dry_cmd}"],
+                env=env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertNotEqual(without_currency.returncode, 0)
+            shutil.rmtree(home_path / "Documents/books/maple-lane")
+
+            preview = subprocess.run(
+                ["sh", "-c", f"{{\n{init_cmd}\n}} > \"$HOME/init.log\" &&\n{currency_preview_cmd}"],
+                env=env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+            plan_hash = json.loads(preview.stdout)["plan_hash"]
+            confirmed_apply = currency_apply_cmd.replace("PLAN_HASH", plan_hash)
+            eur_import = subprocess.run(
+                ["sh", "-c", f'new_books="$HOME/Documents/books/maple-lane" &&\n{confirmed_apply} &&\n{dry_cmd} &&\n{import_cmd}'],
+                env=env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(eur_import.returncode, 0, eur_import.stdout + eur_import.stderr)
+            self.assertIn("entries:  6", eur_import.stdout)
+            eur_snap = home_path / "eur-snapshot.beancount"
+            subprocess.run(
+                [str(home_path / "bin" / "books"), "ledger", "snapshot",
+                 "--entity", str(home_path / "Documents/books/maple-lane"), "--output", str(eur_snap)],
+                env=env, check=True, capture_output=True, text=True, timeout=30,
+            )
+            expected_eur = re.sub(
+                r"\bUSD\b", "EUR", (fixture_dir / "ordinary.snapshot.beancount").read_text(encoding="utf-8"),
+            )
+            self.assertEqual(eur_snap.read_text(encoding="utf-8"), expected_eur)
+
     @unittest.skipUnless(os.name != "nt" and shutil.which("sh"), "requires a POSIX shell")
     def test_hledger_migration_recipe_checks_virtual_postings_before_export(self):
         html_blocks = self._non_report_blocks("vs-hledger/index.html")
@@ -993,9 +1042,13 @@ class SearchAndComparisonPageTests(unittest.TestCase):
         self.assertEqual(html_blocks, md_blocks)
         self.assertEqual(len(html_blocks), 1)
         convert_cmd = html_blocks[0]
+        tb_cmd = "books report trial-balance --entity ~/Documents/books/maple-lane --as-of 2025-12-31"
         for name in ("index.html", "index.md"):
             raw = unescape((SITE / "vs-hledger" / name).read_text(encoding="utf-8"))
             self.assertNotIn("/dev/stdin", raw, name)
+            self.assertNotIn("hledger bal -N", raw, name)
+            self.assertIn("hledger -f ~/main.journal bal -N", raw, name)
+            self.assertIn(tb_cmd, raw, name)
             migrate_part = raw.split("How the hledger-to-Slashbooks import works today", 1)[1]
             self.assertLess(
                 migrate_part.index("docs/migrate-from-hledger.md"),
@@ -1044,6 +1097,27 @@ class SearchAndComparisonPageTests(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 0, res.stderr)
 
+            (home_path / "bin" / "books").symlink_to(ROOT / "scripts" / "books")
+            company = home_path / "Documents/books/maple-lane"
+            company.mkdir(parents=True)
+            shutil.copyfile(
+                ROOT / "tests/fixtures/beancount_interop/hledger-export-flattened.beancount",
+                company / "books.beancount",
+            )
+            real_env = {
+                **os.environ,
+                "HOME": home,
+                "PATH": path_env,
+                "SLASHBOOKS_PYTHON": sys.executable,
+                "PYTHONPATH": str(ROOT / "src"),
+            }
+            tb_res = subprocess.run(
+                ["sh", "-c", f'books entity init "{company}" --name "Maple Lane Design" && books ledger migrate --entity "{company}" && {tb_cmd}'],
+                env=real_env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(tb_res.returncode, 0, tb_res.stdout + tb_res.stderr)
+            self.assertIn("Trial Balance  as of  2025-12-31", tb_res.stdout)
+
     def test_quickbooks_cutover_states_buffer_limits_at_claim(self):
         for name, splitter in (("index.html", '<h2 id="two-routes">'), ("index.md", "## Choose how to switch")):
             raw = unescape((SITE / "switch-from-quickbooks" / name).read_text(encoding="utf-8"))
@@ -1053,6 +1127,28 @@ class SearchAndComparisonPageTests(unittest.TestCase):
             self.assertIn("45", intro, name)
             self.assertIn("reconcile", intro, name)
             self.assertIn("split", intro, name)
+
+    def test_quickbooks_opening_requires_balance_sheet_tieout_and_after_boundary(self):
+        for name, splitter in (("index.html", '<h2 id="two-routes">'), ("index.md", "## Choose how to switch")):
+            raw = unescape((SITE / "switch-from-quickbooks" / name).read_text(encoding="utf-8"))
+            lower = raw.lower()
+            self.assertNotIn("matches quickbooks to the cent", lower, name)
+            self.assertNotIn("checks that your starting balance sheet", lower, name)
+            intro = lower.split(splitter.lower(), 1)[0]
+            self.assertIn("tie", intro, name)
+            self.assertIn("quickbooks balance sheet", intro, name)
+            self.assertIn("resolve any differences before relying on the new books", intro, name)
+            self.assertIn("--boundary 2025-12-31 --side after", raw, name)
+            self.assertNotRegex(raw, r"--boundary(?!\s+2025-12-31\s+--side\s+after)", name)
+
+        if str(ROOT / "src") not in sys.path:
+            sys.path.insert(0, str(ROOT / "src"))
+        from bookkeeping import statement_import
+        txns = [{"date": "2025-12-31"}, {"date": "2026-01-01"}]
+        kept_default, _ = statement_import._apply_boundary(txns, {"boundary_date": "2025-12-31"})
+        self.assertEqual([t["date"] for t in kept_default], ["2025-12-31"])
+        kept_after, _ = statement_import._apply_boundary(txns, {"boundary_date": "2025-12-31", "side": "after"})
+        self.assertEqual([t["date"] for t in kept_after], ["2026-01-01"])
 
 
 if __name__ == "__main__":

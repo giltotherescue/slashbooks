@@ -157,17 +157,27 @@ option "inferred_tolerance_default" "USD:0.005"
 
       <h2 id="migrate">Moving a Beancount ledger into Slashbooks</h2>
       <p>Slashbooks includes a built-in importer (<code>books ledger migrate</code>) for a plain subset of Beancount v2. Your original Beancount file is never modified.</p>
-      <p>First check your file with <code>bean-check</code>, reserve a new company folder outside the Slashbooks repo (if <code>~/Documents/books/maple-lane</code> already exists, pick a different unused path so you never overwrite existing books), copy the file to <code>books.beancount</code>, then initialize the company and run the dry run in the same terminal.</p>
-      <pre role="region" tabindex="0" aria-label="Beancount dry-run migration commands"><code>unset new_books dry_run_ok &amp;&amp;
+      <p>First check your file with <code>bean-check</code>, reserve a new company folder outside the Slashbooks repo (if <code>~/Documents/books/maple-lane</code> already exists, pick a different unused path so you never overwrite existing books), and initialize the company in the same terminal:</p>
+      <pre role="region" tabindex="0" aria-label="Beancount company initialization commands"><code>unset new_books dry_run_ok &amp;&amp;
   target_dir=~/Documents/books/maple-lane &amp;&amp;
   bean-check ~/main.beancount &amp;&amp;
   test -s ~/main.beancount &amp;&amp;
   mkdir -p "$(dirname "$target_dir")" &amp;&amp;
   mkdir "$target_dir" &amp;&amp;
-  cp ~/main.beancount "$target_dir/books.beancount" &amp;&amp;
-  test -s "$target_dir/books.beancount" &amp;&amp;
+  : &gt; "$target_dir/books.beancount" &amp;&amp;
   books entity init "$target_dir" --name "Maple Lane Design" &amp;&amp;
-  new_books="$target_dir" &amp;&amp;
+  new_books="$target_dir"</code></pre>
+      <p>New companies start in <code>USD</code>. If your Beancount file uses another supported two-decimal currency (such as <code>EUR</code>, <code>GBP</code>, or <code>CAD</code>), set and confirm that currency right after initialization, before copying your file or running the preview. Preview the change first (replace <code>EUR</code> with your three-letter code):</p>
+      <pre role="region" tabindex="0" aria-label="Preview company currency commands"><code>: "${new_books:?Reserve a new company folder first}" &amp;&amp;
+  books entity set-currency "$new_books" --currency EUR</code></pre>
+      <p>Review the JSON preview, then copy its <code>plan_hash</code> value in place of <code>PLAN_HASH</code> (and keep the same currency code) to confirm and apply the company currency:</p>
+      <pre role="region" tabindex="0" aria-label="Confirm and apply company currency commands"><code>: "${new_books:?Reserve a new company folder first}" &amp;&amp;
+  books entity set-currency "$new_books" --currency EUR --apply --plan-hash PLAN_HASH</code></pre>
+      <p>Next, copy your file to <code>books.beancount</code> inside the company folder and run the dry-run preview:</p>
+      <pre role="region" tabindex="0" aria-label="Beancount dry-run migration commands"><code>unset dry_run_ok &amp;&amp;
+  : "${new_books:?Reserve a new company folder first}" &amp;&amp;
+  cp ~/main.beancount "$new_books/books.beancount" &amp;&amp;
+  test -s "$new_books/books.beancount" &amp;&amp;
   books ledger migrate --entity "$new_books" --dry-run &amp;&amp;
   dry_run_ok=1</code></pre>
       <p>Slashbooks never drops an unsupported line silently. If a file contains a directive or format it cannot read, the dry run exits without importing anything and names each line number:</p>
