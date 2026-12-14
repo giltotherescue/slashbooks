@@ -76,24 +76,54 @@ Slashbooks ships the business bookkeeping pipeline around the ledger:
 
 Slashbooks includes a built-in importer (`books ledger migrate`) for a plain subset of Beancount v2. Your original Beancount file is never modified.
 
-First check your file with `bean-check`, copy it to `books.beancount` inside a fresh company folder outside the Slashbooks repo, and run a dry run:
+First check your file with `bean-check`, reserve a new company folder outside the Slashbooks repo (if `~/Documents/books/maple-lane` already exists, pick a different unused path so you never overwrite existing books), copy the file to `books.beancount`, and run a dry run:
 
 ```
-books entity init ~/Documents/books/maple-lane \
-  --name "Maple Lane Design"
-cp ~/main.beancount \
-  ~/Documents/books/maple-lane/books.beancount
-books ledger migrate \
-  --entity ~/Documents/books/maple-lane --dry-run
+unset new_books dry_run_ok &&
+  target_dir=~/Documents/books/maple-lane &&
+  bean-check ~/main.beancount &&
+  test -s ~/main.beancount &&
+  mkdir -p "$(dirname "$target_dir")" &&
+  mkdir "$target_dir" &&
+  new_books="$target_dir" &&
+  books entity init "$new_books" --name "Maple Lane Design" &&
+  cp ~/main.beancount "$new_books/books.beancount" &&
+  test -s "$new_books/books.beancount" &&
+  books ledger migrate --entity "$new_books" --dry-run &&
+  dry_run_ok=1
 ```
 
 Slashbooks never drops an unsupported line silently. If a file contains a directive or format it cannot read, the dry run exits without importing anything and names each line number:
 
-- **Fixed automatically by flattening first** (`bean-query ~/main.beancount PRINT > books.beancount`): `include` files, `plugin` output, the `txn` keyword flag, omitted last-posting amounts, four-space or tab posting indents, and comma-formatted numbers like `1,200.00`.
+- **Fixed automatically by flattening first:** `include` files, `plugin` output, the `txn` keyword flag, omitted last-posting amounts, four-space or tab posting indents, and comma-formatted numbers like `1,200.00`.
 - **Requires a small manual edit:** `pad` directives (write as an explicit transaction), whole numbers without cents like `1200 USD` (write `1200.00 USD`), unquoted metadata values, posting flags like `! Expenses:Rent`, balance tolerances (`~`), and `close`, `price`, `note`, `event`, `document`, or `custom` lines.
 - **Outside Slashbooks scope:** cost basis `{...}`, price conversions `@`, amounts with more than two decimal places, or a second currency in the same company.
 
-After importing with `books ledger migrate --entity ~/Documents/books/maple-lane --force` on that new folder, you can export a snapshot back out with `books ledger snapshot` and diff `bean-query` account totals against your original file to confirm every account matches to the cent. See the [step-by-step Beancount migration guide](https://github.com/giltotherescue/slashbooks/blob/main/docs/migrate-from-beancount.md) on GitHub, or compare with [hledger](https://slashbooks.org/vs-hledger/) and [QuickBooks](https://slashbooks.org/vs-quickbooks/).
+If the dry run flags one of the flattenable forms above, stage and validate a nonempty flattened copy in a temporary folder before installing it at `"$new_books/books.beancount"` and rerunning the dry run:
+
+```
+unset dry_run_ok &&
+  : "${new_books:?Reserve a new company folder first}" &&
+  stage_dir=$(mktemp -d "$HOME/beancount-migration.XXXXXX") &&
+  bean-query ~/main.beancount PRINT > "$stage_dir/flat.beancount" &&
+  test -s "$stage_dir/flat.beancount" &&
+  bean-check "$stage_dir/flat.beancount" &&
+  mv "$stage_dir/flat.beancount" "$new_books/books.beancount" &&
+  rmdir "$stage_dir" &&
+  books ledger migrate --entity "$new_books" --dry-run &&
+  dry_run_ok=1
+```
+
+Once the checked dry run succeeds and its printed account, entry, and posting counts match your ledger, run the gated import on that newly reserved folder:
+
+```
+test "${dry_run_ok:-}" = 1 &&
+  test -s "${new_books:?Reserve a new company folder first}/books.beancount" &&
+  books ledger migrate --entity "$new_books" --dry-run &&
+  books ledger migrate --entity "$new_books" --force
+```
+
+After importing, you can export a snapshot back out with `books ledger snapshot` and diff `bean-query` account totals against your original file to confirm every account matches to the cent. See the [step-by-step Beancount migration guide](https://github.com/giltotherescue/slashbooks/blob/main/docs/migrate-from-beancount.md) on GitHub, or compare with [hledger](https://slashbooks.org/vs-hledger/) and [QuickBooks](https://slashbooks.org/vs-quickbooks/).
 
 Slashbooks is beta software under Apache-2.0. Review its output and keep an accountant in the loop before filing taxes.
 

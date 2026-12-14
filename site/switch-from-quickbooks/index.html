@@ -50,7 +50,7 @@
         <p class="lead">Keep QuickBooks open until the numbers match. Export your QuickBooks Online reports in your current accounting basis, lock your company currency, verify opening balances or staged history in Slashbooks, and run a historical comparison before closing new months.</p>
       </header>
 
-      <p>There is no blind one-click migration, and Slashbooks never syncs back to QuickBooks. Instead, your AI agent uses deterministic <code>books qb</code> and <code>books backtest</code> commands to check that your opening balance sheet ties to the cent and that bank transactions clearing across your cutover date are never counted twice.</p>
+      <p>There is no blind one-click migration, and Slashbooks never syncs back to QuickBooks. Instead, your AI agent uses deterministic <code>books qb</code> and <code>books backtest</code> commands to check that your opening balance sheet ties to the cent and to hold overlapping post-history bank rows inside a bounded automatic window: 3 calendar days after history ends for any amount, and up to 45 days for an exact-amount unmatched QuickBooks leg. Reconcile bank statements to catch late settlements clearing past 45 days, split or fee-adjusted payments after day 3, and pre-cutover checks clearing after an opening-balance start date.</p>
 
       <h2 id="two-routes">Pick your cutover route</h2>
       <table class="comparison comparison-neutral">
@@ -81,7 +81,7 @@
           <tr>
             <th scope="row">Overlap protection</th>
             <td data-label="Opening-balance cutover">Refuses import if entries on or before cutover already exist; accounts open on the cutover date so earlier rows cannot auto-post, and statement <code>--boundary</code> or feed <code>--cutover-date</code> settings skip or hold pre-cutover rows for review.</td>
-            <td data-label="Staged history and backtest">Bank and card rows inside the history period, within 3 settlement days after it, or matching an unmatched leg up to 45 days later wait in a buffer queue for your decision.</td>
+            <td data-label="Staged history and backtest">Bank and card rows inside the history period, within 3 settlement days after it, or matching an exact-amount unmatched leg up to 45 days later wait in a buffer queue; reconcile statements for later or split settlements.</td>
           </tr>
         </tbody>
       </table>
@@ -133,6 +133,7 @@ Total Liabilities And Equity            26,200.00</code></pre>
       <ul>
         <li><strong>Inside the history window or 3 settlement days after it:</strong> held automatically so split or combined settlements cannot slip through twice.</li>
         <li><strong>Up to 45 days after history end:</strong> held whenever an unmatched QuickBooks bank or card leg on the same account has the exact same signed amount.</li>
+        <li><strong>Outside the automatic window:</strong> settlements clearing 46 or more days after history ends, and split, combined, or fee-adjusted payments clearing more than 3 days after history ends, follow normal intake; reconcile statements against your open QuickBooks items so late or split settlements are reviewed.</li>
         <li><strong>Reversible human decisions:</strong> match a row to its QuickBooks leg (<code>history-match</code>), mark it already included in your starting balance (<code>in-opening</code>), mark a second feed or statement copy (<code>copy</code>), or release it as genuinely new (<code>release</code>).</li>
       </ul>
 

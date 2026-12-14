@@ -2,7 +2,7 @@
 
 Keep QuickBooks open until the numbers match. Export your QuickBooks Online reports in your current accounting basis, lock your company currency, verify opening balances or staged history in Slashbooks, and run a historical comparison before closing new months.
 
-There is no blind one-click migration, and Slashbooks never syncs back to QuickBooks. Instead, your AI agent uses deterministic `books qb` and `books backtest` commands to check that your opening balance sheet ties to the cent and that bank transactions clearing across your cutover date are never counted twice.
+There is no blind one-click migration, and Slashbooks never syncs back to QuickBooks. Instead, your AI agent uses deterministic `books qb` and `books backtest` commands to check that your opening balance sheet ties to the cent and to hold overlapping post-history bank rows inside a bounded automatic window: 3 calendar days after history ends for any amount, and up to 45 days for an exact-amount unmatched QuickBooks leg. Reconcile bank statements to catch late settlements clearing past 45 days, split or fee-adjusted payments after day 3, and pre-cutover checks clearing after an opening-balance start date.
 
 ## Pick your cutover route
 
@@ -11,7 +11,7 @@ There is no blind one-click migration, and Slashbooks never syncs back to QuickB
 | Best when | You are starting a clean fiscal year (for example January 1) and keeping prior-year detail archived in QuickBooks exports. | You want prior QuickBooks journals in your Slashbooks company folder, or want to compare several past months side by side before cutting over. |
 | Required exports (cash basis) | Chart of Accounts, cash-basis Trial Balance, and cash-basis Balance Sheet dated the day before your start date. | Collected via `/books-qbo-fetch`: complete Chart of Accounts, General Ledger reports with transaction IDs, opening and closing Trial Balance, Balance Sheet, and Profit and Loss. |
 | Commands the agent runs | `books qb inventory`, then `books qb import-opening --dry-run` before importing one balanced opening entry. | `books qb sync-transactions` (preview first, then owner-approved apply) or `/books-backtest` (`books backtest run`). |
-| Overlap protection | Refuses import if entries on or before cutover already exist; accounts open on the cutover date so earlier rows cannot auto-post, and statement `--boundary` or feed `--cutover-date` settings skip or hold pre-cutover rows for review. | Bank and card rows inside the history period, within 3 settlement days after it, or matching an unmatched leg up to 45 days later wait in a buffer queue for your decision. |
+| Overlap protection | Refuses import if entries on or before cutover already exist; accounts open on the cutover date so earlier rows cannot auto-post, and statement `--boundary` or feed `--cutover-date` settings skip or hold pre-cutover rows for review. | Bank and card rows inside the history period, within 3 settlement days after it, or matching an exact-amount unmatched leg up to 45 days later wait in a buffer queue; reconcile statements for later or split settlements. |
 
 ## Route 1: Start from QuickBooks opening balances
 
@@ -64,6 +64,7 @@ Once QuickBooks history is recorded, live bank feeds often deliver transactions 
 
 - **Inside the history window or 3 settlement days after it:** held automatically so split or combined settlements cannot slip through twice.
 - **Up to 45 days after history end:** held whenever an unmatched QuickBooks bank or card leg on the same account has the exact same signed amount.
+- **Outside the automatic window:** settlements clearing 46 or more days after history ends, and split, combined, or fee-adjusted payments clearing more than 3 days after history ends, follow normal intake; reconcile statements against your open QuickBooks items so late or split settlements are reviewed.
 - **Reversible human decisions:** match a row to its QuickBooks leg (`history-match`), mark it already included in your starting balance (`in-opening`), mark a second feed or statement copy (`copy`), or release it as genuinely new (`release`).
 
 ## When to stay on QuickBooks

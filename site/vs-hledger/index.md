@@ -39,10 +39,24 @@ Slashbooks turns that loop into an explicit review queue that an AI coding agent
 
 ## How the hledger-to-Slashbooks import works today
 
-Slashbooks does not parse `.journal` files directly. Instead, the documented import route converts an hledger journal through hledger's own Beancount exporter, flattens it with Beancount's query tool, and loads it with `books ledger migrate`. We ran this command chain with hledger 2.0 and Beancount 3.2.3 on a synthetic business journal; it has not been run on a large real journal yet.
+Slashbooks does not parse `.journal` files directly. Instead, the [checked hledger migration guide on GitHub](https://github.com/giltotherescue/slashbooks/blob/main/docs/migrate-from-hledger.md) verifies that your journal has zero virtual postings first, exports and validates a fresh Beancount copy in a temporary folder, flattens and rechecks it with Beancount, and loads it into a newly reserved company folder with `books ledger migrate`. We ran this command chain with hledger 2.0 and Beancount 3.2.3 on a synthetic business journal; it has not been run on a large real journal yet:
 
 ```
-$ hledger -f main.journal print --export -x -O beancount | bean-query /dev/stdin PRINT
+migration_dir=$(mktemp -d "$HOME/hledger-migration.XXXXXX") &&
+  hledger -f ~/main.journal check &&
+  hledger -f ~/main.journal reg real:0 > "$migration_dir/virtual-postings.txt" &&
+  test ! -s "$migration_dir/virtual-postings.txt" &&
+  hledger -f ~/main.journal print --export -x -O beancount > "$migration_dir/export.beancount" &&
+  test -s "$migration_dir/export.beancount" &&
+  bean-check "$migration_dir/export.beancount" &&
+  bean-query "$migration_dir/export.beancount" PRINT > "$migration_dir/flat.beancount" &&
+  test -s "$migration_dir/flat.beancount" &&
+  bean-check "$migration_dir/flat.beancount" &&
+  mv "$migration_dir/flat.beancount" "$migration_dir/import.beancount"
+```
+
+```
+$ sed -n '1,13p' "$migration_dir/import.beancount"
 2025-01-01 open Assets:Bank:Checking
 2025-01-01 open Equity:Opening-balances
 
@@ -60,9 +74,9 @@ $ hledger -f main.journal print --export -x -O beancount | bean-query /dev/stdin
 
 Synthetic fixture output from hledger 2.0 and Beancount 3.2.3, imported by Slashbooks 0.10.0 and checked December 14, 2026.
 
-Before you convert a journal, know the four behaviors we observed during testing:
+Keep four tested behaviors in mind when using that conversion chain:
 
-1. **Virtual postings must be checked first.** hledger 2.0's Beancount export drops virtual postings in `( )` and `[ ]` without printing a warning. The migration guide runs `hledger -f ~/main.journal reg real:0` first and stops if that output is non-empty.
+1. **Virtual postings are refused before export.** hledger 2.0's Beancount export drops virtual postings in `( )` and `[ ]` without printing a warning. Running `hledger -f ~/main.journal reg real:0` inside the same stop-on-error chain halts before export whenever `virtual-postings.txt` is non-empty.
 2. **Account names normalize to Beancount rules.** Each segment starts with a capital letter and spaces turn into hyphens: `liabilities:creditcard` becomes `Liabilities:Creditcard`, and `equity:opening balances` becomes `Equity:Opening-balances`. Accounts open on the date of first use, and tags become transaction metadata.
 3. **Balance assertions and whole-dollar amounts.** hledger balance assertions such as `= $6,142.50` are not emitted in hledger's Beancount export. Whole-number amounts like `10 USD` must have cents added (`10.00 USD`) if `books ledger migrate --dry-run` flags them.
 4. **One-way plain-text path today.** Slashbooks exports Beancount v2 snapshots via `books ledger snapshot` (plus Excel and CSV), and hledger 2.0 could not read that Beancount snapshot directly in our test. Always keep your original `.journal` file and compare `hledger bal -N` against `books report trial-balance` before relying on the imported books.
