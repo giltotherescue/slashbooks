@@ -157,17 +157,17 @@ option "inferred_tolerance_default" "USD:0.005"
 
       <h2 id="migrate">Moving a Beancount ledger into Slashbooks</h2>
       <p>Slashbooks includes a built-in importer (<code>books ledger migrate</code>) for a plain subset of Beancount v2. Your original Beancount file is never modified.</p>
-      <p>First check your file with <code>bean-check</code>, reserve a new company folder outside the Slashbooks repo (if <code>~/Documents/books/maple-lane</code> already exists, pick a different unused path so you never overwrite existing books), copy the file to <code>books.beancount</code>, and run a dry run:</p>
+      <p>First check your file with <code>bean-check</code>, reserve a new company folder outside the Slashbooks repo (if <code>~/Documents/books/maple-lane</code> already exists, pick a different unused path so you never overwrite existing books), copy the file to <code>books.beancount</code>, then initialize the company and run the dry run in the same terminal.</p>
       <pre role="region" tabindex="0" aria-label="Beancount dry-run migration commands"><code>unset new_books dry_run_ok &amp;&amp;
   target_dir=~/Documents/books/maple-lane &amp;&amp;
   bean-check ~/main.beancount &amp;&amp;
   test -s ~/main.beancount &amp;&amp;
   mkdir -p "$(dirname "$target_dir")" &amp;&amp;
   mkdir "$target_dir" &amp;&amp;
+  cp ~/main.beancount "$target_dir/books.beancount" &amp;&amp;
+  test -s "$target_dir/books.beancount" &amp;&amp;
+  books entity init "$target_dir" --name "Maple Lane Design" &amp;&amp;
   new_books="$target_dir" &amp;&amp;
-  books entity init "$new_books" --name "Maple Lane Design" &amp;&amp;
-  cp ~/main.beancount "$new_books/books.beancount" &amp;&amp;
-  test -s "$new_books/books.beancount" &amp;&amp;
   books ledger migrate --entity "$new_books" --dry-run &amp;&amp;
   dry_run_ok=1</code></pre>
       <p>Slashbooks never drops an unsupported line silently. If a file contains a directive or format it cannot read, the dry run exits without importing anything and names each line number:</p>
@@ -187,11 +187,13 @@ option "inferred_tolerance_default" "USD:0.005"
   rmdir "$stage_dir" &amp;&amp;
   books ledger migrate --entity "$new_books" --dry-run &amp;&amp;
   dry_run_ok=1</code></pre>
-      <p>Once the checked dry run succeeds and its printed account, entry, and posting counts match your ledger, run the gated import on that newly reserved folder:</p>
+      <p>Once the checked dry run succeeds and its printed account, entry, and posting counts match your ledger, run the final block in the same terminal. It can run only once per setup. Keep the folder unused until the import finishes. If the import stops, start again with a new folder.</p>
       <pre role="region" tabindex="0" aria-label="Gated Beancount migration import commands"><code>test "${dry_run_ok:-}" = 1 &amp;&amp;
-  test -s "${new_books:?Reserve a new company folder first}/books.beancount" &amp;&amp;
-  books ledger migrate --entity "$new_books" --dry-run &amp;&amp;
-  books ledger migrate --entity "$new_books" --force</code></pre>
+  import_dir="${new_books:?Reserve a new company folder first}" &amp;&amp;
+  unset new_books dry_run_ok &amp;&amp;
+  test -s "$import_dir/books.beancount" &amp;&amp;
+  books ledger migrate --entity "$import_dir" --dry-run &amp;&amp;
+  books ledger migrate --entity "$import_dir"</code></pre>
       <p>After importing, you can export a snapshot back out with <code>books ledger snapshot</code> and diff <code>bean-query</code> account totals against your original file to confirm every account matches to the cent. See the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/migrate-from-beancount.md">step-by-step Beancount migration guide</a> on GitHub, or compare with <a href="/vs-hledger/">hledger</a> and <a href="/vs-quickbooks/">QuickBooks</a>.</p>
 
       <div class="callout">

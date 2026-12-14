@@ -822,12 +822,13 @@ class SearchAndComparisonPageTests(unittest.TestCase):
         return f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"
 
     @unittest.skipUnless(os.name != "nt" and shutil.which("sh"), "requires a POSIX shell")
-    def test_beancount_migration_recipe_reserves_folder_stages_flatten_and_gates_force(self):
+    def test_beancount_migration_recipe_reserves_folder_stages_flatten_and_guards_import(self):
         html_blocks = self._non_report_blocks("vs-beancount/index.html")
         md_blocks = self._non_report_blocks("vs-beancount/index.md")
         self.assertEqual(html_blocks, md_blocks)
         self.assertEqual(len(html_blocks), 3)
-        dry_cmd, flatten_cmd, force_cmd = html_blocks
+        dry_cmd, flatten_cmd, import_cmd = html_blocks
+        self.assertNotIn("--force", import_cmd)
         for name in ("index.html", "index.md"):
             raw = unescape((SITE / "vs-beancount" / name).read_text(encoding="utf-8"))
             self.assertNotIn("> books.beancount", raw, name)
@@ -863,7 +864,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
                 else:
                     dest.symlink_to(dest.parent / "missing-target")
                 res = subprocess.run(
-                    ["sh", "-c", f"{dry_cmd}\n{force_cmd}"],
+                    ["sh", "-c", f"{dry_cmd}\n{import_cmd}"],
                     env={**os.environ, "HOME": home, "PATH": path_env},
                     capture_output=True, text=True, timeout=10,
                 )
@@ -880,7 +881,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
                 script = (
                     f"DRY_RUN_FAIL=1\nexport DRY_RUN_FAIL\n{dry_cmd}\n"
                     f"DRY_RUN_FAIL=0\nBEAN_QUERY_MODE={mode}\nexport DRY_RUN_FAIL BEAN_QUERY_MODE\n{flatten_cmd}\n"
-                    f"{force_cmd}"
+                    f"{import_cmd}"
                 )
                 res = subprocess.run(
                     ["sh", "-c", script],
@@ -891,7 +892,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
                 installed = home_path / "Documents/books/maple-lane/books.beancount"
                 self.assertEqual(installed.read_text(encoding="utf-8"), "original-ledger\n")
                 log = (home_path / "books.log").read_text(encoding="utf-8")
-                self.assertNotIn("--force", log)
+                self.assertNotIn(f"books ledger migrate --entity {installed.parent}\n", log)
 
         with tempfile.TemporaryDirectory() as home:
             home_path = Path(home)
@@ -900,7 +901,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
             script = (
                 f"DRY_RUN_FAIL=1\nexport DRY_RUN_FAIL\n{dry_cmd}\n"
                 f"DRY_RUN_FAIL=0\nBEAN_QUERY_MODE=ok\nexport DRY_RUN_FAIL BEAN_QUERY_MODE\n{flatten_cmd}\n"
-                f"{force_cmd}"
+                f"{import_cmd}"
             )
             res = subprocess.run(
                 ["sh", "-c", script],
@@ -911,7 +912,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
             installed = home_path / "Documents/books/maple-lane/books.beancount"
             self.assertIn("Assets:Bank:Checking", installed.read_text(encoding="utf-8"))
             log = (home_path / "books.log").read_text(encoding="utf-8")
-            self.assertIn("--force", log)
+            self.assertIn(f"books ledger migrate --entity {installed.parent}\n", log)
 
         fixture_dir = ROOT / "tests" / "fixtures" / "beancount_interop"
         with self.subTest(engine="real-books"), tempfile.TemporaryDirectory() as home:
@@ -927,7 +928,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
                 "PYTHONPATH": str(ROOT / "src"),
             }
             first = subprocess.run(
-                ["sh", "-c", f"{dry_cmd}\n{force_cmd}"],
+                ["sh", "-c", f"{dry_cmd}\n{import_cmd}"],
                 env=env, capture_output=True, text=True, timeout=30,
             )
             self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
@@ -935,7 +936,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
             # Re-running against the existing company folder must refuse and preserve its 6 entries.
             (home_path / "main.beancount").write_text("2025-01-01 open Assets:Bank:Checking USD\n", encoding="utf-8")
             second = subprocess.run(
-                ["sh", "-c", f"{dry_cmd}\n{force_cmd}"],
+                ["sh", "-c", f"{dry_cmd}\n{import_cmd}"],
                 env=env, capture_output=True, text=True, timeout=30,
             )
             self.assertNotEqual(second.returncode, 0)
@@ -949,6 +950,41 @@ class SearchAndComparisonPageTests(unittest.TestCase):
                 snap.read_text(encoding="utf-8"),
                 (fixture_dir / "ordinary.snapshot.beancount").read_text(encoding="utf-8"),
             )
+
+            # Run the final block again in the same shell after adding a seventh entry.
+            # Restore the original source so a forced replacement would drop the new entry.
+            source = home_path / "main.beancount"
+            shutil.copyfile(fixture_dir / "ordinary.beancount", source)
+            later_entry = (
+                '\n2025-02-02 * "Later design sale"\n'
+                '  Assets:Bank:Checking  25.00 USD\n'
+                '  Income:Design  -25.00 USD\n'
+            )
+            (home_path / "with-sale.beancount").write_text(
+                source.read_text(encoding="utf-8") + later_entry, encoding="utf-8",
+            )
+            add_activity = (
+                'entity="$HOME/Documents/books/maple-lane"\n'
+                'cp "$HOME/with-sale.beancount" "$entity/books.beancount" &&\n'
+                'books ledger migrate --entity "$entity" --force &&\n'
+                'cp "$HOME/main.beancount" "$entity/books.beancount"'
+            )
+            snapshot = 'books ledger snapshot --entity "$entity" --output "$HOME/snapshot.beancount"'
+            for phase in ("before first import", "before replay"):
+                with self.subTest(activity=phase):
+                    shutil.rmtree(home_path / "Documents/books/maple-lane")
+                    steps = [dry_cmd]
+                    if phase == "before replay":
+                        steps.append(import_cmd)
+                    steps.append(add_activity)
+                    script = "\n".join(f"{{\n{step}\n}} || exit 2" for step in steps)
+                    script += f"\nif {{\n{import_cmd}\n}}; then exit 3; fi\n{snapshot}"
+                    result = subprocess.run(
+                        ["sh", "-c", script], env=env, capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("entries:  7", result.stdout)
+                    self.assertIn(later_entry.strip(), snap.read_text(encoding="utf-8"))
 
     @unittest.skipUnless(os.name != "nt" and shutil.which("sh"), "requires a POSIX shell")
     def test_hledger_migration_recipe_checks_virtual_postings_before_export(self):

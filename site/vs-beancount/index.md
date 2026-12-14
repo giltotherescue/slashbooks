@@ -76,7 +76,7 @@ Slashbooks ships the business bookkeeping pipeline around the ledger:
 
 Slashbooks includes a built-in importer (`books ledger migrate`) for a plain subset of Beancount v2. Your original Beancount file is never modified.
 
-First check your file with `bean-check`, reserve a new company folder outside the Slashbooks repo (if `~/Documents/books/maple-lane` already exists, pick a different unused path so you never overwrite existing books), copy the file to `books.beancount`, and run a dry run:
+First check your file with `bean-check`, reserve a new company folder outside the Slashbooks repo (if `~/Documents/books/maple-lane` already exists, pick a different unused path so you never overwrite existing books), copy the file to `books.beancount`, then initialize the company and run the dry run in the same terminal.
 
 ```
 unset new_books dry_run_ok &&
@@ -85,10 +85,10 @@ unset new_books dry_run_ok &&
   test -s ~/main.beancount &&
   mkdir -p "$(dirname "$target_dir")" &&
   mkdir "$target_dir" &&
+  cp ~/main.beancount "$target_dir/books.beancount" &&
+  test -s "$target_dir/books.beancount" &&
+  books entity init "$target_dir" --name "Maple Lane Design" &&
   new_books="$target_dir" &&
-  books entity init "$new_books" --name "Maple Lane Design" &&
-  cp ~/main.beancount "$new_books/books.beancount" &&
-  test -s "$new_books/books.beancount" &&
   books ledger migrate --entity "$new_books" --dry-run &&
   dry_run_ok=1
 ```
@@ -114,13 +114,15 @@ unset dry_run_ok &&
   dry_run_ok=1
 ```
 
-Once the checked dry run succeeds and its printed account, entry, and posting counts match your ledger, run the gated import on that newly reserved folder:
+Once the checked dry run succeeds and its printed account, entry, and posting counts match your ledger, run the final block in the same terminal. It can run only once per setup. Keep the folder unused until the import finishes. If the import stops, start again with a new folder.
 
 ```
 test "${dry_run_ok:-}" = 1 &&
-  test -s "${new_books:?Reserve a new company folder first}/books.beancount" &&
-  books ledger migrate --entity "$new_books" --dry-run &&
-  books ledger migrate --entity "$new_books" --force
+  import_dir="${new_books:?Reserve a new company folder first}" &&
+  unset new_books dry_run_ok &&
+  test -s "$import_dir/books.beancount" &&
+  books ledger migrate --entity "$import_dir" --dry-run &&
+  books ledger migrate --entity "$import_dir"
 ```
 
 After importing, you can export a snapshot back out with `books ledger snapshot` and diff `bean-query` account totals against your original file to confirm every account matches to the cent. See the [step-by-step Beancount migration guide](https://github.com/giltotherescue/slashbooks/blob/main/docs/migrate-from-beancount.md) on GitHub, or compare with [hledger](https://slashbooks.org/vs-hledger/) and [QuickBooks](https://slashbooks.org/vs-quickbooks/).

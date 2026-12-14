@@ -80,6 +80,9 @@ The Python package is in `src/bookkeeping/`:
   names (such as `.trace`) do not collide with redesign styles before
   calling a merge done.
 - Public site copy never names engine internals such as SQLite.
+- In the Beancount comparison recipe, copy the source before company setup so
+  migration can create the books without replacing a starter ledger. Consume
+  the dry-run state before import, and test replay of the final block on its own.
 - Every page shares one top bar, footer and (under `/setup/`) guide sidebar.
   `scripts/site-chrome` writes them into each HTML file; edit the lists in that
   script, never the chrome inside a page, then run it. `tests/test_site.py`
