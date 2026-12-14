@@ -398,7 +398,9 @@ class ChromeTests(unittest.TestCase):
             for target in ("/", "/how-it-works/", "/setup/", "/sample-report/", "/faq/", "/vs-quickbooks/",
                            "/contact/", "https://github.com/giltotherescue/slashbooks"):
                 self.assertIn(target, self._hrefs(header), f"{rel} top bar lacks {target}")
-            for target in ("/privacy/", "/terms/", "/vs-bench/", "/llms.txt", "/sitemap.xml"):
+            for target in ("/privacy/", "/terms/", "/vs-bench/", "/llms.txt", "/sitemap.xml",
+                           "/vs-beancount/", "/vs-hledger/", "/switch-from-quickbooks/",
+                           "/can-an-ai-agent-do-bookkeeping/", "/accountant-tax-handoff/"):
                 self.assertIn(target, self._hrefs(footer), f"{rel} footer lacks {target}")
 
     def test_every_setup_page_has_the_guide_sidebar_after_its_content(self):
@@ -1045,7 +1047,7 @@ class SearchAndComparisonPageTests(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stderr)
 
     def test_quickbooks_cutover_states_buffer_limits_at_claim(self):
-        for name, splitter in (("index.html", '<h2 id="two-routes">'), ("index.md", "## Pick your cutover route")):
+        for name, splitter in (("index.html", '<h2 id="two-routes">'), ("index.md", "## Choose how to switch")):
             raw = unescape((SITE / "switch-from-quickbooks" / name).read_text(encoding="utf-8"))
             self.assertNotIn("never counted twice", raw, name)
             intro = raw.split(splitter, 1)[0].lower()

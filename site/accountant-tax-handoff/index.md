@@ -2,7 +2,7 @@
 
 You send a checked Excel workbook and matching CSV schedules containing your financial statements, general ledger, bank reconciliations, 1099 vendor totals, and tie-out checks, backed by a daily source-coverage check and a draft trial balance mapped to US federal tax return lines.
 
-Accountants do not need a QuickBooks login when client books arrive reconciled, traceable to bank statements, and grouped by return line. Slashbooks runs pre-handoff sanity checks first so open review items, missing statement months, or unreconciled accounts are caught before you send the package. Optionally, you and your accountant can also share the same books on an online server that runs the Slashbooks client.
+Some accounting firms can work from reports if your books match your bank statements, they can trace entries back to those statements, and the amounts are grouped by tax return line. Other firms still require direct access to QuickBooks Online. Ask your accountant what they need before you switch. Slashbooks runs pre-handoff sanity checks first so open review items, missing statement months, or unreconciled accounts are caught before you send the package. Optionally, you and your accountant can also share the same books on an online server that runs the Slashbooks client.
 
 ## Step 1: Pre-export sanity and coverage checks
 

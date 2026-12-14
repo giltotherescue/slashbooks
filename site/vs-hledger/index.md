@@ -55,6 +55,8 @@ migration_dir=$(mktemp -d "$HOME/hledger-migration.XXXXXX") &&
   mv "$migration_dir/flat.beancount" "$migration_dir/import.beancount"
 ```
 
+If the check finds virtual postings, open `"$migration_dir/virtual-postings.txt"` to see which postings to fix.
+
 ```
 $ sed -n '1,13p' "$migration_dir/import.beancount"
 2025-01-01 open Assets:Bank:Checking

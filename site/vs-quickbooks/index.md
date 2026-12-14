@@ -51,7 +51,7 @@ Keep the established source accounting basis at cutover. Cash migration and hist
 
 A midyear accrual opening preserves covered fiscal totals as one summary. Reports identify the imported prefix and the activity after cutover, including review of an initial partial month. They do not manufacture earlier monthly detail from a summary.
 
-[Follow the QuickBooks cutover walkthrough](https://slashbooks.org/switch-from-quickbooks/), inspect [what your CPA receives at tax time](https://slashbooks.org/accountant-tax-handoff/), [read the accrual cutover contract](https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual.md), or compare Slashbooks with [Beancount](https://slashbooks.org/vs-beancount/), [hledger](https://slashbooks.org/vs-hledger/), and [raw AI bookkeeping](https://slashbooks.org/can-an-ai-agent-do-bookkeeping/).
+[See how to switch from QuickBooks](https://slashbooks.org/switch-from-quickbooks/), inspect [what your CPA receives at tax time](https://slashbooks.org/accountant-tax-handoff/), [read the accrual accounting guide](https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual.md), [follow the bookkeeping guide](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md), or compare Slashbooks with [Beancount](https://slashbooks.org/vs-beancount/), [hledger](https://slashbooks.org/vs-hledger/), and [raw AI bookkeeping](https://slashbooks.org/can-an-ai-agent-do-bookkeeping/).
 
 ## What stays outside Slashbooks
 

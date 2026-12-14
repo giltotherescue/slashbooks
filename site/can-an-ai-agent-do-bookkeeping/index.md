@@ -13,7 +13,7 @@ In Slashbooks, the AI agent never computes a total. Your agent calls the local `
 | Unfamiliar transactions | Often guesses a plausible expense category without flagging uncertainty. | Holds unknown payees and items above your ask-first threshold in `review-queue/` until you confirm or correct them. |
 | Missing bank days | Builds a profit and loss from whatever CSV rows you remembered to upload. | `books coverage check` and `books readiness` inspect every account by calendar day and block close on gaps or statement breaks. |
 | Untrusted memo text | Crafted payee strings or CSV cells can inject instructions or spreadsheet formulas. | Strips control characters from ledger strings and escapes leading `=`, `+`, `-`, and `@` characters in exported CSV and Excel cells. |
-| Edits and audit history | Overwrites cells in place with no permanent record of what changed. | Appends linked reversals rather than silent overwrites, recorded in a hash-chained audit log. |
+| Edits and audit history | Overwrites cells in place with no permanent record of what changed. | Keeps the original entry and adds a linked entry to reverse it. The audit log records both. |
 
 ## Six guardrails in the Slashbooks engine
 

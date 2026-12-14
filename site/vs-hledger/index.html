@@ -136,6 +136,8 @@
   bean-check "$migration_dir/flat.beancount" &amp;&amp;
   mv "$migration_dir/flat.beancount" "$migration_dir/import.beancount"</code></pre>
 
+      <p>If the check finds virtual postings, open <code>"$migration_dir/virtual-postings.txt"</code> to see which postings to fix.</p>
+
       <figure class="report">
         <p class="report-command">sed <span class="arg">-n '1,13p'</span> <span class="arg">"$migration_dir/import.beancount"</span></p>
         <pre role="region" tabindex="0" aria-label="Flattened Beancount output from the synthetic hledger journal"><code>2025-01-01 open Assets:Bank:Checking
@@ -225,6 +227,11 @@
           <ul>
             <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
             <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/vs-beancount/">vs Beancount</a></li>
+            <li><a href="/vs-hledger/">vs hledger</a></li>
+            <li><a href="/switch-from-quickbooks/">Switch from QuickBooks</a></li>
+            <li><a href="/can-an-ai-agent-do-bookkeeping/">Can AI do bookkeeping?</a></li>
+            <li><a href="/accountant-tax-handoff/">Reports for your accountant</a></li>
             <li><a href="/privacy/">Privacy</a></li>
             <li><a href="/terms/">Terms</a></li>
             <li><a href="/llms.txt">llms.txt for AI agents</a></li>
