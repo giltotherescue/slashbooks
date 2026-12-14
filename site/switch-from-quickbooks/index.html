@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switch from QuickBooks to an AI bookkeeping agent</title>
+  <meta name="description" content="How to move from QuickBooks Online to Slashbooks open-source bookkeeping: same-basis opening reports, currency checks, backtesting, and overlap holds.">
+  <link rel="canonical" href="https://slashbooks.org/switch-from-quickbooks/">
+  <meta property="og:title" content="How to switch from QuickBooks to a coding agent">
+  <meta property="og:description" content="Keep QuickBooks open while you export your same-basis reports, lock your currency, match opening balances, and backtest historical months before switching.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/switch-from-quickbooks/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <meta name="twitter:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/switch-from-quickbooks/index.md" title="How to switch from QuickBooks to a coding agent in Markdown">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/setup/">Setup guides</a></li>
+        <li><a href="/sample-report/">Sample report</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <a class="github-link" href="https://github.com/giltotherescue/slashbooks"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><span class="star-count" data-star-count hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .9l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8l-4.4 2.5 1.1-4.9L.9 6l5-.5z"/></svg><span data-star-number></span><span class="visually-hidden"> stars</span></span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="with-toc">
+    <div class="narrow">
+      <header class="page-head">
+        <h1>How do I switch from QuickBooks to a coding agent?</h1>
+        <p class="lead">Keep QuickBooks open until the numbers match. Export your QuickBooks Online reports in your current accounting basis, lock your company currency, verify opening balances or staged history in Slashbooks, and run a historical comparison before closing new months.</p>
+      </header>
+
+      <p>There is no blind one-click migration, and Slashbooks never syncs back to QuickBooks. Instead, your AI agent uses deterministic <code>books qb</code> and <code>books backtest</code> commands to check that your opening balance sheet ties to the cent and that bank transactions clearing across your cutover date are never counted twice.</p>
+
+      <h2 id="two-routes">Pick your cutover route</h2>
+      <table class="comparison comparison-neutral">
+        <caption class="visually-hidden">Comparison of QuickBooks cutover routes in Slashbooks</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Criterion</span></th>
+            <th scope="col">Opening-balance cutover</th>
+            <th scope="col">Staged history and backtest</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Best when</th>
+            <td data-label="Opening-balance cutover">You are starting a clean fiscal year (for example January 1) and keeping prior-year detail archived in QuickBooks exports.</td>
+            <td data-label="Staged history and backtest">You want prior QuickBooks journals in your Slashbooks company folder, or want to compare several past months side by side before cutting over.</td>
+          </tr>
+          <tr>
+            <th scope="row">Required exports (cash basis)</th>
+            <td data-label="Opening-balance cutover">Chart of Accounts, cash-basis Trial Balance, and cash-basis Balance Sheet dated the day before your start date.</td>
+            <td data-label="Staged history and backtest">Collected via <code>/books-qbo-fetch</code>: complete Chart of Accounts, General Ledger reports with transaction IDs, opening and closing Trial Balance, Balance Sheet, and Profit and Loss.</td>
+          </tr>
+          <tr>
+            <th scope="row">Commands the agent runs</th>
+            <td data-label="Opening-balance cutover"><code>books qb inventory</code>, then <code>books qb import-opening --dry-run</code> before importing one balanced opening entry.</td>
+            <td data-label="Staged history and backtest"><code>books qb sync-transactions</code> (preview first, then owner-approved apply) or <code>/books-backtest</code> (<code>books backtest run</code>).</td>
+          </tr>
+          <tr>
+            <th scope="row">Overlap protection</th>
+            <td data-label="Opening-balance cutover">Refuses import if entries on or before cutover already exist; accounts open on the cutover date so earlier rows cannot auto-post, and statement <code>--boundary</code> or feed <code>--cutover-date</code> settings skip or hold pre-cutover rows for review.</td>
+            <td data-label="Staged history and backtest">Bank and card rows inside the history period, within 3 settlement days after it, or matching an unmatched leg up to 45 days later wait in a buffer queue for your decision.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="opening-steps">Route 1: Start from QuickBooks opening balances</h2>
+      <p>For a single-currency cash-basis business starting on a clean boundary such as January 1, 2026, export three CSV or Excel reports from QuickBooks Online as of December 31, 2025: Chart of Accounts, Trial Balance (Cash basis), and Balance Sheet (Cash basis).</p>
+      <ol>
+        <li><strong>Create the company folder and lock the home currency.</strong> A bare <code>$</code> sign in a CSV does not distinguish USD from CAD or AUD. Confirm your three-letter currency code in QuickBooks first. An agent previews <code>books entity set-currency</code> and you approve the previewed change before previewing any balances.</li>
+        <li><strong>Check export readiness.</strong> Drop the three files into <code>ingestion/quickbooks/</code> and run <code>books qb inventory ~/Documents/books/acme-co/ingestion/quickbooks --cutover 2026-01-01</code>. If a report was exported on the wrong date or wrong basis, the command marks it <code>[BLOCKED]</code> and tells you why.</li>
+        <li><strong>Preview, import, and tie out the balance sheet.</strong> Run <code>books qb import-opening ... --dry-run</code> to confirm <code>"balanced": true</code> and verify every proposed posting shows your home currency. After importing, print the Slashbooks balance sheet on your start date and compare it directly with your QuickBooks export.</li>
+      </ol>
+
+      <figure class="report">
+        <p class="report-command">books report balance-sheet <span class="arg">--entity ~/Documents/books/acme-co</span> <span class="arg">--as-of 2026-01-01</span> <span class="arg">--format text</span></p>
+        <pre role="region" tabindex="0" aria-label="Opening balance sheet after importing synthetic QuickBooks exports"><code>Balance Sheet  as of  2026-01-01
+================================
+Accounting basis: cash
+
+Assets
+----------------------------------------
+  Assets › Bank › Checking-4512-1       20,000.00
+  Assets › Bank › Savings-9873-1         5,000.00
+  Assets › Other › Prepaid-Expenses      1,200.00
+  Total Assets                          26,200.00
+
+Liabilities
+----------------------------------------
+  Liabilities › CreditCard › Visa-Card-3301-2  2,000.00
+  Total Liabilities                      2,000.00
+
+Equity
+----------------------------------------
+  Equity › Opening-Balances             24,200.00
+  Net Income (current period)                0.00
+  Total Equity                          24,200.00
+
+------------------------------------------------
+Total Assets                            26,200.00
+Total Liabilities And Equity            26,200.00</code></pre>
+        <figcaption>Real output after running <code>books qb import-opening</code> on synthetic QuickBooks CSV fixtures for Acme Consulting LLC. Slashbooks 0.10.0, run on December 14, 2026. Columns narrowed to fit.</figcaption>
+      </figure>
+
+      <p>If your existing books are on accrual basis, keep accrual at cutover. Accrual cutover requires a full trial balance, chart of accounts, matching balance sheet and fiscal profit and loss, plus open receivables, payables, and active recognition schedules; any unreconciled difference blocks activation. A midyear accrual opening preserves prior fiscal-year-to-date totals as one summary and labels that boundary rather than inventing earlier monthly lines.</p>
+
+      <h2 id="backtest-and-buffer">Route 2: Backtest history and guard against double-counted bank rows</h2>
+      <p>Before cancelling QuickBooks, run <code>/books-backtest</code> over one or more closed months using your bank exports and QuickBooks reference reports. Slashbooks lists every account where totals match and separates real discrepancies from category judgment calls so you and your accountant can inspect the evidence first.</p>
+      <p>If you also import staged QuickBooks Online transaction history (<code>books qb sync-transactions</code>, currently USD), Slashbooks enforces strict tie-out controls before writing a single entry: opening trial balance plus general-ledger movement must equal the closing trial balance, income and expense movement must match the profit and loss, and fiscal year rollovers into Retained Earnings must match your <code>fiscal_year_start</code> setting.</p>
+      <p>Once QuickBooks history is recorded, live bank feeds often deliver transactions that QuickBooks already recorded days earlier (such as a check clearing weeks later or a card charge settling two days later). Slashbooks holds overlapping bank and card rows in a dedicated buffer (<code>books qb buffer-decisions</code>):</p>
+      <ul>
+        <li><strong>Inside the history window or 3 settlement days after it:</strong> held automatically so split or combined settlements cannot slip through twice.</li>
+        <li><strong>Up to 45 days after history end:</strong> held whenever an unmatched QuickBooks bank or card leg on the same account has the exact same signed amount.</li>
+        <li><strong>Reversible human decisions:</strong> match a row to its QuickBooks leg (<code>history-match</code>), mark it already included in your starting balance (<code>in-opening</code>), mark a second feed or statement copy (<code>copy</code>), or release it as genuinely new (<code>release</code>).</li>
+      </ul>
+
+      <h2 id="when-to-stay">When to stay on QuickBooks</h2>
+      <p>Keep QuickBooks if your company bills or holds balances in multiple currencies, tracks physical inventory or job costing, sends customer invoices or runs payroll directly inside QuickBooks screens every day, or works with an accounting firm that requires live QuickBooks Online login access rather than <a href="/accountant-tax-handoff/">Excel, CSV, and tax-line trial balance packages</a>.</p>
+      <p>For a broader feature breakdown, read <a href="/vs-quickbooks/">Slashbooks vs QuickBooks</a>, <a href="/vs-bench/">Slashbooks vs outsourced bookkeeping</a>, or the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/migrate-from-quickbooks.md">QuickBooks opening-balance guide on GitHub</a>.</p>
+
+      <div class="callout">
+        <p>Slashbooks is beta software. Keep your exported QuickBooks archives and have your accountant review your cutover balances before filing taxes.</p>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/setup/">Set up in your agent</a>
+        <a class="btn btn-secondary" href="/vs-quickbooks/">Compare with QuickBooks</a>
+      </div>
+    </div>
+      <nav class="page-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#two-routes">Pick your cutover route</a></li>
+          <li><a href="#opening-steps">Opening-balance cutover</a></li>
+          <li><a href="#backtest-and-buffer">Backtesting and overlap buffer</a></li>
+          <li><a href="#when-to-stay">When to stay on QuickBooks</a></li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+          <p>A free, open-source bookkeeping engine your AI agent runs. Your books stay in files on your computer by default.</p>
+        </div>
+        <nav aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/sample-report/">Sample report</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">Doing your books</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-setup">
+          <h2 id="footer-setup">Set up</h2>
+          <ul>
+            <li><a href="/setup/">All setup guides</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/#cli">The books command</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <ul>
+            <li><a href="https://github.com/giltotherescue/slashbooks">Source on GitHub</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/issues">Issues</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/LICENSE">License (Apache-2.0)</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-more">
+          <h2 id="footer-more">More</h2>
+          <ul>
+            <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+            <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/llms.txt">llms.txt for AI agents</a></li>
+            <li><a href="/switch-from-quickbooks/index.md">This page in Markdown</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice.</p>
+        <p>Slashbooks is an independent open-source project. It is not affiliated with or endorsed by Anthropic, OpenAI, or the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

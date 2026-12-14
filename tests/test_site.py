@@ -38,12 +38,14 @@ DROPPED_SLUGS = ["roo-code"]
 AGENT_PAGES = [f"setup/{slug}/" for slug in AGENT_SLUGS]
 # Pages added in the multi-page redesign; each has a Markdown twin.
 DOC_PAGES = ["how-it-works/", "faq/", "sample-report/"]
-HTML_PAGES = ["", "setup/", *DOC_PAGES, "contact/", "privacy/", "terms/", "vs-bench/", "vs-quickbooks/", *AGENT_PAGES]
+COMPARE_PAGES = ["vs-bench/", "vs-quickbooks/", "vs-beancount/", "vs-hledger/"]
+QA_PAGES = ["switch-from-quickbooks/", "can-an-ai-agent-do-bookkeeping/", "accountant-tax-handoff/"]
+HTML_PAGES = ["", "setup/", *DOC_PAGES, "contact/", "privacy/", "terms/", *COMPARE_PAGES, *QA_PAGES, *AGENT_PAGES]
 INNER_PAGES = HTML_PAGES[1:]
 # Prose files written for agents and people in this change; held to the copy rules.
 NEW_COPY = ["setup/index.html", "setup/index.md", "contact/index.html", "contact/index.md",
             "404.html", "404.md", "index.html", "index.md", "llms.txt",
-            "vs-quickbooks/index.html", "vs-quickbooks/index.md", "vs-bench/index.html", "vs-bench/index.md",
+            *[page + name for page in (*COMPARE_PAGES, *QA_PAGES) for name in ("index.html", "index.md")],
             *[page + name for page in DOC_PAGES for name in ("index.html", "index.md")],
             *[page + "index.html" for page in AGENT_PAGES], *[page + "index.md" for page in AGENT_PAGES]]
 
@@ -428,7 +430,7 @@ class ChromeTests(unittest.TestCase):
             self.assertIn(prefix, routes["exclude"])
 
     def test_new_pages_follow_the_copy_rules(self):
-        for page in ["", *DOC_PAGES, "vs-quickbooks/", "vs-bench/"]:
+        for page in ["", *DOC_PAGES, *COMPARE_PAGES, *QA_PAGES]:
             for name in ("index.html", "index.md"):
                 text = (SITE / page / name).read_text(encoding="utf-8")
                 self.assertNotRegex(text, r"(?i)\bnot\b[^.\n<]{0,60}\bbut\b", page + name)
@@ -766,6 +768,39 @@ class SetupGuideTests(unittest.TestCase):
     def test_setup_copy_avoids_not_x_but_y(self):
         for rel, text in setup_copy().items():
             self.assertNotRegex(text, r"(?i)\bnot\b[^.\n]{0,60}\bbut\b", rel)
+
+
+class SearchAndComparisonPageTests(unittest.TestCase):
+    NEW_SEARCH_PAGES = ["vs-beancount/", "vs-hledger/", *QA_PAGES]
+
+    def test_each_new_page_has_real_report_provenance_and_reachable_links(self):
+        faq_hrefs = parse("faq/index.html").hrefs
+        qb_hrefs = parse("vs-quickbooks/index.html").hrefs
+        for page in self.NEW_SEARCH_PAGES:
+            html = (SITE / page / "index.html").read_text(encoding="utf-8")
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            self.assertIn('class="report"', html, page)
+            self.assertIn("Slashbooks 0.10.0", html, page)
+            self.assertIn("Slashbooks 0.10.0", md, page)
+            self.assertRegex(html, r'class="comparison\b', page)
+            self.assertIn("data-label=", html, page)
+            self.assertTrue(md.startswith("# "), page)
+            self.assertIn(f"/{page}", faq_hrefs, f"faq/index.html lacks /{page}")
+            if page != "vs-quickbooks/":
+                self.assertIn(f"/{page}", qb_hrefs, f"vs-quickbooks/index.html lacks /{page}")
+
+    def test_comparison_and_qa_pages_are_not_thin_or_duplicate(self):
+        import difflib
+        bodies = {}
+        for page in [*COMPARE_PAGES, *QA_PAGES]:
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            self.assertGreaterEqual(len(md.split()), 450, f"{page} is too thin")
+            bodies[page] = [line.strip() for line in md.splitlines() if line.strip()]
+        pages = list(bodies)
+        for i, a in enumerate(pages):
+            for b in pages[i + 1:]:
+                ratio = difflib.SequenceMatcher(None, bodies[a], bodies[b]).ratio()
+                self.assertLess(ratio, 0.35, f"{a} and {b} overlap ({ratio:.0%})")
 
 
 if __name__ == "__main__":

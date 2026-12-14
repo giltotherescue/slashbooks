@@ -87,6 +87,11 @@ On Ubuntu or Debian, run `sudo apt install python3-venv` before these lines. Wit
 - [FAQ](https://slashbooks.org/faq/) ([Markdown](https://slashbooks.org/faq/index.md)): short answers about the math, cost, data, agents, and accounting
 - [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/) ([Markdown](https://slashbooks.org/vs-quickbooks/index.md))
 - [Slashbooks vs outsourced bookkeeping](https://slashbooks.org/vs-bench/) ([Markdown](https://slashbooks.org/vs-bench/index.md))
+- [Slashbooks vs Beancount](https://slashbooks.org/vs-beancount/) ([Markdown](https://slashbooks.org/vs-beancount/index.md)): plain-text files as source vs an agent-run company folder with Beancount v2 snapshot export and checked migration
+- [Slashbooks vs hledger](https://slashbooks.org/vs-hledger/) ([Markdown](https://slashbooks.org/vs-hledger/index.md)): multi-currency journals, CSV rules, and virtual postings vs single-company SaaS bookkeeping and the one-way import route
+- [How to switch from QuickBooks to a coding agent](https://slashbooks.org/switch-from-quickbooks/) ([Markdown](https://slashbooks.org/switch-from-quickbooks/index.md)): opening-balance cutover, historical backtesting, currency checks, and duplicate-row buffer rules
+- [Can an AI agent do small-business bookkeeping?](https://slashbooks.org/can-an-ai-agent-do-bookkeeping/) ([Markdown](https://slashbooks.org/can-an-ai-agent-do-bookkeeping/index.md)): why raw AI prompts miscount spreadsheets, and the six deterministic guardrails in the `books` engine
+- [Accountant and tax-time handoff without QuickBooks](https://slashbooks.org/accountant-tax-handoff/) ([Markdown](https://slashbooks.org/accountant-tax-handoff/index.md)): source-coverage proof, Excel and CSV close packages, and Schedule C, 1065, 1120-S, and 1120 trial balances for Lacerte and UltraTax
 - [Contact](https://slashbooks.org/contact/) ([Markdown](https://slashbooks.org/contact/index.md)): questions and bug reports go to GitHub issues
 - [Privacy](https://slashbooks.org/privacy/) ([Markdown](https://slashbooks.org/privacy/index.md))
 - [Terms](https://slashbooks.org/terms/) ([Markdown](https://slashbooks.org/terms/index.md))
