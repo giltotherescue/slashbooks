@@ -1,35 +1,38 @@
-![Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.](docs/images/slashbooks-hero.png)
-
-*Real `books` output for Northstar Metrics LLC, a made-up demo company: its 2025 profit and loss, and the files in its books folder.*
+<div align="center">
 
 # Slashbooks
+
+![Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.](docs/images/slashbooks-hero.png)
+
+*Real output from Northstar Metrics LLC, a made-up company. The image shows its 2025 profit and loss report and its books folder.*
+
+**Open-source bookkeeping for small businesses, run by your AI agent.**
+
 [![HOL Guard](https://img.shields.io/badge/HOL%20Guard-Verified-green)](https://hol.org/guard)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/giltotherescue/slashbooks)](https://github.com/giltotherescue/slashbooks/releases/latest)
+[![GitHub stars](https://img.shields.io/github/stars/giltotherescue/slashbooks)](https://github.com/giltotherescue/slashbooks)
+[![Test workflow status](https://img.shields.io/github/actions/workflow/status/giltotherescue/slashbooks/test.yml?branch=main)](https://github.com/giltotherescue/slashbooks/actions/workflows/test.yml)
 
-Slashbooks is a free, open-source engine that keeps a small business's books.
-Your AI agent runs it. Code does the math, so the same input always gives the
-same numbers. Your books are files on your own computer, and you keep them if
-you stop using Slashbooks.
+[Website](https://slashbooks.org) · [Try the demo](#try-the-demo) · [Install](#install) · [Docs](#docs) · [Setup guides](https://slashbooks.org/setup/) · [Changelog](CHANGELOG.md)
 
-It works in Claude Cowork, Claude Code, Codex, and other agents. Use the
-`/books` skill or just ask in plain English.
+</div>
 
-**[Try the demo](#try-the-demo)** · **[Install](#install)** · **[Common questions](#common-questions)** · **[Website: slashbooks.org](https://slashbooks.org/)**
+## What is Slashbooks?
 
-The agent does the tedious work. It sets up the books, pulls in bank and card
-activity, sorts the repeat transactions, closes the month, answers your
-questions, and exports the files your accountant needs. You step in for
-unfamiliar transactions, missing documents, and accounting choices that need
-your judgment.
+Slashbooks is a free bookkeeping engine your AI agent runs. Code checks the
+books and does the math. The same entries always give the same totals. Your
+books are files on your computer, and you keep them if you stop using Slashbooks.
 
-> **Why I built this:** I was tired of paying for QuickBooks and an outsourced
+## Why Slashbooks?
+
+Your agent handles repeat tasks like importing bank activity, sorting familiar
+transactions, and building reports. You review unfamiliar items, fill in missing
+details, and decide when to close the month.
+
+> I was tired of paying for QuickBooks and an outsourced
 > bookkeeper for books that were always behind, so I built a bookkeeper my AI
 > agent runs and that I control.
-
-Slashbooks works from QuickBooks exports and live bank/card feeds (via
-BankSync) and exports the Excel/CSV files your accountant needs; it does not sync
-back to QuickBooks or Google Sheets. Optionally, you and your accountant can share
-the same books on an online server that supports the Slashbooks client; see
-[Local books and online books](docs/cloud.md).
 
 ## Try the demo
 
@@ -100,14 +103,12 @@ then set up `books` with
 
 ## Install
 
-Slashbooks is a free plugin for your AI app. It is not listed in an app store,
-so you add it from this GitHub page. It takes a couple of minutes.
+Install the free Slashbooks plugin from this GitHub repository in a few minutes.
 
 You need:
 
 - Python 3.11 or newer on your computer ([download Python](https://www.python.org/downloads/)).
-- One of these apps: Claude Cowork (in the Claude desktop app, on a paid Claude
-  plan), Claude Code, or Codex.
+- One of the apps below. Check its setup guide for app requirements.
 
 Slashbooks runs on Windows, macOS, and Linux. On Windows, read
 [Slashbooks on Windows](docs/windows.md) for setup notes.
@@ -117,6 +118,14 @@ Install the plugin once. Then keep your books in a separate folder, such as
 
 To hear about new versions, click **Watch** at the top of the GitHub page,
 choose **Custom**, and check **Releases**.
+
+### Agents and setup guides
+
+The plugin includes guided steps for
+[Claude Cowork](https://slashbooks.org/setup/claude-cowork/),
+[Claude Code](https://slashbooks.org/setup/claude-code/), and
+[Codex](https://slashbooks.org/setup/codex/). Any assistant that can run commands
+on your computer can use the `books` command directly.
 
 ### Claude Cowork
 
@@ -259,7 +268,11 @@ It is outside the scope if you need retail, ecommerce, inventory, job costing,
 multi-currency, or complex revenue contracts, or if you want it to run payroll,
 file taxes, send invoices, or make payments.
 
-## What You Can Do
+## Features
+
+Start with QuickBooks exports or bring in live bank and card activity through
+BankSync. When your books are ready, export Excel and CSV files for your
+accountant.
 
 - Keep cash books (the default), or accrual books that separate income and expenses from their payments. A cash company can turn accrual on later from a date and keep its cash history.
 - Keep each company's books in one currency: USD by default, or the currency of its first bank, Stripe or QuickBooks import.
@@ -271,7 +284,8 @@ file taxes, send invoices, or make payments.
 - Start accrual books from scratch, from a cash-basis company, or from QuickBooks.
 - Keep the books in files you own on your computer, with Beancount-style exports
   when you need plain text.
-- Connect Stripe, Mercury, and bank feeds, or have your agent build a connector for anything else.
+- Connect Stripe or Mercury. Your agent can also build a connector for another
+  source.
 - Schedule authorized bookkeeping preparation with current books ready for review; final close requires explicit authorization.
 - Review unfamiliar transactions before they become trusted rules.
 - Ask about recorded income, expenses, unpaid balances, overdue amounts, or what needs attention before close.
@@ -295,6 +309,43 @@ payment is already recorded, and what balance will remain. You do not need to
 choose internal record IDs or prepare accounting input files. See the
 [accrual task guide](docs/accrual.md) for examples and supported limits, and
 [accrual recipes](docs/accrual-recipes.md) for a tested request for each pattern.
+
+## How it works
+
+Start with `/books` or say “do my books here.” Slashbooks checks for company
+books in the current folder and guides the agent to the next step.
+
+```text
+/books
+├── /books-onboard      set up a company, sources, and opening balances
+├── /books-qbo-fetch    collect the required QuickBooks Online reports
+├── /books-backtest     compare against QuickBooks exports before trusting it
+├── /books-checkup      review setup, mappings, and close readiness
+├── /books-close        import activity, review unknowns, and finalize a period
+├── /books-dashboard    create dashboards, snapshots, and formatted reports
+├── /books-review       resume or work through queued transactions
+├── /books-ask          answer questions from the ledger
+├── /books-feedback     draft an implementation-ready Slashbooks feedback handoff
+└── /books-export       export the workbook and CSV files accountants need
+```
+
+The agent workflows call the `books` CLI and don't compute financial totals
+themselves. Any assistant with CLI/API access can discover `books accrual schema`
+and use the same contracts; plugin skills are optional guidance. Persistent or
+scheduled assistants need access to the selected books and explicit delegated
+authority. Scheduling does not authorize a close, publication, or money movement.
+See [source-neutral intake and authority](docs/accrual-intake.md).
+
+### Company data
+
+By default, Slashbooks stores your books locally in the company folder you
+choose. The plugin runs on your computer. During setup, you can choose to
+connect to a server that supports the Slashbooks client so you and your
+accountant can share the same books. The plugin, commands, and accounting rules
+stay the same. See [Local books and online books](docs/cloud.md).
+
+[Your company folder](docs/company-folder.md) explains what is in it, where
+credentials go, and how to get a Beancount file.
 
 ## Status
 
@@ -362,7 +413,8 @@ to get wrong, so have your accountant review them. See
 [Accrual books](docs/accrual.md).
 
 **I use QuickBooks. How do I switch?**
-There is no one-click move. Export your QuickBooks reports first. Keep the same
+Start by exporting your QuickBooks reports. Slashbooks reads exports without
+sending changes back to QuickBooks or Google Sheets. Keep the same
 basis, cash or accrual. Match your opening balances, then compare Slashbooks to
 the QuickBooks reports for the same months before you rely on it. The backtest
 shows where the numbers match and where they differ. See
@@ -388,45 +440,11 @@ To use Slashbooks for a company, read:
 - [Caller controls and person-only settings for connected agents](docs/agent-controls.md)
 - [Financial statements: structure, cash flows, comparative periods](docs/statements.md)
 
-## Workflows
+## Contributing
 
-Start with `/books` or natural language like “do my books here.” That router
-checks whether the current directory already has an entity and sends the agent to
-the right workflow.
-
-```text
-/books
-├── /books-onboard      set up a company, sources, and opening balances
-├── /books-qbo-fetch    collect the required QuickBooks Online reports
-├── /books-backtest     compare against QuickBooks exports before trusting it
-├── /books-checkup      review setup, mappings, and close readiness
-├── /books-close        import activity, review unknowns, and finalize a period
-├── /books-dashboard    create dashboards, snapshots, and formatted reports
-├── /books-review       resume or work through queued transactions
-├── /books-ask          answer questions from the ledger
-├── /books-feedback     draft an implementation-ready Slashbooks feedback handoff
-└── /books-export       export the workbook and CSV files accountants need
-```
-
-The agent workflows call the `books` CLI and don't compute financial totals
-themselves. Any assistant with CLI/API access can discover `books accrual schema`
-and use the same contracts; plugin skills are optional guidance. Persistent or
-scheduled assistants need access to the selected books and explicit delegated
-authority. Scheduling does not authorize a close, publication, or money movement.
-See [source-neutral intake and authority](docs/accrual-intake.md).
-
-## Company Data
-
-Each company has its own folder. [Your company folder](docs/company-folder.md)
-explains what is in it, where credentials go, and how to get a Beancount file.
-
-By default, Slashbooks stores company data locally in the company directory you
-choose, and the plugin does not host your books. Optionally, during onboarding you can
-connect a folder to an online server that supports the Slashbooks client, where you and your
-accountant share the same books. The plugin, commands and accounting rules are the
-same in both cases. See [Local books and online books](docs/cloud.md).
-
-## Development
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to help. Keep API keys, bank exports,
+QuickBooks exports, company ledgers, generated reports, and company folders out
+of the repo. Find more guides in the [documentation index](docs/README.md).
 
 ### For developers
 
@@ -457,12 +475,6 @@ from an unpaid bill to the month-end close.
 To test your checkout through an agent, add it as a local marketplace with the
 steps in [Install from a copy on your computer](#install-from-a-copy-on-your-computer).
 The [development notes](docs/development.md) cover local demo books and plugin testing.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Do not commit API keys, bank exports,
-QuickBooks exports, company ledgers, generated reports, or entity directories.
-Find operator and developer guides in the [documentation index](docs/README.md).
 
 ## Support
 
