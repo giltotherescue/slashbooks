@@ -51,11 +51,11 @@ Ask "Which charges make up Software in January?" and the agent shows the six car
 Talk to your agent the way you would talk to a bookkeeper. The agent runs the Slashbooks engine and tells you what it found. Here are some things you can say.
 
 - **"Set up my books."** The agent asks about your business one question at a time: its name, what it does, its bank accounts and cards, and cash or accrual. It shows your answers back before it makes the company folder.
-- **"Import my QuickBooks export."** The agent checks which QuickBooks Online reports you have and names any that are missing. It brings in your history and opening balances. Then it compares its totals with QuickBooks and shows you any differences.
+- **"Import my QuickBooks export."** The agent checks which QuickBooks Online reports you have and names any that are missing. It starts your books from your QuickBooks balances on one date. Later, it compares its reports with QuickBooks and shows you any differences. Your past transactions stay in QuickBooks. A full history import is a separate route on the [QuickBooks history page](https://github.com/giltotherescue/slashbooks/blob/main/docs/quickbooks-history.md).
 - **"Close last month."** The agent brings in new bank and card activity and sorts the transactions it knows. It checks each account against its statement. Then it tells you what is done and what still needs you.
 - **"What needs my review?"** The agent shows each transaction that is waiting, with the engine's best guess and the reason it asked. You confirm it or pick another account. Nothing posts until you answer.
 - **"Show me last year's profit."** The agent runs the profit and loss for last year. It gives you the totals in plain words and can show the full report.
-- **"Get my books ready for my accountant."** The agent runs the checks first. If they pass, it makes the Excel workbook and CSV files. If something is still open, it tells you what to fix.
+- **"Get my books ready for my accountant."** The agent runs the checks first. If they pass, it makes CSV files and, when the Excel add-on is installed, the Excel workbook. If something is still open, it tells you what to fix.
 
 More examples are in [How to do your books](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md).
 

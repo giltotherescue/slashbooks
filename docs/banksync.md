@@ -21,6 +21,8 @@ sponsored by BankSync. BankSync is a separate commercial product
   proposes which existing account each new connection belongs to. Nothing
   changes until you confirm. Rows that might be copies wait for your review.
 
+<a id="banksync-account-setup"></a>
+
 ## Set up your BankSync account
 
 1. Create a BankSync account and choose a plan that includes the banks and cards

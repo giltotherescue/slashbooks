@@ -28,8 +28,12 @@ for you. Your agent can read this page to help. Ask:
   to that QuickBooks entry, so it is not counted twice.
 - **"This one is new. Add it."** The agent releases the row, and it goes
   through the normal steps, including review.
-- **"That was already in my starting balance."** The agent marks the row as
-  handled, without posting it.
+- **"What can I do with this row?"** The agent shows the answers the engine
+  accepts for that row right now, and why.
+- **"That was already in my starting balance."** If the row is dated within 45
+  days after the history starts and no QuickBooks entry could explain it, the
+  agent marks it as handled, without posting it. For any other row the engine
+  refuses this answer, and the agent tells you which answers are open instead.
 
 Each answer is recorded and can be undone by a person.
 

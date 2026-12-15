@@ -13,9 +13,12 @@ currency, so the same files always give the same totals.
 - "Can you tell the currency from this bank file?" The agent reads the file
   without changing anything. It tells you which currency it found and why, then
   offers the setting for you to approve.
-- "Import this statement." If the file is in a different currency from the
-  books, the import stops and nothing is written. The agent tells you both
-  currencies and asks for a file in the right one.
+- "Import this statement." What happens depends on the books. If you never
+  chose a currency and the company has no entries yet, the first file that names
+  a currency sets it, and the agent tells you which one. After that, or once you
+  have chosen a currency, a file in a different currency is refused and nothing
+  is written. The agent tells you both currencies and asks for a file in the
+  right one.
 
 ## What to know
 

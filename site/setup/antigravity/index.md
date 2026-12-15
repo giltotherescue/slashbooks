@@ -48,7 +48,7 @@ The demo uses a made-up company, so you can learn the steps before you connect r
 ## What to ask next
 
 - **"Close last month."** Antigravity brings in new bank and card activity, checks each account against its statement, and lists what still needs you.
-- **"Get my books ready for my accountant."** Antigravity runs the checks first. If they pass, it makes the Excel workbook and CSV files. If not, it says what to fix.
+- **"Get my books ready for my accountant."** Antigravity runs the checks first. If they pass, it makes CSV files and, when the Excel add-on is installed, the Excel workbook. If not, it says what to fix.
 - **"Which transactions are waiting on me?"** Antigravity shows each one with the engine's best guess and the reason it stopped.
 
 ## Official docs

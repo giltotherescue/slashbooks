@@ -11,7 +11,7 @@ When it is time to hand off, open your agent in the company folder and say:
 
 The agent runs the export checks first. It tells you what still needs your
 answer, such as open review items or an account with no reconciliation. When
-the checks pass, it makes an Excel workbook and CSV files in the company folder
+the checks pass, it makes CSV files, and an Excel workbook when the Excel add-on is installed, in the company folder
 for you to send. Shortcut: `/books-export`.
 
 Other things you can ask:
@@ -145,13 +145,13 @@ to the prior event, so manual edits or corruption can be detected.
 Before you prepare a return from Slashbooks books, ask for two outputs. See
 [Tax handoff](tax-handoff.md) for the details.
 
-- **Source coverage.** `books coverage check` reports each bank and card
+- **Source coverage.** The coverage check reports each bank and card
   account by month as complete, partial or missing, with the gap dates. It uses
   statement dates and balances when the importer recorded them, then feed
   windows and declared coverage, then transaction dates. It also reports
   balance breaks between consecutive statements. Monthly readiness uses the
   same check.
-- **Mapped trial balance.** `books tax export` writes a trial balance with each
+- **Mapped trial balance.** The tax export writes a trial balance with each
   account mapped to a Schedule C, Form 1065, Form 1120-S or Form 1120 line. It
   also writes a line summary for manual entry, an unmapped-accounts report, and
   layouts for the Lacerte Trial Balance Utility and the UltraTax CS Trial
@@ -228,12 +228,11 @@ statement disagrees, on its closing, its opening, or any month end or mid-month
 balance date, the month shows the difference (`statement_feed_differs`, and the
 statement tie-out when the activity also differs) and is not ready.
 
-To require statements, run readiness with `books readiness --require-statements`.
-Every account whose month end is not proven by a statement from an archived
-original then has the blocker `statement_required`. This includes a month checked
-against the bank connection and a reconciliation that does not say what it was
-checked against. The basis and the opening evidence are in the readiness document
-and in `books coverage check`.
+An owner can ask the agent to require statements. Every account whose month end
+is not proven by a statement from an archived original then has the blocker
+`statement_required`. This includes a month checked against the bank connection
+and a reconciliation that does not say what it was checked against. The command
+is in [For agents and developers](#for-agents-and-developers).
 
 ## Limits
 
@@ -244,7 +243,7 @@ and straight-line depreciation schedules, outstanding balances and settlement,
 deposits and credits applied to invoices, accrued estimates that reverse or are
 trued up, write-offs, corrections, external support, opening balances, and
 coverage-aware reporting. Accrual books can show a cash-basis profit and loss derived from the accrual records
-(`books report pnl --basis cash`), with a tie-out to the accrual result. A cash
+(the cash basis option of the profit and loss report), with a tie-out to the accrual result. A cash
 company can turn accrual on from a tracking start date; earlier periods stay cash.
 See [accrual books](accrual.md) for limits, [accrual recipes](accrual-recipes.md) for
 worked requests, and [source-neutral intake](accrual-intake.md) for contracts. It does
@@ -270,3 +269,12 @@ retain those provider calculations without adding a payroll engine.
 
 Treat Slashbooks output like any client-provided books: useful, structured, and
 reviewable, but still subject to professional judgment.
+
+## For agents and developers
+
+These are the exact commands behind the sections above.
+
+- Source coverage: `books coverage check`
+- Mapped trial balance and tax layouts: `books tax export`
+- Cash-basis profit and loss from accrual records: `books report pnl --basis cash`
+- Require statements in readiness: `books readiness --require-statements`. The basis and the opening evidence are in the readiness document and in `books coverage check`.

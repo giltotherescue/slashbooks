@@ -22,6 +22,8 @@ unpaid bill, a customer deposit, deferred revenue, equipment, an accrued
 estimate, a write-off, an early cancellation, opening balances and the month-end
 close.
 
+<a id="ask-for-the-task-you-need"></a>
+
 ## What to ask your agent
 
 You can use `/books` or ask in ordinary language:

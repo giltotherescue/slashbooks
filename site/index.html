@@ -203,7 +203,7 @@ Net Income                           18,315.59</code></pre>
         </div>
         <div>
           <dt>&ldquo;Import my QuickBooks export.&rdquo;</dt>
-          <dd>The agent checks which QuickBooks Online reports you have and names any that are missing. It brings in your history and opening balances. Then it compares its totals with QuickBooks and shows you any differences.</dd>
+          <dd>The agent checks which QuickBooks Online reports you have and names any that are missing. It starts your books from your QuickBooks balances on one date. Later, it compares its reports with QuickBooks and shows you any differences. Your past transactions stay in QuickBooks. A full history import is a separate route on the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/quickbooks-history.md">QuickBooks history page</a>.</dd>
         </div>
         <div>
           <dt>&ldquo;Close last month.&rdquo;</dt>
@@ -219,7 +219,7 @@ Net Income                           18,315.59</code></pre>
         </div>
         <div>
           <dt>&ldquo;Get my books ready for my accountant.&rdquo;</dt>
-          <dd>The agent runs the checks first. If they pass, it makes the Excel workbook and CSV files. If something is still open, it tells you what to fix.</dd>
+          <dd>The agent runs the checks first. If they pass, it makes CSV files and, when the Excel add-on is installed, the Excel workbook. If something is still open, it tells you what to fix.</dd>
         </div>
       </dl>
       <p class="section-foot">More examples are in <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">How to do your books</a>.</p>
@@ -464,6 +464,17 @@ codex plugin add slashbooks@slashbooks</code></pre>
       </section>
     </section>
 
+    <section class="final-cta" aria-labelledby="final-cta-title">
+      <div>
+        <h2 id="final-cta-title">Start with the demo company</h2>
+        <p>Install the plugin, ask for the demo company, and follow one transaction to the report. The source is open if you want to read it first.</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/setup/">Set up in your agent</a>
+        <a class="btn btn-secondary" href="https://github.com/giltotherescue/slashbooks">View on GitHub</a>
+      </div>
+    </section>
+
     <section class="section dev-section" aria-labelledby="for-agents-and-developers">
       <div class="narrow">
       <h2 id="for-agents-and-developers">For agents and developers</h2>
@@ -511,17 +522,6 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
         <p id="cmd-queue">The demo transaction waiting for review:</p>
         <pre><code>books queue show --entity . --item demo-review-001</code></pre>
       </div>
-      </div>
-    </section>
-
-    <section class="final-cta" aria-labelledby="final-cta-title">
-      <div>
-        <h2 id="final-cta-title">Start with the demo company</h2>
-        <p>Install the plugin, ask for the demo company, and follow one transaction to the report. The source is open if you want to read it first.</p>
-      </div>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="/setup/">Set up in your agent</a>
-        <a class="btn btn-secondary" href="https://github.com/giltotherescue/slashbooks">View on GitHub</a>
       </div>
     </section>
   </main>

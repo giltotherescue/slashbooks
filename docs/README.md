@@ -23,12 +23,16 @@ your agent. The references at the end are for agents and developers.
 - [File imports](imports.md): Bring in bank and card statements and QuickBooks exports.
 - [Stripe accounting](stripe-accounting.md): Record Stripe payouts, fees, and refunds in cash books.
 
+<a id="migrate-books"></a>
+
 ## Move from another tool
 
 - [From QuickBooks](migrate-from-quickbooks.md): Start from your QuickBooks balances on one date.
 - [QuickBooks transaction history](quickbooks-history.md): Bank rows that wait after a full QuickBooks history import.
 - [From Beancount](migrate-from-beancount.md): Move a Beancount file into Slashbooks.
 - [From hledger](migrate-from-hledger.md): Move an hledger journal into Slashbooks.
+
+<a id="account-report-and-prepare-tax-handoff"></a>
 
 ## Reports and tax time
 
