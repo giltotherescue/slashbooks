@@ -1529,6 +1529,8 @@ def add_parser(subparsers: Any) -> None:
     opening_p.add_argument("--amount", default=None,
                            help="Opening balance a person entered, in statement presentation (money held, or "
                                 "money owed for a card). Refused when the statement has a printed opening balance.")
+    opening_p.add_argument("--closing-balance", help="Compute the opening from this closing balance and the "
+                           "saved statement rows, in statement presentation. Requires --statement-id.")
     opening_p.add_argument("--replace", action="store_true",
                            help="Reverse the account's opening balance entry and record this one on the same or an "
                                 "earlier day (to add earlier statements)")
@@ -1583,7 +1585,8 @@ def run(args: argparse.Namespace, *, opening_disposition_basis: OpeningDispositi
             from .statement_opening import StatementOpeningError, record_opening
             try:
                 result = record_opening(args.entity, args.statement_id, account=args.account, on=args.on,
-                                        amount=args.amount, replace=args.replace, dry_run=args.dry_run,
+                                        amount=args.amount, closing_balance=args.closing_balance,
+                                        replace=args.replace, dry_run=args.dry_run,
                                         disposition_basis=opening_disposition_basis,
                                         expected_entry_fingerprint=expected_opening_entry_fingerprint)
             except StatementOpeningError as exc:

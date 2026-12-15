@@ -64,8 +64,8 @@ class RecordOpeningTests(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def imp(self, name: str, profile: str, account: str = CHECKING, **kwargs) -> dict:
-        si.save_profile(self.entity, FIXTURES / name, name=profile, ledger_account=account, overrides={})
+    def imp(self, name: str | Path, profile: str, account: str = CHECKING, *, overrides=None, **kwargs) -> dict:
+        si.save_profile(self.entity, FIXTURES / name, name=profile, ledger_account=account, overrides=overrides or {})
         result = si.import_file(self.entity, FIXTURES / name, profile=profile, ts="2026-02-01T00:00:00Z", **kwargs)
         return result["statements"][0]["statement"]
 
@@ -702,6 +702,60 @@ class RecordOpeningTests(unittest.TestCase):
         self.assertEqual((done["status"], done["date"], done["opening_source"]), ("recorded", "2026-01-04", "person"))
         # The card owes 1000.00, then 49.99 + 120.00 in charges and a 400.00 payment: 769.99 owed.
         self.assertEqual(self.books_balance(CARD, "2026-01-31"), Decimal("-769.99"))
+
+    def test_closing_balance_bank_preview_and_write(self):
+        path = Path(self._tmp.name) / "bank.csv"
+        path.write_text("Date,Description,Amount\n09/02/2026,Rent,-1200.00\n11/11/2026,Supplies,-38.75\n")
+        record = self.imp(path, "bank", overrides={"date_format": "%m/%d/%Y", "sign": "standard"},
+                          closing_balance="13761.25")
+        argv = ["statement", "record-opening", "--entity", str(self.entity), "--statement-id",
+                record["statement_id"], "--closing-balance", "13761.25"]
+        for options, status in [(["--dry-run"], "dry_run"), ([], "recorded")]:
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(main(argv + options), 0)
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["status"], status)
+            self.assertEqual(result["opening_source"], "person_closing_balance")
+            self.assertEqual(result["date"], "2026-09-02")
+            self.assertEqual((result["opening_balance"], result["rows_total"]), ("15000.00", "-1238.75"))
+
+    def test_closing_balance_card(self):
+        record = self.imp("card_debit_credit.csv", "card", account=CARD, period_from_rows=True)
+        done = record_opening(self.entity, record["statement_id"], closing_balance="19.99")
+        self.assertEqual((done["opening_balance"], done["rows_total"]), ("250.00", "-230.01"))
+        self.assertEqual(done["postings"][0], {"account": CARD, "amount": "-250.00"})
+
+    def test_closing_balance_refuses_printed_opening(self):
+        bank = self.imp("chase_like_checking.csv", "checking", period_start="2026-01-01", period_end="2026-01-31")
+        refused = record_opening(self.entity, bank["statement_id"], closing_balance="1.00")
+        self.assertEqual(refused["reason"], "printed_opening_exists")
+
+    def test_dated_opening_with_running_balance(self):
+        path = Path(self._tmp.name) / "checking.csv"
+        path.write_text("Business Checking ending 4455\nBeginning balance as of 09/01/2026,,,15000.00\n"
+                        "Date,Description,Amount,Balance\n09/02/2026,Rent,-1200.00,13800.00\n"
+                        "11/11/2026,Supplies,-38.75,13761.25\n")
+        record = self.imp(path, "bank", overrides={"date_format": "%m/%d/%Y"})
+        self.assertFalse(record["period_confirmed"])
+        self.assertEqual(record["closing_balance"], "13761.25")
+        self.assertEqual(record["tieout"]["status"], "matches")
+        done = record_opening(self.entity, record["statement_id"])
+        self.assertEqual((done["status"], done["date"], done["opening_balance"]), ("recorded", "2026-09-01", "15000.00"))
+
+    def test_dated_opening_does_not_use_ambiguous_or_inconsistent_balances(self):
+        for index, rows in enumerate([
+            "11/11/2026,Rent,-1200.00,13800.00\n11/11/2026,Supplies,-38.75,13761.25\n",
+            "09/02/2026,Rent,-1200.00,13800.00\n11/11/2026,Supplies,-38.75,13761.24\n",
+            "11/11/2026,Supplies,-38.75,13761.25\n09/02/2026,Rent,-1200.00,13800.00\n",
+        ]):
+            with self.subTest(index=index):
+                path = Path(self._tmp.name) / f"bank{index}.csv"
+                path.write_text("Business Checking ending 4455\nBeginning balance as of 09/01/2026,,,15000.00\n"
+                                "Date,Description,Amount,Balance\n" + rows)
+                record = self.imp(path, f"bank{index}", overrides={"date_format": "%m/%d/%Y", "sign": "standard"})
+                self.assertIsNone(record["closing_balance"])
+                self.assertEqual(record["tieout"]["status"], "no_balances")
 
     def test_cli_and_remote_contract(self):
         record = self.imp("chase_like_checking.csv", "checking", period_start="2026-01-01", period_end="2026-01-31")

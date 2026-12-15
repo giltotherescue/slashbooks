@@ -209,6 +209,8 @@ first statement, record the opening balance on that day:
 books statement record-opening --entity PATH --statement-id ID [--dry-run]
 # A saved statement with no printed opening balance (most CSV exports)
 books statement record-opening --entity PATH --statement-id ID --amount AMOUNT [--dry-run]
+# A saved statement with no printed opening, when only the closing balance is known
+books statement record-opening --entity PATH --statement-id ID --closing-balance AMOUNT [--dry-run]
 # No saved statement: the first day the books cover for the account
 books statement record-opening --entity PATH --account ACCOUNT --on YYYY-MM-DD --amount AMOUNT [--dry-run]
 # Any form with --replace moves an existing opening balance to the same or an earlier day
@@ -218,10 +220,12 @@ books statement record-opening ... --replace [--dry-run]
 The command writes one entry on that day: the account against
 `Equity:Opening-Balances` (a card balance owed is a credit). `--amount` is the
 balance a person read from the bank, in statement presentation: money held for
-a bank account, money owed for a card. The entry metadata says where the amount
-came from: `opening-source: printed` or `opening-source: person`. A printed
-opening balance wins: `--amount` is refused with `printed_opening_exists` when
-the statement, or a statement that starts on `--on`, has one.
+a bank account, money owed for a card. When only the closing balance is known, pass it in
+the same sign with `--closing-balance` instead of `--amount`. The command
+subtracts `rows_total` from that balance to get `opening_balance`. For a
+person entering the closing amount, `opening_source` is `person_closing_balance`.
+A printed opening takes precedence over either option (`printed_opening_exists`).
+Use `--dry-run` to check the calculation before recording it.
 
 The command writes the entry only when all of these are true:
 
@@ -229,7 +233,11 @@ The command writes the entry only when all of these are true:
   (`--period-from-rows`), in the company currency, or a person names an
   Assets: or Liabilities: account from the chart of accounts and a day. For a
   period from its rows, the entry is dated on the first row day, and its metadata
-  also says `period-source: transactions`.
+  also says `period-source: transactions`. For a CSV without a confirmed
+  period, `--closing-balance` can use the first transaction day. A dated
+  printed bank opening can also be recorded when the running balances agree
+  with the rows in date order and the last day has a single row with a
+  balance. Neither case confirms the period.
 - No statement for the account starts earlier.
 - The books have no entry for the account before that day.
 - The account has no opening entry yet.
