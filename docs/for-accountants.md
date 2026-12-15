@@ -1,13 +1,35 @@
 # For accountants
 
-Slashbooks is not trying to replace professional review. It's a local bookkeeping
-system for cash-basis businesses and single-entity, single-currency services/SaaS
-accrual books, with an automated workflow on top of
-fixed, auditable accounting logic.
+This page is for your accountant. If you are the owner, you can send them a
+link to it.
 
-**The short version: the agent runs the process, but the AI does not make up
-the accounting numbers.** Every figure is produced by deterministic software, not
-by the AI model.
+## For owners: what to ask your agent
+
+When it is time to hand off, open your agent in the company folder and say:
+
+> Get my books ready for my accountant.
+
+The agent runs the export checks first. It tells you what still needs your
+answer, such as open review items or an account with no reconciliation. When
+the checks pass, it makes an Excel workbook and CSV files in the company folder
+for you to send. Shortcut: `/books-export`.
+
+Other things you can ask:
+
+- "Which months are missing a bank statement?"
+- "Make a trial balance mapped to tax form lines."
+
+The [tax handoff guide](tax-handoff.md) explains those two outputs.
+
+## About Slashbooks, for accountants
+
+Slashbooks is a local bookkeeping system for cash-basis businesses and
+single-entity, single-currency services/SaaS accrual books. It runs an
+automated workflow on top of fixed, auditable accounting logic. It is meant to
+support professional review, and it leaves that review to you.
+
+**The short version: the agent runs the process, and deterministic software
+makes every figure.** The AI model does not make up the accounting numbers.
 
 ## What the agent does
 
@@ -59,8 +81,8 @@ books against QuickBooks exports over a historical period. The backtest is
 meant to surface material differences before the owner relies on Slashbooks for
 ongoing closes.
 
-Backtesting is evidence, not a guarantee. Material differences still need owner
-or professional judgment.
+Backtesting is evidence. It is no guarantee. Material differences still need
+owner or professional judgment.
 
 ## Accrual review
 
@@ -196,7 +218,7 @@ What it does not prove:
   amount, unless a statement or a balance for that month end falls between them.
 - A transaction that the bank and the books date on different sides of a month
   end is not found when they agree again by the balance day.
-- It proves balances, not categories.
+- It proves balances. It says nothing about categories.
 - Cards and loans always need a statement (pending charges, sign and billing
   cycles).
 

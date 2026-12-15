@@ -2,7 +2,7 @@
 
 Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Antigravity finds the skills, and that the `books` command starts. No Antigravity session has run the books from start to finish yet.
 
-The Antigravity CLI can install Slashbooks straight from GitHub. It turns the Claude Code plugin into its own format as it installs. Antigravity follows the steps, and code does the math.
+Once Slashbooks is installed, you open your books folder in Antigravity and ask in plain words, such as "close last month" or "get my books ready for my accountant." Antigravity follows the Slashbooks skills, and code does the math. Setup is one install command, run once. The Antigravity CLI installs Slashbooks straight from GitHub and turns the Claude Code plugin into its own format as it installs.
 
 ## Before you start
 
@@ -41,7 +41,15 @@ Open `~/Documents/books` in Antigravity and say:
 
 > Let's setup the books for the demo company.
 
+The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks whether you want to change any. Once you confirm, Antigravity makes the demo books in a new folder and lists three transactions that wait for you.
+
 The demo uses a made-up company, so you can learn the steps before you connect real accounts.
+
+## What to ask next
+
+- **"Close last month."** Antigravity brings in new bank and card activity, checks each account against its statement, and lists what still needs you.
+- **"Get my books ready for my accountant."** Antigravity runs the checks first. If they pass, it makes the Excel workbook and CSV files. If not, it says what to fix.
+- **"Which transactions are waiting on me?"** Antigravity shows each one with the engine's best guess and the reason it stopped.
 
 ## Official docs
 

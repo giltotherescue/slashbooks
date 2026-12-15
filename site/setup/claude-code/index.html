@@ -50,7 +50,7 @@
         <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
         <p>On a test computer, we checked the install, that Claude Code finds the skills, and that the <code>books</code> command starts. No Claude Code session has run the books from start to finish yet.</p>
       </div>
-      <p class="lead">In Claude Code, Slashbooks is a plugin you add with two commands. The plugin brings its own <code>books</code> command, so you do not need a separate install. Claude Code follows the steps, and code does the math.</p>
+      <p class="lead">In Claude Code, Slashbooks is a plugin you add by typing two lines. After that, you open your books folder and ask in plain words, such as &ldquo;close last month&rdquo; or &ldquo;show me last year&rsquo;s profit.&rdquo; Claude Code follows the Slashbooks skills, and code does the math. The plugin brings the engine with it, so there is nothing else to install.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -65,7 +65,41 @@
       <pre><code>/plugin marketplace add giltotherescue/slashbooks
 /plugin install slashbooks@slashbooks</code></pre>
       <p>Then start a new session so the plugin loads.</p>
-      <h3>From your terminal</h3>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>In a session, <code>/plugin install</code> opens the plugin details so you can pick where it applies. Pick <strong>Install for you</strong> to use it in all your projects.</li>
+        <li>Start a new session after you install. The plugin does not load in the session you installed it from.</li>
+        <li>You can also install from your terminal, or from a copy on your computer. See <a href="#for-agents-and-developers">For agents and developers</a>.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Claude Code and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+      <p>Claude first lists the made-up answers for Northstar Metrics and asks if you want to change any. Say it looks good. It then creates a <code>slashbooks-northstar-demo</code> folder inside your books folder and shows the profit and loss, the balance sheet, and three transactions waiting for your review.</p>
+
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;Walk me through the three review items.&rdquo;</strong> Claude shows each one with the engine&rsquo;s best guess and the reason it asked. You confirm it or pick another account, and only then does it post.</li>
+        <li><strong>&ldquo;Set up my books.&rdquo;</strong> When you are ready for your real company, Claude asks about the business one question at a time and shows your answers before it makes the folder.</li>
+        <li><strong>&ldquo;Close last month.&rdquo;</strong> Claude brings in new bank and card activity, checks each account against its statement, and tells you what still needs you.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://code.claude.com/docs/en/plugins/install">Claude Code docs: Discover and install plugins</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>You do not need this part if the two lines above worked.</p>
+      <h3 id="from-your-terminal">From your terminal</h3>
       <p>You can run the same steps from your terminal, outside a session:</p>
       <pre><code>claude plugin marketplace add giltotherescue/slashbooks
 claude plugin install slashbooks@slashbooks</code></pre>
@@ -78,29 +112,9 @@ claude plugin install slashbooks@slashbooks</code></pre>
         </div>
         <figcaption>The terminal install on our test computer. Scroll sideways to read the long lines. <a href="../../images/setup/claude-code/01-plugin-install-cli.png">Open full size</a>.</figcaption>
       </figure>
-      <h2 id="things-to-know">Things to know</h2>
-      <ul>
-        <li>In a session, <code>/plugin install</code> opens the plugin details so you can pick where it applies. Pick <strong>Install for you</strong> to use it in all your projects.</li>
-        <li>Start a new session after you install. The plugin does not load in the session you installed it from.</li>
-        <li>You can also install from a copy on your computer. See <a href="../../setup/#local-copy">Install from a copy on your computer</a>.</li>
-      </ul>
-
-      <h2 id="try-it">Try the demo company</h2>
-      <p>Open <code>~/Documents/books</code> in Claude Code and say:</p>
-      <blockquote>
-        <p>Let's setup the books for the demo company.</p>
-      </blockquote>
-      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
-      <p>Claude first lists the made-up answers for Northstar Metrics and asks if you want to change any. Say it looks good. It then creates a <code>slashbooks-northstar-demo</code> folder inside your books folder and shows the profit and loss, the balance sheet, and three transactions waiting for your review.</p>
-
-      <h2 id="official-docs">Official docs</h2>
-      <ul>
-        <li><a href="https://code.claude.com/docs/en/plugins/install">Claude Code docs: Discover and install plugins</a></li>
-      </ul>
-
-      <h2 id="help">If it does not work</h2>
-      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
-      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+      <h3 id="from-a-copy">From a copy on your computer</h3>
+      <p>To read the code first, or if the steps above do not work, you can install from a copy on your computer. See <a href="../../setup/#local-copy">Install from a copy on your computer</a>.</p>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

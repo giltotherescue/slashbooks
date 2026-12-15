@@ -50,7 +50,7 @@
         <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
         <p>On a test computer, we checked that Kilo Code finds all 13 skills and that the <code>books</code> command starts. No Kilo Code session has run the books from start to finish yet.</p>
       </div>
-      <p class="lead">Kilo Code loads skills from <code>.agents/skills/</code> without any setup. Build that folder once in your books folder, and Kilo finds all 13 books skills. Kilo follows the steps, and code does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you open your books folder in Kilo Code and ask in plain words, such as &ldquo;check my setup before I rely on it&rdquo; or &ldquo;close last month.&rdquo; Kilo follows the Slashbooks skills, and code does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -61,10 +61,51 @@
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
       </ul>
 
-      <h2 id="install-the-kilo-cli">Install the Kilo CLI</h2>
+      <h2 id="set-up-once">Set up once</h2>
+      <p>Kilo Code loads skills from <code>.agents/skills/</code> without any extra settings. Setup builds that folder once in your books folder, and Kilo finds all 13 books skills.</p>
+      <p>Setup is a few terminal commands, run once. They are in <a href="#for-agents-and-developers">For agents and developers</a> at the end of this page, along with the Kilo CLI install and a check that Kilo sees the skills. Then run <code>kilo</code> in your books folder, or open the folder in VS Code with the Kilo Code extension.</p>
+
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>Leave the skill folders inside the Slashbooks copy. If you copy them into <code>.kilo/skills/</code>, they lose track of the <code>books</code> command.</li>
+        <li>Kilo's own <strong>kilo-config</strong> skill also shows up in the list. That is normal.</li>
+        <li>Coming from Roo Code? Kilo has a <a href="https://kilo.ai/articles/roo-to-kilo-migration-guide">migration guide</a>.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Kilo Code and say:</p>
+      <blockquote>
+        <p>Let&rsquo;s setup the books for the demo company.</p>
+      </blockquote>
+      <p>The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm them. Then it makes the demo books in a new folder and leaves three transactions for you to review. We have not watched Kilo do this step yet. If Kilo cannot make the folder, make it with the <a href="#make-the-demo-folder-by-hand">demo command</a> at the end of this page. Then say:</p>
+      <blockquote>
+        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;Check my setup before I rely on it.&rdquo;</strong> Kilo looks over the company setup, the account mappings, and whether the month is ready to close, and lists anything that needs attention.</li>
+        <li><strong>&ldquo;Close last month.&rdquo;</strong> Kilo brings in new bank and card activity, checks each account against its statement, and tells you what still needs you.</li>
+        <li><strong>&ldquo;Show me last year&rsquo;s profit.&rdquo;</strong> Kilo runs the profit and loss and gives you the totals in plain words.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://kilo.ai/docs/customize/skills">Kilo docs: Skills</a></li>
+        <li><a href="https://kilo.ai/docs/code-with-ai/platforms/cli">Kilo docs: CLI</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>These are the exact setup commands. Run them once in a terminal.</p>
+      <h3 id="install-the-kilo-cli">Install the Kilo CLI</h3>
       <pre><code>npm install -g @kilocode/cli</code></pre>
       <p>If you use the Kilo Code extension in VS Code, you can skip this. The extension and the CLI read the same skill folders.</p>
-      <h2 id="set-up-the-skills-folder">Set up the skills folder</h2>
+      <h3 id="set-up-the-skills-folder">Set up the skills folder</h3>
       <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
 git clone https://github.com/giltotherescue/slashbooks .slashbooks
 mkdir -p .agents/skills .agents/scripts
@@ -74,7 +115,7 @@ done
 ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. <a href="../../setup/#skill-layout">Why this layout?</a></p>
       <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
-      <h2 id="check-that-kilo-sees-the-skills">Check that Kilo sees the skills</h2>
+      <h3 id="check-that-kilo-sees-the-skills">Check that Kilo sees the skills</h3>
       <pre><code>cd ~/Documents/books
 kilo debug skill</code></pre>
       <p>The list should show the 13 books skills. Then run <code>kilo</code> in the same folder.</p>
@@ -87,31 +128,11 @@ kilo debug skill</code></pre>
         </div>
         <figcaption>Kilo finding the skills on our test computer. The output was trimmed to each skill's name and location. Scroll sideways to read the long lines. <a href="../../images/setup/kilo-code/01-debug-skill-discovers-books.png">Open full size</a>.</figcaption>
       </figure>
-      <h2 id="things-to-know">Things to know</h2>
-      <ul>
-        <li>Leave the skill folders inside the Slashbooks copy. If you copy them into <code>.kilo/skills/</code>, they lose track of the <code>books</code> command.</li>
-        <li>Kilo's own <strong>kilo-config</strong> skill also shows up in the list. That is normal.</li>
-        <li>Coming from Roo Code? Kilo has a <a href="https://kilo.ai/articles/roo-to-kilo-migration-guide">migration guide</a>.</li>
-      </ul>
-
-      <h2 id="try-it">Try the demo company</h2>
-      <p>After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
+      <h3 id="make-the-demo-folder-by-hand">Make the demo folder by hand</h3>
+      <p>Use this if Kilo cannot make the demo folder itself. It uses the skills folder layout above and creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
       <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
-      <p>Open <code>~/Documents/books</code> in Kilo Code and say:</p>
-      <blockquote>
-        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
-      </blockquote>
-      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
-
-      <h2 id="official-docs">Official docs</h2>
-      <ul>
-        <li><a href="https://kilo.ai/docs/customize/skills">Kilo docs: Skills</a></li>
-        <li><a href="https://kilo.ai/docs/code-with-ai/platforms/cli">Kilo docs: CLI</a></li>
-      </ul>
-
-      <h2 id="help">If it does not work</h2>
-      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
-      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+      <p>Then open <code>~/Documents/books</code> in Kilo Code and ask the question from <a href="#try-it">Try the demo company</a>.</p>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

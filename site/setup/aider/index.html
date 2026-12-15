@@ -51,7 +51,7 @@
         <p>We could not start Aider on our test computer because it needs a model key. The steps follow Aider's own docs.</p>
         <p><strong>Why partial:</strong> Aider will not find skills on its own. You load the skill text and run the commands yourself.</p>
       </div>
-      <p class="lead">Aider has no skills or plugins. It can still read the main Slashbooks skill and run the <code>books</code> command for you. The <code>books</code> command does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you work in Aider from your books folder and ask in plain words, such as &ldquo;what needs my review?&rdquo; Aider has no skills or plugins, so you load the main Slashbooks skill as reading material. Aider uses it to suggest <code>books</code> commands, and you run them with <code>/run</code>. The <code>books</code> engine does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -62,7 +62,45 @@
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
       </ul>
 
-      <h2 id="set-it-up">Set it up</h2>
+      <h2 id="set-up-once">Set up once</h2>
+      <p>Setup installs the <code>books</code> engine in its own Python environment, then starts Aider in your books folder with the main Slashbooks skill loaded as read-only. It is a few terminal commands, run once. They are in <a href="#for-agents-and-developers">For agents and developers</a> at the end of this page.</p>
+      <p>Each time you come back, start Aider the same way, with the skill loaded.</p>
+
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>Load the skill with <code>--read</code> (or <code>/read</code> in the chat). Aider then treats it as reference and does not edit it.</li>
+        <li>The other skills cover the monthly close, questions, and exports. Load one with <code>/read ~/slashbooks/skills/books-close/SKILL.md</code> when you need it.</li>
+        <li>Aider edits files from its chat. Keep each company in its own folder and check its changes.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>To try the demo company, make it with one <code>/run</code> line in Aider. That line is step 3 of <a href="#set-it-up">Set it up</a>, under For agents and developers. It creates a new folder for a made-up company, Northstar Metrics LLC, with three transactions waiting for review. Then ask Aider:</p>
+      <blockquote>
+        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;What needs my review?&rdquo;</strong> Aider reads the skill and suggests the <code>books</code> command that lists waiting transactions. Run it with <code>/run</code>, then decide each one.</li>
+        <li><strong>&ldquo;How much did we spend on contractors this year?&rdquo;</strong> Aider suggests the report command. The engine adds up the numbers, and Aider explains the answer.</li>
+        <li><strong>&ldquo;Help me close last month.&rdquo;</strong> Load the close skill with <code>/read ~/slashbooks/skills/books-close/SKILL.md</code> first. Aider then walks through the steps, and you run each command.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://aider.chat/docs/usage/conventions.html">Aider docs: Specifying coding conventions (--read)</a></li>
+        <li><a href="https://aider.chat/docs/usage/lint-test.html">Aider docs: Linting and testing (/run)</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>These are the exact setup commands. Run them once in a terminal, and the last one inside Aider.</p>
+      <h3 id="set-it-up">Set it up</h3>
       <ol>
         <li>Get Slashbooks and install the <code>books</code> command in its own Python environment. On Ubuntu or Debian, run <code>sudo apt install python3-venv</code> first. The lines stop at the first error. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>. Then add <code>~/.slashbooks/venv/bin</code> to your <code>PATH</code>, so you can type <code>books</code> alone:
           <pre><code>python3 -c 'import os, sys
@@ -83,22 +121,7 @@ aider --read ~/slashbooks/skills/books/SKILL.md</code></pre>
           <pre><code>/run books demo init ~/Documents/books/slashbooks-northstar-demo</code></pre>
         </li>
       </ol>
-      <h2 id="things-to-know">Things to know</h2>
-      <ul>
-        <li>Load the skill with <code>--read</code> (or <code>/read</code> in the chat). Aider then treats it as reference and does not edit it.</li>
-        <li>The other skills cover the monthly close, questions, and exports. Load one with <code>/read ~/slashbooks/skills/books-close/SKILL.md</code> when you need it.</li>
-        <li>Aider edits files from its chat. Keep each company in its own folder and check its changes.</li>
-      </ul>
-
-      <h2 id="official-docs">Official docs</h2>
-      <ul>
-        <li><a href="https://aider.chat/docs/usage/conventions.html">Aider docs: Specifying coding conventions (--read)</a></li>
-        <li><a href="https://aider.chat/docs/usage/lint-test.html">Aider docs: Linting and testing (/run)</a></li>
-      </ul>
-
-      <h2 id="help">If it does not work</h2>
-      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
-      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

@@ -50,7 +50,7 @@
         <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
         <p>On a test computer, we checked the install, that OpenClaw finds the skills, and that the <code>books</code> command starts. No OpenClaw session has run the books from start to finish yet.</p>
       </div>
-      <p class="lead">OpenClaw can load skills from an extra folder. Point it at the skills inside your Slashbooks copy, and they keep the <code>books</code> command next to them. OpenClaw follows the steps, and code does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you open your books folder in OpenClaw and ask in plain words, such as &ldquo;close last month&rdquo; or &ldquo;how much did we spend on software this year?&rdquo; OpenClaw follows the Slashbooks skills, and code does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -61,16 +61,11 @@
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
       </ul>
 
-      <h2 id="point-openclaw-at-the-skills">Point OpenClaw at the skills</h2>
-      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books &amp;&amp;
-  git clone https://github.com/giltotherescue/slashbooks .slashbooks</code></pre>
-      <p>Check which extra skill folders OpenClaw already loads:</p>
-      <pre><code>openclaw config get skills.load.extraDirs</code></pre>
-      <p>If the Slashbooks folder is already listed, skip the next command. Otherwise, replace <code>0</code> in the command with the number of folders listed. Use <code>0</code> only if the list is empty or the setting is not found. For example, if two folders are listed, use <code>[2]</code> to add Slashbooks after them without replacing either one.</p>
-      <pre><code>openclaw config set 'skills.load.extraDirs[0]' '~/Documents/books/.slashbooks/skills'</code></pre>
-      <p>If you changed the setting and your gateway is running as a service, run <code>openclaw gateway restart</code>. If you started the gateway in a terminal, stop it there and rerun the command you used to start it.</p>
-      <pre><code>openclaw skills list</code></pre>
-      <p>The list should show the books skills with the source <strong>openclaw-extra</strong>. Then ask OpenClaw to set up the demo company in <code>~/Documents/books</code>.</p>
+      <h2 id="set-up-once">Set up once</h2>
+      <p>OpenClaw can load skills from an extra folder. Setup puts a copy of Slashbooks in a hidden <code>.slashbooks</code> folder inside your books folder. Then it adds that copy&rsquo;s skills folder to OpenClaw&rsquo;s list of extra folders. The skills keep the <code>books</code> engine next to them.</p>
+      <p>Setup is a few terminal commands, run once. They are in <a href="#for-agents-and-developers">For agents and developers</a> at the end of this page. Read each step there before you run it: one command adds to a list, and the number you type keeps your other skill folders in place.</p>
+      <p>When setup is done, <code>openclaw skills list</code> shows the books skills with the source <strong>openclaw-extra</strong>.</p>
+
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>Skip <code>openclaw skills install</code> for Slashbooks. It copies one skill at a time into <code>~/.openclaw/workspace/skills/</code>, and the copy loses track of the <code>books</code> command.</li>
@@ -83,7 +78,15 @@
       <blockquote>
         <p>Let's setup the books for the demo company.</p>
       </blockquote>
+      <p>The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm them. Then OpenClaw makes the demo books in a new folder and names the three transactions waiting for your review.</p>
       <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;What should I review first?&rdquo;</strong> OpenClaw goes through each waiting transaction with the engine&rsquo;s best guess and why it was held. You confirm it or name a different account.</li>
+        <li><strong>&ldquo;Close last month.&rdquo;</strong> OpenClaw pulls in new bank and card lines, compares each account with its statement, and tells you what is still open.</li>
+        <li><strong>&ldquo;How much did we spend on software this year?&rdquo;</strong> OpenClaw asks the engine and answers with the total and the lines behind it.</li>
+      </ul>
 
       <h2 id="official-docs">Official docs</h2>
       <ul>
@@ -94,6 +97,21 @@
       <h2 id="help">If it does not work</h2>
       <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
       <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>These are the exact setup commands. Run them once in a terminal.</p>
+      <h3 id="point-openclaw-at-the-skills">Point OpenClaw at the skills</h3>
+      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books &amp;&amp;
+  git clone https://github.com/giltotherescue/slashbooks .slashbooks</code></pre>
+      <p>Check which extra skill folders OpenClaw already loads:</p>
+      <pre><code>openclaw config get skills.load.extraDirs</code></pre>
+      <p>If the Slashbooks folder is already listed, skip the next command. Otherwise, replace <code>0</code> in the command with the number of folders listed. Use <code>0</code> only if the list is empty or the setting is not found. For example, if two folders are listed, use <code>[2]</code> to add Slashbooks after them without replacing either one.</p>
+      <pre><code>openclaw config set 'skills.load.extraDirs[0]' '~/Documents/books/.slashbooks/skills'</code></pre>
+      <p>If you changed the setting and your gateway is running as a service, run <code>openclaw gateway restart</code>. If you started the gateway in a terminal, stop it there and rerun the command you used to start it.</p>
+      <pre><code>openclaw skills list</code></pre>
+      <p>The list should show the books skills with the source <strong>openclaw-extra</strong>. Then ask OpenClaw to set up the demo company in <code>~/Documents/books</code>.</p>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

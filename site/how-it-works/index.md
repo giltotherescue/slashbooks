@@ -6,11 +6,11 @@ Slashbooks has three parts. Your AI agent talks with you. The engine does the ac
 
 - **The engine.** A program called `books` that runs on your computer. It imports activity, posts entries, checks balances, and builds reports. It does not call any AI model. The same input always gives the same numbers.
 - **Your books folder.** One folder for each company, such as `~/Documents/books/acme-co/`. It holds the company's settings, books, source documents, review queue, and reports. You own it and choose how to back it up.
-- **Your AI agent.** Claude Code, Codex, or another agent from the [setup guides](https://slashbooks.org/setup/). It reads the Slashbooks skills, runs `books` commands, and asks you about anything unclear. The skills tell it what to run. They never do the math themselves.
+- **Your AI agent.** Claude Code, Codex, or another agent from the [setup guides](https://slashbooks.org/setup/). You talk to it in plain words. It reads the Slashbooks skills, runs the engine for you, and asks you about anything unclear. The skills tell it what to run. They never do the math themselves.
 
 ## A month in the books
 
-You can say "do my books here" or type `/books`. The agent checks the folder and picks the right step.
+A month can start with one sentence, such as "close last month" or "do my books here." You can also type `/books`. The agent checks the folder, picks the right step, and stops when it needs you.
 
 1. **Bring in activity.** Bank and card lines come from a bank feed through BankSync, from Stripe or Mercury, or from statement files (CSV, OFX, QFX, and QBO).
 2. **Sort and review.** Repeat transactions get sorted by rules the books have learned. New or unclear ones go to a review queue with the engine's best guess and its reason.
@@ -27,7 +27,7 @@ Here is real output from the demo company, Northstar Metrics LLC. It is made up.
 Expenses › Software                   558.99
 ```
 
-Ask for the account register and you see the six card charges behind that line:
+Ask your agent "Which charges make up Software in January?" and it shows the account register, with the six card charges behind that line:
 
 ```
 Register: Expenses:Software
@@ -40,16 +40,9 @@ Register: Expenses:Software
 Closing balance USD: 558.99
 ```
 
-The full register also names the card each charge came from. To get the same output yourself, install the [books command](https://slashbooks.org/setup/#cli) and run:
+The full register also names the card each charge came from. To see it yourself, [add Slashbooks to your agent](https://slashbooks.org/setup/), ask for the demo company, and ask the same question. The exact commands are in [For agents and developers](#for-agents-and-developers).
 
-```
-books demo init ~/Documents/books/northstar-demo
-cd ~/Documents/books/northstar-demo
-books report pnl --entity . --from 2025-01-01 --to 2025-01-31 --format text
-books report register --entity . --account Expenses:Software --from 2025-01-01 --to 2025-01-31 --format text
-```
-
-The demo covers last year in full and this year so far. These numbers came from Slashbooks 0.9.2 on December 4, 2026. If your year is not 2026, use last year's dates.
+The demo covers last year in full and this year so far. These numbers came from Slashbooks 0.9.2 on December 4, 2026. If your year is not 2026, ask about January of last year instead.
 
 ## Same input, same numbers
 
@@ -88,3 +81,16 @@ It does not run payroll, file taxes, send invoices, or move money. It does not h
 - [Accrual books](https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual.md) and [a tested request for each accrual pattern](https://github.com/giltotherescue/slashbooks/blob/main/docs/accrual-recipes.md)
 - [Tax handoff](https://github.com/giltotherescue/slashbooks/blob/main/docs/tax-handoff.md)
 - [Local books and online books](https://github.com/giltotherescue/slashbooks/blob/main/docs/cloud.md)
+
+## For agents and developers
+
+To get the same output from a terminal, install the [books command](https://slashbooks.org/setup/#cli) and run:
+
+```
+books demo init ~/Documents/books/northstar-demo
+cd ~/Documents/books/northstar-demo
+books report pnl --entity . --from 2025-01-01 --to 2025-01-31 --format text
+books report register --entity . --account Expenses:Software --from 2025-01-01 --to 2025-01-31 --format text
+```
+
+If your year is not 2026, use last year's dates. `books demo init` refuses a folder that already exists, so pick a new folder name if you have run it before.

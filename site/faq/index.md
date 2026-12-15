@@ -32,7 +32,7 @@ Each agent has its own setup guide. No agent has run the books from start to fin
 
 ### Do I need to be technical?
 
-In Claude Cowork you add the plugin with a few clicks and then talk in plain English. Other agents need a few terminal commands, and each setup guide lists them. Start with the demo company to check your setup.
+No. Once Slashbooks is installed, you talk to your agent in plain words, such as "close last month" or "what needs my review?" The agent runs the engine and shows you the results. Installing takes a few clicks in Claude Cowork, or two typed lines in Claude Code or Codex. Agents that read a skills folder need a few terminal commands once, and each setup guide lists them. Start with the demo company to check your setup.
 
 ### Does it work with local models?
 

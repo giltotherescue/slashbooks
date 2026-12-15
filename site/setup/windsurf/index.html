@@ -50,7 +50,7 @@
         <p><span class="status-label">From docs only</span> <strong class="status-untested">Not tested end to end yet</strong></p>
         <p>We have not tried these steps on a test computer yet. They follow the Devin docs, where the Windsurf (now Devin Desktop) docs moved.</p>
       </div>
-      <p class="lead">Windsurf (now Devin Desktop) reads skills from your workspace, including <code>.agents/skills/</code>. You set up that folder once in your books folder. The agent follows the steps, and code does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you open your books folder in Windsurf (now Devin Desktop) and ask in plain words, such as &ldquo;close last month&rdquo; or &ldquo;show me last year&rsquo;s profit.&rdquo; The agent follows the Slashbooks skills, and code does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -61,22 +61,15 @@
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
       </ul>
 
-      <h2 id="set-up-the-skills-folder">Set up the skills folder</h2>
-      <p>Run these lines in a terminal:</p>
-      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
-git clone https://github.com/giltotherescue/slashbooks .slashbooks
-mkdir -p .agents/skills .agents/scripts
-for d in .slashbooks/skills/*/; do
-  ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
-done
-ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
-      <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. <a href="../../setup/#skill-layout">Why this layout?</a></p>
-      <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <h2 id="set-up-once">Set up once</h2>
+      <p>Windsurf (now Devin Desktop) reads skills from your workspace, including <code>.agents/skills/</code>. Setup puts a copy of Slashbooks in a hidden <code>.slashbooks</code> folder inside your books folder and links each skill into <code>.agents/skills/</code>.</p>
+      <p>Setup is a few terminal commands, run once. They are in <a href="#for-agents-and-developers">For agents and developers</a> at the end of this page.</p>
+
       <h2 id="where-it-looks-for-skills">Where it looks for skills</h2>
       <ul>
         <li>In the workspace: <code>.devin/skills/</code>, <code>.agents/skills/</code>, and the older <code>.windsurf/skills/</code>.</li>
         <li>For every workspace: <code>~/.config/devin/skills/</code>, plus <code>~/.agents/skills/</code>.</li>
-        <li>The layout above uses <code>.agents/skills/</code>, one of the folders the docs list.</li>
+        <li>The Slashbooks layout uses <code>.agents/skills/</code>, one of the folders the docs list.</li>
       </ul>
       <h2 id="check-that-the-agent-sees-the-skills">Check that the agent sees the skills</h2>
       <ol>
@@ -90,6 +83,49 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
         <li>The main skills folder is now <code>.devin/skills/</code>. The app still reads <code>.agents/skills/</code> and the older <code>.windsurf/skills/</code>.</li>
         <li>Devin can also install plugins from a GitHub repo. Nobody has tried that with Slashbooks yet, so use the skills folder.</li>
       </ul>
+      <p>If the agent says <code>scripts/books</code> is missing, see <a href="#if-scripts-books-is-missing">If the agent cannot find scripts/books</a> at the end of this page.</p>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Windsurf (now Devin Desktop) and say:</p>
+      <blockquote>
+        <p>Let&rsquo;s setup the books for the demo company.</p>
+      </blockquote>
+      <p>The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm them. Then it makes the demo books in a new folder and leaves three transactions for you to review. We have not watched the agent do this step yet. If the agent cannot make the folder, make it with the <a href="#make-the-demo-folder-by-hand">demo command</a> at the end of this page. Then say:</p>
+      <blockquote>
+        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;Set up my books.&rdquo;</strong> The agent asks about your real business one question at a time and shows your answers back before it makes the company folder.</li>
+        <li><strong>&ldquo;Close last month.&rdquo;</strong> The agent brings in new bank and card activity, checks each account against its statement, and tells you what still needs you.</li>
+        <li><strong>&ldquo;What needs my review?&rdquo;</strong> The agent shows each waiting transaction with the engine&rsquo;s best guess and why it asked. You confirm it or pick another account.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://docs.devin.ai/desktop/devin-local/customizations">Devin docs: Devin Local customizations</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>These are the exact setup commands. Run them once in a terminal.</p>
+      <h3 id="set-up-the-skills-folder">Set up the skills folder</h3>
+      <p>Run these lines in a terminal:</p>
+      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks
+mkdir -p .agents/skills .agents/scripts
+for d in .slashbooks/skills/*/; do
+  ln -s ../../.slashbooks/skills/$(basename $d) .agents/skills/$(basename $d)
+done
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
+      <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. <a href="../../setup/#skill-layout">Why this layout?</a></p>
+      <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <h3 id="if-scripts-books-is-missing">If the agent cannot find scripts/books</h3>
       <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command in its own Python environment. On Ubuntu or Debian, run <code>sudo apt install python3-venv</code> first. Then tell the agent to use <code>~/.slashbooks/venv/bin/books</code> instead. The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.</p>
       <pre><code>python3 -c 'import os, sys
 if sys.version_info &lt; (3, 11):
@@ -100,24 +136,11 @@ git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
 python3 -m venv ~/.slashbooks/venv &amp;&amp;
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>
-
-      <h2 id="try-it">Try the demo company</h2>
-      <p>After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
+      <h3 id="make-the-demo-folder-by-hand">Make the demo folder by hand</h3>
+      <p>Use this if the agent cannot make the demo folder itself. It uses the skills folder layout above and creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
       <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
-      <p>Open <code>~/Documents/books</code> in Windsurf (now Devin Desktop) and say:</p>
-      <blockquote>
-        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
-      </blockquote>
-      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
-
-      <h2 id="official-docs">Official docs</h2>
-      <ul>
-        <li><a href="https://docs.devin.ai/desktop/devin-local/customizations">Devin docs: Devin Local customizations</a></li>
-      </ul>
-
-      <h2 id="help">If it does not work</h2>
-      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
-      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+      <p>Then open <code>~/Documents/books</code> in Windsurf (now Devin Desktop) and ask the question from <a href="#try-it">Try the demo company</a>.</p>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

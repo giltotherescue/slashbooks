@@ -1,25 +1,28 @@
 # Accrual books
 
-Accrual bookkeeping records income when you earn it and expenses when you incur
-them. Receiving or paying the money is a separate step. That helps you see both
-how the business performed and what customers still owe or you still need to pay.
+Accrual books record income when you earn it and expenses when you incur them.
+Getting paid or paying a bill is a separate step. That shows how the business
+did and what customers still owe or you still need to pay. Code does every
+calculation, so the same records always give the same amounts.
 
-Accrual is a choice. A new company can start on accrual, and a cash company can
-turn accrual on later from a date (see
+Accrual is a choice. Cash is the default. A new company can start on accrual,
+and a cash company can turn accrual on later from a date (see
 [Turn on accrual for an existing company](#turn-on-accrual-for-an-existing-company)).
-Slashbooks supports straightforward accrual books for one
-company, in one currency (USD unless the company sets another; see
-[company currency](company-currency.md)), for services and SaaS businesses. An owner, bookkeeper,
-accountant, or authorized agent can do the work. There is no separate mandatory
-accountant approval role. The accounting engine calculates the amounts; the agent
-collects the facts, explains the choices, and runs the work you have authorized.
+Slashbooks handles straightforward accrual books for one company, in one
+currency (USD unless the company sets another; see
+[company currency](company-currency.md)), for services and SaaS businesses. An
+owner, bookkeeper, accountant or authorized agent can do the work. No separate
+accountant approval is required. The engine
+calculates the amounts. The agent collects the facts, explains the choices and
+runs the work you authorized.
 
 Worked, tested examples of every pattern below are in
-[accrual recipes](accrual-recipes.md). Read them to see the exact request for an
-unpaid bill, a customer deposit, deferred revenue, equipment, an accrued estimate,
-a write-off, an early cancellation, opening balances, and the month-end close.
+[accrual recipes](accrual-recipes.md). They show the exact request for an
+unpaid bill, a customer deposit, deferred revenue, equipment, an accrued
+estimate, a write-off, an early cancellation, opening balances and the month-end
+close.
 
-## Ask for the task you need
+## What to ask your agent
 
 You can use `/books` or ask in ordinary language:
 
@@ -50,7 +53,7 @@ income and expenses when money moves; accrual books separate earning or incurrin
 an amount from its payment.
 
 For an existing company, preserve the basis already used for its books. Changing
-the default view (`books entity set-view`) does not convert cash books into accrual
+the default view does not convert cash books into accrual
 books, and Slashbooks does not rewrite earlier periods. A cash company can add accrual records from a
 date forward and keep its cash history: see
 [Turn on accrual for an existing company](#turn-on-accrual-for-an-existing-company).
@@ -79,13 +82,8 @@ and its relationship to the replacement. If the books or supporting facts change
 after a preview, the agent must prepare a fresh one. An uncertain result should be
 checked against the saved accounting receipt before the action is repeated.
 
-To inspect the stored facts behind an operation, run
-`books accrual receipt --entity <company> --id <operation-id> --include-evidence`.
-This read includes source references and explicit supporting-document links added
-later. It verifies each stored document's identity and fact hashes without posting
-or changing the books. The default receipt remains compact. Reading stored facts
-does not establish that a source file is still available; inspect that original
-separately when verifying its bytes or interpreting its contents.
+The agent can also show you the stored facts and documents behind any recorded
+action. That check changes nothing.
 
 ## Bills, customer balances, and payments
 
@@ -95,8 +93,7 @@ Slashbooks can track their original amounts, partial payments, credits,
 write-offs, and remaining balances. Supply the actual due date when known; the
 accounting date does not establish when payment is due.
 
-An overpayment or a deposit that arrives before the invoice is recorded as an open
-customer credit, not as income. Applying that credit to an invoice (an offset) is
+An overpayment or a deposit that arrives before the invoice is recorded as an open customer credit. It is not income yet. Applying that credit to an invoice (an offset) is
 a separate step that reduces the invoice balance. A vendor prepayment works the
 same way in the other direction. A bill that covers several expense categories can
 be split across them while it stays one amount owed.
@@ -190,16 +187,11 @@ keeps that decision.
   replace or clear a rule a person set.
 
 Ask your agent: "Remember this for Northwind Hosting" or "From now on, treat software
-over $1,000 as a prepaid expense over its service period." The commands are
-`books accrual rules list`, `set-preview` and `set-apply`, `clear-preview` and
-`clear-apply`, and the read-only `match`. `match` takes the facts of a bill, invoice,
-payment or supporting document and returns the matching rule and a draft request for
-the ordinary preview. The draft lists any fact still missing. See
-[recipe 17](accrual-recipes.md#recipe-17-remember-a-treatment-for-a-supplier-or-for-a-kind-of-cost).
+over $1,000 as a prepaid expense over its service period."
 
 ## Reports, coverage, and close
 
-Ask `/books-ask` questions such as:
+Ask your agent questions such as:
 
 - “What did we earn in July, and what expenses belong to July?”
 - “Which customers still owe us, and what costs remain unpaid?”
@@ -210,16 +202,14 @@ Ask `/books-ask` questions such as:
 
 Income and expense reports describe business performance. Bank movements describe
 cash received and paid. The agent should say which one it is answering. Every
-`/books-ask` answer starts with a line that names the basis and the dates it
-covers. A question that asks for a cash-basis profit on accrual books is answered
-from the derived [cash view](#cash-view) and says so. For cash received and paid by
-account, read the bank accounts in the general ledger
-(`books report general-ledger --entity . --from DATE --to DATE`). A missing
-historical period is unavailable, rather than a zero amount. Aging reports use
-actual due dates; balances with unknown due dates and unapplied credits are shown
-separately rather than guessed or automatically netted.
+answer starts with a line that names the basis and the dates it covers. A
+question that asks for a cash-basis profit on accrual books is answered from the
+derived [cash view](#cash-view) and says so. A missing historical period is shown
+as unavailable. It is never shown as zero. Aging reports use actual due dates.
+Balances with unknown due dates and unapplied credits are shown on their own.
+They are never guessed or netted automatically.
 
-For `/books-close`, the agent brings in activity, matches payments, records due
+When you ask it to close the month, the agent brings in activity, matches payments, records due
 monthly allocations and reversals, checks supporting detail, and reconciles
 balances. It should explain unresolved work with a next step:
 
@@ -227,24 +217,16 @@ balances. It should explain unresolved work with a next step:
 > July expense recorded, and the payroll balance needs the provider's supporting
 > report. The other completed work is saved.
 
-Declare which dates each source covers with `books entity source-coverage`. Coverage
-is additive: each new range joins the ranges already recorded, so a later import
-never erases an earlier one, and a gap between ranges blocks any month that spans
-it. The saved coverage lists its `ranges`.
+Your agent records which dates each source covers. A gap between those dates
+blocks any month that spans it.
 
-Preparing the month and locking or publishing it are separate actions. The agent
-can complete preparation within its existing authority. A person closes the period
-and a person reopens it; an agent cannot reopen a period. To reopen, write a
-`reopen` request and run `books accrual period preview` and `period apply` with it;
-the closed-period error prints the exact request. Then post the correction and close
-again with a fresh readiness package. A report being generated successfully does not
-by itself mean the month is ready. The month-end steps, with commands, are in
-[recipe 16](accrual-recipes.md#recipe-16-month-end-close).
+Preparing the month and closing it are separate steps. The agent can prepare the
+month within the authority you gave it. A person closes the month, and only a
+person can reopen it. A report that runs without errors does not by itself mean
+the month is ready.
 
-When a bank or card balance does not match, `books reconcile` reports the
-difference and a likely cause. If the difference is exactly twice the balance, it
-reports a sign mistake and the corrected command. The ledger shows liabilities,
-including a credit card balance, as negative.
+When a bank or card balance does not match, the agent shows the difference and a
+likely cause.
 
 Accountant exports include the P&L, balance sheet, trial balance, adjusting
 entries, receivables and payables, prepaid and deferred schedules, supporting
@@ -252,10 +234,8 @@ detail, and account reconciliations. The reports state the accounting basis,
 dates covered, and unresolved issues. Historical balances remain available after
 later payments or schedule changes.
 
-Export needs a saved bank reconciliation for each period, so run `books reconcile`
-for each bank account first (see recipe 16, step 4). The Excel workbook needs the
-optional XlsxWriter package in the Python that runs `books` (`books xlsx-status` shows
-that Python and the install steps); without it, export writes the same data as CSV files.
+Before export, each bank account needs a saved reconciliation for the period.
+Without the optional Excel package, the export writes the same data as CSV files.
 
 ## Cash view
 
@@ -264,83 +244,13 @@ also want the same period on a cash basis. Slashbooks derives that view from the
 accrual books on request. The books stay accrual: the cash view writes nothing, and it
 never changes a published statement or a period lock.
 
-```sh
-books report pnl --entity . --from 2026-03-01 --to 2026-03-31 --basis cash
-books report pnl --entity . --from 2026-03-01 --to 2026-03-31 --basis cash --format json
-```
-
-`--basis accrual` is the default on accrual books. On cash books, `--basis cash` is
-the ordinary report, and `--basis accrual` fails with a clear message: cash books
-keep no invoices, bills, prepaid or deferred records to build an accrual view from.
-The text, the JSON (`meta.view_label`) and a file written with `--output` all say
-"Cash basis (derived from accrual books)". The JSON `meta.method` block lists the
-rules below, and `meta.tie_out` carries the proof.
-
-You can also ask: "What was our cash-basis profit for March?" or "How much cash did
-we receive from customers in March?". The answer starts with
-"Answer covers: cash basis (derived from accrual books), from DATE to DATE." and uses
-the same view. The cash view covers profit and loss only; it is not a balance sheet.
-
-### How each event is shown
-
-| Event in the accrual books | Cash view |
-|---|---|
-| Invoice or bill (receivable or payable item) | Income or expense when cash settles it, on the settlement date, split across the item's lines (`origin.lines`, or its one counter account) in proportion to the amount settled. |
-| Rounding of a split | Each line's cumulative share is floored to the cent, and the last line takes the leftover cents. When cash fully settles an item, the cumulative amount on every line equals the line exactly. |
-| Credit memo, credit offset, write-off, credit or true-up (`item adjust`) | No cash moves, so no effect. A credit memo applied to an invoice lowers the cash view only through the smaller payment. |
-| Customer deposit or overpayment (`excess`) | Income on the receipt date, on the line "Customer payments not yet applied to an invoice" (no category). When you apply it to an invoice, the amount moves from that line to the invoice's lines on the application date. This is how common cash reports such as QuickBooks show an unapplied payment. A refund of the credit reverses the line. |
-| Supplier prepayment | The same rule on the expense side: the line "Supplier prepayments not yet applied to a bill". |
-| Prepaid schedule | Expense in full on the funding date. The monthly recognition entries are ignored. |
-| Deferred revenue schedule | Income in full on the receipt date. The monthly recognition entries are ignored. |
-| Terminate, cancel or refund of a schedule | Cash refunded or paid back reverses the expense or income on that date. A release to a write-off account moves no cash and has no effect. |
-| Depreciation | Shown as recorded, as in QuickBooks cash reports. The equipment purchase stays an asset and is not expense. |
-| Accrued estimate (journal with `estimate_basis` or `reversal_date`, accrual item), its reversal and its true-up | Excluded. The actual bill follows the invoice and bill rule. |
-| Credit card charge | A credit card charge counts as paid on the charge date (cash-basis tax rule). Paying the card balance later is not an expense. |
-| Journal or bank transaction that touches no registered control account | Included as recorded. Card charges are expense when charged. A journal that moves income or expense against an accrued, prepaid, deferred, receivable, payable or deposit account that has no registered detail is also included, and is flagged under "Entries that may not be cash". |
-| Opening receivable or payable | It has no income or expense account. Its collection or payment shows on the lines "Collected from opening receivables" and "Paid on opening payables", with no category. Net income includes them. |
-| Cash that moves through a registered control account with nothing to explain it | Shown on the line "Unclassified cash movements (review needed)" and listed in the report issues. It is never dropped. |
-
-A registered control account is an account that holds receivable, payable, accrual or
-credit items, prepaid or deferred schedules, or estimate journals. An account with no
-registered detail is `ledger_only` and its entries are shown as recorded.
-
-### Tie-out
-
-Every cash view proves itself. Accrual net income minus cash net income must equal the
-reconciling items, to the cent:
-
-```
-accrual net income - cash net income = sum of the reconciling items
-```
-
-Each reconciling item is the net change, in the period, of one group of registered
-control accounts, read from the ledger postings: receivables, payables, prepaid
-expenses, deferred revenue, accrued liabilities and estimates, customer deposits and
-credits, write-offs and true-ups (no cash), credits applied (no cash), and opening items
-collected or paid. A positive amount means accrual income is higher than cash income by
-that amount. The text report ends with the tie-out, and the JSON has
-`meta.tie_out`. If the two sides do not agree, the report fails with an error and shows
-no figures.
-
-### Limits
-
-- The cash view starts at the accrual cutover. A range that starts earlier fails and names
-  the first available date, as other reports do.
-- It does not change or convert the books. `books entity set-view PATH --view cash`
-  makes the cash view the default view; the records stay accrual.
-- Hand-built accruals in an account with no registered item, schedule or estimate
-  journal (for example loan interest in a plain `Accrued-Interest` account) are not
-  guessed at. They are included as recorded, so the cash view can show a non-cash
-  expense or income. Each such entry is listed under "Entries that may not be cash"
-  (JSON issue `cash_view_noncash_entry`, with date, amount, accounts and description),
-  the header says "Includes $X of entries that may not be cash", and `books ask`
-  mentions it. To have the cash view exclude such an accrual, record it as an estimate
-  journal (with `reversal_date` or `estimate_basis`) or as an accrual item.
-- The balance sheet and the accrual sheets of the accountant workbook stay on the accrual basis.
-  The tax outputs follow the recorded books unless a tax method is recorded; see
-  [the tax handoff](tax-handoff.md) ("Tax method view").
-- Per-vendor and per-customer cash totals need linked bank movements. Use the general
-  ledger for them.
+Ask: "What was our cash-basis profit for March?" or "How much cash did we receive
+from customers in March?" The answer starts with "Answer covers: cash basis
+(derived from accrual books), from DATE to DATE." The cash view covers profit and
+loss only. It is not a balance sheet. Every cash view checks itself against the
+accrual numbers to the cent. If the check fails, the report shows an error and no
+figures. Accruals entered by hand without supporting detail are shown as
+recorded and listed under "Entries that may not be cash", so you can see them.
 
 ## Starting accrual books
 
@@ -367,6 +277,200 @@ A cash company that already has activity can start keeping invoices, bills and
 prepaid or deferred balances from a date, without a new company. Choose the
 **tracking start**: the first day accrual records are kept, usually the first day of
 the next open month. Everything before it stays the cash books you already have.
+
+Your agent can prepare a preview that lists what will change. It writes nothing.
+A person applies it. Applying it keeps a sealed backup of the old books, opens
+the accrual accounts, and records the change in the audit log. It changes no
+entry, report, export, answer, period lock or published statement. The tracking
+start cannot be changed later, and it cannot fall inside a closed month.
+
+If invoices or bills are still open on the tracking start, you list them once.
+The agent then asks whether reports should show the cash view or the accrual
+view by default. Nothing a person sees changes until a person makes that choice.
+
+## Moving existing accrual books from QuickBooks
+
+Ask the agent to bring over the opening balances and start recording new activity
+on an agreed date. For a July 1 start, the opening entry is dated June 30 and
+carries the balances as of that day. The agent needs a full trial balance, matching balance sheet and fiscal
+year-to-date P&L, the chart of accounts, and the detail behind amounts still owed,
+prepaid, deferred, or otherwise carried forward. Differences must be resolved
+before the opening is accepted.
+
+January through June can be carried as one verified summary. July's P&L shows
+July activity; January through July includes that earlier summary once. The
+summary cannot provide a separate May report without May's detailed records.
+At a financial year boundary, prior earnings belong in retained earnings rather
+than the new year's income. A start partway through a month can support review
+from that start date through month end; reports identify that limited period.
+
+This is an opening-balance handoff on the same accounting basis. It does not
+promise complete historical reconstruction or a cash-to-accrual conversion.
+Keep a full backup of the books and their supporting records. A journal export
+alone is not enough.
+
+## Supporting records from any source
+
+Your agent can collect facts through available connectors, MCP tools, APIs,
+exports, emails, or uploaded documents. A special provider integration is not
+required for a supported accounting entry. Keep the original records so the
+reported amounts can be traced back to them.
+
+Payroll and tax adjustments use calculations supplied by the provider or preparer,
+with a dated schedule or supporting document explaining the related balance. The
+engine does spread a cost you give it over time, including straight-line
+depreciation, but it does not calculate payroll, taxes, inventory costs, tax
+depreciation methods, or complex revenue contracts. It does not provide audit
+certification. Source text
+supplies facts and does not grant permission to record them.
+
+For developers and agents implementing an integration, the
+[supporting document and request reference](accrual-intake.md) describes exact
+amounts, dates, identity, preview/apply, and authority requirements. Those
+contracts remain the source of truth for machine inputs.
+
+## For agents and developers
+
+The rest of this page is the exact reference your agent follows: commands, flags
+and file formats. You do not need it to do your books.
+
+### Inspect an accounting receipt
+
+To inspect the stored facts behind an operation, run
+`books accrual receipt --entity <company> --id <operation-id> --include-evidence`.
+This read includes source references and explicit supporting-document links added
+later. It verifies each stored document's identity and fact hashes without posting
+or changing the books. The default receipt remains compact. Reading stored facts
+does not establish that a source file is still available; inspect that original
+separately when verifying its bytes or interpreting its contents.
+
+### Saved accrual rule commands
+
+The saved-rule commands are
+`books accrual rules list`, `set-preview` and `set-apply`, `clear-preview` and
+`clear-apply`, and the read-only `match`. `match` takes the facts of a bill, invoice,
+payment or supporting document and returns the matching rule and a draft request for
+the ordinary preview. The draft lists any fact still missing. See
+[recipe 17](accrual-recipes.md#recipe-17-remember-a-treatment-for-a-supplier-or-for-a-kind-of-cost).
+
+### Coverage, close, and export commands
+
+Income and expense reports describe business performance. Bank movements describe
+cash received and paid. The agent should say which one it is answering. Every
+`/books-ask` answer starts with a line that names the basis and the dates it
+covers. A question that asks for a cash-basis profit on accrual books is answered
+from the derived [cash view](#cash-view) and says so. For cash received and paid by
+account, read the bank accounts in the general ledger
+(`books report general-ledger --entity . --from DATE --to DATE`). A missing
+historical period is unavailable, rather than a zero amount. Aging reports use
+actual due dates; balances with unknown due dates and unapplied credits are shown
+separately rather than guessed or automatically netted.
+
+Declare which dates each source covers with `books entity source-coverage`. Coverage
+is additive: each new range joins the ranges already recorded, so a later import
+never erases an earlier one, and a gap between ranges blocks any month that spans
+it. The saved coverage lists its `ranges`.
+
+Preparing the month and locking or publishing it are separate actions. The agent
+can complete preparation within its existing authority. A person closes the period
+and a person reopens it; an agent cannot reopen a period. To reopen, write a
+`reopen` request and run `books accrual period preview` and `period apply` with it;
+the closed-period error prints the exact request. Then post the correction and close
+again with a fresh readiness package. A report being generated successfully does not
+by itself mean the month is ready. The month-end steps, with commands, are in
+[recipe 16](accrual-recipes.md#recipe-16-month-end-close).
+
+When a bank or card balance does not match, `books reconcile` reports the
+difference and a likely cause. If the difference is exactly twice the balance, it
+reports a sign mistake and the corrected command. The ledger shows liabilities,
+including a credit card balance, as negative.
+
+Export needs a saved bank reconciliation for each period, so run `books reconcile`
+for each bank account first (see recipe 16, step 4). The Excel workbook needs the
+optional XlsxWriter package in the Python that runs `books` (`books xlsx-status` shows
+that Python and the install steps); without it, export writes the same data as CSV files.
+
+### Cash view commands
+
+```sh
+books report pnl --entity . --from 2026-03-01 --to 2026-03-31 --basis cash
+books report pnl --entity . --from 2026-03-01 --to 2026-03-31 --basis cash --format json
+```
+
+`--basis accrual` is the default on accrual books. On cash books, `--basis cash` is
+the ordinary report, and `--basis accrual` fails with a clear message: cash books
+keep no invoices, bills, prepaid or deferred records to build an accrual view from.
+The text, the JSON (`meta.view_label`) and a file written with `--output` all say
+"Cash basis (derived from accrual books)". The JSON `meta.method` block lists the
+rules below, and `meta.tie_out` carries the proof.
+
+You can also ask: "What was our cash-basis profit for March?" or "How much cash did
+we receive from customers in March?". The answer starts with
+"Answer covers: cash basis (derived from accrual books), from DATE to DATE." and uses
+the same view. The cash view covers profit and loss only; it is not a balance sheet.
+
+#### How each event is shown
+
+| Event in the accrual books | Cash view |
+|---|---|
+| Invoice or bill (receivable or payable item) | Income or expense when cash settles it, on the settlement date, split across the item's lines (`origin.lines`, or its one counter account) in proportion to the amount settled. |
+| Rounding of a split | Each line's cumulative share is floored to the cent, and the last line takes the leftover cents. When cash fully settles an item, the cumulative amount on every line equals the line exactly. |
+| Credit memo, credit offset, write-off, credit or true-up (`item adjust`) | No cash moves, so no effect. A credit memo applied to an invoice lowers the cash view only through the smaller payment. |
+| Customer deposit or overpayment (`excess`) | Income on the receipt date, on the line "Customer payments not yet applied to an invoice" (no category). When you apply it to an invoice, the amount moves from that line to the invoice's lines on the application date. This is how common cash reports such as QuickBooks show an unapplied payment. A refund of the credit reverses the line. |
+| Supplier prepayment | The same rule on the expense side: the line "Supplier prepayments not yet applied to a bill". |
+| Prepaid schedule | Expense in full on the funding date. The monthly recognition entries are ignored. |
+| Deferred revenue schedule | Income in full on the receipt date. The monthly recognition entries are ignored. |
+| Terminate, cancel or refund of a schedule | Cash refunded or paid back reverses the expense or income on that date. A release to a write-off account moves no cash and has no effect. |
+| Depreciation | Shown as recorded, as in QuickBooks cash reports. The equipment purchase stays an asset and is not expense. |
+| Accrued estimate (journal with `estimate_basis` or `reversal_date`, accrual item), its reversal and its true-up | Excluded. The actual bill follows the invoice and bill rule. |
+| Credit card charge | A credit card charge counts as paid on the charge date (cash-basis tax rule). Paying the card balance later is not an expense. |
+| Journal or bank transaction that touches no registered control account | Included as recorded. Card charges are expense when charged. A journal that moves income or expense against an accrued, prepaid, deferred, receivable, payable or deposit account that has no registered detail is also included, and is flagged under "Entries that may not be cash". |
+| Opening receivable or payable | It has no income or expense account. Its collection or payment shows on the lines "Collected from opening receivables" and "Paid on opening payables", with no category. Net income includes them. |
+| Cash that moves through a registered control account with nothing to explain it | Shown on the line "Unclassified cash movements (review needed)" and listed in the report issues. It is never dropped. |
+
+A registered control account is an account that holds receivable, payable, accrual or
+credit items, prepaid or deferred schedules, or estimate journals. An account with no
+registered detail is `ledger_only` and its entries are shown as recorded.
+
+#### Tie-out
+
+Every cash view proves itself. Accrual net income minus cash net income must equal the
+reconciling items, to the cent:
+
+```
+accrual net income - cash net income = sum of the reconciling items
+```
+
+Each reconciling item is the net change, in the period, of one group of registered
+control accounts, read from the ledger postings: receivables, payables, prepaid
+expenses, deferred revenue, accrued liabilities and estimates, customer deposits and
+credits, write-offs and true-ups (no cash), credits applied (no cash), and opening items
+collected or paid. A positive amount means accrual income is higher than cash income by
+that amount. The text report ends with the tie-out, and the JSON has
+`meta.tie_out`. If the two sides do not agree, the report fails with an error and shows
+no figures.
+
+#### Limits
+
+- The cash view starts at the accrual cutover. A range that starts earlier fails and names
+  the first available date, as other reports do.
+- It does not change or convert the books. `books entity set-view PATH --view cash`
+  makes the cash view the default view; the records stay accrual.
+- Hand-built accruals in an account with no registered item, schedule or estimate
+  journal (for example loan interest in a plain `Accrued-Interest` account) are not
+  guessed at. They are included as recorded, so the cash view can show a non-cash
+  expense or income. Each such entry is listed under "Entries that may not be cash"
+  (JSON issue `cash_view_noncash_entry`, with date, amount, accounts and description),
+  the header says "Includes $X of entries that may not be cash", and `books ask`
+  mentions it. To have the cash view exclude such an accrual, record it as an estimate
+  journal (with `reversal_date` or `estimate_basis`) or as an accrual item.
+- The balance sheet and the accrual sheets of the accountant workbook stay on the accrual basis.
+  The tax outputs follow the recorded books unless a tax method is recorded; see
+  [the tax handoff](tax-handoff.md) ("Tax method view").
+- Per-vendor and per-customer cash totals need linked bank movements. Use the general
+  ledger for them.
+
+### Turn on accrual: commands and details
 
 ```sh
 books accrual enable preview --entity PATH --tracking-start 2026-04-01 > enable.json
@@ -403,7 +507,7 @@ one account at a time with `books entity account-add`.
 One thing does change: the ledger fingerprint. A readiness package made before this step
 carries the old fingerprint, so run `books readiness` again before closing a month.
 
-### Explicit financial account kinds
+#### Explicit financial account kinds
 
 Use `books entity account-add PATH --account ACCOUNT --financial-kind KIND` to
 classify an asset or liability account. The kinds are `bank`, `credit_card`,
@@ -416,14 +520,14 @@ the kinds of the starter balance sheet accounts. Existing books are not
 classified during re-init. The JSON from `books accrual accounts` includes
 `financial_kind` for classified accounts.
 
-The SQLite catalog adds a nullable `accounts.financial_kind` column with the
+The ledger account catalog adds a nullable `accounts.financial_kind` column with the
 first classification. Typed ledgers use `1+financial-kind`,
 `2+financial-kind` or `3+financial-kind` in `meta.schema_version`. The number
 identifies the ledger capability version. The tag identifies the catalog
 layout and is retained during capability upgrades. Use a compatible engine
 to open or restore a typed ledger.
 
-### Opening items on the tracking start
+#### Opening items on the tracking start
 
 If invoices or bills are still open on the tracking start, list them once. One `opening`
 request carries the open invoices and bills, and any remaining prepaid or deferred
@@ -445,7 +549,7 @@ invoices dated on or after the start are ordinary records
 Do not also list as open an amount that an existing entry already paid; the preview warns
 when entries exist on or after the start.
 
-### Choose the default view
+#### Choose the default view
 
 The default view decides what `books report`, `books ask` and exports show when you do not
 say. After the step above the default stays **cash**, so nothing a person sees changes.
@@ -462,7 +566,7 @@ books entity set-view PATH --view accrual --apply  # change it
 - Pass `--basis cash` or `--basis accrual` to a report to pick the other view for one command.
 - **The accrual view starts on the tracking start.** A report or answer for a period that starts earlier is refused and names the first available date. The cash view is available for every period.
 
-### Tax method and prepaid tax treatment
+#### Tax method and prepaid tax treatment
 
 The tax outputs follow the tax method, instead of the default view, once a person records it. `books entity
 set-tax-method PATH --method cash|accrual [--apply]` records it. See
@@ -493,7 +597,7 @@ deposit-kind --entity PATH --id ID --deposit-kind refundable [--apply]` (person-
 only the cash-method tax outputs; unset means advance payment. See
 [the tax handoff](tax-handoff.md) ("Deposits: advance payment or refundable").
 
-### Every output on either view
+#### Every output on either view
 
 The default view picks the view of every report output. `--basis cash|accrual` picks the other one for one command.
 Every output names the view it shows.
@@ -519,46 +623,7 @@ Every output names the view it shows.
 
 **Migration bundles.** The bundle carries the default view (`basis`), the capability (`accrual_capability_version`) and the tracking start (`accrual_tracking_start`) together. A bundle is refused when the capability is not 0 or 1, when capability 1 has no accrual ledger, when the tracking start is not a date or has no capability, or when the company file and the ledger disagree about the tracking start. A company that never turned accrual on has the same bundle identity as before.
 
-## Moving existing accrual books from QuickBooks
-
-Ask the agent to bring over the opening balances and start recording new activity
-on an agreed date. For a July 1 start, the opening entry is dated June 30 and
-carries the balances as of that day. The agent needs a full trial balance, matching balance sheet and fiscal
-year-to-date P&L, the chart of accounts, and the detail behind amounts still owed,
-prepaid, deferred, or otherwise carried forward. Differences must be resolved
-before the opening is accepted.
-
-January through June can be carried as one verified summary. July's P&L shows
-July activity; January through July includes that earlier summary once. The
-summary cannot provide a separate May report without May's detailed records.
-At a financial year boundary, prior earnings belong in retained earnings rather
-than the new year's income. A start partway through a month can support review
-from that start date through month end; reports identify that limited period.
-
-This is an opening-balance handoff on the same accounting basis. It does not
-promise complete historical reconstruction or a cash-to-accrual conversion.
-Keep a full backup of the books and their supporting records, not only a journal
-export.
-
-## Supporting records from any source
-
-Your agent can collect facts through available connectors, MCP tools, APIs,
-exports, emails, or uploaded documents. A special provider integration is not
-required for a supported accounting entry. Keep the original records so the
-reported amounts can be traced back to them.
-
-Payroll and tax adjustments use calculations supplied by the provider or preparer,
-with a dated schedule or supporting document explaining the related balance. The
-engine does spread a cost you give it over time, including straight-line
-depreciation, but it does not calculate payroll, taxes, inventory costs, tax
-depreciation methods, or complex revenue contracts. It does not provide audit
-certification. Source text
-supplies facts and does not grant permission to record them.
-
-For developers and agents implementing an integration, the
-[supporting document and request reference](accrual-intake.md) describes exact
-amounts, dates, identity, preview/apply, and authority requirements. Those
-contracts remain the source of truth for machine inputs.
+### Opening schedules and fiscal-year settings
 
 Opening schedules begin recognition on the later of the cutover and the first
 service date. Future service never recognizes early. The opening preview applies

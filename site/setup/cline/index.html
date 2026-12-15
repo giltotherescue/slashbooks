@@ -50,7 +50,7 @@
         <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
         <p>On a test computer, we checked the install, that Cline finds the skills, and that the <code>books</code> command starts. No Cline session has run the books from start to finish yet.</p>
       </div>
-      <p class="lead">Cline copies skills into your project with one command. The copies need a link to the <code>books</code> command next to them, so you add that first. Cline follows the steps, and code does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you open your books folder in Cline and ask in plain words, such as &ldquo;set up my books&rdquo; or &ldquo;what needs my review?&rdquo; Cline follows the Slashbooks skills, and code does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -61,24 +61,10 @@
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
       </ul>
 
-      <h2 id="get-slashbooks-and-add-the-link">Get Slashbooks and add the link</h2>
-      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
-git clone https://github.com/giltotherescue/slashbooks .slashbooks
-mkdir -p .agents/scripts
-ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
-      <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
-      <h2 id="add-the-skills">Add the skills</h2>
-      <pre><code>cline skill add ~/Documents/books/.slashbooks</code></pre>
-      <p>Cline finds the 13 skills and copies them into <code>.agents/skills/</code>. Each copy then finds the <code>books</code> command through the link.</p>
-      <figure class="shot">
-        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
-          <picture>
-            <source srcset="../../images/setup/cline/01-skill-add-local-clone.webp" type="image/webp">
-            <img src="../../images/setup/cline/01-skill-add-local-clone.png" width="444" height="439" alt="Terminal showing cline skill add ~/Documents/books/.slashbooks finding 13 skills and copying them into .agents/skills, then the books skill launcher printing the books demo help." loading="lazy" decoding="async">
-          </picture>
-        </div>
-        <figcaption>The skill copy on our test computer. The last command shows a copied skill can run books. <a href="../../images/setup/cline/01-skill-add-local-clone.png">Open full size</a>.</figcaption>
-      </figure>
+      <h2 id="set-up-once">Set up once</h2>
+      <p>Cline copies the Slashbooks skills into your books folder with one command. The copies need a link to the <code>books</code> engine next to them, so you add that link first.</p>
+      <p>Setup is a few terminal commands, run once. They are in <a href="#for-agents-and-developers">For agents and developers</a> at the end of this page. Then check the skills in VS Code as shown below.</p>
+
       <h2 id="check-in-vs-code">Check in VS Code</h2>
       <ol>
         <li>Open <code>~/Documents/books</code> in VS Code.</li>
@@ -95,9 +81,19 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <h2 id="try-it">Try the demo company</h2>
       <p>Open <code>~/Documents/books</code> in Cline and say:</p>
       <blockquote>
-        <p>Let's setup the books for the demo company.</p>
+        <p>Let&rsquo;s setup the books for the demo company.</p>
+      </blockquote>
+      <p>The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm them. Then it makes the demo books in a new folder and leaves three transactions for you to review. We have not watched Cline do this step yet. If Cline cannot make the folder, make it with the <a href="#make-the-demo-folder-by-hand">demo command</a> at the end of this page. Then say:</p>
+      <blockquote>
+        <p>What needs my review in slashbooks-northstar-demo (or the new folder I chose)?</p>
       </blockquote>
       <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;Set up my books.&rdquo;</strong> Cline asks about your real business one question at a time and shows your answers back before it makes the company folder.</li>
+        <li><strong>&ldquo;What needs my review?&rdquo;</strong> Cline shows each waiting transaction with the engine&rsquo;s best guess and why it asked. You confirm it or pick another account.</li>
+        <li><strong>&ldquo;How much did we spend on software this year?&rdquo;</strong> Cline looks it up in your books and answers with the total and the lines behind it.</li>
+      </ul>
 
       <h2 id="official-docs">Official docs</h2>
       <ul>
@@ -108,6 +104,33 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <h2 id="help">If it does not work</h2>
       <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
       <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>These are the exact setup commands. Run them once in a terminal.</p>
+      <h3 id="get-slashbooks-and-add-the-link">Get Slashbooks and add the link</h3>
+      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks
+mkdir -p .agents/scripts
+ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
+      <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <h3 id="add-the-skills">Add the skills</h3>
+      <pre><code>cline skill add ~/Documents/books/.slashbooks</code></pre>
+      <p>Cline finds the 13 skills and copies them into <code>.agents/skills/</code>. Each copy then finds the <code>books</code> command through the link.</p>
+      <figure class="shot">
+        <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
+          <picture>
+            <source srcset="../../images/setup/cline/01-skill-add-local-clone.webp" type="image/webp">
+            <img src="../../images/setup/cline/01-skill-add-local-clone.png" width="444" height="439" alt="Terminal showing cline skill add ~/Documents/books/.slashbooks finding 13 skills and copying them into .agents/skills, then the books skill launcher printing the books demo help." loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption>The skill copy on our test computer. The last command shows a copied skill can run books. <a href="../../images/setup/cline/01-skill-add-local-clone.png">Open full size</a>.</figcaption>
+      </figure>
+      <h3 id="make-the-demo-folder-by-hand">Make the demo folder by hand</h3>
+      <p>Use this if Cline cannot make the demo folder itself. It uses the skill copies and the link you made above, and creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
+      <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
+      <p>Then open <code>~/Documents/books</code> in Cline and ask the question from <a href="#try-it">Try the demo company</a>.</p>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

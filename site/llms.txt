@@ -8,6 +8,8 @@ It imports bank and card activity (BankSync feeds, Stripe, Mercury, and CSV, OFX
 
 Slashbooks comes as a /books plugin for Claude Cowork, Claude Code, and Codex, and as a skills folder for other agents. Any agent that can run commands can use the `books` command line. Slashbooks fits a straightforward SaaS or service business with one company in one currency. It is beta software under the Apache-2.0 license. It does not run payroll, file taxes, send invoices, or move money.
 
+Owners use it by talking to their agent in plain words. For example: "Set up my books." "Import my QuickBooks export." "Close last month." "What needs my review?" "Show me last year's profit." "Get my books ready for my accountant." The agent runs the engine, shows the results, and asks the owner about anything unclear. Settings such as currency, cash or accrual, fiscal year, and tax settings are previewed by the agent and applied by a person.
+
 Every page on this site has a Markdown copy. Ask for it with `Accept: text/markdown`, or add `index.md` to the page URL.
 
 ## Install
@@ -30,7 +32,13 @@ codex plugin add slashbooks@slashbooks
 
 Start a new session after you install so the plugin loads.
 
-If those steps do not work, install from a copy on your computer. This works in Claude Code and Codex. Download a copy first:
+If those steps do not work, see "For agents and developers" below to install from a copy on your computer.
+
+## For agents and developers
+
+### Install from a copy on your computer
+
+This works in Claude Code and Codex. Download a copy first:
 
 ```
 git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
@@ -56,6 +64,8 @@ If Codex says `slashbooks` is already added from a different source, remove that
 codex plugin marketplace remove slashbooks
 ```
 
+### The books command line
+
 The `books` command line installs from a git clone. It is not on PyPI. Install it into its own Python environment, because Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux:
 
 ```
@@ -70,9 +80,11 @@ python3 -m venv ~/.slashbooks/venv &&
 ~/.slashbooks/venv/bin/books --help
 ```
 
-The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If `~/.slashbooks/venv` already exists, follow the [setup guide](https://slashbooks.org/setup/#cli) to reuse it or move it to a backup before retrying. After installing, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name:
+The lines stop at the first error. If you already have a copy in `~/slashbooks`, leave out the `git clone` line. If `~/.slashbooks/venv` already exists, follow the [setup guide](https://slashbooks.org/setup/#cli) to reuse it or move it to a backup before retrying.
 
 On Ubuntu or Debian, run `sudo apt install python3-venv` before these lines. Without it, the `python3 -m venv` line stops with an `ensurepip` error and leaves a half-made `~/.slashbooks/venv` folder. Move that folder to a backup, for example with `mv ~/.slashbooks/venv ~/.slashbooks/venv-backup`, and run the lines again without the `git clone` line.
+
+After installing, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name:
 
 ```
 ~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo
@@ -80,7 +92,7 @@ On Ubuntu or Debian, run `sudo apt install python3-venv` before these lines. Wit
 
 ## Pages
 
-- [Home](https://slashbooks.org/) ([Markdown](https://slashbooks.org/index.md)): what Slashbooks is, real report output, install steps
+- [Home](https://slashbooks.org/) ([Markdown](https://slashbooks.org/index.md)): what Slashbooks is, real report output, what to ask your agent, install steps
 - [How it works](https://slashbooks.org/how-it-works/) ([Markdown](https://slashbooks.org/how-it-works/index.md)): the engine, the books folder, and the agent; a month in the books; tracing a report line to its bank lines
 - [Setup guides](https://slashbooks.org/setup/) ([Markdown](https://slashbooks.org/setup/index.md)): install steps for every agent, the CLI, and the shared skills folder layout
 - [Sample report](https://slashbooks.org/sample-report/) ([Markdown](https://slashbooks.org/sample-report/index.md)): the bank lines, reports, and accountant workbook for a made-up demo company, with nothing to install

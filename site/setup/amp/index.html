@@ -50,7 +50,7 @@
         <p><span class="status-label">Partly checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
         <p>On a test computer, we tried <code>amp skill add</code> and <code>amp skills list</code>, but Amp asked for a login, so we stopped there. The steps below follow Amp's own docs.</p>
       </div>
-      <p class="lead">Amp reads project skills from <code>.agents/skills/</code>. Set that folder up in your books folder and start Amp there. Amp follows the steps, and code does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you open your books folder in Amp and ask in plain words, such as &ldquo;what needs my review?&rdquo; or &ldquo;how much did we spend on software this year?&rdquo; Amp follows the Slashbooks skills, and code does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -61,7 +61,53 @@
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
       </ul>
 
-      <h2 id="set-up-the-skills-folder">Set up the skills folder</h2>
+      <h2 id="set-up-once">Set up once</h2>
+      <p>Amp reads project skills from <code>.agents/skills/</code>. Setup builds that folder in your books folder, with a hidden copy of Slashbooks and a link to the <code>books</code> engine next to the skills.</p>
+      <p>Setup is a few terminal commands, run once. They are in <a href="#for-agents-and-developers">For agents and developers</a> at the end of this page. Then start Amp in your books folder.</p>
+
+      <h2 id="check-that-amp-sees-the-skills">Check that Amp sees the skills</h2>
+      <p>Start Amp in <code>~/Documents/books</code> and ask:</p>
+      <blockquote>
+        <p>List the skills available in this thread and where each one came from.</p>
+      </blockquote>
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li><code>amp skill add</code> from GitHub copies skill folders, and copies lose track of the <code>books</code> command. Use the folder layout in <a href="#set-up-the-skills-folder">For agents and developers</a>.</li>
+        <li>Amp reads skills from many folders, and the first match wins. Keep one copy of the books skills.</li>
+        <li>For skills in every project, Amp uses <code>~/.config/agents/skills/</code>.</li>
+      </ul>
+      <p>If the agent says <code>scripts/books</code> is missing, see <a href="#if-scripts-books-is-missing">If the agent cannot find scripts/books</a> at the end of this page.</p>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Amp and say:</p>
+      <blockquote>
+        <p>Let&rsquo;s setup the books for the demo company.</p>
+      </blockquote>
+      <p>The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm them. Then it makes the demo books in a new folder and leaves three transactions for you to review. We have not watched Amp do this step yet. If Amp cannot make the folder, make it with the <a href="#make-the-demo-folder-by-hand">demo command</a> at the end of this page. Then say:</p>
+      <blockquote>
+        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
+      </blockquote>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;What needs my review?&rdquo;</strong> Amp shows each waiting transaction with the engine&rsquo;s best guess and why it asked. You confirm it or pick another account.</li>
+        <li><strong>&ldquo;How much did we spend on software this year?&rdquo;</strong> Amp looks it up in your books and answers with the total and the lines behind it.</li>
+        <li><strong>&ldquo;Get my books ready for my accountant.&rdquo;</strong> Amp runs the checks first. If they pass, it makes the Excel workbook and CSV files.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://ampcode.com/docs/customize/skills">Amp docs: Skills</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>These are the exact setup commands. Run them once in a terminal.</p>
+      <h3 id="set-up-the-skills-folder">Set up the skills folder</h3>
       <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
 git clone https://github.com/giltotherescue/slashbooks .slashbooks
 mkdir -p .agents/skills .agents/scripts
@@ -71,17 +117,7 @@ done
 ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. <a href="../../setup/#skill-layout">Why this layout?</a></p>
       <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
-      <h2 id="check-that-amp-sees-the-skills">Check that Amp sees the skills</h2>
-      <p>Start Amp in <code>~/Documents/books</code> and ask:</p>
-      <blockquote>
-        <p>List the skills available in this thread and where each one came from.</p>
-      </blockquote>
-      <h2 id="things-to-know">Things to know</h2>
-      <ul>
-        <li><code>amp skill add</code> from GitHub copies skill folders, and copies lose track of the <code>books</code> command. Use the folder layout above.</li>
-        <li>Amp reads skills from many folders, and the first match wins. Keep one copy of the books skills.</li>
-        <li>For skills in every project, Amp uses <code>~/.config/agents/skills/</code>.</li>
-      </ul>
+      <h3 id="if-scripts-books-is-missing">If the agent cannot find scripts/books</h3>
       <p>If the agent says <code>scripts/books</code> is missing, install the <code>books</code> command in its own Python environment. On Ubuntu or Debian, run <code>sudo apt install python3-venv</code> first. Then tell the agent to use <code>~/.slashbooks/venv/bin/books</code> instead. The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.</p>
       <pre><code>python3 -c 'import os, sys
 if sys.version_info &lt; (3, 11):
@@ -92,24 +128,11 @@ git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
 python3 -m venv ~/.slashbooks/venv &amp;&amp;
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>
-
-      <h2 id="try-it">Try the demo company</h2>
-      <p>After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
+      <h3 id="make-the-demo-folder-by-hand">Make the demo folder by hand</h3>
+      <p>Use this if Amp cannot make the demo folder itself. It uses the skills folder layout above and creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
       <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
-      <p>Open <code>~/Documents/books</code> in Amp and say:</p>
-      <blockquote>
-        <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>
-      </blockquote>
-      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
-
-      <h2 id="official-docs">Official docs</h2>
-      <ul>
-        <li><a href="https://ampcode.com/docs/customize/skills">Amp docs: Skills</a></li>
-      </ul>
-
-      <h2 id="help">If it does not work</h2>
-      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
-      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+      <p>Then open <code>~/Documents/books</code> in Amp and ask the question from <a href="#try-it">Try the demo company</a>.</p>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

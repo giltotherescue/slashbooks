@@ -649,6 +649,26 @@ hr {
   overflow-wrap: normal;
 }
 
+/* What the owner asked, shown above the engine's output */
+.report-ask {
+  margin: 0;
+  padding: 0.65rem 1rem;
+  background: var(--green-wash);
+  border-bottom: 1px solid var(--green-rule);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.report-ask .ask-label {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 .report-command .arg {
   white-space: nowrap;
 }
@@ -827,6 +847,41 @@ hr {
   margin: 0;
   color: var(--ink-2);
   font-size: 0.95rem;
+}
+
+/* Example prompts: what you say, what the agent does */
+.ask-grid dt {
+  color: var(--green);
+  font-size: 1.08rem;
+}
+
+.section-foot {
+  margin: 1.25rem 0 0;
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+
+/* Reference material for agents and developers, kept below the owner path */
+.dev-section {
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.dev-section > .narrow > h2,
+.dev-section > h2 {
+  margin-top: 0;
+}
+
+.doc-layout .dev-section {
+  margin-top: 3rem;
+}
+
+.prompt-list {
+  padding-left: 1.1rem;
+}
+
+.prompt-list li + li {
+  margin-top: 0.6rem;
 }
 
 /* Trace a number */
