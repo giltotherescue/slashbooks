@@ -92,7 +92,7 @@
       <ul class="prompt-list">
         <li><strong>&ldquo;What needs my review?&rdquo;</strong> Amp shows each waiting transaction with the engine&rsquo;s best guess and why it asked. You confirm it or pick another account.</li>
         <li><strong>&ldquo;How much did we spend on software this year?&rdquo;</strong> Amp looks it up in your books and answers with the total and the lines behind it.</li>
-        <li><strong>&ldquo;Get my books ready for my accountant.&rdquo;</strong> Amp runs the checks first. If they pass, it makes the Excel workbook and CSV files.</li>
+        <li><strong>&ldquo;Get my books ready for my accountant.&rdquo;</strong> Amp runs the checks first. If they pass, it makes CSV files and, when the Excel add-on is installed, the Excel workbook.</li>
       </ul>
 
       <h2 id="official-docs">Official docs</h2>
@@ -131,7 +131,7 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
       <h3 id="make-the-demo-folder-by-hand">Make the demo folder by hand</h3>
       <p>Use this if Amp cannot make the demo folder itself. It uses the skills folder layout above and creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
       <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
-      <p>Then open <code>~/Documents/books</code> in Amp and ask the question from <a href="#try-it">Try the demo company</a>.</p>
+      <p>Then open <code>~/Documents/books</code> in Amp. Ask &ldquo;Open the demo company in slashbooks-northstar-demo and show me what needs my review.&rdquo; If you used a different folder name, use it in the prompt.</p>
       </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">

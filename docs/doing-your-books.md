@@ -38,8 +38,9 @@ requests you will use most.
   Shortcut: `/books-review`.
 - **"Show me last year's profit."** The agent asks the engine for the report
   and answers in plain words. Shortcut: `/books-ask`.
-- **"Get my books ready for my accountant."** The agent runs the export checks,
-  then makes the workbook and CSV files. Shortcut: `/books-export`.
+- **"Get my books ready for my accountant."** The agent runs the export checks.
+  If they pass, it makes CSV files and, when the Excel add-on is installed, the Excel workbook.
+  Shortcut: `/books-export`.
 
 **Your routine, in short:** set up once, close each month, ask questions
 anytime, and export at tax time. The rest of this guide explains each step.

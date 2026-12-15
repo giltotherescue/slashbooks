@@ -13,12 +13,13 @@ currency, so the same files always give the same totals.
 - "Can you tell the currency from this bank file?" The agent reads the file
   without changing anything. It tells you which currency it found and why, then
   offers the setting for you to approve.
-- "Import this statement." What happens depends on the books. If you never
-  chose a currency and the company has no entries yet, the first file that names
-  a currency sets it, and the agent tells you which one. After that, or once you
-  have chosen a currency, a file in a different currency is refused and nothing
-  is written. The agent tells you both currencies and asks for a file in the
-  right one.
+- "Import this statement." If the company has no entries and you have never
+  chosen a currency, the first statement import can adopt the file's currency
+  when at least one row will be imported.
+  A file with no eligible rows leaves the currency unchanged.
+  If the company already has entries or you chose a currency, Slashbooks
+  refuses a file in a different currency. The agent tells you both currencies
+  and asks for a file in the company currency.
 
 ## What to know
 
@@ -28,8 +29,8 @@ currency, so the same files always give the same totals.
 - You can choose or change the currency only while the company has no entries at
   all. Once there are entries, start a new company folder for books in another
   currency.
-- If you never choose, the first import that names a currency sets it. Most US
-  bank CSV files name no currency, so they are read in the company currency.
+- Most US bank CSV files name no currency, so Slashbooks reads them in the
+  company currency.
 - A file with amounts in more than one currency is refused. Ask your bank for a
   file in one currency, or one already converted.
 - Currencies with zero or three decimal places, such as JPY or KWD, are refused.
@@ -98,8 +99,9 @@ in another currency.
 
 When the company has no entries and `currency_source` is `default` or
 `inferred`, the first import that names a currency makes that currency
-the company currency. Adoption can therefore happen again while an inferred company
-still has no entries. It writes `currency` and `currency_source: "inferred"` and
+the company currency when there is something to import. Adoption can happen
+again while an inferred company still has no entries. It writes `currency`
+and `currency_source: "inferred"` and
 adds the audit event `currency-inferred` before any row is posted. Only the write
 step adopts: the importer, in the same ledger transaction as the postings (or just
 before the first staged row when nothing posts), a statement file once for the

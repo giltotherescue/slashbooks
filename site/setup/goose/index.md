@@ -95,7 +95,7 @@ Use this if Goose cannot make the demo folder itself. It uses the skills folder 
 cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo
 ```
 
-Then open `~/Documents/books` in Goose and ask the question from [Try the demo company](#try-the-demo-company).
+Then open `~/Documents/books` in Goose. Ask "Open the demo company in slashbooks-northstar-demo and show me what needs my review." If you used a different folder name, use it in the prompt.
 
 See all setup guides: https://slashbooks.org/setup/
 

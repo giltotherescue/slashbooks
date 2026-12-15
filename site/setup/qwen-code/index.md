@@ -51,7 +51,7 @@ The demo uses a made-up company, so you can learn the steps before you connect r
 
 - **"What needs my review?"** Qwen Code shows each waiting transaction with the engine's best guess and why it asked. You confirm it or pick another account.
 - **"Show me last year's profit."** Qwen Code runs the profit and loss and gives you the totals in plain words.
-- **"Get my books ready for my accountant."** Qwen Code runs the checks first. If they pass, it makes the Excel workbook and CSV files.
+- **"Get my books ready for my accountant."** Qwen Code runs the checks first. If they pass, it makes CSV files and, when the Excel add-on is installed, the Excel workbook.
 
 ## Official docs
 
@@ -95,7 +95,7 @@ Use this if Qwen Code cannot make the demo folder itself. It uses the skills fol
 cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo
 ```
 
-Then open `~/Documents/books` in Qwen Code and ask the question from [Try the demo company](#try-the-demo-company).
+Then open `~/Documents/books` in Qwen Code. Ask "Open the demo company in slashbooks-northstar-demo and show me what needs my review." If you used a different folder name, use it in the prompt.
 
 See all setup guides: https://slashbooks.org/setup/
 
