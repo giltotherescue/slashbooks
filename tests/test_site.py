@@ -29,8 +29,8 @@ SITE = ROOT / "site"
 ORIGIN = "https://slashbooks.org"
 # The per-agent setup guides, in the order of the build spec.
 AGENT_SLUGS = [
-    "claude-cowork", "claude-code", "codex", "grok-bot", "gemini-cli",
-    "dots", "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
+    "claude-cowork", "claude-code", "codex", "gemini-cli",
+    "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
     "antigravity", "aider", "kilo-code", "qwen-code", "crush", "zed",
 ]
 # Dropped on purpose: no guides for discontinued products.
@@ -504,7 +504,7 @@ CAPTURED_SHOTS = [
     "crush/01-logs-skills-loaded", "zed/01-agent-slash-menu", "zed/02-project-tree",
 ]
 # Gil declined to sign in to these apps, so their guides carry no app screenshots.
-NO_GUI_SHOTS = ["claude-cowork", "grok-bot", "dots"]
+NO_GUI_SHOTS = ["claude-cowork"]
 
 
 class _Figures(HTMLParser):
@@ -538,7 +538,7 @@ def setup_copy() -> dict[str, str]:
 
 class SetupGuideTests(unittest.TestCase):
     def test_every_agent_has_an_html_page_and_a_markdown_twin(self):
-        self.assertEqual(len(AGENT_SLUGS), 19)
+        self.assertEqual(len(AGENT_SLUGS), 17)
         for page in AGENT_PAGES:
             html = (SITE / page / "index.html").read_text(encoding="utf-8")
             md = (SITE / page / "index.md").read_text(encoding="utf-8")
@@ -695,9 +695,6 @@ class SetupGuideTests(unittest.TestCase):
                      "openclaw gateway restart", "openclaw skills list"],
         "hermes": ["skills:\n  external_dirs:\n    - ~/Documents/books/.slashbooks/skills"],
         "aider": ["aider --read ~/slashbooks/skills/books/SKILL.md"],
-        "grok-bot": ["~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'", "Execution on this computer",
-                     "Windows Command Prompt steps"],
-        "dots": ["Allow access", "/setup/codex/"],
         "kilo-code": ["npm install -g @kilocode/cli", "kilo debug skill"],
         "qwen-code": ["npm install -g @qwen-code/qwen-code@latest", "/books"],
         "crush": ["npm install -g @charmland/crush", "crush logs", "Successfully loaded skill name=books"],
@@ -735,22 +732,12 @@ class SetupGuideTests(unittest.TestCase):
             text = (SITE / "setup" / name).read_text(encoding="utf-8")
             self.assertNotIn("01-install-books-cli-and-demo", text)
 
-    def test_grok_guide_keeps_per_command_approval(self):
-        # "Always allow" lets every Grok Bot run any command on the computer.
-        import html as htmllib
-        for name in ("index.html", "index.md"):
-            text = htmllib.unescape((SITE / "setup" / "grok-bot" / name).read_text(encoding="utf-8"))
-            self.assertIn("Do not pick", text, name)
-            self.assertNotRegex(text, r"\bor (<[^>]+>|\*\*)?Always allow", name)
-            self.assertIn("approve only that command", text, name)
-
     def test_setup_demo_commands_use_dedicated_folder_and_stand_alone(self):
         layout_demo = "cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo"
         expected = {slug: [layout_demo] for slug in self.LAYOUT_PAGES}
         expected.update({
             "": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO, layout_demo],
             "aider": ["/run books demo init ~/Documents/books/slashbooks-northstar-demo"],
-            "grok-bot": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO],
         })
         for slug, commands in expected.items():
             for name in ("index.html", "index.md"):

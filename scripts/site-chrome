@@ -50,7 +50,7 @@ GUIDES = [
         ("crush", "Crush"), ("zed", "Zed"),
     ]),
     ("Partial", [
-        ("gemini-cli", "Gemini CLI"), ("grok-bot", "Grok Bot"), ("dots", "Dots"), ("aider", "Aider"),
+        ("gemini-cli", "Gemini CLI"), ("aider", "Aider"),
     ]),
 ]
 
