@@ -1,6 +1,6 @@
 # Set up Slashbooks in Kilo Code
 
-Status: Install checked. **Not tested end to end yet.** On a test computer, we checked that Kilo Code finds all 13 skills and that the `books` command starts. No Kilo Code session has run the books from start to finish yet.
+Status: Tested end to end. On a clean home folder (December 2026, Kilo CLI 7.8.44 and 7.9.0), we followed this guide from scratch, checked all 13 skills with `kilo debug skill`, built the Northstar demo company, and ran a Kilo CLI session (7.8.44) that read the review queue and summarized the three waiting transactions. On a free model, earlier CLI runs stalled before finishing. Windows links and the Kilo Code VS Code extension have not been tried yet.
 
 Kilo Code loads skills from `.agents/skills/` without any setup. Build that folder once in your books folder, and Kilo finds all 13 books skills. Kilo follows the steps, and code does the math.
 
@@ -44,7 +44,7 @@ cd ~/Documents/books
 kilo debug skill
 ```
 
-The list should show the 13 books skills. Then run `kilo` in the same folder.
+The list should show the 13 books skills. Then run `kilo` in the same folder. On a fresh Kilo CLI install, run `/connect` once inside `kilo` to sign in or add a model provider before your first prompt.
 
 ![Terminal in ~/Documents/books showing kilo debug skill listing Kilo's built-in kilo-config skill and the 13 books skills from .agents/skills, then the books skill launcher printing its usage line.](https://slashbooks.org/images/setup/kilo-code/01-debug-skill-discovers-books.png)
 

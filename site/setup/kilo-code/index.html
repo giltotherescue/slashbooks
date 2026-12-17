@@ -46,9 +46,9 @@
     <div class="narrow">
       <p class="crumb"><a href="../">All setup guides</a></p>
       <h1>Set up Slashbooks in Kilo Code</h1>
-      <div class="setup-status" role="note">
-        <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
-        <p>On a test computer, we checked that Kilo Code finds all 13 skills and that the <code>books</code> command starts. No Kilo Code session has run the books from start to finish yet.</p>
+      <div class="setup-status setup-status-recorded" role="note">
+        <p><span class="status-label">Tested end to end</span></p>
+        <p>On a clean home folder (December 2026, Kilo CLI 7.8.44 and 7.9.0), we followed this guide from scratch, checked all 13 skills with <code>kilo debug skill</code>, built the Northstar demo company, and ran a Kilo CLI session (7.8.44) that read the review queue and summarized the three waiting transactions. On a free model, earlier CLI runs stalled before finishing. Windows links and the Kilo Code VS Code extension have not been tried yet.</p>
       </div>
       <p class="lead">Kilo Code loads skills from <code>.agents/skills/</code> without any setup. Build that folder once in your books folder, and Kilo finds all 13 books skills. Kilo follows the steps, and code does the math.</p>
 
@@ -77,7 +77,7 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <h2 id="check-that-kilo-sees-the-skills">Check that Kilo sees the skills</h2>
       <pre><code>cd ~/Documents/books
 kilo debug skill</code></pre>
-      <p>The list should show the 13 books skills. Then run <code>kilo</code> in the same folder.</p>
+      <p>The list should show the 13 books skills. Then run <code>kilo</code> in the same folder. On a fresh Kilo CLI install, run <code>/connect</code> once inside <code>kilo</code> to sign in or add a model provider before your first prompt.</p>
       <figure class="shot">
         <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
           <picture>
