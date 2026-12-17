@@ -223,8 +223,8 @@ test("prefersMarkdown reads q-values", () => {
 
 // One setup guide per agent, each with a Markdown twin.
 const AGENT_SLUGS = [
-  "claude-cowork", "claude-code", "codex", "grok-bot", "gemini-cli",
-  "dots", "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
+  "claude-cowork", "claude-code", "codex", "gemini-cli",
+  "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
   "antigravity", "aider", "kilo-code", "qwen-code", "crush", "zed",
 ];
 
