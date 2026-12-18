@@ -152,6 +152,8 @@ One of them, from `books queue show --entity . --item demo-review-001`:
 
 The engine posts nothing for it until you answer.
 
+[Watch the 73-second demo video](/video/slashbooks-demo.mp4) (MP4, no sound). It shows real terminal output for Northstar Metrics LLC, a made-up company: install, the demo books, three items waiting for review, and last year's profit and loss. The step where you ask your agent is a title card, not a recording of an agent.
+
 ## Common questions
 
 ### Does the AI do the math?
