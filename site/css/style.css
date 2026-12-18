@@ -1873,3 +1873,8 @@ pre.say code {
   font-size: 0.83rem;
   color: var(--ink-3);
 }
+
+/* Fallback link shows only where video is unsupported; keep it readable on the dark box */
+.demo-video video a {
+  color: var(--white);
+}
