@@ -55,7 +55,7 @@
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
       <ul>
-        <li>The Kilo CLI or the Kilo Code extension for VS Code.</li>
+        <li>The Kilo CLI or the Kilo Code extension for VS Code, and a model. After you connect a provider with <code>/connect</code> inside <code>kilo</code>, <code>kilo models</code> lists the models you can use.</li>
         <li>git.</li>
         <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
@@ -90,6 +90,8 @@ kilo debug skill</code></pre>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>Leave the skill folders inside the Slashbooks copy. If you copy them into <code>.kilo/skills/</code>, they lose track of the <code>books</code> command.</li>
+        <li>Kilo asks before it runs the <code>books</code> command. Approve it when asked. Without a screen, <code>kilo run</code> stops at that question and fails. Add <code>--auto</code> only for the made-up demo company, because it approves everything that is not denied.</li>
+        <li>Free models can stop partway. On our run, one free model quit before it ran <code>books</code>. Start again or pick another model from <code>kilo models</code>.</li>
         <li>Kilo's own <strong>kilo-config</strong> skill also shows up in the list. That is normal.</li>
         <li>Coming from Roo Code? Kilo has a <a href="https://kilo.ai/articles/roo-to-kilo-migration-guide">migration guide</a>.</li>
       </ul>
