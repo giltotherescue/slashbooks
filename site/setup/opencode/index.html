@@ -46,16 +46,16 @@
     <div class="narrow">
       <p class="crumb"><a href="../">All setup guides</a></p>
       <h1>Set up Slashbooks in OpenCode</h1>
-      <div class="setup-status" role="note">
-        <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
-        <p>On a test computer, we checked the install, that OpenCode finds the skills, and that the <code>books</code> command starts. No OpenCode session has run the books from start to finish yet.</p>
+      <div class="setup-status setup-status-recorded" role="note">
+        <p><span class="status-label">Tested end to end</span></p>
+        <p>On a clean home folder (December 2026, OpenCode CLI 1.19.6), we followed this guide from scratch, checked all 13 skills, built the Northstar demo company, and ran an OpenCode session that read the review queue and summarized the three waiting transactions. Both the <code>.agents/skills/</code> links and <code>opencode.json</code> worked on macOS and Linux. Windows links and the OpenCode desktop app have not been tried yet.</p>
       </div>
       <p class="lead">OpenCode looks for skills in the folder you start it in and every folder above it. Set up the skills folder in your books folder and OpenCode finds all 13. OpenCode follows the steps, and code does the math.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
       <ul>
-        <li>OpenCode.</li>
+        <li>OpenCode and a model. <code>opencode models</code> lists the models you can use now. On our run, some were free and needed no sign-in.</li>
         <li>git.</li>
         <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
@@ -71,6 +71,12 @@ done
 ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <p>These commands put a copy of Slashbooks in a hidden <code>.slashbooks</code> folder and link each skill into <code>.agents/skills/</code>. A link to the <code>books</code> command sits next to them in <code>.agents/scripts/</code>, so every skill can find it. The links are relative, so you can move the books folder later. <a href="../../setup/#skill-layout">Why this layout?</a></p>
       <p>These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.</p>
+      <h3>Or point opencode.json at the skills</h3>
+      <p>If you prefer not to create <code>.agents/</code> links, clone <code>.slashbooks</code> into your books folder and point OpenCode directly at its skills:</p>
+      <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks</code></pre>
+      <p>Then make <code>opencode.json</code> in your books folder with the full path to <code>.slashbooks/skills</code> (on Linux it starts with <code>/home/</code> instead of <code>/Users/</code>):</p>
+      <pre><code>{ "skills": ["/Users/you/Documents/books/.slashbooks/skills"] }</code></pre>
       <h2 id="check-that-opencode-sees-the-skills">Check that OpenCode sees the skills</h2>
       <pre><code>cd ~/Documents/books
 opencode debug skill</code></pre>
@@ -83,9 +89,6 @@ opencode debug skill</code></pre>
         </div>
         <figcaption>OpenCode finding the skills on our test computer. Scroll sideways to read the long lines. <a href="../../images/setup/opencode/01-debug-skill-discovers-books.png">Open full size</a>.</figcaption>
       </figure>
-      <h3>Or point opencode.json at the skills</h3>
-      <p>You can skip the links and point OpenCode at the skills inside the Slashbooks copy. Make <code>opencode.json</code> in your books folder. Use the full path to your books folder. On Linux it starts with <code>/home/</code> instead of <code>/Users/</code>:</p>
-      <pre><code>{ "skills": ["/Users/you/Documents/books/.slashbooks/skills"] }</code></pre>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>Do not copy the skill folders into <code>.opencode/skills/</code>. Copies lose track of the <code>books</code> command.</li>
@@ -96,6 +99,8 @@ opencode debug skill</code></pre>
       <h2 id="try-it">Try the demo company</h2>
       <p>After setup, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
       <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
+      <p>If you used <code>opencode.json</code> and skipped the <code>.agents/</code> links, run the launcher inside <code>.slashbooks</code> instead:</p>
+      <pre><code>cd ~/Documents/books &amp;&amp; .slashbooks/scripts/books demo init slashbooks-northstar-demo</code></pre>
       <p>Open <code>~/Documents/books</code> in OpenCode and say:</p>
       <blockquote>
         <p>Use the books in slashbooks-northstar-demo (or the new folder I chose). What should I review first?</p>

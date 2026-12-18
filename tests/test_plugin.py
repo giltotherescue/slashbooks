@@ -746,31 +746,9 @@ class PublicInstallDocsTests(unittest.TestCase):
 
     def _readme_demo_terminal_block(self):
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        # The terminal demo lives under "For agents and developers"; the owner-facing
-        # "## Try the demo" section shows only the agent path.
-        developers = readme[readme.index("## For agents and developers"):]
-        section = developers[developers.index("### Try the demo in a terminal"):]
-        section = section[:section.index("\n### ", 1)]
-        start = section.index("```sh") + len("```sh")
+        section = readme[readme.index("## Try the demo"):readme.index("## Install")]
+        start = section.index("```sh", section.index("**In a terminal.**")) + len("```sh")
         return section[start:section.index("```", start)]
-
-    def test_readme_main_path_has_no_terminal_setup(self):
-        # Owners read the top of the README: plugin install, then plain-language asks.
-        # Terminal setup (python3, venv, pip, git clone, books commands) belongs under
-        # "For agents and developers". The Codex plugin install lines are the exception.
-        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        main = readme[:readme.index("## For agents and developers")]
-        self.assertIn("## Try the demo", main)
-        in_fence = False
-        for line in main.splitlines():
-            if line.lstrip().startswith("```"):
-                in_fence = not in_fence
-                continue
-            if in_fence:
-                with self.subTest(line=line):
-                    self.assertNotRegex(line, r"^\s*(?:(?:python3?|pip3?|git|books|source|cd|sudo|py|brew|uv)\b|\.\s)")
-                    self.assertNotIn("venv", line)
-        self.assertFalse(in_fence, "unclosed code fence above For agents and developers")
 
     def _demo_venv_commands(self):
         block = self._readme_demo_terminal_block()

@@ -8,7 +8,7 @@ Install the plugin once. Then keep your books in their own folder, such as `~/Do
 
 You need [Python 3.11 or newer](https://www.python.org/downloads/) on your computer and an AI agent. Pick yours below. Each guide follows that agent's own docs. The steps for Claude Cowork, Claude Code, and Codex are also on this page.
 
-**Not tested end to end yet.** On a test computer, we checked the install, skill discovery, and the `books` command for some of these agents. Each guide says what was checked. No agent has run the books from start to finish in a recorded test yet.
+**Most guides: Not tested end to end yet.** Two guides ([OpenCode](https://slashbooks.org/setup/opencode/) and [Kilo Code](https://slashbooks.org/setup/kilo-code/)) are **Tested end to end** in the CLI from a clean home folder through the demo review step. For the other 17 agents, we checked the install, skill discovery, or docs only. Each guide says what was checked, and no agent has run a full monthly close from start to finish in a recorded test yet.
 
 ## Pick your agent
 
@@ -27,12 +27,12 @@ These apps read skill folders. You point them at the Slashbooks skills, or set u
 
 - [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/): From docs only. Reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
 - [Cline](https://slashbooks.org/setup/cline/): Install checked. `cline skill add` copies the skills in. Add one link so they find the books command.
-- [OpenCode](https://slashbooks.org/setup/opencode/): Install checked. OpenCode finds the skills in `.agents/skills/`, or wherever `opencode.json` points.
+- [OpenCode](https://slashbooks.org/setup/opencode/): Tested end to end. OpenCode finds the skills in `.agents/skills/`, or wherever `opencode.json` points.
 - [Amp](https://slashbooks.org/setup/amp/): Partly checked. Amp reads `.agents/skills/` in your project. Set up the shared layout.
 - [Goose](https://slashbooks.org/setup/goose/): Install checked. Link the Slashbooks copy as a Goose plugin, or use the shared layout.
 - [OpenClaw](https://slashbooks.org/setup/openclaw/): Install checked. Point `skills.load.extraDirs` at the Slashbooks skills folder.
 - [Hermes](https://slashbooks.org/setup/hermes/): Install checked. Add the Slashbooks skills folder to `skills.external_dirs`.
-- [Kilo Code](https://slashbooks.org/setup/kilo-code/): Install checked. Kilo reads `.agents/skills/` by default. Set up the shared layout and check with `kilo debug skill`.
+- [Kilo Code](https://slashbooks.org/setup/kilo-code/): Tested end to end. Kilo reads `.agents/skills/` by default. Set up the shared layout and check with `kilo debug skill`.
 - [Qwen Code](https://slashbooks.org/setup/qwen-code/): Install checked. Qwen Code reads `.agents/skills/`. Set up the shared layout, then type `/books`.
 - [Crush](https://slashbooks.org/setup/crush/): Install checked. Crush loads skills from `.agents/skills/` in your project. Set up the shared layout.
 - [Zed](https://slashbooks.org/setup/zed/): Install checked. Zed's agent reads `.agents/skills/`. Set up the shared layout and trust the folder.

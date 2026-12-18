@@ -1,42 +1,23 @@
-<div align="center">
-
-# Slashbooks
-
 ![Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.](docs/images/slashbooks-hero.png)
 
-*Real `books` output for Northstar Metrics LLC, a made-up demo company. It shows the 2025 profit and loss report and the files in the books folder.*
+*Real `books` output for Northstar Metrics LLC, a made-up demo company: its 2025 profit and loss, and the files in its books folder.*
 
-**Free, open-source bookkeeping for small businesses. Your AI agent runs it.**
-
+# Slashbooks
 [![HOL Guard](https://img.shields.io/badge/HOL%20Guard-Verified-green)](https://hol.org/guard)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/giltotherescue/slashbooks)](https://github.com/giltotherescue/slashbooks/releases/latest)
-[![GitHub stars](https://img.shields.io/github/stars/giltotherescue/slashbooks)](https://github.com/giltotherescue/slashbooks)
-[![Test workflow status](https://img.shields.io/github/actions/workflow/status/giltotherescue/slashbooks/test.yml?branch=main)](https://github.com/giltotherescue/slashbooks/actions/workflows/test.yml)
-
-[Website](https://slashbooks.org) · [Try the demo](#try-the-demo) · [Install](#install) · [Docs](#docs) · [Setup guides](https://slashbooks.org/setup/) · [Changelog](CHANGELOG.md)
-
-</div>
-
-## What is Slashbooks?
 
 Slashbooks is a free, open-source engine that keeps a small business's books.
 Your AI agent runs it. Code does the math, so the same input always gives the
-same numbers. Your books are files on your own computer. You keep them if you
-stop using Slashbooks.
+same numbers. Your books are files on your own computer, and you keep them if
+you stop using Slashbooks.
 
-You use it by talking to your agent:
+It works in Claude Cowork, Claude Code, Codex, and other agents. Use the
+`/books` skill or just ask in plain English.
 
-1. Add the Slashbooks plugin to Claude Cowork, Claude Code, or Codex. Other
-   agents that can run commands on your computer can use it too.
-2. Open the folder where you keep your books.
-3. Ask for what you need in plain words, or type `/books`.
+**[Try the demo](#try-the-demo)** · **[Install](#install)** · **[Common questions](#common-questions)** · **[Website: slashbooks.org](https://slashbooks.org/)**
 
-## Why Slashbooks?
-
-The agent does the tedious work. It sets up the books and pulls in bank and
-card activity. It sorts the repeat transactions and closes the month. It answers
-your questions and exports the files your accountant needs. You step in for
+The agent does the tedious work. It sets up the books, pulls in bank and card
+activity, sorts the repeat transactions, closes the month, answers your
+questions, and exports the files your accountant needs. You step in for
 unfamiliar transactions, missing documents, and accounting choices that need
 your judgment.
 
@@ -44,13 +25,19 @@ your judgment.
 > bookkeeper for books that were always behind, so I built a bookkeeper my AI
 > agent runs and that I control.
 
+Slashbooks works from QuickBooks exports and live bank/card feeds (via
+BankSync) and exports the Excel/CSV files your accountant needs; it does not sync
+back to QuickBooks or Google Sheets. Optionally, you and your accountant can share
+the same books on an online server that supports the Slashbooks client; see
+[Local books and online books](docs/cloud.md).
+
 ## Try the demo
 
 Northstar Metrics LLC is a made-up company with sample activity for last year
 and this year so far. Try Slashbooks on it before you connect any real accounts.
 
-[Install the plugin](#install), open a parent books folder such as
-`~/Documents/books` in your agent, and say:
+**In your agent.** [Install the plugin](#install), open a parent books folder
+such as `~/Documents/books`, and say:
 
 > Let's setup the books for the demo company.
 
@@ -58,12 +45,29 @@ The agent shows the onboarding questions with Northstar's made-up answers and
 asks if you want to change any of them. Then it builds the books and leaves a few
 transactions for you to review.
 
-Then ask your own questions. For example:
+**In a terminal.** You need Python 3.11 or newer and git. On macOS or Linux, run:
 
-> Show me last year's profit.
+```sh
+python3 -c 'import os, sys; sys.exit(sys.version_info < (3, 11) and "Python 3.11 or newer is needed" or os.path.lexists(os.path.expanduser("~/slashbooks-demo-venv")) and "~/slashbooks-demo-venv already exists; move it aside first")' &&
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
+python3 -m venv ~/slashbooks-demo-venv &&
+~/slashbooks-demo-venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
+. ~/slashbooks-demo-venv/bin/activate &&
+books demo init ~/Documents/books/northstar-demo &&
+cd ~/Documents/books/northstar-demo &&
+books report pnl --entity . --from 2025-01-01 --to 2025-12-31 --format text
+```
 
-The agent gets the report from the engine and shows it to you. With the demo
-built in 2026, Northstar's 2025 looks like this (expense lines shortened here):
+The block stops at the first error. It checks that `python3` is 3.11 or newer
+and that `~/slashbooks-demo-venv` is free before building a demo-only
+environment. It leaves the plugin's own Python setup alone. If the version
+check fails, install a newer Python and replace both `python3` commands with
+its name, such as `python3.12`. If the environment path already exists, move
+it aside before retrying. If you already cloned Slashbooks into `~/slashbooks`,
+omit the `git clone` line when you retry.
+
+The last command prints Northstar's profit and loss for 2025 (expense lines
+shortened here):
 
 ```text
 Profit and Loss  2025-01-01  through  2025-12-31
@@ -85,26 +89,19 @@ Money Out
 Net Income                                     272,345.83
 ```
 
-Build the demo again in a new folder and you get the same totals.
+Build a second demo company and run the same report, and you get the same
+numbers. To see the three transactions waiting for review, run `books queue list --entity .`.
 
-> What needs my review?
-
-The agent lists the three demo transactions it could not sort on its own. For
-each one, it explains the category it proposes and why. You confirm or correct it.
-
-> Compare my books to my QuickBooks export.
-
-Save this one for your own company. The agent asks for your QuickBooks report
-files and reads them. Then it shows where its numbers match QuickBooks and
-where they differ. See [QuickBooks imports](docs/imports.md).
-
-The commands the agent runs behind these steps are in
-[For agents and developers](#for-agents-and-developers).
+The demo covers last year in full plus this year so far. If your current year
+is not 2026, use last year in place of 2025. On Windows, download a copy as in
+[Install from a copy on your computer](#install-from-a-copy-on-your-computer),
+then set up `books` with
+[Use the books command yourself](#use-the-books-command-yourself-optional).
 
 ## Install
 
-Slashbooks is a free plugin for your AI app. It is not in an app store, so
-you add it from this GitHub page. It takes a couple of minutes.
+Slashbooks is a free plugin for your AI app. It is not listed in an app store,
+so you add it from this GitHub page. It takes a couple of minutes.
 
 You need:
 
@@ -120,15 +117,6 @@ Install the plugin once. Then keep your books in a separate folder, such as
 
 To hear about new versions, click **Watch** at the top of the GitHub page,
 choose **Custom**, and check **Releases**.
-
-### Agents and setup guides
-
-The steps below cover Claude Cowork, Claude Code, and Codex. Each app also has
-a setup guide on the website:
-[Claude Cowork](https://slashbooks.org/setup/claude-cowork/),
-[Claude Code](https://slashbooks.org/setup/claude-code/), and
-[Codex](https://slashbooks.org/setup/codex/). Other assistants that can run
-commands on your computer can use the `books` command directly.
 
 ### Claude Cowork
 
@@ -174,29 +162,92 @@ codex plugin add slashbooks@slashbooks
 
 Then start a new Codex session so the plugin loads.
 
-Want to read the code first, or install from a downloaded copy? See
-[Install from a copy on your computer](#install-from-a-copy-on-your-computer).
+### Install from a copy on your computer
+
+Use this if you want to read the code first, or if the steps above do not work
+for you. It works in Claude Code and Codex. Cowork adds plugins from GitHub, so
+use the Cowork steps above.
+
+First, download a copy:
+
+```sh
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
+```
+
+Claude Code:
+
+```text
+/plugin marketplace add ~/slashbooks
+/plugin install slashbooks@slashbooks
+```
+
+Codex:
+
+```sh
+codex plugin marketplace add ~/slashbooks
+codex plugin add slashbooks@slashbooks
+```
+
+If Codex says `slashbooks` is already added from a different source (for
+example, you tried the GitHub steps above first), remove that entry, then run the
+two Codex lines again:
+
+```sh
+codex plugin marketplace remove slashbooks
+```
+
+To update later, run `git -C ~/slashbooks pull`. Then, in Claude Code, run
+`/plugin marketplace update slashbooks` and `/plugin update slashbooks@slashbooks`.
+In Codex, run `codex plugin add slashbooks@slashbooks` again.
 
 ### After you install
 
-Open your parent books folder, such as `~/Documents/books`, in Claude Cowork,
-Claude Code, or Codex and say:
+Create or choose a parent folder for company books, such as `~/Documents/books`.
+Each company gets its own subfolder inside it, such as `~/Documents/books/acme-co`.
+Do not use the plugin source repo as the company books folder.
+
+Open the parent folder in Claude Cowork, Claude Code, or Codex and say:
 
 > I want to set up books for this company here.
 
 The agent will ask onboarding questions, confirm the company subfolder, and
-create the starter files there. After that, ask for what you need, such as
-"what needs my review?" or "prepare July and tell me what still needs
-attention."
-
-Keep one parent folder for company books, such as `~/Documents/books`. Each
-company gets its own subfolder inside it, such as `~/Documents/books/acme-co`.
-Do not use the plugin source repo as the company books folder. Plugin upgrades
-should never overwrite company books.
+create the starter files there. Plugin upgrades should never overwrite company
+books.
 
 To try the made-up demo company first, say this instead:
 
 > Let's setup the books for the demo company.
+
+### Use the books command yourself (optional)
+
+The plugin brings its own copy of the `books` command, so most people can skip
+this. To run `books` in your own terminal, install it from the copy you
+downloaded. Use a virtual environment: Homebrew and some Linux Pythons refuse
+`pip install` with `externally-managed-environment`.
+
+```sh
+python3 -m venv ~/.slashbooks/venv
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'
+~/.slashbooks/venv/bin/books --help
+```
+
+On Ubuntu or Debian, run `sudo apt install python3-venv` first. Without it, `python3 -m venv`
+stops with an `ensurepip` error and leaves a half-made `~/.slashbooks/venv`. Move that
+folder to a backup (`mv ~/.slashbooks/venv ~/.slashbooks/venv-backup`) and run the steps again.
+
+On Windows (Command Prompt), use `py -3 -m venv "%USERPROFILE%\.slashbooks\venv"`, then
+`"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]"`.
+Add the environment's `bin` (Windows: `Scripts`) folder to your `PATH` to type
+`books` alone.
+
+The `[xlsx]` part adds the Excel export. Without it, exports come out as CSV
+files. Slashbooks is not on PyPI, so `pip install` with a package name does not
+work. Install from the downloaded copy.
+
+The plugin uses this same environment when it exists, so it gains the Excel
+export too. To check which Python the plugin runs and how to add Excel support
+to it, run `books xlsx-status` or ask your agent. To make the plugin use another
+Python 3.11 or newer, set `SLASHBOOKS_PYTHON` to its path.
 
 ## Is it for you?
 
@@ -208,11 +259,7 @@ It is outside the scope if you need retail, ecommerce, inventory, job costing,
 multi-currency, or complex revenue contracts, or if you want it to run payroll,
 file taxes, send invoices, or make payments.
 
-## Features
-
-Slashbooks works from QuickBooks exports and live bank and card feeds (through
-BankSync). It exports the Excel and CSV files your accountant needs. It does not
-sync back to QuickBooks or Google Sheets.
+## What You Can Do
 
 - Keep cash books (the default), or accrual books that separate income and expenses from their payments. A cash company can turn accrual on later from a date and keep its cash history.
 - Keep each company's books in one currency: USD by default, or the currency of its first bank, Stripe or QuickBooks import.
@@ -248,43 +295,6 @@ payment is already recorded, and what balance will remain. You do not need to
 choose internal record IDs or prepare accounting input files. See the
 [accrual task guide](docs/accrual.md) for examples and supported limits, and
 [accrual recipes](docs/accrual-recipes.md) for a tested request for each pattern.
-
-## How it works
-
-Start with `/books` or say “do my books here.” Slashbooks checks whether the
-current folder already has a company. Then it sends the agent to the right
-workflow.
-
-```text
-/books
-├── /books-onboard      set up a company, sources, and opening balances
-├── /books-qbo-fetch    collect the required QuickBooks Online reports
-├── /books-backtest     compare against QuickBooks exports before trusting it
-├── /books-checkup      review setup, mappings, and close readiness
-├── /books-close        import activity, review unknowns, and finalize a period
-├── /books-dashboard    create dashboards, snapshots, and formatted reports
-├── /books-review       resume or work through queued transactions
-├── /books-ask          answer questions from the ledger
-├── /books-feedback     draft an implementation-ready Slashbooks feedback handoff
-└── /books-export       export the workbook and CSV files accountants need
-```
-
-Each workflow hands the math to the Slashbooks engine. The agent does not add
-up totals itself. A scheduled agent needs your permission for the books it works
-on, and a schedule never authorizes a close. See
-[How agents run Slashbooks](#how-agents-run-slashbooks).
-
-### Company data
-
-Each company has its own folder. [Your company folder](docs/company-folder.md)
-explains what is in it, where credentials go, and how to get a Beancount file.
-
-By default, Slashbooks keeps your books in the company folder you choose, on
-your computer. The plugin does not host your books. If you want, during setup
-you can connect a folder to an online server that supports the Slashbooks
-client. Then you and your accountant share the same books. The plugin, commands,
-and accounting rules work the same either way. See
-[Local books and online books](docs/cloud.md).
 
 ## Status
 
@@ -352,8 +362,7 @@ to get wrong, so have your accountant review them. See
 [Accrual books](docs/accrual.md).
 
 **I use QuickBooks. How do I switch?**
-There is no one-click move. Export your QuickBooks reports first. Slashbooks
-reads those exports. It does not send changes back to QuickBooks. Keep the same
+There is no one-click move. Export your QuickBooks reports first. Keep the same
 basis, cash or accrual. Match your opening balances, then compare Slashbooks to
 the QuickBooks reports for the same months before you rely on it. The backtest
 shows where the numbers match and where they differ. See
@@ -379,12 +388,25 @@ To use Slashbooks for a company, read:
 - [Caller controls and person-only settings for connected agents](docs/agent-controls.md)
 - [Financial statements: structure, cash flows, comparative periods](docs/statements.md)
 
-## For agents and developers
+## Workflows
 
-This part is for agents, contributors, and anyone who wants to run the `books`
-command by hand. You do not need it to keep your books through the plugin.
+Start with `/books` or natural language like “do my books here.” That router
+checks whether the current directory already has an entity and sends the agent to
+the right workflow.
 
-### How agents run Slashbooks
+```text
+/books
+├── /books-onboard      set up a company, sources, and opening balances
+├── /books-qbo-fetch    collect the required QuickBooks Online reports
+├── /books-backtest     compare against QuickBooks exports before trusting it
+├── /books-checkup      review setup, mappings, and close readiness
+├── /books-close        import activity, review unknowns, and finalize a period
+├── /books-dashboard    create dashboards, snapshots, and formatted reports
+├── /books-review       resume or work through queued transactions
+├── /books-ask          answer questions from the ledger
+├── /books-feedback     draft an implementation-ready Slashbooks feedback handoff
+└── /books-export       export the workbook and CSV files accountants need
+```
 
 The agent workflows call the `books` CLI and don't compute financial totals
 themselves. Any assistant with CLI/API access can discover `books accrual schema`
@@ -393,109 +415,18 @@ scheduled assistants need access to the selected books and explicit delegated
 authority. Scheduling does not authorize a close, publication, or money movement.
 See [source-neutral intake and authority](docs/accrual-intake.md).
 
-### Try the demo in a terminal
+## Company Data
 
-You need Python 3.11 or newer and git. On macOS or Linux, run:
+Each company has its own folder. [Your company folder](docs/company-folder.md)
+explains what is in it, where credentials go, and how to get a Beancount file.
 
-```sh
-python3 -c 'import os, sys; sys.exit(sys.version_info < (3, 11) and "Python 3.11 or newer is needed" or os.path.lexists(os.path.expanduser("~/slashbooks-demo-venv")) and "~/slashbooks-demo-venv already exists; move it aside first")' &&
-git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &&
-python3 -m venv ~/slashbooks-demo-venv &&
-~/slashbooks-demo-venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
-. ~/slashbooks-demo-venv/bin/activate &&
-books demo init ~/Documents/books/northstar-demo &&
-cd ~/Documents/books/northstar-demo &&
-books report pnl --entity . --from 2025-01-01 --to 2025-12-31 --format text
-```
+By default, Slashbooks stores company data locally in the company directory you
+choose, and the plugin does not host your books. Optionally, during onboarding you can
+connect a folder to an online server that supports the Slashbooks client, where you and your
+accountant share the same books. The plugin, commands and accounting rules are the
+same in both cases. See [Local books and online books](docs/cloud.md).
 
-The block stops at the first error. It checks that `python3` is 3.11 or newer
-and that `~/slashbooks-demo-venv` is free before building a demo-only
-environment. It leaves the plugin's own Python setup alone. If the version
-check fails, install a newer Python and replace both `python3` commands with
-its name, such as `python3.12`. If the environment path already exists, move
-it aside before retrying. If you already cloned Slashbooks into `~/slashbooks`,
-omit the `git clone` line when you retry.
-
-The last command prints Northstar's profit and loss for 2025, the report shown
-in [Try the demo](#try-the-demo).
-
-Build a second demo company and run the same report, and you get the same
-numbers. To see the three transactions waiting for review, run `books queue list --entity .`.
-
-The demo covers last year in full plus this year so far. If your current year
-is not 2026, use last year in place of 2025. On Windows, download a copy as in
-[Install from a copy on your computer](#install-from-a-copy-on-your-computer),
-then set up `books` with
-[Use the books command yourself](#use-the-books-command-yourself-optional).
-
-### Install from a copy on your computer
-
-Use this if you want to read the code first, or if the [Install](#install) steps do not work
-for you. It works in Claude Code and Codex. Cowork adds plugins from GitHub, so
-use the Cowork steps in [Install](#install).
-
-First, download a copy:
-
-```sh
-git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
-```
-
-Claude Code:
-
-```text
-/plugin marketplace add ~/slashbooks
-/plugin install slashbooks@slashbooks
-```
-
-Codex:
-
-```sh
-codex plugin marketplace add ~/slashbooks
-codex plugin add slashbooks@slashbooks
-```
-
-If Codex says `slashbooks` is already added from a different source (for
-example, you tried the GitHub steps in [Install](#install) first), remove that entry, then run the
-two Codex lines again:
-
-```sh
-codex plugin marketplace remove slashbooks
-```
-
-To update later, run `git -C ~/slashbooks pull`. Then, in Claude Code, run
-`/plugin marketplace update slashbooks` and `/plugin update slashbooks@slashbooks`.
-In Codex, run `codex plugin add slashbooks@slashbooks` again.
-
-### Use the books command yourself (optional)
-
-The plugin brings its own copy of the `books` command, so most people can skip
-this. To run `books` in your own terminal, install it from the copy you
-downloaded. Use a virtual environment: Homebrew and some Linux Pythons refuse
-`pip install` with `externally-managed-environment`.
-
-```sh
-python3 -m venv ~/.slashbooks/venv
-~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]'
-~/.slashbooks/venv/bin/books --help
-```
-
-On Ubuntu or Debian, run `sudo apt install python3-venv` first. Without it, `python3 -m venv`
-stops with an `ensurepip` error and leaves a half-made `~/.slashbooks/venv`. Move that
-folder to a backup (`mv ~/.slashbooks/venv ~/.slashbooks/venv-backup`) and run the steps again.
-
-On Windows (Command Prompt), use `py -3 -m venv "%USERPROFILE%\.slashbooks\venv"`, then
-`"%USERPROFILE%\.slashbooks\venv\Scripts\python.exe" -m pip install -e "%USERPROFILE%\slashbooks[xlsx]"`.
-Add the environment's `bin` (Windows: `Scripts`) folder to your `PATH` to type
-`books` alone.
-
-The `[xlsx]` part adds the Excel export. Without it, exports come out as CSV
-files. Slashbooks is not on PyPI, so `pip install` with a package name does not
-work. Install from the downloaded copy.
-
-The plugin uses this same environment when it exists, so it gains the Excel
-export too. To check which Python the plugin runs and how to add Excel support
-to it, run `books xlsx-status` or ask your agent. To make the plugin use another
-Python 3.11 or newer, set `SLASHBOOKS_PYTHON` to its path.
+## Development
 
 ### For developers
 
@@ -529,10 +460,9 @@ The [development notes](docs/development.md) cover local demo books and plugin t
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to get started. Do not commit API keys,
-bank exports, QuickBooks exports, company ledgers, generated reports, or company
-folders. Find guides for operators and developers in the
-[documentation index](docs/README.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Do not commit API keys, bank exports,
+QuickBooks exports, company ledgers, generated reports, or entity directories.
+Find operator and developer guides in the [documentation index](docs/README.md).
 
 ## Support
 
