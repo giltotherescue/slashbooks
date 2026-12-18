@@ -8,7 +8,7 @@ Kilo Code loads skills from `.agents/skills/` without any setup. Build that fold
 
 You need:
 
-- The Kilo CLI or the Kilo Code extension for VS Code.
+- The Kilo CLI or the Kilo Code extension for VS Code, and a model. After you connect a provider with `/connect` inside `kilo`, `kilo models` lists the models you can use.
 - git.
 - [Python 3.11 or newer](https://www.python.org/downloads/).
 - A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
@@ -53,6 +53,8 @@ The list should show the 13 books skills. Then run `kilo` in the same folder. On
 ## Things to know
 
 - Leave the skill folders inside the Slashbooks copy. If you copy them into `.kilo/skills/`, they lose track of the `books` command.
+- Kilo asks before it runs the `books` command. Approve it when asked. Without a screen, `kilo run` stops at that question and fails. Add `--auto` only for the made-up demo company, because it approves everything that is not denied.
+- Free models can stop partway. On our run, one free model quit before it ran `books`. Start again or pick another model from `kilo models`.
 - Kilo's own **kilo-config** skill also shows up in the list. That is normal.
 - Coming from Roo Code? Kilo has a [migration guide](https://kilo.ai/articles/roo-to-kilo-migration-guide).
 
