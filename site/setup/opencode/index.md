@@ -8,7 +8,7 @@ OpenCode looks for skills in the folder you start it in and every folder above i
 
 You need:
 
-- OpenCode.
+- OpenCode and a model. `opencode models` lists the models you can use now. On our run, some were free and needed no sign-in.
 - git.
 - [Python 3.11 or newer](https://www.python.org/downloads/).
 - A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
