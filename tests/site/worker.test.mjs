@@ -227,11 +227,14 @@ const AGENT_SLUGS = [
   "dots", "windsurf", "cline", "opencode", "amp", "goose", "openclaw", "hermes",
   "antigravity", "aider", "kilo-code", "qwen-code", "crush", "zed",
 ];
+const TESTED_SLUGS = new Set(["opencode", "kilo-code"]);
 
 test("every agent setup guide negotiates Markdown", async () => {
   const { MARKDOWN_PAGES } = await import(path.join(SITE, "_worker.js"));
   for (const slug of AGENT_SLUGS) {
     const page = `/setup/${slug}/`;
+    const expectedStatus = TESTED_SLUGS.has(slug) ? /Tested end to end/ : /Not tested end to end yet/;
+    const unexpectedStatus = TESTED_SLUGS.has(slug) ? /Not tested end to end yet/ : /Tested end to end/;
     assert.equal(MARKDOWN_PAGES[page], `${page}index.md`, page);
     const md = await get(page, "text/markdown");
     assert.equal(md.status, 200, page);
@@ -241,13 +244,16 @@ test("every agent setup guide negotiates Markdown", async () => {
     const body = await md.text();
     assert.equal(body, await readFile(path.join(SITE, "setup", slug, "index.md"), "utf8"), page);
     assert.match(body, /^# Set up Slashbooks in /, page);
-    assert.match(body, /Not tested end to end yet/, page);
+    assert.match(body, expectedStatus, page);
+    assert.doesNotMatch(body, unexpectedStatus, page);
 
     const html = await get(page, BROWSER);
     assert.equal(html.status, 200, page);
     assert.match(html.headers.get("Content-Type"), /^text\/html\b/, page);
     assert.equal(html.headers.get("Link"), `<${page}index.md>; rel="alternate"; type="text/markdown"`, page);
-    assert.match(await html.text(), /Not tested end to end yet/, page);
+    const htmlBody = await html.text();
+    assert.match(htmlBody, expectedStatus, page);
+    assert.doesNotMatch(htmlBody, unexpectedStatus, page);
 
     const direct = await get(`${page}index.md`, BROWSER);
     assert.match(direct.headers.get("Content-Type"), /^text\/markdown\b/, page);

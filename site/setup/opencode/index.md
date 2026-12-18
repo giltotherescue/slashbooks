@@ -1,6 +1,6 @@
 # Set up Slashbooks in OpenCode
 
-Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that OpenCode finds the skills, and that the `books` command starts. No OpenCode session has run the books from start to finish yet.
+Status: Tested end to end. On a clean home folder (December 2026, OpenCode CLI 1.19.6), we followed this guide from scratch, checked all 13 skills, built the Northstar demo company, and ran an OpenCode session that read the review queue and summarized the three waiting transactions. Both the `.agents/skills/` links and `opencode.json` worked on macOS and Linux. Windows links and the OpenCode desktop app have not been tried yet.
 
 Once Slashbooks is set up, you open your books folder in OpenCode and ask in plain words, such as "close last month" or "what needs my review?" OpenCode follows the Slashbooks skills, and code does the math. Setup happens once.
 
@@ -8,7 +8,7 @@ Once Slashbooks is set up, you open your books folder in OpenCode and ask in pla
 
 You need:
 
-- OpenCode.
+- OpenCode and a model. `opencode models` lists the models you can use now. On our run, some were free and needed no sign-in.
 - git.
 - [Python 3.11 or newer](https://www.python.org/downloads/).
 - A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
@@ -71,6 +71,21 @@ These commands put a copy of Slashbooks in a hidden `.slashbooks` folder and lin
 
 These commands are for macOS and Linux. The links need Developer Mode on Windows, and nobody has tried this layout on Windows yet. Slashbooks itself runs on Windows.
 
+#### Or point opencode.json at the skills
+
+If you prefer not to create `.agents/` links, clone `.slashbooks` into your books folder and point OpenCode directly at its skills:
+
+```
+mkdir -p ~/Documents/books && cd ~/Documents/books
+git clone https://github.com/giltotherescue/slashbooks .slashbooks
+```
+
+Then make `opencode.json` in your books folder with the full path to `.slashbooks/skills` (on Linux it starts with `/home/` instead of `/Users/`):
+
+```
+{ "skills": ["/Users/you/Documents/books/.slashbooks/skills"] }
+```
+
 ### Check that OpenCode sees the skills
 
 ```
@@ -82,20 +97,18 @@ opencode debug skill
 
 *OpenCode finding the skills on our test computer.*
 
-#### Or point opencode.json at the skills
-
-You can skip the links and point OpenCode at the skills inside the Slashbooks copy. Make `opencode.json` in your books folder. Use the full path to your books folder. On Linux it starts with `/home/` instead of `/Users/`:
-
-```
-{ "skills": ["/Users/you/Documents/books/.slashbooks/skills"] }
-```
-
 ### Make the demo folder by hand
 
 Use this if OpenCode cannot make the demo folder itself. It uses the skills folder layout above and creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
 
 ```
 cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo
+```
+
+If you used `opencode.json` and skipped the `.agents/` links, run the launcher inside `.slashbooks` instead:
+
+```
+cd ~/Documents/books && .slashbooks/scripts/books demo init slashbooks-northstar-demo
 ```
 
 Then open `~/Documents/books` in OpenCode. Ask "Open the demo company in slashbooks-northstar-demo and show me what needs my review." If you used a different folder name, use it in the prompt.

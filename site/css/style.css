@@ -1001,8 +1001,18 @@ hr {
   font-size: 0.93rem;
 }
 
+.setup-status-recorded {
+  background: var(--paper-2);
+  border-color: var(--rule);
+}
+
+.setup-status-recorded code {
+  background: var(--white);
+}
+
 .setup-status p {
   margin: 0 0 0.45rem;
+  max-width: 72ch;
 }
 
 .setup-status p:last-child {

@@ -50,8 +50,8 @@
       <p>Install the plugin once. Then keep your books in their own folder, such as <code>~/Documents/books/</code>, with one folder for each company. Keep that folder outside the Slashbooks source code.</p>
       <p>You need <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> on your computer and an AI agent. Pick yours below. Each guide follows that agent's own docs. The steps for Claude Cowork, Claude Code, and Codex are also on this page.</p>
       <div class="setup-status" role="note">
-        <p><strong class="status-untested">Not tested end to end yet</strong></p>
-        <p>On a test computer, we checked the install, skill discovery, and the <code>books</code> command for some of these agents. Each guide says what was checked. No agent has run the books from start to finish in a recorded test yet.</p>
+        <p><strong class="status-untested">Most guides: Not tested end to end yet</strong></p>
+        <p>Two guides (<a href="opencode/">OpenCode</a> and <a href="kilo-code/">Kilo Code</a>) are <strong>Tested end to end</strong> in the CLI from a clean home folder through the demo review step. For the other 17 agents, we checked the install, skill discovery, or docs only. Each guide says what was checked, and no agent has run a full monthly close from start to finish in a recorded test yet.</p>
       </div>
 
       <h2 id="pick-your-agent">Pick your agent</h2>
@@ -74,7 +74,7 @@
           <p>Reads skills from <code>.agents/skills/</code>. Set up the shared layout in your books folder.</p></li>
         <li><a href="cline/">Cline</a> <span class="status-label">Install checked</span>
           <p><code>cline skill add</code> copies the skills in. Add one link so they find the books command.</p></li>
-        <li><a href="opencode/">OpenCode</a> <span class="status-label">Install checked</span>
+        <li><a href="opencode/">OpenCode</a> <span class="status-label">Tested end to end</span>
           <p>OpenCode finds the skills in <code>.agents/skills/</code>, or wherever <code>opencode.json</code> points.</p></li>
         <li><a href="amp/">Amp</a> <span class="status-label">Partly checked</span>
           <p>Amp reads <code>.agents/skills/</code> in your project. Set up the shared layout.</p></li>
@@ -84,7 +84,7 @@
           <p>Point <code>skills.load.extraDirs</code> at the Slashbooks skills folder.</p></li>
         <li><a href="hermes/">Hermes</a> <span class="status-label">Install checked</span>
           <p>Add the Slashbooks skills folder to <code>skills.external_dirs</code>.</p></li>
-        <li><a href="kilo-code/">Kilo Code</a> <span class="status-label">Install checked</span>
+        <li><a href="kilo-code/">Kilo Code</a> <span class="status-label">Tested end to end</span>
           <p>Kilo reads <code>.agents/skills/</code> by default. Set up the shared layout and check with <code>kilo debug skill</code>.</p></li>
         <li><a href="qwen-code/">Qwen Code</a> <span class="status-label">Install checked</span>
           <p>Qwen Code reads <code>.agents/skills/</code>. Set up the shared layout, then type <code>/books</code>.</p></li>

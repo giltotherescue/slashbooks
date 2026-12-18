@@ -1,6 +1,6 @@
 # Set up Slashbooks in Codex
 
-Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Codex finds the skills, and that the `books` command starts. No Codex session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Codex finds the skills, and that the `books` command starts. On a fresh home folder, we also ran the demo company and its reports from the command line. No Codex session has run the books from start to finish yet.
 
 Once Slashbooks is installed, you open your books folder in Codex and ask in plain words, such as "import my QuickBooks export" or "what needs my review?" Codex follows the Slashbooks skills, and code does the math. Setup happens once: two terminal lines add the plugin, which carries the skills and its own `books` engine.
 

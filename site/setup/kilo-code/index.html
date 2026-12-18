@@ -46,16 +46,16 @@
     <div class="narrow">
       <p class="crumb"><a href="../">All setup guides</a></p>
       <h1>Set up Slashbooks in Kilo Code</h1>
-      <div class="setup-status" role="note">
-        <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
-        <p>On a test computer, we checked that Kilo Code finds all 13 skills and that the <code>books</code> command starts. No Kilo Code session has run the books from start to finish yet.</p>
+      <div class="setup-status setup-status-recorded" role="note">
+        <p><span class="status-label">Tested end to end</span></p>
+        <p>On a clean home folder (December 2026, Kilo CLI 7.8.44 and 7.9.0), we followed this guide from scratch, checked all 13 skills with <code>kilo debug skill</code>, built the Northstar demo company, and ran a Kilo CLI session (7.8.44) that read the review queue and summarized the three waiting transactions. On a free model, earlier CLI runs stalled before finishing. Windows links and the Kilo Code VS Code extension have not been tried yet.</p>
       </div>
       <p class="lead">Once Slashbooks is set up, you open your books folder in Kilo Code and ask in plain words, such as &ldquo;check my setup before I rely on it&rdquo; or &ldquo;close last month.&rdquo; Kilo follows the Slashbooks skills, and code does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
       <ul>
-        <li>The Kilo CLI or the Kilo Code extension for VS Code.</li>
+        <li>The Kilo CLI or the Kilo Code extension for VS Code, and a model. After you connect a provider with <code>/connect</code> inside <code>kilo</code>, <code>kilo models</code> lists the models you can use.</li>
         <li>git.</li>
         <li><a href="https://www.python.org/downloads/">Python 3.11 or newer</a>.</li>
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
@@ -68,6 +68,8 @@
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>Leave the skill folders inside the Slashbooks copy. If you copy them into <code>.kilo/skills/</code>, they lose track of the <code>books</code> command.</li>
+        <li>Kilo asks before it runs the <code>books</code> command. Approve it when asked. Without a screen, <code>kilo run</code> stops at that question and fails. Add <code>--auto</code> only for the made-up demo company, because it approves everything that is not denied.</li>
+        <li>Free models can stop partway. On our run, one free model quit before it ran <code>books</code>. Start again or pick another model from <code>kilo models</code>.</li>
         <li>Kilo's own <strong>kilo-config</strong> skill also shows up in the list. That is normal.</li>
         <li>Coming from Roo Code? Kilo has a <a href="https://kilo.ai/articles/roo-to-kilo-migration-guide">migration guide</a>.</li>
       </ul>
@@ -118,7 +120,7 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <h3 id="check-that-kilo-sees-the-skills">Check that Kilo sees the skills</h3>
       <pre><code>cd ~/Documents/books
 kilo debug skill</code></pre>
-      <p>The list should show the 13 books skills. Then run <code>kilo</code> in the same folder.</p>
+      <p>The list should show the 13 books skills. Then run <code>kilo</code> in the same folder. On a fresh Kilo CLI install, run <code>/connect</code> once inside <code>kilo</code> to sign in or add a model provider before your first prompt.</p>
       <figure class="shot">
         <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
           <picture>

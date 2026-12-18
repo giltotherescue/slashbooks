@@ -1,6 +1,6 @@
 # Set up Slashbooks in OpenClaw
 
-Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that OpenClaw finds the skills, and that the `books` command starts. No OpenClaw session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that OpenClaw finds the skills, and that the `books` command starts. On a fresh home folder, we also ran the demo company and its reports from the command line. No OpenClaw session has run the books from start to finish yet.
 
 Once Slashbooks is set up, you open your books folder in OpenClaw and ask in plain words, such as "close last month" or "how much did we spend on software this year?" OpenClaw follows the Slashbooks skills, and code does the math. Setup happens once.
 
