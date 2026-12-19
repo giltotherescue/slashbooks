@@ -1,5 +1,70 @@
 # Stripe accounting
 
+Stripe pays you in payouts, and each payout already has fees and refunds taken
+out. This workflow splits that money back into sales, refunds and fees, so your
+profit and loss shows what you really sold. Code does the split from Stripe's own
+records, and the same records always give the same entries.
+
+It works for cash-basis books only. Accrual books stop with a clear message.
+
+## What to ask your agent
+
+- "Pull in this month's Stripe sales." The agent first runs a preview that posts
+  nothing. It shows the totals for sales, refunds, fees and payouts, and lists
+  anything it is holding back and why. Then it records the rows that pass.
+- "Suggest revenue categories for our Stripe products." The agent reads your
+  Stripe products and prices and writes a draft of which income account each one
+  goes to. The draft does nothing until you or your accountant approve it.
+- "Why is this Stripe payout waiting for review?" The agent explains what is
+  missing, such as a sale record it could not find, or an old deposit that was
+  already booked as income.
+
+## How the money is split
+
+- A sale adds the net amount to your Stripe balance. The fee is an expense. The
+  income is the full sale amount, in the account you approved.
+- A refund lowers the Stripe balance and is recorded against income, apart from
+  any fee change.
+- A payout moves money from Stripe toward your bank. A payout is a transfer.
+  It is never counted as another sale.
+- When the payout lands in your bank, it clears the money in transit. It adds
+  no income.
+
+## What you approve once
+
+You or your accountant approve the setup once: which Stripe account and mode,
+which accounts in your books hold the Stripe balance, money in transit, fees and
+refunds, and the exact rules for which product goes to which income account.
+After that, sales that match a rule exactly are recorded without asking each
+time. A product name or description alone never decides where income goes.
+
+## What waits for a person
+
+Anything with missing or conflicting records waits for you. So do disputes,
+other currencies, unsettled charges and refunds, partly paid invoices, and sales
+with tax, shipping, discounts, credits or prorations. An old payout that was
+already booked as income blocks the work until it is corrected. This workflow
+never changes anything in Stripe.
+
+## Limits
+
+- Cash-basis books only. It does not handle deferred revenue, subscription
+  accrual or tax filing.
+- One currency, the company currency (USD unless you chose another). See
+  [company currency](company-currency.md).
+- The full split runs when your company folder is linked to an online server
+  and Stripe is connected there. See
+  [Local books and online books](cloud.md). A local Stripe download saves raw
+  balance and payout activity only. It does not split sales or approve these
+  entries.
+
+## For agents and developers
+
+The rest of this page is the exact reference your agent follows: commands, rules
+and data formats. You do not need it to do your books.
+
+### Overview
+
 This packaged processor-accounting recipe is cash-basis only. It fails closed
 for accrual books. Stripe records can still feed the same generic
 [accounting intake](accrual-intake.md) as any provider: review journals,
@@ -8,11 +73,11 @@ another sale. A product or invoice label alone does not prove recognition policy
 
 The Stripe accounting planner separates gross sales, refunds, processor fees,
 processor balance, payout transit and actual bank deposits. A payout is a transfer
-of funds, not another sale. The balance transaction plus Stripe account owns the
+of funds and never another sale. The balance transaction plus Stripe account owns the
 financial source ID; charge, invoice, product, price and payout objects provide
 supporting records without creating duplicate financial roots.
 
-## Approve the setup once
+### Approve the setup once
 
 Use an explicit historical opening date to prepare separate processor,
 payout-transit, payment-processing expense and contra-revenue refund accounts.
@@ -33,7 +98,7 @@ and agent-written files. Eligible exact matches then post without per-row
 approval. Missing or conflicting evidence stays held. No Stripe metadata,
 charges, refunds or payouts are changed by this workflow.
 
-## Capture and apply
+### Capture and apply
 
 Capture complete read-only evidence for each bounded cohort: account/mode,
 balance transactions, linked charges/refunds/payouts, payment intents, invoice
@@ -67,10 +132,10 @@ the payout in another period. An old net bank deposit already booked as income
 blocks application until a normal audited correction resolves it; the engine
 does not clone the source or reverse an already reversed entry. When managed
 Stripe accounting exists, the hosted routine planner holds positive bank credits
-with a Stripe label as suspected payouts. A label is suspicion, not proof of a
+with a Stripe label as suspected payouts. A label is suspicion only. It does not prove a
 specific payout; unrelated approved routine items can continue.
 
-## Explicit limits
+### Explicit limits
 
 This slice posts the company currency only (`currency` in `entity.json`, USD
 when absent; see [company currency](company-currency.md)). The policy `currency`
@@ -82,7 +147,7 @@ charges/refunds, incomplete lines, partial/multiple invoice payments and
 unsupported tax, shipping, discounts, credits or prorations remain held.
 Refunds must also pass the original sale's evidence checks; mixed-line refunds
 need explicit allocation and are held. Clearing roles are not available bank
-cash. This is cash-basis processor bookkeeping, not deferred revenue, tax
+cash. This is cash-basis processor bookkeeping only. It does not cover deferred revenue, tax
 compliance or subscription accrual recognition.
 
 The local `books connector stripe download` command remains a raw balance/payout
@@ -93,7 +158,7 @@ trusted accounting workflow; the pure engine helpers are available to adapters
 as `bookkeeping.stripe`.
 
 
-## Connected cloud accounts
+### Connected cloud accounts
 
 Use the company's normal cloud login. Never request a Stripe secret from the client.
 After a human connects Stripe and approves revenue rules, agents can run:
@@ -114,7 +179,7 @@ Connection and policy approval stay in the human web workflow. This command does
 not create a recurring schedule or continue after the command process exits.
 
 
-### Propose company-specific rules
+#### Propose company-specific rules
 
 Read `books cloud stripe policy` for the current policy version, chart, products,
 prices and metadata. Combine those facts with the saved business brief and the
@@ -141,9 +206,9 @@ rows, repeat the same captured evidence and policy with a fresh plan. The retry
 verifies the receipt, posted entry, canonical source and unchanged staged row,
 then completes cleanup without posting again. A newer capture may contain
 additional movements: recovery compares the original movement's referenced
-authority objects, not the whole capture. Changes to that source's charge,
+authority objects and ignores the rest of the capture. Changes to that source's charge,
 invoice, refund, payout or other relevant authority evidence still block cleanup. Changed or unproven evidence
-requires reconciliation before cleanup. This holds the one row, not the batch: the
+requires reconciliation before cleanup. This holds the one row and leaves the rest of the batch alone: the
 row is reported as unresolved with the reason `cleanup_needs_review`, it stays in
 Review, and the other rows in the batch still post. A source that an older engine
 posted without a receipt is cleaned up only when its saved source digest, its policy
@@ -171,7 +236,7 @@ A person resolves the row in one of two ways:
   - A queue item for the source is still actionable (`open`, `reopened` or
     `requires-reproposal`). The error names the item. Withdraw the item first.
 
-## Reserved balances
+### Reserved balances
 
 An optional `reserve_account` policy role must name a distinct, open
 `Assets:Processors:` account in the company currency. Approve this role once
@@ -182,7 +247,7 @@ Connect transfers to recipients or treat those transfers as expenses.
 
 These event meanings follow [Stripe's balance transaction reference](https://docs.stripe.com/reports/balance-transaction-types).
 
-## Connected-account transfers
+### Connected-account transfers
 
 Captured `connectEvidence.transfers` and `transferReversals` support outgoing
 transfers and their returns. The engine validates identity, mode, currency,

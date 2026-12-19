@@ -1,14 +1,123 @@
 # CSV, QuickBooks, and file imports
 
+Slashbooks can read the files your bank, card company and QuickBooks give you.
+Your agent does the steps. Code reads every row, skips copies, and checks the
+totals, so the same file always gives the same result. The files and your books
+stay in your company folder on your computer.
+
+## What to ask your agent
+
+- "Import my checking account statement for 2025." The agent looks at the file
+  first and changes nothing. If something is unclear, such as whether a date is
+  month/day or day/month, it asks you. It saves your answer, so next year's file
+  from the same account just works. Then it does a trial run, shows how many
+  rows would come in and which look like copies, and imports them.
+- "Add this PDF statement from my card." The agent reads the PDF into a list of
+  rows. Code then checks that the opening balance plus every row equals the
+  closing balance. If any check fails, nothing is recorded, and the agent shows
+  you which rows broke.
+- "Do the books match my March bank statement?" The agent compares the
+  statement balances with the books. It tells you they match, or shows the
+  difference and any rows still waiting for your review.
+- "Pull my Stripe and Mercury activity for January." The agent checks that your
+  key points at the right account, then saves the activity in your company
+  folder. Stripe payouts are never counted as new income.
+- "Help me collect my QuickBooks reports." The agent walks you through the
+  QuickBooks Online reports it needs, checks that the set is complete, and keeps
+  the untouched files in your company folder.
+
+## Which files work
+
+- **Bank and card statement files:** CSV, OFX, QFX and QBO (Web Connect). Use
+  these for older activity, a closed account, or a period your bank feed cannot
+  reach. A live bank feed is the usual way to stay current.
+- **PDF and image statements:** these go through an extra check before anything
+  is recorded. Use a CSV or OFX file instead when you have one.
+- **American Express activity CSVs:** an older path that still works.
+- **Stripe and Mercury:** downloaded straight from the provider with your API
+  key. Nothing is sent back to them.
+- **QuickBooks exports:** used to bring over opening balances and to compare
+  your history before you rely on Slashbooks. See
+  [Start Slashbooks from your QuickBooks balances](migrate-from-quickbooks.md).
+
+Each company keeps its books in one currency, USD unless you choose another. A
+file in a different currency stops with an error, and Slashbooks does not
+convert currencies. See [company currency](company-currency.md).
+
+## What happens when you import
+
+- **Copies are skipped.** Importing the same file twice, or two files that
+  overlap, does not double anything. Two real coffee purchases on the same day
+  stay two purchases.
+- **Possible copies wait for you.** A row that looks like one already in the
+  books from another source, such as the same amount within three days, is held.
+  The agent asks you if it is a copy or a separate charge.
+- **New rows go through review.** Vendors you have confirmed before are sorted
+  for you. New or unclear ones wait in your review queue.
+- **Pending rows are skipped** and counted in the result.
+- **Every change is logged.**
+
+## Statement balances and the month end
+
+A statement shows a start date, an end date and balances. When a file has them,
+Slashbooks saves them and checks that the books agree. If a CSV has no printed
+dates, the agent asks you for the dates on the statement. If nobody has them, the agent can use the first and last
+row dates instead, and that period is marked as unconfirmed.
+
+If the books do not match a statement's closing balance, that month is not
+marked ready. The agent shows the difference. If rows waiting in review explain
+the whole gap, it tells you so.
+
+The first statement for an account can also set its opening balance. After
+that, the engine refuses rows dated before the opening balance, because the
+opening already includes them. To add an older statement, the agent moves the
+opening balance back first.
+
+A connected bank feed can also prove a month end when its balance readings and
+the books agree day by day. A month proven this way shows what the bank
+connection delivered. A statement from the bank is stronger evidence. You or
+your accountant can ask for statements on every account.
+
+## PDF statements need every check to pass
+
+The engine itself does not read a PDF. The agent, or another reader, turns the
+statement into rows. Code then checks that the balances add up to the cent, that
+every date falls inside the statement period, and that a card is not read as a
+bank account. **A statement that fails a check is never recorded.** The month
+stays open, and the agent shows you what broke. Your own confirmation does not
+override a failed check. If the printed statement itself does not add up, ask
+the bank for a corrected one.
+
+## Stripe, Mercury and QuickBooks files
+
+Stripe and Mercury downloads save the raw activity in your company folder. Your
+API key goes in a `.env` file in that folder. A raw Stripe download does not
+split sales, fees and refunds on its own. For that, see
+[Stripe accounting](stripe-accounting.md). Never post a Stripe payout as new
+income.
+
+QuickBooks reports must use the same basis as your books, cash or accrual. The
+agent works out which report dates it needs from your start date. Decide that
+start date first.
+
+You usually do not need to download bank CSVs every month. A connected bank
+feed with complete data covers the normal close. PDF statements are still useful
+to keep for year-end review, audits, loan applications, or a gap in the feed.
+
+## For agents and developers
+
+The rest of this page is the exact reference your agent follows: commands, flags
+and file formats. You do not need it to do your books.
+
 Slashbooks reads three kinds of files: bank and card statement files (CSV, OFX,
 QFX and QBO), the older American Express activity CSV path, and QuickBooks
 migration/backtest exports.
 
-## Statement files: CSV, OFX, QFX and QBO
+### Statement files: CSV, OFX, QFX and QBO
 
 Use `books statement` for historical bank and card activity, for example a
 catch-up year, a closed account, or a period that the bank feed cannot reach.
-Statement files are a fallback, not the preferred ongoing workflow.
+Statement files are a fallback. A connected bank feed is the preferred ongoing workflow.
 
 Supported files:
 
@@ -28,7 +137,7 @@ both currencies. A company with no entries yet takes the currency of its first
 file that names one. Slashbooks does not convert currencies. See
 [company currency](company-currency.md).
 
-### 1. Inspect the file
+#### 1. Inspect the file
 
 ```sh
 books statement inspect ~/Downloads/checking-2025.csv \
@@ -51,7 +160,7 @@ no reliable signal for the sign, `sign` is uncertain. `--ledger-account` is
 optional. It tells detection whether the account is a bank account or a card,
 which lets a running balance or card payment rows decide the sign.
 
-### 2. Save a profile for the account
+#### 2. Save a profile for the account
 
 ```sh
 books statement map ~/Downloads/checking-2025.csv \
@@ -82,7 +191,7 @@ Each OFX account needs its own profile. To share a period with a connected
 bank feed, add `--boundary YYYY-MM-DD --side before|after`, which has the
 same meaning as for the Amex CSV path below.
 
-### 3. Import
+#### 3. Import
 
 ```sh
 books statement import ~/Downloads/checking-2025.csv \
@@ -100,7 +209,7 @@ categorization, the review queue and the audit log work the same way.
 The command exits with 0 on success, 1 on an error, and 3 when a mapping is
 necessary.
 
-### Duplicate rules
+#### Duplicate rules
 
 Slashbooks never posts the same activity twice. The rules apply in this order:
 
@@ -126,7 +235,7 @@ books queue resolve-duplicate --entity ~/Documents/books/acme-co \
 Pending rows (a status column that says pending) and identical repeated OFX
 transactions are skipped and counted in the result.
 
-### Statement period and balances
+#### Statement period and balances
 
 Each import also writes a statement record that `books coverage check` reads.
 The record format is the statement record contract in
@@ -198,7 +307,7 @@ then records `agent` or `agent_and_file`, stores `caller_kind`, returns
 `"caller_kind": "agent"`, and does not count the stated period as confirmed: a
 person must confirm it. Records saved before this field keep their stored values.
 
-### Opening balance from the first statement
+#### Opening balance from the first statement
 
 An import records the statement's balances in the statement record only. It
 writes no ledger entry for them. When the books of an account start at its
@@ -294,7 +403,7 @@ before the new day (`rows_waiting_before` for a row in review). A cash flow
 statement treats the moved opening and its reversal as ordinary entries that
 net to zero.
 
-### Tie-out
+#### Tie-out
 
 Each statement in the result has a `tieout` that checks the file alone: the
 opening balance plus the rows equals the closing balance. All sums are in
@@ -347,7 +456,7 @@ the balances with their dates and `balance_source`, and the net transaction
 total. Records are in `ingestion/statements/<statement_id>.json`, and a copy of
 each imported file is kept under `ingestion/statements/files/`.
 
-### Import check
+#### Import check
 
 `books import check` answers one question about a statement import: does what
 the books hold agree with the file. It is read-only, deterministic and uses
@@ -361,7 +470,7 @@ books import check st-69ff55d30830086e --entity ~/Documents/books/acme-co --form
 
 The import ID is the `statement_id` from `books statement list`. The command
 reads the archived copy of the file again and compares it with the books as
-they are now. A recompute uses the profile as it is saved now, not as it was at import time;
+they are now. A recompute uses the profile as it is saved now. It does not use the profile as it was at import time;
 if the profile changed, the rows can differ from the stored result. Use `--stored` to see the result of the
 original import. A file that is not a `books statement import` record, and a
 statement from `import-extracted`, cannot be checked (`unsupported_import`).
@@ -449,11 +558,11 @@ A check is `not_checkable` with a `detail_code`, and never a guess:
 
 Balances are in the statement presentation (money owed is positive for a card),
 so a card with `opening` 1000.00 and a 130.01 difference reads the same as in
-the tie-out above. A `differs` result is a signal for a person, not a block:
+the tie-out above. A `differs` result is a signal for a person. It does not block:
 the import has already happened. Use `--require-tieout` to stop an import
 before any write.
 
-### Bank balance against the books
+#### Bank balance against the books
 
 `books balance check` compares a balance that a bank feed reported with the
 books balance for the mapped ledger account on the same day. It is read-only.
@@ -487,7 +596,7 @@ appears once and every balance has the same effective date. Each row has `status
 combined balance returns `not_aligned`, with `reason` of `duplicate_account_id`
 or `balance_dates_not_aligned`; no combined balance or difference is claimed.
 
-### Reconcile a saved statement
+#### Reconcile a saved statement
 
 After importing a statement with its confirmed period and both source balances,
 use the saved statement ID from `books statement list --entity PATH`:
@@ -519,7 +628,7 @@ or a manually transcribed or extracted statement, needs owner-attested facts
 through the host's protected confirmation path. The preview does not promote
 manually supplied figures into original-source proof.
 
-### Month-end proof from a bank feed
+#### Month-end proof from a bank feed
 
 `books balance prove` says, for each finished month of a feed-connected checking
 or savings account, whether the feed balance proves the month-end balance. It is
@@ -533,7 +642,7 @@ The input is `{"accounts": [{"account_id", "account_type", "time_zone", "currenc
 "readings": [{"balance", "as_of", "retrieved_at", "data_through", "partial"}]}]}`.
 `time_zone` (the IANA name of the bank's time zone) is required; `currency` is
 optional. `balance` is the current balance that the bank reported when it was
-read, not a statement balance. A reading is used only when `partial` is `false`,
+read. It is never a statement balance. A reading is used only when `partial` is `false`,
 `as_of` is not later than `retrieved_at`, it was read at least 6 real hours after
 the bank's midnight that starts the day after the month end, and `data_through`
 reaches the balance day.
@@ -662,7 +771,7 @@ record does not store it:
   without the mark or no opening entry.
 
 Coverage and readiness show the same value, and readiness adds the note
-`opening_not_independent` (a warning, not a blocker) for a `feed_computed` month
+`opening_not_independent` (a warning only; it never blocks) for a `feed_computed` month
 with a `derived` opening.
 
 Each row has `status` (`proven` or `not_proven`) and `reason`, one of `proven`,
@@ -715,21 +824,21 @@ that remain:
   month end between them is wrong by that amount. A statement or a reading for a
   month end between them finds them. A month end computed back from a later
   reading does not.
-- The proof shows balances, not categories: a wrong category is not found.
+- The proof shows balances only. It does not check categories, so a wrong category is not found.
 - Only rows waiting in review count as waiting. Rows in `staging/pending.json` and
   held duplicate candidates are not checked; a transaction that is really missing
   still shows as a difference between the books and the bank.
 - The balance used is the current balance. When the bank counts pending items in
   it, the month waits.
 - The readings, dates, time zone, feed windows and feed rows are facts from the
-  host. The engine checks them against each other and against the books, not
-  against the bank.
+  host. The engine checks them against each other and against the books. It
+  cannot check them against the bank.
 
 The `basis` on every record, the `opening_evidence` and its readiness note, and
 the readiness option `--require-statements` let a company or its accountant
 decide how much this proof counts for.
 
-### What each month end was checked against
+#### What each month end was checked against
 
 `books reconcile --proof-basis statement|feed_reading|feed_computed` stores the
 basis on the reconciliation record. `statement` needs evidence references that
@@ -761,7 +870,7 @@ record, a record without a basis, and a missing record. The document has
 `"require_statements": true`. To clear it, import the statement and run
 `books reconcile --statement-id`.
 
-## PDF and image statements
+### PDF and image statements
 
 The engine does not read a PDF or an image. A reader outside the engine, either a
 set of rules or a model, turns the statement text into one JSON object. The
@@ -769,7 +878,7 @@ engine treats that object as untrusted. It checks the object with code, and it
 records the statement only when every check passes. Use CSV, OFX, QFX or QBO
 files when you have them; they need no extraction.
 
-### The extraction contract
+#### The extraction contract
 
 ```json
 {
@@ -806,7 +915,7 @@ files when you have them; they need no extraction.
 Amounts are plain numbers with at most two decimals. The engine refuses a sign
 such as parentheses or `CR`, a currency symbol and a thousands separator.
 
-### The checks
+#### The checks
 
 `books statement validate FILE [--ledger-account ACCOUNT] [--cross-check FILE]`
 runs these checks and changes nothing:
@@ -829,7 +938,7 @@ The result has `status` (`verified` or `needs_review`), `reasons` in plain
 words with the row numbers that broke, and the `tieout` figures. The command
 exits with code 4 when the statement needs review.
 
-### Record or review
+#### Record or review
 
 ```sh
 books statement map-extracted --entity ~/Documents/books/acme-co \
@@ -852,7 +961,7 @@ corrected reading of the same statement records normally and closes the review
 record. A person's confirmation does not lift a failed check. If the printed
 statement itself does not add up, ask the bank for a corrected statement.
 
-### Sign conventions
+#### Sign conventions
 
 Two conventions meet at one place. A statement and a statement record use the
 statement presentation: money held for a bank account, money owed for a card or
@@ -863,11 +972,11 @@ every importer calls it. Balances you pass with `--opening-balance` and
 `--closing-balance` and the balances in `tax-handoff.md` are always in the
 statement presentation.
 
-## American Express activity CSVs
+### American Express activity CSVs
 
 The older `books connector csv` path supports American Express activity-export
-CSVs. New imports can use `books statement` instead. CSVs are a fallback, not
-the preferred ongoing workflow. Use them for canceled cards, unsupported
+CSVs. New imports can use `books statement` instead. CSVs are a fallback for
+the ongoing workflow. Use them for canceled cards, unsupported
 accounts, accounts you choose not to connect to a live bank-feed provider,
 pre-feed history, or any period where the bank feed cannot reach far enough
 back.
@@ -877,7 +986,7 @@ should be the default source. BankSync is the current live provider, but shared
 import code uses the provider-neutral bank-feed contract. You should not need to
 download bank CSVs every month just to keep the books current.
 
-## Direct connector downloads
+### Direct connector downloads
 
 Slashbooks can also pull raw data directly from a few common providers. These
 downloads save source JSON in the company books project; they do not sync data
@@ -923,7 +1032,7 @@ Mercury downloads use posted dates by default because those are normally the
 dates accountants expect for bank activity. Use `--date-field created` only when
 you intentionally want Mercury API `createdAt` filtering.
 
-Custom provider helpers should live in the company books project, not this plugin
+Custom provider helpers should live in the company books project. Keep them out of this plugin
 repository. Put their outputs, scripts, and notes under `ingestion/custom/` so
 they are preserved across plugin upgrades and remain scoped to that company.
 
@@ -965,7 +1074,7 @@ books connector csv parse \
   ~/Downloads/amex-activity.csv
 ```
 
-## QuickBooks Exports
+### QuickBooks Exports
 
 QuickBooks exports are used for migration, opening balances, and backtests.
 For a short walk-through of the opening-balance route, see
@@ -992,7 +1101,7 @@ The cash reference set is:
 - General Ledger, cash basis, for the backtest period
 - Transaction Detail by Account, cash basis, for the backtest period
 
-Slashbooks writes new imported entries into the canonical `ledger.sqlite` store.
+Slashbooks writes new imported entries into the company's canonical ledger store.
 Reports, reconciliation, and accountant exports read that store directly. When a
 plain ledger file is needed for inspection or another tool, generate a
 Beancount snapshot explicitly:
@@ -1064,7 +1173,7 @@ for Homebrew and other managed Pythons that refuse `pip install`. From a
 development checkout in an activated virtual environment, `python -m pip install -e ".[xlsx]"`
 also works. Slashbooks itself is not published on PyPI.
 
-## Bank statements and manual downloads
+### Bank statements and manual downloads
 
 Some bookkeepers ask for bank CSV exports because that's how they import
 transactions into other accounting software. With Slashbooks, those CSVs are not

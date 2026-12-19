@@ -2,7 +2,7 @@
 
 Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that OpenClaw finds the skills, and that the `books` command starts. On a fresh home folder, we also ran the demo company and its reports from the command line. No OpenClaw session has run the books from start to finish yet.
 
-OpenClaw can load skills from an extra folder. Point it at the skills inside your Slashbooks copy, and they keep the `books` command next to them. OpenClaw follows the steps, and code does the math.
+Once Slashbooks is set up, you open your books folder in OpenClaw and ask in plain words, such as "close last month" or "how much did we spend on software this year?" OpenClaw follows the Slashbooks skills, and code does the math. Setup happens once.
 
 ## Before you start
 
@@ -13,7 +13,50 @@ You need:
 - [Python 3.11 or newer](https://www.python.org/downloads/).
 - A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
 
-## Point OpenClaw at the skills
+## Set up once
+
+OpenClaw can load skills from an extra folder. Setup puts a copy of Slashbooks in a hidden `.slashbooks` folder inside your books folder. Then it adds that copy's skills folder to OpenClaw's list of extra folders. The skills keep the `books` engine next to them.
+
+Setup is a few terminal commands, run once. They are in [For agents and developers](#for-agents-and-developers) at the end of this page. Read each step there before you run it: one command adds to a list, and the number you type keeps your other skill folders in place.
+
+When setup is done, `openclaw skills list` shows the books skills with the source **openclaw-extra**.
+
+## Things to know
+
+- Skip `openclaw skills install` for Slashbooks. It copies one skill at a time into `~/.openclaw/workspace/skills/`, and the copy loses track of the `books` command.
+- `openclaw skills install git:giltotherescue/slashbooks` fails with "SKILL.md is missing," because the skills live in a subfolder.
+- OpenClaw refuses relative paths here. Start the path with `~/` or `/`.
+
+## Try the demo company
+
+Open `~/Documents/books` in OpenClaw and say:
+
+> Let's setup the books for the demo company.
+
+The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm them. Then OpenClaw makes the demo books in a new folder and names the three transactions waiting for your review.
+
+The demo uses a made-up company, so you can learn the steps before you connect real accounts.
+
+## What to ask next
+
+- **"What should I review first?"** OpenClaw goes through each waiting transaction with the engine's best guess and why it was held. You confirm it or name a different account.
+- **"Close last month."** OpenClaw pulls in new bank and card lines, compares each account with its statement, and tells you what is still open.
+- **"How much did we spend on software this year?"** OpenClaw asks the engine and answers with the total and the lines behind it.
+
+## Official docs
+
+- [OpenClaw docs: Skills](https://docs.openclaw.ai/tools/skills/)
+- [OpenClaw docs: skills command](https://docs.openclaw.ai/cli/skills)
+
+## If it does not work
+
+[Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
+
+## For agents and developers
+
+These are the exact setup commands. Run them once in a terminal.
+
+### Point OpenClaw at the skills
 
 ```
 mkdir -p ~/Documents/books && cd ~/Documents/books &&
@@ -39,29 +82,6 @@ openclaw skills list
 ```
 
 The list should show the books skills with the source **openclaw-extra**. Then ask OpenClaw to set up the demo company in `~/Documents/books`.
-
-## Things to know
-
-- Skip `openclaw skills install` for Slashbooks. It copies one skill at a time into `~/.openclaw/workspace/skills/`, and the copy loses track of the `books` command.
-- `openclaw skills install git:giltotherescue/slashbooks` fails with "SKILL.md is missing," because the skills live in a subfolder.
-- OpenClaw refuses relative paths here. Start the path with `~/` or `/`.
-
-## Try the demo company
-
-Open `~/Documents/books` in OpenClaw and say:
-
-> Let's setup the books for the demo company.
-
-The demo uses a made-up company, so you can learn the steps before you connect real accounts.
-
-## Official docs
-
-- [OpenClaw docs: Skills](https://docs.openclaw.ai/tools/skills/)
-- [OpenClaw docs: skills command](https://docs.openclaw.ai/cli/skills)
-
-## If it does not work
-
-[Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
 
 See all setup guides: https://slashbooks.org/setup/
 

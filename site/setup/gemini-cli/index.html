@@ -51,7 +51,7 @@
         <p>On a test computer, we checked the install, that Gemini CLI finds the skills, and that the <code>books</code> command starts. No Gemini CLI session has run the books from start to finish yet.</p>
         <p><strong>Why partial:</strong> The install copies each skill on its own. Without the extra link in step 2, the skills cannot start the <code>books</code> command.</p>
       </div>
-      <p class="lead">Gemini CLI can install the Slashbooks skills from GitHub. It copies each skill into <code>~/.gemini/skills/</code>, so the skills need one extra link to find the <code>books</code> command. Gemini follows the steps, and code does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you open your books folder in Gemini CLI and ask in plain words, such as &ldquo;show me last year&rsquo;s profit&rdquo; or &ldquo;what needs my review?&rdquo; Gemini follows the Slashbooks skills, and code does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -62,7 +62,47 @@
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
       </ul>
 
-      <h2 id="install-the-skills">Install the skills</h2>
+      <h2 id="set-up-once">Set up once</h2>
+      <p>Gemini CLI installs the Slashbooks skills from GitHub. It copies each skill into <code>~/.gemini/skills/</code>, so the copies need one extra link to find the <code>books</code> engine.</p>
+      <p>Setup is a few terminal commands, run once: install the skills, get a copy of Slashbooks, and add the link. They are in <a href="#for-agents-and-developers">For agents and developers</a> at the end of this page, with a simpler option that skips the link.</p>
+      <p>When setup is done, <code>gemini skills list</code> shows <strong>books</strong> as <strong>Enabled</strong>.</p>
+
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li>Gemini skips skills in a project's <code>.gemini/skills/</code> folder until you trust that folder. In an untrusted folder, <code>gemini skills list</code> said "No skills discovered." Install for your user as the setup commands do, or trust the folder.</li>
+        <li><code>gemini skills link</code> links one skill at a time and asks for confirmation.</li>
+        <li><code>gemini extensions install</code> does not work for Slashbooks. Slashbooks is not a Gemini extension.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Gemini CLI and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm them. Then Gemini makes the demo books in a new folder and points out three transactions for you to review.</p>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;Show me last year&rsquo;s profit.&rdquo;</strong> Gemini runs the profit and loss and sums it up in plain words.</li>
+        <li><strong>&ldquo;What needs my review?&rdquo;</strong> Gemini lists each waiting transaction with the engine&rsquo;s best guess and the reason it asked. You confirm it or choose another account.</li>
+        <li><strong>&ldquo;Close last month.&rdquo;</strong> Gemini brings in new activity, checks each account against its statement, and says what is left for you.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://geminicli.com/docs/cli/skills/">Gemini CLI docs: Skills</a></li>
+        <li><a href="https://geminicli.com/docs/extensions/">Gemini CLI docs: Extensions</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>These are the exact setup commands. Run them once in a terminal.</p>
+      <h3 id="install-the-skills">Install the skills</h3>
       <ol>
         <li>Install the skills. This puts them in your user folder, which is the default:
           <pre><code>gemini skills install https://github.com/giltotherescue/slashbooks --path skills</code></pre>
@@ -96,29 +136,7 @@ git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
 python3 -m venv ~/.slashbooks/venv &amp;&amp;
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>
-      <h2 id="things-to-know">Things to know</h2>
-      <ul>
-        <li>Gemini skips skills in a project's <code>.gemini/skills/</code> folder until you trust that folder. In an untrusted folder, <code>gemini skills list</code> said "No skills discovered." Install for your user as shown, or trust the folder.</li>
-        <li><code>gemini skills link</code> links one skill at a time and asks for confirmation.</li>
-        <li><code>gemini extensions install</code> does not work for Slashbooks. Slashbooks is not a Gemini extension.</li>
-      </ul>
-
-      <h2 id="try-it">Try the demo company</h2>
-      <p>Open <code>~/Documents/books</code> in Gemini CLI and say:</p>
-      <blockquote>
-        <p>Let's setup the books for the demo company.</p>
-      </blockquote>
-      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
-
-      <h2 id="official-docs">Official docs</h2>
-      <ul>
-        <li><a href="https://geminicli.com/docs/cli/skills/">Gemini CLI docs: Skills</a></li>
-        <li><a href="https://geminicli.com/docs/extensions/">Gemini CLI docs: Extensions</a></li>
-      </ul>
-
-      <h2 id="help">If it does not work</h2>
-      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
-      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

@@ -5,6 +5,56 @@
 > review by a qualified tax professional. Agents tell the person this each time
 > they show a tax mapping or hand over an export.
 
+At tax time, Slashbooks helps you hand your tax preparer clean files. Code does
+the math from the books in your company folder, so the same books always give
+the same files. Slashbooks does not compute tax, and it never changes your
+entries to make these files.
+
+## What to ask your agent
+
+- "Get my books ready for my tax preparer." The agent checks the books first. It
+  stops and tells you if transactions still wait for review or accounts are not
+  reconciled. Then it makes the export and tells you which files to send.
+- "Do I have bank data for every day of last year?" The agent checks each bank
+  and card account month by month. It shows which months are complete, which
+  have gaps, and the dates that are missing.
+- "Map my accounts to the lines on my tax return." The agent shows each account
+  with the return line it would use. Guesses are marked for review, and accounts
+  with no line are listed so you can decide.
+- "Our fiscal year starts July 1." The agent shows you a preview of the change.
+  A person applies it. The same is true for the tax method, the tax profile and
+  how deposits are treated.
+
+The agent tells you each time that the files are a draft for review.
+
+## What your preparer gets
+
+- **Proof of source data.** For each bank and card account, a month-by-month
+  check that every day of the year has bank data. A gap or a statement that does
+  not match the next one is flagged.
+- **A trial balance mapped to the return.** Each account is matched to a line on
+  Schedule C, Form 1065, Form 1120-S or Form 1120, using tax year 2025 federal
+  line numbers.
+- **Files for tax software.** CSV files for manual entry and import layouts for
+  Lacerte and UltraTax CS, plus an Excel workbook when Excel export is set up.
+  The software makers do not publish how they treat signs. Your preparer should
+  test one import with a small file and compare the totals first.
+- **Your recorded facts.** If you or your preparer recorded a tax method, the
+  export adds sheets for tax assumptions and fixed assets. Accrual books
+  shown in the cash view also get a deposits sheet.
+
+## What the files do not do
+
+The amounts are book amounts. Slashbooks does not apply the meals limit, compute
+depreciation or cost of goods sold, make book-to-tax adjustments, or decide what
+is deductible. It does not cover state returns, Schedules E and F, or K-1
+allocation. Your preparer makes those calls.
+
+## For agents and developers
+
+The rest of this page is the exact reference your agent follows: commands, flags
+and file formats. You do not need it to do your books.
+
 A tax preparer needs two things from the books before preparing a return:
 
 1. Proof that each bank and card account has source data for every day of the
@@ -22,7 +72,7 @@ a Tax Assumptions sheet, a Fixed Assets sheet, and a Deposits sheet when the vie
 records. Slashbooks stores these facts and lists missing inputs; it does not decide a
 tax rule. An agent can run each preview, and a person applies it.
 
-## Source coverage
+### Source coverage
 
 ```sh
 books coverage check --entity . --from 2026-01-01 --to 2026-12-31
@@ -47,13 +97,13 @@ Example reasons:
 - `Operating Checking has no transactions for Mar 3–31.`
 - `Operating Checking statement ending Jan 31, 2026 closes at 1,500.00, but the next statement opens at 1,450.00 (difference -50.00).`
 
-### Expected accounts
+#### Expected accounts
 
 By default, the check uses the accounts in `declared_sources`,
 `source_coverage`, `bank_account_mappings`, `csv_account_mappings` and statement
 records. Pass `--account` one or more times to set the list yourself.
 
-### Evidence, strongest first
+#### Evidence, strongest first
 
 1. **Statement records** with a start date, an end date and, when known, the
    opening and closing balances.
@@ -65,7 +115,7 @@ records. Pass `--account` one or more times to set the list yourself.
    from the first date to the last date. Days before the first transaction and
    after the last transaction are gaps.
 
-### Continuity between statements
+#### Continuity between statements
 
 For consecutive statements of the same account, the check reports:
 
@@ -78,7 +128,7 @@ For consecutive statements of the same account, the check reports:
 | `statement_conflict` | error | Two statements have the same dates and different balances. |
 | `statement_record_invalid` | error | A record breaks the contract below. It adds no coverage. |
 
-### Statement record contract (schema version 1)
+#### Statement record contract (schema version 1)
 
 This contract is the one format for statement and feed-window evidence.
 Importers, connectors and hosts record it as JSON files directly in
@@ -117,7 +167,7 @@ the contract fields. A file importer that knows a statement's dates and
 balances writes a `statement` record. A feed or API download that returned a
 complete window writes a `feed_sync` record for that window.
 
-### Who writes records
+#### Who writes records
 
 | Writer | Kind | When |
 |---|---|---|
@@ -127,7 +177,7 @@ complete window writes a `feed_sync` record for that window.
 | `books coverage statement-add` | either | For a record that a person reads from a statement or a host supplies. |
 | A hosted service | `feed_sync` | For each bank-feed sync window it completed. A host that reads in chunks passes `--no-feed-window` to `books ingest`, so the host is the only writer. |
 
-A QuickBooks history import is book data, not bank source evidence, so it
+A QuickBooks history import is book data. It is not bank source evidence, so it
 writes no coverage records.
 
 A host that writes records directly uses the same file rules: one file per
@@ -148,7 +198,7 @@ reads it, and it ignores the `provider` and `account_id` fields:
  "provider": "banksync", "account_id": "feed-1"}
 ```
 
-### Readiness
+#### Readiness
 
 `books readiness` runs the same check for its period and declared source
 accounts. It adds these items without changing other readiness behavior:
@@ -164,7 +214,7 @@ accounts. It adds these items without changing other readiness behavior:
   missing declared coverage dates.
 - A `coverage` list with the month rows for each account, for display.
 
-## Tax-line mapping
+### Tax-line mapping
 
 ```sh
 books tax lines --form 1120s
@@ -191,7 +241,7 @@ Not supported: Schedules E and F, Forms 1041 and 990, state returns, K-1
 allocation, Form 1125-A and Form 4562 calculations, Schedule M-1, M-2 and M-3
 calculations, and accrual conversion.
 
-### How a line is chosen
+#### How a line is chosen
 
 1. **Override.** A line set with `books tax set` for that form. Overrides are
    stored in `entity.json` under `tax_handoff.line_overrides.<form>`.
@@ -208,7 +258,7 @@ The return form comes from `--form`, then `tax_handoff.return_form`, then the
 company's `legal_structure`. If none of these is clear, the command asks for
 `--form` or `books tax set --return-form`.
 
-## Tax-preparer export
+### Tax-preparer export
 
 ```sh
 books tax export --entity . --year 2026
@@ -251,7 +301,7 @@ When the period starts on the fiscal year start, this row is the same figure tha
 because saved tax lines and account numbers use it.
 Distributions lines show the change in the account during the period.
 
-### Tax software
+#### Tax software
 
 | Product | What the export gives | Source |
 |---|---|---|
@@ -269,14 +319,14 @@ Account numbers default to stable numbers by type and name (1000s assets,
 can move later numbers. To keep a number across years, record it with
 `books tax set --account-number`.
 
-## What the export is not
+### What the export is not
 
 The export maps and exports engine-computed book balances. It does not apply
 the meals limit, compute depreciation, compute cost of goods sold, make
 book-to-tax adjustments, or decide whether an amount is deductible. The
 preparer makes those decisions.
 
-### Accounting basis and historical coverage
+#### Accounting basis and historical coverage
 
 The handoff uses the recorded book postings. When accrual rules apply to every transaction, unpaid invoices and bills
 remain accrual amounts even if the default profit and loss view is cash. The Read Me sheet,
@@ -286,7 +336,7 @@ The full `accounting` block, with the account chart and hashes, stays only in
 `manifest.json`, next to `accounting_basis`. A company that tracks accrual for selected
 accounts only is labeled "Cash basis, with accrual tracking for selected accounts from <date>. Book balances as recorded, not a tax cash-basis view; the preparer adjusts." once it has accrual records. Turning tracking on alone changes no export.
 
-### Tax method view
+#### Tax method view
 
 The tax outputs follow the method the company files on, instead of the recorded books, as soon as
 a person records that method. One key in `entity.json` controls it. A person sets it with one command:
@@ -362,7 +412,7 @@ produce a cash view, or a cash view that does not tie to the accrual books.
 These flags only list missing inputs and recorded facts. Slashbooks applies no tax rule to the
 tax profile or to the asset list. It does not block or decide from them.
 
-### Method change
+#### Method change
 
 The flag appears when the prior return method is accrual or not known. The books do not show the
 method on the tax return. Slashbooks cannot know the method on the last return. The preparer confirms
@@ -371,7 +421,7 @@ adjustment. The preparer handles both.
 Slashbooks does not prepare them, does not name the guidance that applies this year, and does not
 refuse the export. It adds the flag `method_change_possible`.
 
-### Tax assumptions
+#### Tax assumptions
 
 The tax export states what it did and what it left alone, so the preparer can review it. The
 section is data from the books and the settings. It applies no tax rule and gives no tax advice.
@@ -405,7 +455,7 @@ Points the sheet states:
 - `placed_in_service` in `tax_view.fixed_assets` holds the purchase date and stays for old readers.
   Use `purchase_date`.
 
-### Tax profile
+#### Tax profile
 
 A person records two facts for the preparer. The tax export lists them in `tax_view.tax_profile`
 and in the Read Me:
@@ -423,7 +473,7 @@ books entity set-tax-profile PATH --prior-return-method cash --entity-type singl
 - Preview unless `--apply`; `--plan-hash` refuses a changed company; an exact repeat returns
   `already_applied`; the audit log gets a `tax-profile-set` event. It is a person-only write.
 
-### Deposits: advance payment or refundable
+#### Deposits: advance payment or refundable
 
 A deferred schedule or a customer deposit item (a credit item on a liability account) can carry
 `deposit_kind`. The item must come from a customer payment (`settle-apply` with `excess`), a posted
@@ -448,7 +498,7 @@ The view keeps its tie-out to the accrual books to the cent. `tax_view.deposits`
 "Deposits" sheet list every deposit with its kind. A deposit with no recorded kind shows
 "assumed advance payment". The books, the reports and the report cash view never change.
 
-### Fixed assets worksheet
+#### Fixed assets worksheet
 
 `tax_view.fixed_assets` and the "Fixed Assets" sheet list, as data only:
 
@@ -477,14 +527,14 @@ opening receivables collected after the change. Slashbooks applies no prepaid ta
 books-export skill tells an agent how to propose a prepaid `tax_treatment` under the 12-month
 rule (Treas. Reg. 1.263(a)-4(f)) for the preparer to confirm; a person records it.
 
-A historical opening summary supports its complete fiscal period, not arbitrary earlier months.
+A historical opening summary supports its complete fiscal period only. It does not support arbitrary earlier months.
 Unsupported pre-cutover subperiods or dates before the source balances are refused before any
 handoff files are written. A supported full-summary export identifies the included summary and
 states that historical transaction detail is unavailable. Periods entirely before optional accrual
 tracking began remain cash periods, and a period that crosses the tracking start is not refused.
 
 
-## Set the fiscal year
+### Set the fiscal year
 
 Record the company's established fiscal calendar with a preview, then apply that preview:
 

@@ -1,21 +1,75 @@
 # BankSync setup
 
 BankSync is the easiest way to get live bank and card activity into Slashbooks.
+Your agent pulls the activity in, and code sorts and records it the same way
+every time. You do not have to use BankSync. CSV and statement files work too.
 
 *Slashbooks is an independent project and is not affiliated with, endorsed by, or
 sponsored by BankSync. BankSync is a separate commercial product
 ([banksync.io](https://banksync.io)); you supply your own account and API key.*
 
-## BankSync account setup
+## What to ask your agent
+
+- "Help me connect my bank accounts through BankSync." The agent explains what
+  BankSync is and what you do in the BankSync app. Then it saves your API key in
+  your company folder, lists the banks and accounts BankSync can see, and asks
+  you to confirm which account in your books each one belongs to.
+- "Pull in this month's bank activity." The agent downloads new activity from
+  BankSync, records the transactions it already knows, and lists the new ones
+  waiting for your review.
+- "We moved our bank feed to a new provider. Match up the accounts." The agent
+  proposes which existing account each new connection belongs to. Nothing
+  changes until you confirm. Rows that might be copies wait for your review.
+
+<a id="banksync-account-setup"></a>
+
+## Set up your BankSync account
 
 1. Create a BankSync account and choose a plan that includes the banks and cards
    you need.
 2. Link the business checking, savings, and card accounts inside BankSync.
-3. When BankSync asks where to send your data, you can skip that step. Slashbooks
-   reads from the BankSync API directly; you don't need to configure a feed,
-   webhook, warehouse, or destination.
-4. Save your BankSync API key in a file named `.env` inside the company books
-   directory. The file should contain one line:
+3. When BankSync asks where to send your data, you can skip that step.
+   Slashbooks reads from BankSync directly. You do not need a feed, webhook,
+   warehouse, or destination.
+4. Copy your BankSync API key. Paste it to your agent and ask it to save the key
+   in your company folder. The key goes in a private `.env` file that is never
+   shared or committed.
+
+BankSync has its own list of banks it can reach. Search it in the BankSync app
+before you connect. Slashbooks checks only the banks and accounts that are
+already connected to your BankSync workspace.
+
+## Match each account once
+
+Before the first close, each connected account is matched to an account in your
+books, such as your checking account or your business card. The agent proposes
+the matches and you confirm them. Clear matches keep the bank feed in line with
+your opening balances and your list of accounts.
+
+## Moving to a different bank data provider
+
+You can move from BankSync to another bank data provider, or the other way,
+without ending up with two cash accounts or the same transaction twice:
+
+- The new connection is matched to the same account in your books. The agent
+  proposes the match, and you confirm it.
+- You pick a cutover date, the last day the old source owns. The new feed never
+  records a row on or before that date. Those rows wait for you to check.
+- Any row that looks like one already in the books goes to review. It is never
+  recorded on its own.
+- If the books already hold the history up to the cutover date, the new feed's
+  rows from those days can be kept as history only. They are stored for the
+  record and never added to the books.
+
+## For agents and developers
+
+The rest of this page is the exact reference your agent follows: commands, flags
+and file formats. You do not need it to do your books.
+
+### Save the API key
+
+Save the BankSync API key in a file named `.env` inside the company books
+directory. The file should contain one line:
 
 ```env
 BANKSYNC_API_KEY=paste-your-key-here
@@ -30,11 +84,11 @@ commit it.
 If you use a different environment variable name, pass it with
 `--api-key-env <NAME>`.
 
-## Verify connected accounts
+### Verify connected accounts
 
 BankSync publishes a supported-bank directory and lets you search for banks
 inside the BankSync app before connecting. Slashbooks does not currently search
-that directory itself; it verifies the banks and accounts that are already
+that directory itself. It verifies the banks and accounts that are already
 connected to your BankSync workspace.
 
 List connected banks:
@@ -61,11 +115,11 @@ Before closing books, map each connected account ID in `entity.json`:
 
 Use `Assets:Bank:*` for bank/checking/savings accounts and
 `Liabilities:CreditCard:*` for credit cards. Slashbooks has a fallback based on
-BankSync account names and account types, but explicit mappings are the intended
+BankSync account names and account types. Explicit mappings are the intended
 setup because they line up the feed accounts with opening balances and the chart
 of accounts.
 
-## Download activity
+### Download activity
 
 Download normalized activity for all connected banks in a date range:
 
@@ -86,7 +140,7 @@ Omit `--bank-name` to include every connected bank. If you omit dates, the CLI
 defaults to the previous 30 days. The default scope is `self`; use `--scope
 family` only if your BankSync setup uses that scope.
 
-## Validate a new BankSync setup
+### Validate a new BankSync setup
 
 Run the validation probe for new BankSync accounts:
 
@@ -100,7 +154,7 @@ books connector banksync validate \
 That probe checks the practical ingestion assumptions Slashbooks relies on: stable
 IDs, historical depth, pending/posted behavior, and page-boundary completeness.
 
-## Switching bank data providers
+### Switching bank data providers
 
 A company can move from one bank data provider (BankSync, Plaid, Stripe
 Financial Connections or another) without a second cash account and without the
@@ -226,7 +280,7 @@ earlier import already held in "To check" into context history. A hold marked
 `before_cutover_not_in_books` is a row that the books never had and may be real,
 so it stays in "To check" unless `--include-unmatched` is given; the result counts
 `moved_by_match_rule` and `left_by_match_rule`. A context row still uses up the book
-entry that it matches in the duplicate check, but only an entry dated on or before the
+entry that it matches in the duplicate check when that entry is dated on or before the
 cutover date, so a later row is judged as in `review` mode and a real repeat after the
 cutover is still held. A pending row on or before the date is still skipped, and a row after
 the date follows the normal rules. `staging/context-history.json` has a
