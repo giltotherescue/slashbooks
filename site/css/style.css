@@ -1907,3 +1907,29 @@ pre.say code {
     order: -1;
   }
 }
+
+/* Demo video: silent screen capture, shown at its own 16:9 shape */
+.demo-video {
+  margin: 0;
+}
+
+.demo-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-top: 3px solid var(--ink);
+}
+
+.demo-video figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.83rem;
+  color: var(--ink-3);
+}
+
+/* Fallback link shows only where video is unsupported; keep it readable on the dark box */
+.demo-video video a {
+  color: var(--white);
+}
