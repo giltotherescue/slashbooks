@@ -89,7 +89,13 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books
 
 ### Make the demo folder by hand
 
-Use this if Goose cannot make the demo folder itself. It uses the skills folder layout above and creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
+Use this if Goose cannot make the demo folder itself. It creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. If you linked Slashbooks as a plugin:
+
+```
+mkdir -p ~/Documents/books && ~/slashbooks/scripts/books demo init ~/Documents/books/slashbooks-northstar-demo
+```
+
+If you used the skills folder layout instead:
 
 ```
 cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo

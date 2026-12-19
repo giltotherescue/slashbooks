@@ -113,8 +113,8 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
 ~/.slashbooks/venv/bin/books --help</code></pre>
         </li>
-        <li>Start Aider in your books folder with the main skill loaded as read-only:
-          <pre><code>cd ~/Documents/books
+        <li>Create your books folder if it does not exist yet, then start Aider there with the main skill loaded as read-only:
+          <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
 aider --read ~/slashbooks/skills/books/SKILL.md</code></pre>
         </li>
         <li>After setup, use <code>/run</code> in Aider to create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.
@@ -154,8 +154,6 @@ aider --read ~/slashbooks/skills/books/SKILL.md</code></pre>
         <p class="guide-nav-head">Partial</p>
         <ul>
           <li><a href="/setup/gemini-cli/">Gemini CLI</a></li>
-          <li><a href="/setup/grok-bot/">Grok Bot</a></li>
-          <li><a href="/setup/dots/">Dots</a></li>
           <li><a href="/setup/aider/" aria-current="page">Aider</a></li>
         </ul>
       </nav>

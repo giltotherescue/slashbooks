@@ -70,10 +70,10 @@ These are the exact setup commands. Run them once in a terminal, and the last on
    ~/.slashbooks/venv/bin/books --help
    ```
 
-2. Start Aider in your books folder with the main skill loaded as read-only:
+2. Create your books folder if it does not exist yet, then start Aider there with the main skill loaded as read-only:
 
    ```
-   cd ~/Documents/books
+   mkdir -p ~/Documents/books && cd ~/Documents/books
    aider --read ~/slashbooks/skills/books/SKILL.md
    ```
 

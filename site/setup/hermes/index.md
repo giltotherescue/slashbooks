@@ -64,7 +64,7 @@ git clone https://github.com/giltotherescue/slashbooks .slashbooks
 
 ### Point Hermes at the skills
 
-Add these lines to `~/.hermes/config.yaml`:
+Edit `~/.hermes/config.yaml`. If the file already has a `skills:` section (a fresh Hermes config does), add `external_dirs:` inside that existing section instead of pasting a second `skills:` heading. Hermes rejects duplicate keys and ignores the file until fixed. If the file does not have a `skills:` section yet, add:
 
 ```
 skills:
