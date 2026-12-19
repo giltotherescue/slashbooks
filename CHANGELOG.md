@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Shard storage of a host view (`bookkeeping.viewstore`, `docs/change-sets.md`): a host that keeps the books view can store it as small shard files and write only the shards that one change set touches. At 1,500 rows one approve, undo, decline, category answer or taught category writes under 4% of the stored bytes instead of all of them, and the shards load back to the same view and digest.
+
 ## 0.10.1 — 2026-12-18
 
 - `books demo init` now needs a new folder. It refuses any existing path, including an empty folder or a dangling symlink, and a path inside the Slashbooks checkout. The old "already present or refreshed" output is gone. If setup fails partway, the error says where the partial demo was left. `--as-of` with the same date in a new folder still builds identical sample books.

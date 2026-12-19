@@ -266,6 +266,44 @@ compares the view with the books through other readers of the engine, and it
 fails when a file appears in `staging/` or `learned-context/` that the change
 set does not cover.
 
+## Shard storage of a view
+
+A host that stores the view as one file rewrites the whole file for one changed
+row (166 KB for each approve at 1,500 rows). `bookkeeping.viewstore` stores the
+view as small shard files instead, and tells the host which ones one change set
+touches. It has no dependencies and does no accounting.
+
+- **Layout.** One folder for each view section (`entries`, `balance_assertions`,
+  `audit_events`, `accounts`, `bank_rows`, `review_queue`, `pending`,
+  `duplicates`, `store_pending`, `context_history`, `seen_ids`, `documents`,
+  `learned_context`) with files `NN.json` (`NN` is the bucket in two hex digits),
+  and `manifest.json`. A bucket with no rows has no file.
+- **Bucket.** `int.from_bytes(sha256(section + "\0" + str(key))[:4], "big") %
+  buckets[section]`. The key is the entry, assertion or audit id, the account
+  name, the source id, the item id, the pending id, the payee, the document
+  path or the seen id (the same keys as the view maps; staging keys are
+  strings). The bucket counts are in `viewstore.SECTION_BUCKETS` and in the
+  manifest.
+- **Shard file.** Canonical JSON (sorted keys, separators `,` and `:`, UTF-8)
+  `{"section": S, "rows": [[key, value], ...]}`, rows sorted by key. A `seen_ids`
+  row is `[id, null]`. Equal views give equal bytes.
+- **Manifest.** `{"kind": "books-view-shards", "format_version": 1, "revision",
+  "position", "state_digest", "buckets"}`. `state_digest` is `state.after` of the
+  last change set, so the host never hashes the whole view. Every write
+  includes the manifest (a few hundred bytes).
+- **After a change set**, `viewstore.plan_write(new_view, change_set,
+  existing_paths)` returns the files to write and the paths to delete. It
+  touches only the buckets of the rows that the change set lists. A `reset`, an
+  account rename (it relabels postings) or an audit chain that moved back
+  rewrites every shard (`plan.full`).
+- **Load.** `viewstore.load_view(files)` joins the shards and checks that
+  `view_digest` of the rows equals the manifest digest, else it refuses and the
+  host does a full read. The view equals `read_view` after every write.
+- At 1,500 posted rows (`tests/test_viewstore.py`) an approve writes 3.2% of the
+  stored bytes, a categorize 2.7%, an undo 1.7%, a decline and a taught category
+  under 0.2%. A host in another language follows the rules above and can check
+  its bytes against `viewstore.split_view` of the same view.
+
 ## Cost
 
 The cost of a capture grows with the rows that the command changed. It does not
