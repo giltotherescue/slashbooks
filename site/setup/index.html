@@ -45,18 +45,18 @@
   <main id="main" class="doc-layout">
     <div class="narrow">
       <h1>Set up Slashbooks</h1>
-      <p class="lead">Slashbooks keeps your books with a deterministic engine. The same records always give the same totals. Your books stay in files on your computer by default.</p>
+      <p class="lead">Add Slashbooks to your AI agent once. Then you ask for what you need in plain words, and the agent does the steps. Code does the math, so the same records always give the same totals. Your books stay in files on your computer by default.</p>
       <p>Slashbooks is a free plugin for your AI app. It is not listed in an app store, so you add it from GitHub. It takes a couple of minutes.</p>
       <p>Install the plugin once. Then keep your books in their own folder, such as <code>~/Documents/books/</code>, with one folder for each company. Keep that folder outside the Slashbooks source code.</p>
       <p>You need <a href="https://www.python.org/downloads/">Python 3.11 or newer</a> on your computer and an AI agent. Pick yours below. Each guide follows that agent's own docs. The steps for Claude Cowork, Claude Code, and Codex are also on this page.</p>
       <div class="setup-status" role="note">
-        <p><strong class="status-untested">Not tested end to end yet</strong></p>
-        <p>On a test computer, we checked the install, skill discovery, and the <code>books</code> command for some of these agents. Each guide says what was checked. No agent has run the books from start to finish in a recorded test yet.</p>
+        <p><strong class="status-untested">Most guides: Not tested end to end yet</strong></p>
+        <p>Two guides (<a href="opencode/">OpenCode</a> and <a href="kilo-code/">Kilo Code</a>) are <strong>Tested end to end</strong> in the CLI from a clean home folder through the demo review step. For the other 17 agents, we checked the install, skill discovery, or docs only. Each guide says what was checked, and no agent has run a full monthly close from start to finish in a recorded test yet.</p>
       </div>
 
       <h2 id="pick-your-agent">Pick your agent</h2>
       <h3 id="group-plugin">Install as a plugin</h3>
-      <p>These apps install Slashbooks as a plugin. The plugin brings the skills and the <code>books</code> command.</p>
+      <p>These apps install Slashbooks as a plugin. The plugin brings the skills and the engine in one step.</p>
       <ul class="agent-list">
         <li><a href="claude-cowork/">Claude Cowork</a> <span class="status-label">From docs only</span>
           <p>Add Slashbooks from GitHub in the Cowork plugin settings. No terminal needed.</p></li>
@@ -68,13 +68,13 @@
           <p>One command installs the plugin from its GitHub address.</p></li>
       </ul>
       <h3 id="group-skills">Add the skills folder</h3>
-      <p>These apps read skill folders. You point them at the Slashbooks skills, or set up the shared layout in your books folder.</p>
+      <p>These apps read skill folders. Setup is a few terminal commands, run once. Each guide lists them. After that, you talk to the agent in plain words like everyone else.</p>
       <ul class="agent-list">
         <li><a href="windsurf/">Windsurf (now Devin Desktop)</a> <span class="status-label">From docs only</span>
           <p>Reads skills from <code>.agents/skills/</code>. Set up the shared layout in your books folder.</p></li>
         <li><a href="cline/">Cline</a> <span class="status-label">Install checked</span>
           <p><code>cline skill add</code> copies the skills in. Add one link so they find the books command.</p></li>
-        <li><a href="opencode/">OpenCode</a> <span class="status-label">Install checked</span>
+        <li><a href="opencode/">OpenCode</a> <span class="status-label">Tested end to end</span>
           <p>OpenCode finds the skills in <code>.agents/skills/</code>, or wherever <code>opencode.json</code> points.</p></li>
         <li><a href="amp/">Amp</a> <span class="status-label">Partly checked</span>
           <p>Amp reads <code>.agents/skills/</code> in your project. Set up the shared layout.</p></li>
@@ -84,7 +84,7 @@
           <p>Point <code>skills.load.extraDirs</code> at the Slashbooks skills folder.</p></li>
         <li><a href="hermes/">Hermes</a> <span class="status-label">Install checked</span>
           <p>Add the Slashbooks skills folder to <code>skills.external_dirs</code>.</p></li>
-        <li><a href="kilo-code/">Kilo Code</a> <span class="status-label">Install checked</span>
+        <li><a href="kilo-code/">Kilo Code</a> <span class="status-label">Tested end to end</span>
           <p>Kilo reads <code>.agents/skills/</code> by default. Set up the shared layout and check with <code>kilo debug skill</code>.</p></li>
         <li><a href="qwen-code/">Qwen Code</a> <span class="status-label">Install checked</span>
           <p>Qwen Code reads <code>.agents/skills/</code>. Set up the shared layout, then type <code>/books</code>.</p></li>
@@ -136,9 +136,38 @@ codex plugin add slashbooks@slashbooks</code></pre>
         <p><a href="codex/">Full Codex guide</a>, with more tips.</p>
       </div>
 
+      <h2 id="demo">Try the demo company</h2>
+      <p>Open your books folder in Claude Cowork, Claude Code, Codex, or another agent and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The agent shows the setup answers for Northstar Metrics LLC, a made-up company, and asks you to confirm them. Then it makes the demo books in a new folder and leaves three transactions for you to review. Nothing touches your real accounts.</p>
+      <p>Agents that use a skills folder have a hand-run command for the demo in their own guide, in case the agent cannot make the demo folder itself.</p>
+
+      <h2 id="what-to-say">What to say next</h2>
+      <p>Once Slashbooks is installed, you ask for what you need. Some examples:</p>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;What needs my review?&rdquo;</strong> The agent shows each waiting transaction with the engine&rsquo;s best guess and why it asked. You confirm it or pick another account.</li>
+        <li><strong>&ldquo;Set up my books.&rdquo;</strong> The agent asks about your real business one question at a time and shows your answers back before it makes the company folder.</li>
+        <li><strong>&ldquo;Close last month.&rdquo;</strong> The agent brings in new activity, checks each account against its statement, and tells you what still needs you.</li>
+        <li><strong>&ldquo;Show me last year&rsquo;s profit.&rdquo;</strong> The agent runs the report and gives you the totals in plain words.</li>
+      </ul>
+
+
+      <h2 id="next">Next steps</h2>
+      <ul>
+        <li>Read <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">how to do your books with Slashbooks</a>. It covers setup, the monthly close, questions, and tax time.</li>
+        <li>Stuck? See <a href="../contact/">contact</a> to open an issue on GitHub.</li>
+        <li>AI agents can read this page <a href="index.md">in Markdown</a>.</li>
+      </ul>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>You do not need this part to install the plugin in Claude Cowork, Claude Code, or Codex. It covers installing from a copy of the code, running the <code>books</code> engine on its own, and the folder layout that skills-folder agents use.</p>
+
       <div class="install-block">
-        <h2 id="local-copy">Install from a copy on your computer</h2>
-        <p>Use this if you want to read the code first, or if the steps above do not work for you. It works in Claude Code and Codex. First, download a copy:</p>
+        <h3 id="local-copy">Install from a copy on your computer</h3>
+        <p>Use this if you want to read the code first, or if the plugin steps above do not work for you. It works in Claude Code and Codex. First, download a copy:</p>
         <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks</code></pre>
         <p>Then, in Claude Code:</p>
         <pre><code>/plugin marketplace add ~/slashbooks
@@ -151,15 +180,8 @@ codex plugin add slashbooks@slashbooks</code></pre>
         <p>Still stuck? <a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a> with a screenshot of the error.</p>
       </div>
 
-      <h2 id="demo">Try the demo company</h2>
-      <p>Open your books folder in Claude Cowork, Claude Code, Codex, or another agent and say:</p>
-      <blockquote>
-        <p>Let's setup the books for the demo company.</p>
-      </blockquote>
-      <p>The demo uses a made-up company, so you can try the steps before you connect real accounts.</p>
-
-      <h2 id="cli">The books command line</h2>
-      <p>Other agents can use the <code>books</code> command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain <code>pip install</code>. On macOS or Linux, run:</p>
+      <h3 id="cli">The books command line</h3>
+      <p>Any agent that can run terminal commands can use the engine directly through the <code>books</code> command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain <code>pip install</code>. On macOS or Linux, run:</p>
       <pre><code>python3 -c 'import os, sys
 if sys.version_info &lt; (3, 11):
     sys.exit("Python 3.11 or newer is needed")
@@ -175,7 +197,7 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
       <p>After installing, create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. On macOS or Linux:</p>
       <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo</code></pre>
 
-      <h3>Windows (Command Prompt)</h3>
+      <h4 id="windows">Windows (Command Prompt)</h4>
       <p>Clone the source unless you already have a copy in <code>%USERPROFILE%\slashbooks</code>:</p>
       <pre><code>git clone https://github.com/giltotherescue/slashbooks "%USERPROFILE%\slashbooks"</code></pre>
       <p>Create the environment only if <code>%USERPROFILE%\.slashbooks\venv</code> does not exist. If it already exists, skip this command and reuse it. If the existing environment is broken or uses a Python older than 3.11, move it to a backup location before creating a new one.</p>
@@ -187,7 +209,7 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
       <pre><code>"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"</code></pre>
       <p>To type <code>books</code> alone, add <code>~/.slashbooks/venv/bin</code> (Windows: the <code>Scripts</code> folder) to your <code>PATH</code>. The plugin uses this same environment when it exists.</p>
 
-      <h2 id="skill-layout">How the skills find the books command</h2>
+      <h3 id="skill-layout">How the skills find the books command</h3>
       <p>Each Slashbooks skill starts the <code>books</code> command through a small script in its own folder. That script looks for the Slashbooks <code>scripts/books</code> file three folders up. Plugin installs keep the whole Slashbooks folder together, so they just work. Some agents copy or link one skill folder at a time. Then the script cannot find <code>books</code>, and the agent sees an error.</p>
       <p>The fix is a small layout in your books folder. It puts the skills and a link to the <code>books</code> command side by side under <code>.agents/</code>:</p>
       <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
@@ -201,13 +223,7 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <p>If an agent still cannot find <code>scripts/books</code>, install the <code>books</code> command as shown in <a href="#cli">The books command line</a> and tell the agent to use <code>books</code>.</p>
       <p>After setup, you can create a separate folder for the fictional company. If the demo folder already exists, choose a different unused name.</p>
       <pre><code>cd ~/Documents/books &amp;&amp; .agents/skills/books/scripts/books demo init slashbooks-northstar-demo</code></pre>
-
-      <h2 id="next">Next steps</h2>
-      <ul>
-        <li>Read <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">how to do your books with Slashbooks</a>. It covers setup, the monthly close, questions, and tax time.</li>
-        <li>Stuck? See <a href="../contact/">contact</a> to open an issue on GitHub.</li>
-        <li>AI agents can read this page <a href="index.md">in Markdown</a>.</li>
-      </ul>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

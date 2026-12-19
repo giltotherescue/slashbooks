@@ -189,17 +189,7 @@ When you confirm a line or pick a different account, Slashbooks posts it there, 
 
 ## Same input, same numbers
 
-Code does the math, so you can check this page yourself. Build the demo in two new folders with the same date as this page, run the 2025 profit and loss in each, and compare. `diff` prints nothing because the two reports match line for line, and both match the profit and loss above.
-
-```sh
-books demo init ~/Documents/books/northstar-a --as-of 2026-12-04
-books demo init ~/Documents/books/northstar-b --as-of 2026-12-04
-books report pnl --entity ~/Documents/books/northstar-a --from 2025-01-01 --to 2025-12-31 --format text > a.txt
-books report pnl --entity ~/Documents/books/northstar-b --from 2025-01-01 --to 2025-12-31 --format text > b.txt
-diff a.txt b.txt
-```
-
-The `--as-of` date fixes the demo to the same days as this page; without it, the demo follows today's date. The option is newer than version 0.9.2, so if `books demo init --help` does not list it, use the latest code from GitHub.
+Code does the math, so you can check this page yourself. Build the demo twice with the same date as this page, run the 2025 profit and loss in each, and compare. The two reports match line for line, and both match the profit and loss above. The exact commands are in [For agents and developers](#for-agents-and-developers).
 
 This page is checked the same way. Each time the code changes, a test builds the demo from scratch and compares every report and CSV file with the files here. Only the time line on the cover sheet is allowed to differ.
 
@@ -216,13 +206,9 @@ Start a new session, open a folder for your books, and say:
 
 > Let's setup the books for the demo company.
 
-Steps for Claude Cowork and Codex are in the [install guide](https://slashbooks.org/#install). If you set up the `books` command in a terminal ([steps on GitHub](https://github.com/giltotherescue/slashbooks#use-the-books-command-yourself-optional)), you can make the demo with:
+The agent shows the setup answers for the made-up company and asks you to confirm them. Then it makes the books in a new folder. Ask "What needs my review?" and it shows the three lines from this page, each with its best guess and reason.
 
-```sh
-books demo init ~/Documents/books/northstar-demo
-cd ~/Documents/books/northstar-demo
-books queue list --entity .
-```
+Steps for Claude Cowork, Codex, and other agents are in the [setup guides](https://slashbooks.org/setup/).
 
 The demo covers last year in full plus this year so far, with the same amounts each year. Its full-year totals will match this page.
 
@@ -240,5 +226,31 @@ That is why Slashbooks stops and asks about unclear lines, and why your accounta
 - The demo company comes from `books demo init`, dated December 4, 2026, with the Slashbooks version shown at the top.
 - The reports come from `books report`, and the workbook and CSV files come from `books export`, run first without and then with `--override`.
 - A script in the repository runs those commands and fills in the tables. You can read [the script](https://github.com/giltotherescue/slashbooks/blob/main/scripts/build-northstar-sample), [the demo company's source](https://github.com/giltotherescue/slashbooks/blob/main/src/bookkeeping/demo.py), and [every file it made](https://github.com/giltotherescue/slashbooks/tree/main/examples/northstar-sample).
+
+## For agents and developers
+
+### Check the numbers yourself
+
+Build the demo in two new folders with the same date as this page, run the 2025 profit and loss in each, and compare. `diff` prints nothing because the two reports match line for line.
+
+```sh
+books demo init ~/Documents/books/northstar-a --as-of 2026-12-04
+books demo init ~/Documents/books/northstar-b --as-of 2026-12-04
+books report pnl --entity ~/Documents/books/northstar-a --from 2025-01-01 --to 2025-12-31 --format text > a.txt
+books report pnl --entity ~/Documents/books/northstar-b --from 2025-01-01 --to 2025-12-31 --format text > b.txt
+diff a.txt b.txt
+```
+
+The `--as-of` date fixes the demo to the same days as this page; without it, the demo follows today's date. The option is newer than version 0.9.2, so if `books demo init --help` does not list it, use the latest code from GitHub.
+
+### Make the demo from a terminal
+
+If you set up the [books command](https://slashbooks.org/setup/#cli) in a terminal, you can make the demo with:
+
+```sh
+books demo init ~/Documents/books/northstar-demo
+cd ~/Documents/books/northstar-demo
+books queue list --entity .
+```
 
 Slashbooks is beta software. Not tax, legal, or accounting advice. Northstar Metrics LLC and every name and number on this page are made up.

@@ -80,6 +80,12 @@ The Python package is in `src/bookkeeping/`:
   names (such as `.trace`) do not collide with redesign styles before
   calling a merge done.
 - Public site copy never names engine internals such as SQLite.
+- Owner-facing site pages, setup guides and owner docs are agent-first: open
+  with what the owner says (quoted prompts) and what the agent does and shows
+  back. Shell blocks (python3, venv, pip, git clone, ln -s, `books ...`) go
+  under a `For agents and developers` section at the end of the page (HTML id
+  `for-agents-and-developers`), moved verbatim with heading text kept so
+  anchors survive. Short plugin install lines may stay in the main path.
 - Every page shares one top bar, footer and (under `/setup/`) guide sidebar.
   `scripts/site-chrome` writes them into each HTML file; edit the lists in that
   script, never the chrome inside a page, then run it. `tests/test_site.py`

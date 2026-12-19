@@ -329,8 +329,9 @@ git() { printf '%s\\n' 'clone reached'; return 42; }
             with self.subTest(page=rel):
                 text = (SITE / rel).read_text(encoding="utf-8")
                 windows = text.split("Windows (Command Prompt)", 1)[1]
-                # Stop at the next section; the skill-layout section follows on /setup/.
-                windows = re.split(r"<h2[ >]|\n## ", windows, maxsplit=1)[0]
+                # Stop at the next section; the skill-layout section follows on /setup/,
+                # one level down inside "For agents and developers".
+                windows = re.split(r"<h[23][ >]|\n#{2,3} ", windows, maxsplit=1)[0]
                 blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", windows, re.DOTALL)
                 self.assertEqual(
                     [markdown.strip() if markdown else unescape(html) for markdown, html in blocks],
@@ -360,7 +361,8 @@ git() { printf '%s\\n' 'clone reached'; return 42; }
 
     def test_setup_page_repeats_every_homepage_install_command(self):
         home = (SITE / "index.html").read_text(encoding="utf-8")
-        block = home[home.index('<h2 id="install">'):home.index('class="final-cta"')]
+        # The install section plus the install steps in "For agents and developers".
+        block = home[home.index('<h2 id="install">'):home.index('id="commands-behind-this-page"')]
         setup = (SITE / "setup" / "index.html").read_text(encoding="utf-8")
         for code in re.findall(r"<pre><code>(.*?)</code></pre>", block, re.DOTALL):
             self.assertIn(code, setup)
@@ -492,6 +494,9 @@ class CopyRuleTests(unittest.TestCase):
 
 
 UNTESTED = "Not tested end to end yet"
+TESTED = "Tested end to end"
+# Guides with a recorded clean-HOME setup and demo run. Every other guide stays UNTESTED.
+TESTED_SLUGS = ("opencode", "kilo-code")
 # Real terminal captures from the build spec. Each one must be committed and used.
 CAPTURED_SHOTS = [
     "claude-code/01-plugin-install-cli",
@@ -566,25 +571,52 @@ class SetupGuideTests(unittest.TestCase):
     def test_setup_index_links_every_guide_with_a_status_label(self):
         html = (SITE / "setup" / "index.html").read_text(encoding="utf-8")
         md = (SITE / "setup" / "index.md").read_text(encoding="utf-8")
+        llms = (SITE / "llms.txt").read_text(encoding="utf-8")
         for slug in AGENT_SLUGS:
-            self.assertRegex(html, rf'<a href="{slug}/">[^<]+</a> <span class="status-label">[^<]+</span>', slug)
-            # Each label names the evidence we have, never "Works".
-            self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\): (Install checked|Partly checked|From docs only)\.", slug)
-        self.assertNotIn("Works (", html + md)
+            if slug in TESTED_SLUGS:
+                self.assertRegex(html, rf'<a href="{slug}/">[^<]+</a> <span class="status-label">{re.escape(TESTED)}</span>', slug)
+                self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\): {re.escape(TESTED)}\.", slug)
+                self.assertRegex(llms, rf"\]\({ORIGIN}/setup/{slug}/index\.md\)\): {re.escape(TESTED)}\.", slug)
+            else:
+                self.assertRegex(html, rf'<a href="{slug}/">[^<]+</a> <span class="status-label">(Install checked|Partly checked|From docs only)</span>', slug)
+                # Each label names the evidence we have, never "Works".
+                self.assertRegex(md, rf"\]\({ORIGIN}/setup/{slug}/\): (Install checked|Partly checked|From docs only)\.", slug)
+                self.assertRegex(llms, rf"\]\({ORIGIN}/setup/{slug}/index\.md\)\): (Install checked|Partly checked|From docs only)\.", slug)
+        self.assertNotIn("Works (", html + md + llms)
         for anchor in ('id="pick-your-agent"', 'id="skill-layout"', 'id="demo"', 'id="cli"'):
             self.assertIn(anchor, html)
 
     def test_every_setup_page_says_it_is_not_tested_end_to_end(self):
-        for rel, text in setup_copy().items():
+        for rel in ("setup/index.html", "setup/index.md", "llms.txt"):
+            text = (SITE / rel).read_text(encoding="utf-8")
             self.assertIn(UNTESTED, text, rel)
-        for page in AGENT_PAGES:
+            self.assertIn(TESTED, text, rel)
+        for slug in AGENT_SLUGS:
+            page = f"setup/{slug}/"
             html = (SITE / page / "index.html").read_text(encoding="utf-8")
-            status = html[html.index('class="setup-status"'):html.index('class="lead"')]
-            self.assertIn(UNTESTED, status, f"{page}: status line must sit at the top")
+            md = (SITE / page / "index.md").read_text(encoding="utf-8")
+            status = html[html.index('class="setup-status'):html.index('class="lead"')]
+            if slug in TESTED_SLUGS:
+                self.assertIn('class="setup-status setup-status-recorded"', status, page)
+                self.assertIn(f'<span class="status-label">{TESTED}</span>', status, page)
+                self.assertNotIn(UNTESTED, html, page)
+                self.assertNotIn(UNTESTED, md, page)
+                self.assertIn("December 2026", status, page)
+                self.assertIn("December 2026", md, page)
+            else:
+                self.assertNotIn("setup-status-recorded", status, page)
+                self.assertIn(UNTESTED, status, f"{page}: status line must sit at the top")
+                self.assertIn(UNTESTED, md, page)
+                self.assertNotIn(TESTED, html, page)
+                self.assertNotIn(TESTED, md, page)
 
     def test_no_claims_of_testing_or_support(self):
+        tested_files = {"setup/index.html", "setup/index.md", "llms.txt"}
+        tested_files |= {f"setup/{slug}/{name}" for slug in TESTED_SLUGS for name in ("index.html", "index.md")}
         for rel, text in setup_copy().items():
             text = text.replace(UNTESTED, "").replace("tested end to end yet", "")
+            if rel in tested_files:
+                text = text.replace(TESTED, "")
             self.assertNotRegex(text, r"(?i)\b(tested|tests? (?:it|ok)|support(?:s|ed)?|verif(?:y|ied|ies))\b", rel)
 
     def test_windsurf_is_always_named_with_devin_desktop(self):
@@ -746,11 +778,13 @@ class SetupGuideTests(unittest.TestCase):
 
     def test_setup_demo_commands_use_dedicated_folder_and_stand_alone(self):
         layout_demo = "cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo"
+        opencode_json_demo = "cd ~/Documents/books && .slashbooks/scripts/books demo init slashbooks-northstar-demo"
         expected = {slug: [layout_demo] for slug in self.LAYOUT_PAGES}
         expected.update({
             "": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO, layout_demo],
             "aider": ["/run books demo init ~/Documents/books/slashbooks-northstar-demo"],
             "grok-bot": [InstallCopyTests.POSIX_DEMO, InstallCopyTests.WINDOWS_DEMO],
+            "opencode": [layout_demo, opencode_json_demo],
         })
         for slug, commands in expected.items():
             for name in ("index.html", "index.md"):
@@ -762,6 +796,21 @@ class SetupGuideTests(unittest.TestCase):
                              if "demo init" in (markdown or html)]
                     self.assertEqual(demos, commands)
                     self.assertIn("If the demo folder already exists, choose a different unused name.", text)
+
+    def test_opencode_and_kilo_guide_fixes(self):
+        for name in ("index.html", "index.md"):
+            opencode = unescape((SITE / "setup" / "opencode" / name).read_text(encoding="utf-8"))
+            self.assertIn("OpenCode CLI 1.19.6", opencode, name)
+            self.assertIn("If you prefer not to create", opencode, name)
+            self.assertLess(
+                opencode.index("Or point opencode.json at the skills"),
+                opencode.index("Check that OpenCode sees the skills"),
+                name,
+            )
+            self.assertIn(".slashbooks/scripts/books demo init slashbooks-northstar-demo", opencode, name)
+            kilo = unescape((SITE / "setup" / "kilo-code" / name).read_text(encoding="utf-8"))
+            self.assertIn("Kilo CLI 7.8.44 and 7.9.0", kilo, name)
+            self.assertIn("/connect", kilo, name)
 
     def test_setup_copy_avoids_not_x_but_y(self):
         for rel, text in setup_copy().items():

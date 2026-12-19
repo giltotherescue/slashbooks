@@ -1,46 +1,68 @@
 # Slashbooks documentation
 
+Slashbooks keeps your books with your AI agent. You ask in plain words, and the
+agent runs the Slashbooks engine. Code does the math, so the same input always
+gives the same numbers. Your books are files on your own computer.
+
+The guides in the first part are for owners. Each one starts with what to ask
+your agent. The references at the end are for agents and developers.
+
 ## Start and run your books
 
-- [Doing your books](doing-your-books.md): Follow the bookkeeping workflow from setup to close.
-- [Your company folder](company-folder.md): Find the books, supporting files, and generated reports.
-- [Company currency](company-currency.md): Choose a base currency and understand the single-currency rules.
-- [Local and online books](cloud.md): Set up shared books on a server that supports the client.
-- [Windows](windows.md): Run the plugin on Windows and choose a drive for private storage.
-- [For accountants](for-accountants.md): Review the books and use the accountant handoff.
-- [Philosophy](philosophy.md): Understand why the agent guides the work and the engine does the math.
+- [Doing your books](doing-your-books.md): What to say to your agent, from setup to the monthly close and tax time.
+- [Your company folder](company-folder.md): What is in each company's folder, and what not to edit by hand.
+- [Company currency](company-currency.md): Pick the one currency your books use.
+- [Windows](windows.md): Use Slashbooks on a Windows computer.
+- [For accountants](for-accountants.md): Get your books ready for your accountant, and a page to send them.
+- [Philosophy](philosophy.md): Why the agent guides the work and the engine does the math.
 
-## Bring in data
+## Bring in bank and card activity
 
 - [BankSync](banksync.md): Connect bank and card feeds.
-- [Connectors](connectors.md): Choose a built-in source or write a company-specific connector.
-- [File imports](imports.md): Import bank and card statements, Amex activity, and QuickBooks exports.
-- [Stripe accounting](stripe-accounting.md): Review and post the cash-basis Stripe clearing workflow.
+- [Connectors](connectors.md): The data sources Slashbooks can read.
+- [File imports](imports.md): Bring in bank and card statements and QuickBooks exports.
+- [Stripe accounting](stripe-accounting.md): Record Stripe payouts, fees, and refunds in cash books.
+
+<a id="migrate-books"></a>
+
+## Move from another tool
+
+- [From QuickBooks](migrate-from-quickbooks.md): Start from your QuickBooks balances on one date.
+- [QuickBooks transaction history](quickbooks-history.md): Bank rows that wait after a full QuickBooks history import.
+- [From Beancount](migrate-from-beancount.md): Move a Beancount file into Slashbooks.
+- [From hledger](migrate-from-hledger.md): Move an hledger journal into Slashbooks.
+
+<a id="account-report-and-prepare-tax-handoff"></a>
+
+## Reports and tax time
+
+- [Financial statements](statements.md): Ask for and read your reports.
+- [Accrual bookkeeping](accrual.md): What to ask when your books track unpaid bills, invoices, and prepaid costs.
+- [Tax handoff](tax-handoff.md): Get a draft tax map and export for your accountant.
+- [Accuracy report](accuracy-report.md): See how often Slashbooks picked the right category.
+
+## For agents and developers
+
+Exact commands, file formats, and engine rules. You do not need these to do
+your books; your agent reads them when it needs to.
+
+### Bring in data
+
 - [Stripe invoices](stripe-invoices.md): Bring invoice documents into the business commands for review.
 - [QuickBooks sync](quickbooks-sync.md): Prepare initial and repeated provider snapshots.
-- [QuickBooks transaction history](quickbooks-history.md): Preview and apply native ledger imports from collected evidence.
-
-## Migrate books
-
-- [From Beancount](migrate-from-beancount.md): Preview and import a supported subset of a Beancount file.
-- [From hledger](migrate-from-hledger.md): Check a journal export before importing it through Beancount.
-- [From QuickBooks](migrate-from-quickbooks.md): Check your home currency and bring over opening balances.
 - [Hosted migration](hosted-migration.md): Move existing Slashbooks books to an empty hosted destination.
 - [Chart adoption](chart-adoption.md): Preview and apply a reviewed account mapping.
+- [Local and online books](cloud.md): Set up shared books on a server that supports the client.
 
-## Account, report, and prepare tax handoff
+### Accounting records and schedules
 
-- [Accrual bookkeeping](accrual.md): Understand recognition, settlement, and accrual setup.
 - [Accrual intake](accrual-intake.md): Turn supporting documents into reviewable accounting requests.
 - [Accrual recipes](accrual-recipes.md): Walk through common accrual entries using synthetic examples.
 - [Business records](business.md): Maintain customers, vendors, invoices, bills, and payment records.
-- [Financial statements](statements.md): Generate and read the engine's financial reports.
 - [Cash schedules](cash-schedules.md): Build a 13-week schedule from cash and explicit assumptions.
-- [Tax handoff](tax-handoff.md): Prepare a draft tax map and export for review.
 - [1099 review](tax1099.md): Review payment facts and prepare a CPA handoff and recipient copies.
-- [Accuracy report](accuracy-report.md): Measure categorization against reviewed ground truth.
 
-## Automate and inspect work
+### Automate and inspect work
 
 - [Routines](routine.md): Plan recurring work with explicit approval and authority boundaries.
 - [Routine conditions](routine-conditions.md): Set the checks that narrow approved rules.
@@ -50,7 +72,7 @@
 - [Change sets](change-sets.md): Read the rows and positions affected by a ledger write.
 - [Work events](work-events.md): See what a command did in counts.
 
-## Develop and test
+### Develop and test
 
 - [Development notes](development.md): Use local demo books and test a checkout or plugin change.
 - [Agent conformance](agent-conformance.md): Run a synthetic suite that checks how an agent follows the skills.

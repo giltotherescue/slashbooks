@@ -2,7 +2,7 @@
 
 Status: From docs only. **Not tested end to end yet.** We have not tried these steps on a test computer yet. Cowork runs in the Claude desktop app on a paid plan. The steps follow Claude's own docs and the Slashbooks README.
 
-In Cowork, you add Slashbooks by clicking through a few menus in the Claude desktop app. You do not need a terminal. Cowork follows the Slashbooks steps, and code does the math.
+Once Slashbooks is installed, you open your books folder in Cowork and ask in plain words, such as "set up my books" or "show me last year's profit." Cowork follows the Slashbooks skills, and code does the math. You add Slashbooks once by clicking through a few menus in the Claude desktop app. You do not need a terminal.
 
 ## Before you start
 
@@ -35,7 +35,15 @@ Open `~/Documents/books` in Cowork and say:
 
 > Let's setup the books for the demo company.
 
+The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm or change them. Then Cowork makes the demo books in a new folder and shows you the three transactions waiting for review.
+
 The demo uses a made-up company, so you can learn the steps before you connect real accounts.
+
+## What to ask next
+
+- **"Set up my books."** Cowork asks about your real business one question at a time and shows your answers back before it makes the company folder.
+- **"Show me last year's profit."** Cowork runs the profit and loss and tells you the totals in plain words.
+- **"What is waiting for me?"** Cowork lists each held transaction with the engine's best guess and why it asked. Nothing posts until you answer.
 
 ## Official docs
 

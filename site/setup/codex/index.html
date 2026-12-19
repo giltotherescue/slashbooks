@@ -48,9 +48,9 @@
       <h1>Set up Slashbooks in Codex</h1>
       <div class="setup-status" role="note">
         <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
-        <p>On a test computer, we checked the install, that Codex finds the skills, and that the <code>books</code> command starts. No Codex session has run the books from start to finish yet.</p>
+        <p>On a test computer, we checked the install, that Codex finds the skills, and that the <code>books</code> command starts. On a fresh home folder, we also ran the demo company and its reports from the command line. No Codex session has run the books from start to finish yet.</p>
       </div>
-      <p class="lead">Codex installs Slashbooks as a plugin. The plugin carries the skills and its own <code>books</code> command. Codex follows the steps, and code does the math.</p>
+      <p class="lead">Once Slashbooks is installed, you open your books folder in Codex and ask in plain words, such as &ldquo;import my QuickBooks export&rdquo; or &ldquo;what needs my review?&rdquo; Codex follows the Slashbooks skills, and code does the math. Setup happens once: two terminal lines add the plugin, which carries the skills and its own <code>books</code> engine.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -83,7 +83,7 @@ codex plugin add slashbooks@slashbooks</code></pre>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>The Codex IDE extension does not run plugins. Use the CLI or the app.</li>
-        <li>If the marketplace does not show up in the Codex app, the <a href="https://github.com/giltotherescue/slashbooks#for-developers">README</a> has a link that opens the Slashbooks plugin page directly.</li>
+        <li>If the marketplace does not show up in the Codex app, the <a href="https://github.com/giltotherescue/slashbooks">README</a> has a link that opens the Slashbooks plugin page directly.</li>
         <li>Start a new session after you install.</li>
         <li>If Codex says <code>slashbooks</code> is already added from a different source, run <code>codex plugin marketplace remove slashbooks</code>, then the two install lines again.</li>
       </ul>
@@ -93,7 +93,15 @@ codex plugin add slashbooks@slashbooks</code></pre>
       <blockquote>
         <p>Let's setup the books for the demo company.</p>
       </blockquote>
+      <p>The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks if you want to change any. After you confirm, Codex makes the demo books in a new folder and shows the three transactions waiting for your review.</p>
       <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;What needs my review?&rdquo;</strong> Codex shows each waiting transaction with the engine&rsquo;s best guess and why it asked. You confirm it or pick another account.</li>
+        <li><strong>&ldquo;Import my QuickBooks export.&rdquo;</strong> Codex checks which QuickBooks Online reports you have, names any that are missing, and compares the imported history with QuickBooks before you rely on it.</li>
+        <li><strong>&ldquo;Show me last year&rsquo;s profit.&rdquo;</strong> Codex runs the profit and loss and gives you the totals in plain words.</li>
+      </ul>
 
       <h2 id="official-docs">Official docs</h2>
       <ul>

@@ -104,6 +104,11 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "0.85rem 1.1rem"
+  status-panel-recorded:
+    backgroundColor: "{colors.paper-shade}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "0.85rem 1.1rem"
   report:
     backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
@@ -124,7 +129,7 @@ components:
 
 **Creative North Star: "The Printed Ledger"**
 
-The site proves the engine with its own output. Where other project sites put a hero picture, this one prints a real report from the engine, with the command that made it on top and a caption saying when it ran. Everything else follows the ledger book: ledger-green ink on cool paper white, greys tinted toward green, hairline rules between rows, and a heavy ink rule opening each group. Few boxes.
+The site proves the engine with its own output. Where other project sites put a hero picture, this one prints a real report from the engine, with the owner's plain question on top (the "You ask your agent" band), a caption saying when it ran, and a link to the exact command in the "For agents and developers" section. Everything else follows the ledger book: ledger-green ink on cool paper white, greys tinted toward green, hairline rules between rows, and a heavy ink rule opening each group. Few boxes.
 
 It is an open source docs site in shape: a sticky top bar with a GitHub star link, a reading column, a sticky sidebar on setup guides, an "On this page" list on long pages, and a footer of link columns. Density is calm and readable. One amber marks "held" and "not tested" states and nothing else.
 
@@ -149,7 +154,7 @@ A quiet two-ink palette: green-black ink and ledger green on a cool, faintly gre
 
 ### Secondary
 - **Held Amber**: text for "not tested" notes and the minus mark in "not a fit" lists.
-- **Amber Wash** with **Amber Rule** border: the setup-status panel on every guide and warning callouts.
+- **Amber Wash** with **Amber Rule** border: the setup-status panel on untested guides and warning callouts.
 
 ### Neutral
 - **Paper**: page background and report captions.
@@ -218,8 +223,8 @@ Plain and confident.
 - Transitions are 0.16s ease-out on color, border, background, and shadow, gated behind `prefers-reduced-motion: no-preference`.
 
 ### Status chips and panels
-- **Chip:** Green Wash fill, a Green Rule border, Ledger Green 0.78rem bold text, 4px corners. Used for agent support states ("Works (plugin)", "Works (skills)", "Partial").
-- **Panel:** Amber Wash with an Amber Rule border at the top of every setup guide, holding the chip and the test status.
+- **Chip:** Green Wash fill, a Green Rule border, Ledger Green 0.78rem bold text, 4px corners. Used for evidence-based setup guide states ("Tested end to end", "Install checked", "Partly checked", "From docs only").
+- **Panel:** Amber Wash with an Amber Rule border at the top of untested setup guides; switches to Paper Shade with a Rule border (`.setup-status-recorded`, with White inline code chips) once a guide has a recorded clean-home end-to-end run, keeping Amber reserved for untested states.
 
 ### Code blocks
 White sheet, hairline border, 6px corners, Mono at 0.84rem, horizontal scroll rather than wrap. Inline code sits on Paper Shade with 3px corners.

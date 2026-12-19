@@ -1,5 +1,62 @@
 # Native QuickBooks history (staged evidence)
 
+This page is about bringing your full QuickBooks Online transaction history
+into Slashbooks, and about the bank rows that wait for you afterward. Code does
+the math: the history must tie out to your QuickBooks reports to the cent, or
+nothing is recorded. Your books stay in files on your own computer.
+
+## Is this the right route for you?
+
+Most owners start from their QuickBooks balances on one date instead. That
+route is in [Start Slashbooks from your QuickBooks balances](migrate-from-quickbooks.md),
+and the Slashbooks skills walk you through it.
+
+The full history import on this page is newer. No Slashbooks skill runs it yet.
+An agent or a host app has to collect the raw QuickBooks data first and follow
+the reference below. It works only on new, empty accounts, and only once per
+company.
+
+## What to ask your agent
+
+If your books came with a QuickBooks history import, some bank rows may wait
+for you. Your agent can read this page to help. Ask:
+
+- **"Which bank rows are waiting because of my QuickBooks history?"** The agent
+  lists each held row with its date, amount, and description, and any
+  QuickBooks entry it might match.
+- **"This deposit is already in QuickBooks."** The agent matches the bank row
+  to that QuickBooks entry, so it is not counted twice.
+- **"This one is new. Add it."** The agent releases the row, and it goes
+  through the normal steps, including review.
+- **"What can I do with this row?"** The agent shows the answers the engine
+  accepts for that row right now, and why.
+- **"That was already in my starting balance."** If the row is dated within 45
+  days after the history starts and no QuickBooks entry could explain it, the
+  agent marks it as handled, without posting it. For any other row the engine
+  refuses this answer, and the agent tells you which answers are open instead.
+
+Each answer is recorded and can be undone by a person.
+
+## What to expect
+
+- **Bank rows near the history wait for you.** A row dated inside the history
+  period always waits, because QuickBooks owns the books there. Rows in the
+  first three days after it also wait, and so do later rows that match an
+  unmatched QuickBooks amount, such as a check that cleared late.
+- **Waiting does not release a row on its own** when it might be a copy of a
+  QuickBooks entry. A person decides.
+- **Some reports refuse a range** that would mix the opening lump with history.
+  Start reports on or after the history start.
+- **A split or combined bank deposit cannot be matched** to a QuickBooks entry
+  of a different amount. Check it, then release it.
+
+## For agents and developers
+
+The rest of this page is the exact reference your agent or host follows:
+commands, file formats, checks, and limits.
+
+### How the import works
+
 `books qb sync-transactions MANIFEST --entity BOOKS` previews an optional native
 ledger import. `--apply --plan-hash HASH` records the reviewed plan. Preview
 returns `success`, `ready`, `blockers`, per-account `controls`, counts,
@@ -100,8 +157,8 @@ For conservative settlement protection, every Bank/Credit Card row through three
 days after history end also waits; this can hold legitimate distinct rows. A
 shared final write guard prevents later categorization from bypassing the hold.
 Normal opening workflows cannot stack another opening on the owned balances.
-The three calendar days are a conservative settlement-date buffer, not a
-provider guarantee or a measured upper bound. It includes T+1, T+2 and T+3;
+The three calendar days are a conservative settlement-date buffer. They are
+neither a provider guarantee nor a measured upper bound. It includes T+1, T+2 and T+3;
 T+4 is outside this extra buffer. The cutoff compares the transaction date,
 not elapsed wall-clock time, so waiting does not release an existing hold.
 
@@ -120,7 +177,7 @@ live QBO configuration returns the required columns and identities. A provider
 that omits them is visibly unsupported; there is no guessed fallback.
 
 
-## Bank intake buffer decisions
+### Bank intake buffer decisions
 
 Transaction dates through the inclusive bank cutover plus three calendar days
 are eligible for ownership holds. Each row waits 72 elapsed hours from its first
@@ -156,7 +213,7 @@ selected history journal source ID. File display status follows the receipt and
 normal intake, so interrupted releases can be retried safely.
 
 
-## Bank rows that clear late
+### Bank rows that clear late
 
 A deposit in transit or an outstanding check can reach the bank days or weeks after
 QuickBooks recorded it. Each QuickBooks bank or card leg stays *unmatched* until a
@@ -194,7 +251,7 @@ path. One history import per company. A recurring amount (rent) is held while an
 that amount exists: the safe direction.
 
 
-## Matched rows, copies, undo and rows before the history
+### Matched rows, copies, undo and rows before the history
 
 **A matched bank row stands in the duplicate pool.** When a person matches a bank row to a
 QuickBooks leg, that bank row (account, signed amount, date, description, source ID) is kept as
@@ -234,7 +291,7 @@ Known limit: an amount that differs from the QuickBooks leg (a tip, a netted fee
 the first three days.
 
 
-## A real second row that looks like a matched one
+### A real second row that looks like a matched one
 
 A copy is recognized only once for each other source. From how the ordinary duplicate rule pairs
 rows, a matched bank row has at most **one** recognized copy from **each other source**: a feed row has
@@ -271,7 +328,7 @@ A statement opening cannot replace it (`record-opening --replace` is refused wit
 `opening_exists_other_source`).
 
 
-## Review fixes: near copies, released rows, undo, opening, reports
+### Review fixes: near copies, released rows, undo, opening, reports
 
 **Invariant.** The history path is never more permissive than the ordinary duplicate path. A row is
 skipped as a copy of a handled bank row only where the ordinary rule calls the pair exact (the same date,
@@ -302,8 +359,8 @@ the intake result lists) carries the exact answers the engine accepts now:
 `resolve-buffer` refuses any other answer, and any ID not in the list.
 
 **Reports.** The opening entry holds the year-to-date income and expense on the day before the history, so
-any range that contains that day and starts inside that fiscal year is wrong (December 2025 would show the
-whole year to date), not only one lump. `profit_and_loss` (and the monthly series) now refuse a range that
+any range that contains that day and starts inside that fiscal year is wrong in more than one lump (December 2025 would show the
+whole year to date). `profit_and_loss` (and the monthly series) now refuse a range that
 starts after the first day of that fiscal year and before the history starts, with the coverage error
 and `first_date` set to the history start. A range that starts on or before that fiscal year start holds
 the whole year; a range that starts on or after the history start holds only the history. Other reports

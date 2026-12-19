@@ -50,7 +50,7 @@
         <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
         <p>On a test computer, we checked the install, that Hermes finds the skills, and that the <code>books</code> command starts. No Hermes session has run the books from start to finish yet.</p>
       </div>
-      <p class="lead">Hermes can read skills from folders you list in its config file. List the skills inside your Slashbooks copy, and Hermes finds all 13. Hermes follows the steps, and code does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you open your books folder in Hermes and ask in plain words, such as &ldquo;what needs my review?&rdquo; or &ldquo;show me the balance sheet.&rdquo; Hermes follows the Slashbooks skills, and code does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -61,10 +61,49 @@
         <li>A books folder such as <code>~/Documents/books/</code>, outside the Slashbooks source. Each company gets its own folder inside it, such as <code>~/Documents/books/acme-co/</code>.</li>
       </ul>
 
-      <h2 id="get-slashbooks">Get Slashbooks</h2>
+      <h2 id="set-up-once">Set up once</h2>
+      <p>Hermes reads skills from folders you list in its config file. Setup puts a copy of Slashbooks in a hidden <code>.slashbooks</code> folder inside your books folder. Then you add three lines to <code>~/.hermes/config.yaml</code> so Hermes finds all 13 skills.</p>
+      <p>Setup is one terminal command and one small edit, done once. Both are in <a href="#for-agents-and-developers">For agents and developers</a> at the end of this page.</p>
+      <p>When setup is done, <code>hermes skills list</code> shows the 13 books skills. Start Hermes in your books folder.</p>
+
+      <h2 id="things-to-know">Things to know</h2>
+      <ul>
+        <li><code>hermes skills install</code> takes a registry name or a link to one SKILL.md file. It does not take a folder.</li>
+        <li>If you copy skills into <code>~/.hermes/skills/</code>, they cannot find the <code>books</code> command unless you also link it at <code>~/.hermes/scripts/books</code>.</li>
+      </ul>
+
+      <h2 id="try-it">Try the demo company</h2>
+      <p>Open <code>~/Documents/books</code> in Hermes and say:</p>
+      <blockquote>
+        <p>Let's setup the books for the demo company.</p>
+      </blockquote>
+      <p>The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm them. Then Hermes makes the demo books in a new folder and leaves three transactions for you to decide.</p>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;What needs my review?&rdquo;</strong> Hermes shows the held transactions one at a time, each with the engine&rsquo;s guess and its reason. Nothing posts until you answer.</li>
+        <li><strong>&ldquo;Show me the balance sheet.&rdquo;</strong> Hermes runs the report from your books and walks you through the main lines.</li>
+        <li><strong>&ldquo;Close last month.&rdquo;</strong> Hermes brings in new activity, checks the statements, and reports what still needs you.</li>
+      </ul>
+
+      <h2 id="official-docs">Official docs</h2>
+      <ul>
+        <li><a href="https://hermes-agent.nousresearch.com/docs/guides/work-with-skills">Hermes docs: Work with skills</a></li>
+        <li><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills">Hermes docs: Skills</a></li>
+      </ul>
+
+      <h2 id="help">If it does not work</h2>
+      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
+      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>These are the exact setup steps. Do them once.</p>
+      <h3 id="get-slashbooks">Get Slashbooks</h3>
       <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
 git clone https://github.com/giltotherescue/slashbooks .slashbooks</code></pre>
-      <h2 id="point-hermes-at-the-skills">Point Hermes at the skills</h2>
+      <h3 id="point-hermes-at-the-skills">Point Hermes at the skills</h3>
       <p>Add these lines to <code>~/.hermes/config.yaml</code>:</p>
       <pre><code>skills:
   external_dirs:
@@ -79,28 +118,7 @@ git clone https://github.com/giltotherescue/slashbooks .slashbooks</code></pre>
         </div>
         <figcaption>The config and skill list on our test computer. <a href="../../images/setup/hermes/01-external-dirs-skills-list.png">Open full size</a>.</figcaption>
       </figure>
-      <h2 id="things-to-know">Things to know</h2>
-      <ul>
-        <li><code>hermes skills install</code> takes a registry name or a link to one SKILL.md file. It does not take a folder.</li>
-        <li>If you copy skills into <code>~/.hermes/skills/</code>, they cannot find the <code>books</code> command unless you also link it at <code>~/.hermes/scripts/books</code>.</li>
-      </ul>
-
-      <h2 id="try-it">Try the demo company</h2>
-      <p>Open <code>~/Documents/books</code> in Hermes and say:</p>
-      <blockquote>
-        <p>Let's setup the books for the demo company.</p>
-      </blockquote>
-      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
-
-      <h2 id="official-docs">Official docs</h2>
-      <ul>
-        <li><a href="https://hermes-agent.nousresearch.com/docs/guides/work-with-skills">Hermes docs: Work with skills</a></li>
-        <li><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills">Hermes docs: Skills</a></li>
-      </ul>
-
-      <h2 id="help">If it does not work</h2>
-      <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
-      <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

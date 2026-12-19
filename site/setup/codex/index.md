@@ -1,8 +1,8 @@
 # Set up Slashbooks in Codex
 
-Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Codex finds the skills, and that the `books` command starts. No Codex session has run the books from start to finish yet.
+Status: Install checked. **Not tested end to end yet.** On a test computer, we checked the install, that Codex finds the skills, and that the `books` command starts. On a fresh home folder, we also ran the demo company and its reports from the command line. No Codex session has run the books from start to finish yet.
 
-Codex installs Slashbooks as a plugin. The plugin carries the skills and its own `books` command. Codex follows the steps, and code does the math.
+Once Slashbooks is installed, you open your books folder in Codex and ask in plain words, such as "import my QuickBooks export" or "what needs my review?" Codex follows the Slashbooks skills, and code does the math. Setup happens once: two terminal lines add the plugin, which carries the skills and its own `books` engine.
 
 ## Before you start
 
@@ -35,7 +35,7 @@ Run `codex plugin list` to check. Slashbooks should say **installed, enabled**. 
 ## Things to know
 
 - The Codex IDE extension does not run plugins. Use the CLI or the app.
-- If the marketplace does not show up in the Codex app, the [README](https://github.com/giltotherescue/slashbooks#for-developers) has a link that opens the Slashbooks plugin page directly.
+- If the marketplace does not show up in the Codex app, the [README](https://github.com/giltotherescue/slashbooks) has a link that opens the Slashbooks plugin page directly.
 - Start a new session after you install.
 - If Codex says `slashbooks` is already added from a different source, run `codex plugin marketplace remove slashbooks`, then the two install lines again.
 
@@ -45,7 +45,15 @@ Open `~/Documents/books` in Codex and say:
 
 > Let's setup the books for the demo company.
 
+The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks if you want to change any. After you confirm, Codex makes the demo books in a new folder and shows the three transactions waiting for your review.
+
 The demo uses a made-up company, so you can learn the steps before you connect real accounts.
+
+## What to ask next
+
+- **"What needs my review?"** Codex shows each waiting transaction with the engine's best guess and why it asked. You confirm it or pick another account.
+- **"Import my QuickBooks export."** Codex checks which QuickBooks Online reports you have, names any that are missing, and compares the imported history with QuickBooks before you rely on it.
+- **"Show me last year's profit."** Codex runs the profit and loss and gives you the totals in plain words.
 
 ## Official docs
 

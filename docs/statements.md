@@ -1,5 +1,78 @@
 # Financial statements
 
+Slashbooks makes the reports a lender, buyer or accountant expects. Code does
+all the math, to the cent, so the same books always give the same numbers. Your
+agent and any chart or spreadsheet only show those numbers.
+
+## What to ask your agent
+
+- "Show me last year's profit and loss." The agent runs the profit and loss
+  report for the dates you name. It shows income, costs and net income, and
+  explains the result in plain words.
+- "What did the balance sheet look like on June 30?" The agent shows what the
+  company owned, what it owed and the owner's equity on that date.
+- "Where did our cash go this quarter?" The agent shows the statement of cash
+  flows. Anything the engine could not place is listed under "Needs
+  classification" so you can see it.
+- "Compare this quarter with the same quarter last year." The agent runs the
+  report with both periods side by side, with the change in money and in
+  percent.
+- "Show me every charge in Software for January." The agent shows the account
+  register: each line, with a running balance.
+- "I want to see profit for each service line." The agent records that as a
+  reporting goal and proposes report categories. You approve any change before
+  it happens.
+
+## The reports
+
+- **Profit and loss.** Income and expenses for the dates you ask for. Gross
+  profit shows only when an account is named as a cost of sales, such as "Cost
+  of Goods Sold".
+- **Balance sheet.** What the company owns and owes on one day. Earnings from
+  earlier fiscal years show as one retained earnings line. This year's earnings
+  show as net income for the current period.
+- **Statement of cash flows.** Starts from net income and adds the cash effect of
+  each balance sheet change. A credit card counts as money owed, so a card charge
+  lowers profit before the card is paid. The engine never guesses where an
+  account belongs. Accounts it cannot place stay visible under "Needs
+  classification" and still count in the total.
+- **Trial balance.** Every account's balance. Earlier fiscal years are folded into
+  one retained earnings row, as in QuickBooks.
+- **General ledger and account registers.** Every posted line, so any number in a
+  report can be traced back to the transactions behind it.
+
+Changing the fiscal year only changes how later reports split the years. It
+never changes an entry or the balance sheet total. Like other settings, an agent
+can preview it and a person applies it. See [set the fiscal
+year](tax-handoff.md#set-the-fiscal-year).
+
+The cash flow statement checks that beginning cash plus the change equals the
+bank and cash balances at the end. That check catches damaged books. It cannot
+find a transaction that was never imported, or an account placed in the wrong
+group.
+
+## Tell the agent what you want to see
+
+You can tell your agent what the reports should help you track, such as profit
+for each service line, cash runway or what you took out of the business. The
+engine stores these goals. They change nothing by themselves. The agent reads
+them and proposes new categories or moves of past entries. A person approves
+each change. A move never deletes the original entry. It adds a reversal and a
+replacement, so the history stays readable. A month that is already closed
+cannot be changed this way. That is a question for your accountant.
+
+## When two statements cover the same month
+
+If you upload a corrected bank statement for a month that already has one, both
+are kept. The agent shows you both and asks which one is right. Choosing one
+changes no original file and no transaction. You can choose again later. After a
+change, the month must be reconciled again against the statement you chose.
+
+## For agents and developers
+
+The rest of this page is the exact reference your agent follows: commands, flags
+and output formats. You do not need it to do your books.
+
 The `books report` commands print the statements a buyer, lender or accountant expects. The engine
 computes every amount with `Decimal` math. A web page, a skill or a spreadsheet only displays the numbers.
 
@@ -15,7 +88,7 @@ computes every amount with `Decimal` math. A web page, a skill or a spreadsheet 
 Each command takes `--entity PATH`, `--format text|json` and `--output FILE`. The default output of
 `pnl`, `balance-sheet`, `trial-balance` and `general-ledger` did not change. The flags below are opt-in.
 
-## Statement structure: `--structure`
+### Statement structure: `--structure`
 
 `books report pnl` and `books report balance-sheet` with `--format json --structure` keep every existing
 field and add `schema_version: 2` and a `structure` object. `structure.lines` is the statement in print order.
@@ -43,7 +116,7 @@ Each line has:
 - The balance sheet structure adds `balanced` and `difference` (assets minus liabilities and equity).
 - With `--format text`, `--structure` changes nothing.
 
-## Retained earnings and net income
+### Retained earnings and net income
 
 The books have no closing entries. The balance sheet and the trial balance close earlier fiscal years when the report
 is made, in every view (cash, recorded and accrual), as QuickBooks and Xero do:
@@ -66,7 +139,7 @@ is made, in every view (cash, recorded and accrual), as QuickBooks and Xero do:
   whose income or expense rows moved to the current fiscal year has `meta.fiscal_start`, even when earlier years net to zero. A company with one fiscal year of activity gets the same output as before.
 - **Profit and loss.** It was always the period that you ask for, so it does not change.
 
-## Statement of cash flows
+### Statement of cash flows
 
 `books report cashflow --from DATE --to DATE` is the indirect method. It starts from net income and adds the
 effect on cash of each balance sheet change. On accrual-enabled books it starts from the net income of
@@ -84,7 +157,7 @@ reports. A cash book with no accrual records uses the account-name prefix.
 | Needs classification | every other account that changed: a payment processor or transfer balance, an other asset, an other liability with an unclear name, retained earnings |
 
 The engine does not guess. A "Needs classification" group is always visible and always counted in the net change in
-cash, so the statement still ties. A credit card is working capital, not cash: a card charge is an expense in net
+cash, so the statement still ties. A credit card is working capital. It is not cash: a card charge is an expense in net
 income and a larger card balance in the operating group. Opening balances are a starting point, never a cash flow (see below).
 
 Noncash asset acquisitions, such as equipment bought on account, financed directly by a loan, or
@@ -133,14 +206,14 @@ two groups and leaves the net change the same. If it fails, `reconciliation.ties
 }
 ```
 
-### Opening balances
+#### Opening balances
 
 An imported opening entry (QuickBooks opening or accrual opening) is part of the beginning balances, never a cash
 flow. An opening entry dated on the `--from` date is counted in the beginning balances. An opening entry dated after
 `--from` and on or before `--to` makes the beginning balances unknown, so the command refuses and gives the date to
 start from. An equity account whose name says opening is never placed in financing; it goes to "Needs classification".
 
-## Comparative periods: `--compare previous|prior_year`
+### Comparative periods: `--compare previous|prior_year`
 
 `--compare` works on `pnl`, `balance-sheet` and `cashflow`, in text and JSON. The engine computes the second period
 and joins the two by line. JSON output keeps the usual fields, adds `schema_version: 2`, `prior_totals`, a
@@ -179,20 +252,20 @@ imported coverage of an accrual company.
  "prior_amount": "700.00", "change": "800.00", "change_pct": "114.29", "pct_of_income": "75.00", "prior_pct_of_income": "70.00"}
 ```
 
-## Accrual books
+### Accrual books
 
 The same commands work on accrual books. The cash flow statement uses the changes in receivables, payables,
 prepaid, deferred revenue, customer deposits and accrued liabilities, found through the account `subtype`. Accounts
 that the engine cannot place go to "Needs classification". These are approximate:
 
-- An other liability or other asset without a recognized name is not placed. It is shown, not guessed.
+- An other liability or other asset without a recognized name is not placed. It is shown and never guessed.
 - Sales tax and payroll liabilities have no recognized name, so they go to "Needs classification".
 - Retained earnings and prior-period equity moves go to "Needs classification".
 - A gain or loss on the sale of a fixed asset is not split from the sale proceeds.
 - A period that starts inside an imported fiscal summary is refused with the first available date (the cutover). The P&L accepts such a period; a cash flow statement cannot, because the opening balances are its starting point. In `--compare`, a prior period like that is reported as having no data.
 
 
-## Correct a statement for the same account and period
+### Correct a statement for the same account and period
 
 Use `books statement list --entity PATH` to compare saved statements. It includes
 `replaced_by` and a `selection_revision`. Choose the correct imported statement:
@@ -227,14 +300,14 @@ differs from the books, the feed proof refuses the month (`statement_differs`)
 and readiness blocks with `statement_feed_differs`. See
 [month-end proof from a bank feed](imports.md#month-end-proof-from-a-bank-feed).
 
-## Reporting goals and report categories
+### Reporting goals and report categories
 
 A reporting goal records what the owner wants the reports to show, for example
 profit for each service line or cash on hand. The engine stores and validates the
 goals. No entry, category, rule or report changes because of them. An agent reads
 the goals and proposes categories or moves, and a person approves the changes.
 
-### The `reporting_goals` key
+#### The `reporting_goals` key
 
 `entity.json` keeps the goals in one key:
 
@@ -265,7 +338,7 @@ or `None` when the key is absent. It raises `ValueError` when the stored value i
 not valid. The key travels in the migration bundle with the rest of `entity.json`,
 and it does not change the report fingerprints of the bundle.
 
-### Record the goals: `books entity set-reporting-goals`
+#### Record the goals: `books entity set-reporting-goals`
 
 ```sh
 books entity set-reporting-goals PATH --goal profit_by_line --goal cash_runway --line Installs --line Repairs
@@ -292,8 +365,7 @@ books entity set-reporting-goals PATH --clear --apply
   takes, from the first read to the commit and any recovery. Directly before it
   replaces `entity.json`, it compares the file with the bytes that it read. If the
   file changed, the apply stops with `stale_preview` and writes nothing. Editors
-  that change `entity.json` without the company lock are not supported: the byte
-  checks narrow that window but cannot close it.
+  that change `entity.json` without the company lock are not supported. The byte checks narrow that window. They cannot close it.
 - `entity.json` is the state. When it holds a value that no `reporting-goals-set`
   event records (after a stop before the commit, or after a hand edit), the preview
   shows the warning `unrecorded_change`. An apply of that same value without a plan
@@ -311,7 +383,7 @@ books entity set-reporting-goals PATH --clear --apply
   `lines_need_line_goal`, `reporting_goals_too_large`, `invalid_line`, `repeated_line`,
   `nothing_to_set`, `clear_with_values`, `stale_preview`, `ledger_integrity`.
 
-### Add a report category: `books entity account-add --category`
+#### Add a report category: `books entity account-add --category`
 
 `books entity account-add PATH --account ACCOUNT --category` adds an income or
 expense category. With `--category` the command accepts only these shapes:
@@ -329,7 +401,7 @@ from earlier months into the new account, give an open date on or before the fir
 entry, for example `--open-date 2026-01-01`. For an account that exists, an earlier
 `--open-date` moves its open date back.
 
-### Move entries to another category: `books ledger reclassify`
+#### Move entries to another category: `books ledger reclassify`
 
 ```sh
 books ledger reclassify --entity PATH --from-account Income:Consulting --to-account Income:Installs --source-id ID --source-id ID

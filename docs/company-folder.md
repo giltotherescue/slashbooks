@@ -1,7 +1,20 @@
 # Your company folder
 
-Each company folder holds the books files and what Slashbooks keeps about that
-company. The main items are:
+Each company gets its own folder on your computer, such as
+`~/Documents/books/acme-co/`. The folder holds your books and what Slashbooks
+learns about the company. You own these files. You can back them up, read them,
+and keep them if you stop using Slashbooks.
+
+## What to ask your agent
+
+- "Set up books for this company here." The agent asks about your business, then
+  creates the company folder and shows you what it made.
+- "What is in my company folder?" The agent lists the main files and says what
+  each one is for.
+- "Make a Beancount copy of my books." The agent saves a plain text file of your
+  books in the folder and tells you where it is.
+
+## What is in the folder
 
 ```text
 acme-co/
@@ -15,29 +28,41 @@ acme-co/
 └── reports/
 ```
 
-By default, Slashbooks stores company data locally in the company directory you
-choose, and the plugin does not host your books. Optionally, during onboarding you can
-connect a folder to an online server that supports the Slashbooks client, where you and your
-accountant share the same books. The plugin, commands and accounting rules are the
-same in both cases. See [Local books and online books](cloud.md).
-
-Context and preferences live there too:
-
-- `business-profile.md` keeps human-readable business background and accountant
-  context.
-- `entity.json` stores structured settings such as legal structure, business
-  type, dates, mappings, and jurisdiction context.
-- `trust-policy.json` controls how conservative Slashbooks is before auto-posting
-  repeat transactions.
-- `learned-context/` records what Slashbooks learns from owner review decisions,
-  such as usual categories for counterparties.
-- `review-queue/` holds transactions waiting for owner judgment.
+- `business-profile.md` is plain background about your business, written for
+  people, including notes for your accountant.
+- `entity.json` holds settings such as legal structure, business type, dates,
+  account mappings, and where you are located.
+- `trust-policy.json` sets how careful Slashbooks is before it records a repeat
+  transaction on its own.
+- `learned-context/` records what Slashbooks learns from your review answers,
+  such as the usual category for a vendor.
+- `review-queue/` holds transactions waiting for your answer.
 - For local books, the books themselves are kept in a file in this folder too.
+
+By default, your books stay in this folder on your computer. The plugin does not
+host your books. If you want, you can link a folder to an online server during
+setup, so you and your accountant share the same books. The plugin, commands and
+accounting rules are the same either way. See
+[Local books and online books](cloud.md).
+
+## Keep it private
+
+Keep API keys in a `.env` file in the company folder, in your computer's
+password store, or in another private file that is never shared. Do not put API
+keys, bank exports, QuickBooks exports, your books, generated reports, or company
+folders in a public code repository.
+
+A Beancount copy is for reading only. Changes you make to it do not flow back
+into your books.
+
+## For agents and developers
+
+The rest of this page is the exact reference your agent follows. You do not
+need it to do your books.
 
 Credentials should live in `.env`, your OS credential store, or another local
 ignored secrets file. The `books` command reads `./.env` from the current company
-directory. Do not commit API keys, bank exports, QuickBooks exports, company
-ledgers, generated reports, or entity directories.
+directory.
 
 When you need a Beancount file to inspect the books or to use with another tool,
 make one from your books:

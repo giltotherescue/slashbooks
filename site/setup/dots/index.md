@@ -4,7 +4,7 @@ Status: From docs only. **Not tested end to end yet.** We have not tried these s
 
 Why partial: The Dots docs say a dot can start local Codex tasks. They do not say a dot loads Codex plugins itself. So the dot hands the work to Codex on your computer.
 
-A dot lives in the cloud. To work on books that stay on your computer, you connect that computer and let the dot start a local Codex task there. Codex runs the Slashbooks plugin, and code does the math.
+Once Slashbooks is set up, you ask your dot in plain words, such as "start a local Codex task in my books folder and close last month." A dot lives in the cloud. To work on books that stay on your computer, you connect that computer and let the dot start a local Codex task there. Codex runs the Slashbooks plugin, and code does the math. Setup happens once.
 
 ## Before you start
 
@@ -22,6 +22,19 @@ You need:
 3. Select **Allow**, then **Allow access**.
 4. Keep that computer online with the ChatGPT app open.
 5. Ask your dot to start a local Codex task in `~/Documents/books` to set up the demo company.
+
+## What to ask
+
+Once your computer is connected, ask your dot to hand the work to Codex on that computer. To start with the demo company, say:
+
+> Start a local Codex task in ~/Documents/books to set up the demo company.
+
+Codex then follows the Slashbooks setup skill. It shows made-up answers for Northstar Metrics LLC, asks you to confirm them, and makes the demo books in a new folder with three transactions for you to review.
+
+Later requests work the same way. Name the folder and say what you need:
+
+- **"Start a local Codex task in ~/Documents/books/acme-co and show me what needs my review."** Codex lists each waiting transaction with the engine's best guess.
+- **"Start a local Codex task in ~/Documents/books/acme-co and close last month."** Codex brings in new activity, checks each account against its statement, and reports what is left.
 
 ## Things to know
 
