@@ -114,6 +114,49 @@ class RecordBatchTests(unittest.TestCase):
             record_batch(self.entity, {"categories": [{"category": CAT}]})
         self.assertEqual(entry_count(self.entity), 0)
 
+    def test_two_spellings_of_one_bank_row_record_once(self) -> None:
+        _add_pending_categorization(self.entity, "banksync:dup-1", "Vendor Dup", amount="-7.00")
+        before = entry_count(self.entity)
+        result = record_batch(self.entity, self.doc(transfers=[], categories=[
+            {"category": CAT, "source_ids": ["banksync:dup-1", "dup-1"]}]))
+        self.assertEqual([o["status"] for o in result["outcomes"]], ["recorded", "refused"])
+        self.assertEqual(result["outcomes"][1]["code"], "duplicate_source")
+        self.assertEqual(entry_count(self.entity), before + 1)
+
+    def _stop_after_ledger_commit(self):
+        from bookkeeping import queue as qm
+        real = qm._remove_many_from_pending_categorization
+        calls = {"n": 0}
+
+        def boom(*a, **k):
+            calls["n"] += 1
+            raise OSError("stopped after ledger commit")
+        return patch.object(qm, "_remove_many_from_pending_categorization", boom), real
+
+    def test_resubmit_after_stop_between_ledger_commit_and_queue_confirmation(self) -> None:
+        stopper, _ = self._stop_after_ledger_commit()
+        with stopper:
+            first = record_batch(self.entity, self.doc())
+        self.assertGreater(entry_count(self.entity), 0)
+        self.assertNotEqual(first["counts"]["recorded"], 3)
+        posted = entry_count(self.entity)
+        again = record_batch(self.entity, self.doc())
+        self.assertEqual(entry_count(self.entity), posted)  # nothing written twice
+        self.assertEqual([o["status"] for o in again["outcomes"]], ["recorded"] * 3)
+        for item_id in ("cat-1", "cat-2"):
+            self.assertEqual(read_queue_item(self.entity, item_id)["status"], "confirmed")
+        pair = again["outcomes"][0]["item_id"]
+        self.assertEqual(read_queue_item(self.entity, pair)["status"], "confirmed")
+
+    def test_a_category_cannot_take_a_leg_of_an_open_transfer_proposal(self) -> None:
+        from bookkeeping.queue import propose_transfer
+        propose_transfer(self.entity, ["bank-pay", "card-pay"], "r")
+        before = entry_count(self.entity)
+        result = record_batch(self.entity, self.doc(transfers=[], categories=[
+            {"category": CAT, "source_ids": ["bank-pay", "cat-1"]}]))
+        self.assertEqual([o["code"] for o in result["outcomes"]], ["conflicting_proposal", None])
+        self.assertEqual(entry_count(self.entity), before + 1)
+
     def test_cli_prints_json_outcomes_and_replays(self) -> None:
         import contextlib
         import io

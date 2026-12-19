@@ -19,6 +19,7 @@ from .entity import Entity
 
 SCHEMA_VERSION = 1
 RECORDED, REFUSED, HELD = "recorded", "refused", "held"
+OPEN = ("open", "reopened")
 
 # Message fragments of the plain ValueErrors the queue raises, mapped to stable codes.
 _MESSAGE_CODES = (
@@ -118,13 +119,29 @@ def record_batch(entity: Entity, document: Any) -> dict:
     transfers, categories, session_id, learn = _validate_input(document)
     outcomes: list[dict] = []
     claimed: set[str] = set()
+    # Staged legs of transfer pairs that are proposed and still open: a category decision must not take one.
+    pair_legs: set[str] = set()
+    for open_item in q.list_queue_items(entity):
+        if open_item.get("status") in q.ACTIONABLE_QUEUE_STATUSES and open_item.get("proposal_type") == "transfer-pair":
+            for leg in open_item.get("source_ids") or []:
+                pair_legs |= q.source_id_variants(leg)
+
+    def spellings(ids: list[str]) -> list[frozenset[str]]:
+        return [q.source_id_variants(i) for i in ids]
 
     def duplicate(kind: str, ids: list[str], category: Optional[str] = None) -> Optional[dict]:
-        if len(set(ids)) != len(ids) or claimed & set(ids):
+        # ``cat-1`` and ``banksync:cat-1`` name one bank row: every spelling counts as the same source.
+        groups = spellings(ids)
+        flat = [v for g in groups for v in g]
+        if len(set(flat)) != len(flat) or claimed & set(flat):
             return _outcome(kind, REFUSED, source_ids=ids, category=category, code="duplicate_source",
-                            message="A source ID may appear in only one decision of a batch.")
-        claimed.update(ids)
+                            message="A source row may appear in only one decision of a batch.")
+        claimed.update(flat)
         return None
+
+    def needs_recovery(ids: list[str]) -> bool:
+        """True when an earlier run may have committed the ledger write but not the staging and queue cleanup."""
+        return any(q._get_pending_txn(entity, i) is None for i in ids) or bool(q._posted_source_ids(entity, ids))
 
     # -- transfers: one proposal and one confirmation each (a pair is its own ledger write) -------------------------
     for pair in transfers:
@@ -137,6 +154,14 @@ def record_batch(entity: Entity, document: Any) -> dict:
         existing = _read_item(entity, item_id) if item_id else None
         if existing and existing.get("status") == "confirmed":
             outcomes.append(_outcome("transfer", RECORDED, source_ids=ids, item_id=item_id, replayed=True))
+            continue
+        if existing and existing.get("status") in OPEN and needs_recovery(ids):
+            # An earlier run stopped after the ledger commit: finish from the open proposal and its receipt.
+            try:
+                q.confirm_transfer(entity, item_id, session_id)
+                outcomes.append(_outcome("transfer", RECORDED, source_ids=ids, item_id=item_id, replayed=True))
+            except Exception as exc:  # noqa: BLE001
+                outcomes.append(_fail("transfer", exc, source_ids=ids, item_id=item_id, item_open=True))
             continue
         try:
             sources = q._proposal_sources(entity, "match_transfer", ids)
@@ -177,6 +202,23 @@ def record_batch(entity: Entity, document: Any) -> dict:
                         "category", REFUSED, source_ids=ids, category=category, item_id=source_id,
                         code="already_recorded_other_category",
                         message=f"Already recorded as {existing.get('confirmed_category')}; use queue correct."))
+                continue
+            if (existing and existing.get("status") in OPEN
+                    and existing.get("proposal_type") in (None, "category")
+                    and existing.get("proposed_category") == category and needs_recovery(ids)):
+                try:
+                    q.confirm(entity, source_id, session_id, learn=learn)
+                    outcomes.append(_outcome("category", RECORDED, source_ids=ids, category=category,
+                                             item_id=source_id, replayed=True))
+                except Exception as exc:  # noqa: BLE001
+                    outcomes.append(_fail("category", exc, source_ids=ids, category=category,
+                                          item_id=source_id, item_open=True))
+                continue
+            if q.source_id_variants(source_id) & pair_legs:
+                outcomes.append(_outcome(
+                    "category", REFUSED, source_ids=ids, category=category, item_id=source_id,
+                    code="conflicting_proposal",
+                    message="This row is one side of an open transfer proposal; resolve the pair first."))
                 continue
             try:
                 txn, = q._proposal_sources(entity, "categorize", ids)
