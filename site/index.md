@@ -125,6 +125,8 @@ Ask "What is waiting for my review?" and the agent shows each one. Here is one o
 
 The engine posts nothing for it until you answer.
 
+[Watch the 73-second demo video](https://slashbooks.org/video/slashbooks-demo.mp4) (MP4, no sound). It shows real terminal output for Northstar Metrics LLC, a made-up company: install, the demo books, three items waiting for review, and last year's profit and loss. The step where you ask your agent is a title card, not a recording of an agent.
+
 ## Common questions
 
 ### Does the AI do the math?
