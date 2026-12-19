@@ -125,6 +125,21 @@ class ShardTests(unittest.TestCase):
         self.assertEqual(len(shares), 5)
         print("shard write shares:", {k: f"{v:.2%}" for k, v in shares.items()}, "of", total, "bytes")
 
+    def test_load_refuses_a_key_of_the_wrong_type(self) -> None:
+        files = viewstore.split_view(self.view)
+        path = next(p for p in files if p.startswith("audit_events/"))
+        document = json.loads(files[path])
+        document["rows"][0][0] = str(document["rows"][0][0])
+        files[path] = json.dumps(document)
+        with self.assertRaises(ValueError):
+            viewstore.load_view(files)
+        path = next(p for p in files if p.startswith("bank_rows/"))
+        document = json.loads(files[path])
+        document["rows"][0][0] = 7
+        files[path] = json.dumps(document)
+        with self.assertRaises(ValueError):
+            viewstore.load_view(files)
+
     def test_rename_and_reset_rewrite_everything(self) -> None:
         change_set = changeset._empty(1)
         change_set["accounts"]["renamed"] = [{"from": "A", "to": "B", "audit_event_id": 1}]

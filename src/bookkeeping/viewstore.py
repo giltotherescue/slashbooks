@@ -11,7 +11,12 @@ Host loop::
     files = viewstore.split_view(view)                          # first write, or after a full read
     plan = viewstore.plan_write(new_view, change_set, existing_paths=stored_paths)
     put(plan.writes); delete(plan.deletes)                      # plan.full is True when every shard is rewritten
+    stored_paths = (set(stored_paths) | set(plan.writes)) - set(plan.deletes)   # refresh after every plan
     view = viewstore.load_view(read_all(stored_paths))          # replays to the same view, digest checked
+
+The planner only computes file changes. The host owns publication of one coherent snapshot: it serializes writers for
+a company, and it does a full read (``changeset.read_view``) and a full ``split_view`` when ``load_view`` refuses or a
+partial publication is observed.
 """
 
 from __future__ import annotations
@@ -176,6 +181,9 @@ def load_view(files: Mapping[str, str], *, verify: bool = True) -> dict[str, Any
         if section not in SECTION_BUCKETS or not path.startswith(section + "/"):
             raise ValueError(f"The shard {path} is not in the folder of its section.")
         for key, value in document["rows"]:
+            wanted = int if section in _INT_SECTIONS else str
+            if type(key) is not wanted:
+                raise ValueError(f"The shard {path} holds a row key of the wrong type: do a full read.")
             if bucket(section, key) != int(path.rsplit("/", 1)[1][:-5], 16):
                 raise ValueError(f"The shard {path} holds a row of another bucket.")
             if section == "seen_ids":
