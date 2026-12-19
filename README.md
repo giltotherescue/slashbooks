@@ -45,11 +45,14 @@ The agent shows the onboarding questions with Northstar's made-up answers and
 asks if you want to change any of them. Then it builds the books and leaves a few
 transactions for you to review.
 
-**Watch it first.** [![Slashbooks demo: install, the Northstar books, three items to review, and the profit and loss. Click to play the 73-second silent video.](site/images/demo-video-poster.png)](site/video/slashbooks-demo.mp4)
+**Watch it first.**
 
-[Play the 73-second video](site/video/slashbooks-demo.mp4) (silent MP4; GitHub opens
-it on its own page). Every terminal line is real output for the made-up Northstar
-company. The step where you ask your agent is a title card, not a recording of an agent.
+<video src="https://github.com/giltotherescue/slashbooks/raw/main/site/video/slashbooks-demo.mp4" poster="https://github.com/giltotherescue/slashbooks/raw/main/site/images/demo-video-poster.png" controls muted preload="none" width="100%"></video>
+
+[Play the 73-second video](https://github.com/giltotherescue/slashbooks/raw/main/site/video/slashbooks-demo.mp4)
+(silent MP4; if the player above does not load, this link downloads it). Every
+terminal line is real output for the made-up Northstar company. The step where
+you ask your agent is a title card, not a recording of an agent.
 
 **In a terminal.** You need Python 3.11 or newer and git. On macOS or Linux, run:
 
