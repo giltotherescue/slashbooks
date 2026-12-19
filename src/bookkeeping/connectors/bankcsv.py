@@ -1110,6 +1110,18 @@ def _statement_metadata(parsed: ParsedCsv, markers: list[JsonObject], kind: str 
                         "card account; they were not recorded.")
 
     balances = [r.balance for r in parsed.rows]
+    # The final row can prove a closing amount, but not a printed period end.
+    if (kind == "asset" and opening and opening.get("date") and not closing and not unreadable
+            and opening["date"] <= dates[0] and [r.date for r in parsed.rows] == dates
+            and dates.count(dates[-1]) == 1 and balances[-1] is not None):
+        running = opening["amount"]
+        for row in parsed.rows:
+            running += row.amount
+            if row.balance is not None and row.balance != running:
+                break
+        else:
+            meta["closing_balance"] = balances[-1]
+            meta["balance_source"] = "file_summary_and_running_balance"
     if any(b is not None for b in balances) and meta["balance_source"] is None:
         relation = _balance_relation([r.amount for r in parsed.rows], balances)
         if relation is None:

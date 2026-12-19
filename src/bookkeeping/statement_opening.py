@@ -15,12 +15,13 @@ tie-out leaves it out of the period movement.
 
 The amount is the statement's printed opening balance (``opening-source:
 printed``) or, when the file has none (most CSV exports), an amount a person
-enters (``opening-source: person``). A printed balance wins: a typed amount is
-refused when the statement has one.
+enters (``opening-source: person``) or a balance calculated from the closing
+amount they supplied (``opening-source: person_closing_balance``). A typed amount is
+refused when the statement has a printed opening.
 
 The entry is recorded only when it is the account's opening:
 
-* a statement is saved with a confirmed period, in the company currency, or a
+* a statement has an eligible opening day, in the company currency, or a
   person names the account and the day;
 * no statement for the account starts earlier;
 * nothing in the books for the account is dated before that day;
@@ -72,7 +73,7 @@ def _not_eligible(statement_id: str, account: str | None, reason: str, message: 
             "reason": reason, "message": message, **detail}
 
 
-def _find_record(entity_path: Path, statement_id: str) -> JsonObject:
+def _find_record(entity_path: Path, statement_id: str, *, from_closing: bool) -> JsonObject:
     from . import coverage
 
     for doc in coverage.load_statement_documents(entity_path):
@@ -82,6 +83,16 @@ def _find_record(entity_path: Path, statement_id: str) -> JsonObject:
            for doc in coverage.load_statement_documents(entity_path, include_replaced=True)):
         raise StatementOpeningError("statement_replaced",
                                     f"Statement {statement_id} was replaced by another statement for the same period.")
+    # Pending imports are not coverage. Use only a row-dated closing calculation
+    # or a printed, dated opening corroborated by the running balance.
+    from .statement_import import load_statement_records
+    for doc in load_statement_records(entity_path):
+        if (doc.get("statement_id") == statement_id and doc.get("period_confirmed") is False
+                and not doc.get("replaced_by") and doc.get("status") != "needs_review"
+                and doc.get("format") == "csv"
+                and ((from_closing and doc.get("period_source") == "transactions" and doc.get("first_transaction_date"))
+                     or doc.get("balance_source") == "file_summary_and_running_balance")):
+            return doc
     raise StatementOpeningError("statement_not_found",
                                 f"No saved statement with a confirmed period has the ID {statement_id}.")
 
@@ -190,7 +201,7 @@ def recorded_opening(entity_path: Path | str, found: JsonObject, account: str) -
     ``amount`` is the presentation amount of ``account`` (money held for a bank account, money owed for a card
     or loan), in ``currency``. ``entry`` and ``entry_fingerprint`` are the serialized entry of
     ``books_policy_check.reviewed_entry`` (the same document an opening preview prints as ``proposed_entry``).
-    ``opening_source`` is ``printed`` or ``person`` for a statement opening, and ``None`` for another source.
+    ``opening_source`` identifies the printed, entered or calculated opening, or is ``None`` for another source.
     """
     from .ledger.books_policy_check import entry_fingerprint, reviewed_entry
     from .ledger.store import LedgerStore, default_store_path
@@ -261,15 +272,15 @@ def _books_facts(store: Any, account: str, start: date) -> JsonObject:
     return {"earlier_posting": earlier, "openings": openings, "books_start": first_entry}
 
 
-def _amount(value: Any) -> Decimal:
+def _amount(value: Any, option: str = "--amount") -> Decimal:
     from .coverage import _parse_amount
 
     try:
         parsed = _parse_amount(value)
     except ValueError as exc:
-        raise StatementOpeningError("invalid_amount", f"--amount: {exc}") from exc
+        raise StatementOpeningError("invalid_amount", f"{option}: {exc}") from exc
     if parsed is None:
-        raise StatementOpeningError("invalid_amount", "--amount needs a decimal amount such as 7907.82.")
+        raise StatementOpeningError("invalid_amount", f"{option} needs a decimal amount such as 7907.82.")
     return parsed
 
 
@@ -363,17 +374,19 @@ def _opening_exclusions(
 
 
 def record_opening(entity_path: Path | str, statement_id: str | None = None, *, account: str | None = None,
-                   on: str | None = None, amount: str | None = None, replace: bool = False,
+                   on: str | None = None, amount: str | None = None, closing_balance: str | None = None,
+                   replace: bool = False,
                    dry_run: bool = False, disposition_basis: OpeningDispositionBasis | None = None,
                    expected_entry_fingerprint: str | None = None) -> JsonObject:
     """Record (or, with ``dry_run``, show) an account's opening entry.
 
-    Three forms:
+    Four forms:
 
     * ``statement_id``: the printed opening balance of that saved statement (``opening_source: printed``).
     * ``statement_id`` and ``amount``: a person's amount for a saved statement that has no printed opening
       balance, dated on its first day (``opening_source: person``). A printed opening balance wins, so the
-      amount is refused when the statement has one.
+      amount is refused when the statement has a printed opening.
+    * ``statement_id`` and ``closing_balance``: subtract the rows in statement sign from the supplied closing.
     * ``account``, ``on`` and ``amount``: a person's amount for the account on the first day the books cover
       for it (``opening_source: person``), with no saved statement.
 
@@ -411,6 +424,10 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
     if not statement_id and not (account and on and amount is not None):
         raise StatementOpeningError("choose_one_form",
                                     "Pass --statement-id, or --account, --on and --amount for an amount a person enters.")
+    if closing_balance is not None and (not statement_id or amount is not None):
+        raise StatementOpeningError("choose_one_form", "Use --closing-balance with --statement-id and omit --amount.")
+    closing = None if closing_balance is None else _amount(closing_balance, "--closing-balance")
+    calculation = {}
     typed = None if amount is None else _amount(amount)
     entity_path = Path(entity_path)
     if disposition_basis is not None:
@@ -445,7 +462,7 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
                                  "The ledger for the reviewed opening is unavailable.")
         label = ""
         if statement_id:
-            record = _find_record(entity_path, statement_id)
+            record = _find_record(entity_path, statement_id, from_closing=closing is not None)
             account = str(record.get("account") or "")
             label = str(record.get("source") or "")
             ref = statement_id
@@ -455,14 +472,23 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
             # A period taken from the rows (--period-from-rows) starts on the first row day. An opening balance
             # from the file (for example a balance column) is the balance on that day, so it can be used too.
             from_rows = "transactions" in (record.get("coverage_basis"), record.get("period_source"))
-            if record.get("period_confirmed") is False and not from_rows:
+            dated_opening = (record.get("balance_source") == "file_summary_and_running_balance"
+                             and record.get("opening_balance_date") == record.get("period_start")
+                             and record.get("tieout", {}).get("status") == "matches")
+            if record.get("period_confirmed") is False and not (from_rows or dated_opening):
                 return _not_eligible(ref, account, "period_unconfirmed",
                                      "The statement period is not confirmed from the printed statement.")
             printed = record.get("opening_balance")
-            if typed is not None and printed not in (None, ""):
+            if (typed is not None or closing is not None) and printed not in (None, ""):
                 return _not_eligible(ref, account, "printed_opening_exists",
                                      f"The statement has a printed opening balance of {printed}. The printed "
-                                     "balance is used; run the command without --amount.", printed_opening=str(printed))
+                                     "balance is used; omit --amount and --closing-balance.", printed_opening=str(printed))
+            if closing is not None:
+                if record.get("transactions_total") in (None, ""):
+                    return _not_eligible(ref, account, "missing_rows_total", "The saved statement has no rows total.")
+                rows_total = Decimal(str(record["transactions_total"])) * presentation_sign(account)
+                typed = closing - rows_total
+                calculation = {"rows_total": format(rows_total, ".2f"), "closing_balance": format(closing, "f")}
             if typed is None and printed in (None, ""):
                 return _not_eligible(ref, account, "no_opening_balance",
                                      "The saved statement has no printed opening balance. Ask the person for the "
@@ -511,8 +537,10 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
             except (OSError, ValueError, TypeError, KeyError, AttributeError):
                 return _not_eligible(ref, account, "opening_disposition_basis_changed",
                                      "The opening or its outside-books decisions changed. Review them again.")
-        source = provenance.caller_kind() if typed is not None else "printed"
         caller = provenance.caller_kind()
+        source = caller if typed is not None else "printed"
+        if closing is not None:
+            source = f"{caller}_closing_balance"
         amount_ledger = (presented * presentation_sign(account)).quantize(Decimal("0.01"))
 
         facts = _books_facts(store, account, start)
@@ -618,6 +646,7 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
         result: JsonObject = {
             "statement_id": statement_id, "account": account, "date": start.isoformat(),
             "opening_balance": format(presented, "f"), "opening_source": source, "caller_kind": caller,
+            **calculation,
             "currency": currency,
             "source_id": source_id,
             "postings": [{"account": account, "amount": format(amount_ledger, "f")},
@@ -638,9 +667,12 @@ def record_opening(entity_path: Path | str, statement_id: str | None = None, *, 
 
         name = label or account.split(":")[-1].replace("-", " ")
         narration = (f"Opening balance from the {name} statement" if source == "printed"
-                     else f"Opening balance for {name}, entered by {_ENTERED_BY[source]}")
+                     else f"Opening balance for {name} from a closing balance entered by {_ENTERED_BY[caller]}"
+                     if closing is not None else f"Opening balance for {name}, entered by {_ENTERED_BY[caller]}")
         meta = [("source-id", source_id), ("import-source", IMPORT_SOURCE), ("opening-source", source),
                 ("opening-balance", format(presented, "f"))]
+        if calculation:
+            meta.extend([("closing-balance", calculation["closing_balance"]), ("rows-total", calculation["rows_total"])])
         if statement_id:
             meta.append(("statement-id", statement_id))
         if from_rows:
