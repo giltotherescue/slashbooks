@@ -65,7 +65,7 @@ Each agent has its own setup guide. Not tested end to end yet. We checked instal
 
 - Install as a plugin: [Claude Cowork](https://slashbooks.org/setup/claude-cowork/), [Claude Code](https://slashbooks.org/setup/claude-code/), [Codex](https://slashbooks.org/setup/codex/), [Antigravity](https://slashbooks.org/setup/antigravity/)
 - Add the skills folder: [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/), [Cline](https://slashbooks.org/setup/cline/), [OpenCode](https://slashbooks.org/setup/opencode/), [Amp](https://slashbooks.org/setup/amp/), [Goose](https://slashbooks.org/setup/goose/), [OpenClaw](https://slashbooks.org/setup/openclaw/), [Hermes](https://slashbooks.org/setup/hermes/), [Kilo Code](https://slashbooks.org/setup/kilo-code/), [Qwen Code](https://slashbooks.org/setup/qwen-code/), [Crush](https://slashbooks.org/setup/crush/), [Zed](https://slashbooks.org/setup/zed/)
-- Partial: [Gemini CLI](https://slashbooks.org/setup/gemini-cli/), [Grok Bot](https://slashbooks.org/setup/grok-bot/), [Dots](https://slashbooks.org/setup/dots/), [Aider](https://slashbooks.org/setup/aider/)
+- Partial: [Gemini CLI](https://slashbooks.org/setup/gemini-cli/), [Aider](https://slashbooks.org/setup/aider/)
 - Any other agent that can run terminal commands can use the engine directly. See the [notes for agents and developers](https://slashbooks.org/setup/#cli).
 
 ## What it does
@@ -253,8 +253,6 @@ books queue show --entity . --item demo-review-001
   - [Crush](https://slashbooks.org/setup/crush/)
   - [Zed](https://slashbooks.org/setup/zed/)
   - [Gemini CLI](https://slashbooks.org/setup/gemini-cli/)
-  - [Grok Bot](https://slashbooks.org/setup/grok-bot/)
-  - [Dots](https://slashbooks.org/setup/dots/)
   - [Aider](https://slashbooks.org/setup/aider/)
 - [Sample report](https://slashbooks.org/sample-report/)
 - [FAQ](https://slashbooks.org/faq/)

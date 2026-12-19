@@ -121,7 +121,7 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
       <h3 id="start-crush">Start Crush</h3>
       <pre><code>cd ~/Documents/books
 crush</code></pre>
-      <p>The first time, Crush asks you to pick a model provider. Skills marked for the menu show in the command palette (Ctrl+P). You can also ask: "What skills do you have?" To check from the terminal, start Crush in your books folder once. Then <code>crush logs</code> shows a line like <code>Successfully loaded skill name=books</code> for each books skill.</p>
+      <p>The first time, Crush asks you to pick a model provider. Skills marked for the menu show in the command palette (Ctrl+P). You can also ask: "What skills do you have?" To check from the terminal, start Crush once with debug logging (<code>crush -d</code>) in your books folder. Plain <code>crush</code> does not write skill-loading lines to the log. Then <code>crush logs</code> shows a line like <code>Successfully loaded skill name=books</code> for each books skill.</p>
       <figure class="shot">
         <div class="shot-frame" tabindex="0" role="group" aria-label="Screenshot, scrolls sideways">
           <picture>
@@ -168,8 +168,6 @@ crush</code></pre>
         <p class="guide-nav-head">Partial</p>
         <ul>
           <li><a href="/setup/gemini-cli/">Gemini CLI</a></li>
-          <li><a href="/setup/grok-bot/">Grok Bot</a></li>
-          <li><a href="/setup/dots/">Dots</a></li>
           <li><a href="/setup/aider/">Aider</a></li>
         </ul>
       </nav>

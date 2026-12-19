@@ -92,7 +92,7 @@ cd ~/Documents/books
 crush
 ```
 
-The first time, Crush asks you to pick a model provider. Skills marked for the menu show in the command palette (Ctrl+P). You can also ask: "What skills do you have?" To check from the terminal, start Crush in your books folder once. Then `crush logs` shows a line like `Successfully loaded skill name=books` for each books skill.
+The first time, Crush asks you to pick a model provider. Skills marked for the menu show in the command palette (Ctrl+P). You can also ask: "What skills do you have?" To check from the terminal, start Crush once with debug logging (`crush -d`) in your books folder. Plain `crush` does not write skill-loading lines to the log. Then `crush logs` shows a line like `Successfully loaded skill name=books` for each books skill.
 
 ![Terminal in ~/Documents/books showing Crush log lines that say Successfully loaded skill for books and the other 12 books skills in .agents/skills, then the books skill launcher printing its usage line.](https://slashbooks.org/images/setup/crush/01-logs-skills-loaded.png)
 

@@ -27,9 +27,10 @@ Setup is a few terminal commands, run once. They are in [For agents and develope
 
 ## Things to know
 
-- `cline skill add` makes copies. After you update Slashbooks with `git -C .slashbooks pull`, run it again.
+- `cline skill add` makes copies. After you update Slashbooks with `git -C .slashbooks pull`, run it again. If your version opens an interactive skill picker, select the `books` skills (or pass `--skill '*' -a cline -y`).
 - Cline's docs suggest `.cline/skills/`. The CLI put the skills in `.agents/skills/`. Cline reads both. Keep one set to avoid doubles.
 - Without the `.agents/scripts/books` link, the copied skills cannot find the `books` command.
+- On first CLI run in `~/Documents/books`, Cline asks you to trust the workspace folder (in non-interactive CLI runs, set `CLINE_TRUST_WORKSPACE=1`).
 
 ## Try the demo company
 

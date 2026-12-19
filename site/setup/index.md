@@ -42,8 +42,6 @@ These apps read skill folders. Setup is a few terminal commands, run once. Each 
 These work with extra steps or have limits. Each page says why.
 
 - [Gemini CLI](https://slashbooks.org/setup/gemini-cli/): Install checked. Installs the skills as copies. Add one link so they find the books command.
-- [Grok Bot](https://slashbooks.org/setup/grok-bot/): From docs only. Runs commands on your Mac or Windows computer through the desktop app.
-- [Dots](https://slashbooks.org/setup/dots/): From docs only. A dot can start a local Codex task on a computer you connect.
 - [Aider](https://slashbooks.org/setup/aider/): From docs only. No skills system. Load the main skill with `/read` and run books with `/run`.
 
 ## Claude Cowork

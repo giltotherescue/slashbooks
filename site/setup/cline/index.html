@@ -73,9 +73,10 @@
       </ol>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
-        <li><code>cline skill add</code> makes copies. After you update Slashbooks with <code>git -C .slashbooks pull</code>, run it again.</li>
+        <li><code>cline skill add</code> makes copies. After you update Slashbooks with <code>git -C .slashbooks pull</code>, run it again. If your version opens an interactive skill picker, select the <code>books</code> skills (or pass <code>--skill '*' -a cline -y</code>).</li>
         <li>Cline's docs suggest <code>.cline/skills/</code>. The CLI put the skills in <code>.agents/skills/</code>. Cline reads both. Keep one set to avoid doubles.</li>
         <li>Without the <code>.agents/scripts/books</code> link, the copied skills cannot find the <code>books</code> command.</li>
+        <li>On first CLI run in <code>~/Documents/books</code>, Cline asks you to trust the workspace folder (in non-interactive CLI runs, set <code>CLINE_TRUST_WORKSPACE=1</code>).</li>
       </ul>
 
       <h2 id="try-it">Try the demo company</h2>
@@ -163,8 +164,6 @@ ln -s ../../.slashbooks/scripts/books .agents/scripts/books</code></pre>
         <p class="guide-nav-head">Partial</p>
         <ul>
           <li><a href="/setup/gemini-cli/">Gemini CLI</a></li>
-          <li><a href="/setup/grok-bot/">Grok Bot</a></li>
-          <li><a href="/setup/dots/">Dots</a></li>
           <li><a href="/setup/aider/">Aider</a></li>
         </ul>
       </nav>

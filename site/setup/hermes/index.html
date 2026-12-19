@@ -104,7 +104,7 @@
       <pre><code>mkdir -p ~/Documents/books &amp;&amp; cd ~/Documents/books
 git clone https://github.com/giltotherescue/slashbooks .slashbooks</code></pre>
       <h3 id="point-hermes-at-the-skills">Point Hermes at the skills</h3>
-      <p>Add these lines to <code>~/.hermes/config.yaml</code>:</p>
+      <p>Edit <code>~/.hermes/config.yaml</code>. If the file already has a <code>skills:</code> section (a fresh Hermes config does), add <code>external_dirs:</code> inside that existing section instead of pasting a second <code>skills:</code> heading. Hermes rejects duplicate keys and ignores the file until fixed. If the file does not have a <code>skills:</code> section yet, add:</p>
       <pre><code>skills:
   external_dirs:
     - ~/Documents/books/.slashbooks/skills</code></pre>
@@ -151,8 +151,6 @@ git clone https://github.com/giltotherescue/slashbooks .slashbooks</code></pre>
         <p class="guide-nav-head">Partial</p>
         <ul>
           <li><a href="/setup/gemini-cli/">Gemini CLI</a></li>
-          <li><a href="/setup/grok-bot/">Grok Bot</a></li>
-          <li><a href="/setup/dots/">Dots</a></li>
           <li><a href="/setup/aider/">Aider</a></li>
         </ul>
       </nav>
