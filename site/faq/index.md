@@ -74,7 +74,8 @@ Use a bank feed through BankSync, connect Stripe or Mercury, or give the agent s
 
 ## Still have a question?
 
-- [How Slashbooks works](https://slashbooks.org/how-it-works/)
+- [How Slashbooks works](https://slashbooks.org/how-it-works/) and [can an AI agent do small-business bookkeeping?](https://slashbooks.org/can-an-ai-agent-do-bookkeeping/)
+- [How to switch from QuickBooks to a coding agent](https://slashbooks.org/switch-from-quickbooks/) and [accountant and tax-time handoff](https://slashbooks.org/accountant-tax-handoff/)
 - [Setup guides](https://slashbooks.org/setup/)
-- [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/) and [vs outsourced bookkeeping](https://slashbooks.org/vs-bench/)
+- [Slashbooks vs QuickBooks](https://slashbooks.org/vs-quickbooks/), [vs outsourced bookkeeping](https://slashbooks.org/vs-bench/), [vs Beancount](https://slashbooks.org/vs-beancount/), and [vs hledger](https://slashbooks.org/vs-hledger/)
 - [Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Do not post bank data or account numbers.

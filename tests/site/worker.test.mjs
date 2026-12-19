@@ -116,7 +116,12 @@ test("HEAD on / with Markdown Accept reports Markdown headers", async () => {
 });
 
 // Every public page has a Markdown twin after the multi-page redesign.
-const PAGES = ["/setup/", "/contact/", "/how-it-works/", "/faq/", "/sample-report/", "/vs-quickbooks/", "/vs-bench/", "/privacy/", "/terms/"];
+const PAGES = [
+  "/setup/", "/contact/", "/how-it-works/", "/faq/", "/sample-report/",
+  "/vs-quickbooks/", "/vs-bench/", "/vs-beancount/", "/vs-hledger/",
+  "/switch-from-quickbooks/", "/can-an-ai-agent-do-bookkeeping/", "/accountant-tax-handoff/",
+  "/privacy/", "/terms/",
+];
 
 test("every inner page negotiates Markdown too", async () => {
   for (const page of PAGES) {

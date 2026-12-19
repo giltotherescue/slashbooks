@@ -2,7 +2,7 @@
 version: 1
 slug: "site-index-html"
 primary_target: "site/index.html"
-related_targets: ["site/setup/index.html"]
+related_targets: ["site/setup/index.html", "site/vs-beancount/index.html", "site/vs-hledger/index.html", "site/switch-from-quickbooks/index.html", "site/can-an-ai-agent-do-bookkeeping/index.html", "site/accountant-tax-handoff/index.html"]
 ---
 
 Scope: every page in site/ (home is Persuade; setup guides, how it works, FAQ, sample report are Read). Audience: small-business owners and developers who use an AI agent, plus agents that read HTML or Markdown. Job: learn what Slashbooks is, see real output, pick their agent's guide, install. Constraints: static, no build step, no JS-only content, copy rules in AGENTS.md and the task brief (no "replace QuickBooks", no internals, no em dashes, 7th grade).

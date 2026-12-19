@@ -831,10 +831,20 @@ hr {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 2.5rem;
   margin: 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
 }
 
 .cap-grid > div {
   padding: 1rem 0 1.1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.cap-grid > div:nth-child(-n+2) {
+  border-top: 0;
+}
+
+.cap-grid-single > div:nth-child(2) {
   border-top: 1px solid var(--rule);
 }
 
@@ -892,6 +902,24 @@ hr {
   font-variant-numeric: tabular-nums;
   border-collapse: collapse;
   width: 100%;
+}
+
+.report .trace {
+  margin-bottom: 0.45rem;
+}
+
+.report .trace th:first-child,
+.report .trace td:first-child {
+  padding-left: 1rem;
+}
+
+.report .trace th:last-child,
+.report .trace td:last-child {
+  padding-right: 1rem;
+}
+
+.report + .comparison {
+  margin-top: 2rem;
 }
 
 .trace th,
@@ -1194,6 +1222,7 @@ hr {
   font-size: 0.88rem;
 }
 
+.comparison tbody th[scope="row"],
 .comparison td:first-child {
   width: 26%;
   font-weight: 700;
@@ -1203,6 +1232,11 @@ hr {
 .comparison td:last-child,
 .comparison th:last-child {
   background: var(--green-wash);
+}
+
+.comparison-neutral td:last-child,
+.comparison-neutral th:last-child {
+  background: transparent;
 }
 
 /* Page head on inner pages */
@@ -1414,6 +1448,10 @@ hr {
     border-top: 1px solid var(--rule);
   }
 
+  .cap-grid > div:nth-child(2) {
+    border-top: 1px solid var(--rule);
+  }
+
   .report pre {
     font-size: 0.7rem;
     padding: 0.8rem 0.7rem 0.9rem;
@@ -1444,11 +1482,33 @@ hr {
   .comparison {
     font-size: 0.9rem;
   }
+
+  .report .trace {
+    font-size: 0.75rem;
+  }
+
+  .report .trace th:first-child,
+  .report .trace td:first-child {
+    padding-left: 0.75rem;
+  }
+
+  .report .trace th:last-child,
+  .report .trace td:last-child {
+    padding-right: 0.75rem;
+  }
 }
 
 @media (max-width: 480px) {
   .comparison thead {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .comparison tr {
@@ -1459,6 +1519,7 @@ hr {
     overflow: hidden;
   }
 
+  .comparison tbody th[scope="row"],
   .comparison td {
     display: block;
     width: 100% !important;
@@ -1469,6 +1530,7 @@ hr {
     border-bottom: 0;
   }
 
+  .comparison tbody th[scope="row"],
   .comparison td:first-child {
     background: var(--paper-2);
   }
@@ -1480,6 +1542,10 @@ hr {
     font-size: 0.78rem;
     font-weight: 700;
     color: var(--green);
+  }
+
+  .comparison-neutral td::before {
+    color: var(--ink-3);
   }
 
   .comparison td:first-child::before {
