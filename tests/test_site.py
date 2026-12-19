@@ -329,8 +329,9 @@ git() { printf '%s\\n' 'clone reached'; return 42; }
             with self.subTest(page=rel):
                 text = (SITE / rel).read_text(encoding="utf-8")
                 windows = text.split("Windows (Command Prompt)", 1)[1]
-                # Stop at the next section; the skill-layout section follows on /setup/.
-                windows = re.split(r"<h2[ >]|\n## ", windows, maxsplit=1)[0]
+                # Stop at the next section; the skill-layout section follows on /setup/,
+                # one level down inside "For agents and developers".
+                windows = re.split(r"<h[23][ >]|\n#{2,3} ", windows, maxsplit=1)[0]
                 blocks = re.findall(r"```\n(.*?)```|<pre><code>(.*?)</code></pre>", windows, re.DOTALL)
                 self.assertEqual(
                     [markdown.strip() if markdown else unescape(html) for markdown, html in blocks],
@@ -360,7 +361,8 @@ git() { printf '%s\\n' 'clone reached'; return 42; }
 
     def test_setup_page_repeats_every_homepage_install_command(self):
         home = (SITE / "index.html").read_text(encoding="utf-8")
-        block = home[home.index('<h2 id="install">'):home.index('class="final-cta"')]
+        # The install section plus the install steps in "For agents and developers".
+        block = home[home.index('<h2 id="install">'):home.index('id="commands-behind-this-page"')]
         setup = (SITE / "setup" / "index.html").read_text(encoding="utf-8")
         for code in re.findall(r"<pre><code>(.*?)</code></pre>", block, re.DOTALL):
             self.assertIn(code, setup)

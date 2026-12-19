@@ -1,6 +1,6 @@
 # Set up Slashbooks
 
-Slashbooks keeps your books with a deterministic engine. The same records always give the same totals. Your books stay in files on your computer by default.
+Add Slashbooks to your AI agent once. Then you ask for what you need in plain words, and the agent does the steps. Code does the math, so the same records always give the same totals. Your books stay in files on your computer by default.
 
 Slashbooks is a free plugin for your AI app. It is not listed in an app store, so you add it from GitHub. It takes a couple of minutes.
 
@@ -14,7 +14,7 @@ You need [Python 3.11 or newer](https://www.python.org/downloads/) on your compu
 
 ### Install as a plugin
 
-These apps install Slashbooks as a plugin. The plugin brings the skills and the `books` command.
+These apps install Slashbooks as a plugin. The plugin brings the skills and the engine in one step.
 
 - [Claude Cowork](https://slashbooks.org/setup/claude-cowork/): From docs only. Add Slashbooks from GitHub in the Cowork plugin settings. No terminal needed.
 - [Claude Code](https://slashbooks.org/setup/claude-code/): Install checked. Two commands in Claude Code add the plugin. Start a new session after.
@@ -23,7 +23,7 @@ These apps install Slashbooks as a plugin. The plugin brings the skills and the 
 
 ### Add the skills folder
 
-These apps read skill folders. You point them at the Slashbooks skills, or set up the shared layout in your books folder.
+These apps read skill folders. Setup is a few terminal commands, run once. Each guide lists them. After that, you talk to the agent in plain words like everyone else.
 
 - [Windsurf (now Devin Desktop)](https://slashbooks.org/setup/windsurf/): From docs only. Reads skills from `.agents/skills/`. Set up the shared layout in your books folder.
 - [Cline](https://slashbooks.org/setup/cline/): Install checked. `cline skill add` copies the skills in. Add one link so they find the books command.
@@ -82,9 +82,37 @@ codex plugin add slashbooks@slashbooks
 
 [Full Codex guide](https://slashbooks.org/setup/codex/), with more tips.
 
-## Install from a copy on your computer
+## Try the demo company
 
-Use this if you want to read the code first, or if the steps above do not work for you. It works in Claude Code and Codex. First, download a copy:
+Open your books folder in Claude Cowork, Claude Code, Codex, or another agent and say:
+
+> Let's setup the books for the demo company.
+
+The agent shows the setup answers for Northstar Metrics LLC, a made-up company, and asks you to confirm them. Then it makes the demo books in a new folder and leaves three transactions for you to review. Nothing touches your real accounts.
+
+Agents that use a skills folder have a hand-run command for the demo in their own guide, in case the agent cannot make the demo folder itself.
+
+## What to say next
+
+Once Slashbooks is installed, you ask for what you need. Some examples:
+
+- **"What needs my review?"** The agent shows each waiting transaction with the engine's best guess and why it asked. You confirm it or pick another account.
+- **"Set up my books."** The agent asks about your real business one question at a time and shows your answers back before it makes the company folder.
+- **"Close last month."** The agent brings in new activity, checks each account against its statement, and tells you what still needs you.
+- **"Show me last year's profit."** The agent runs the report and gives you the totals in plain words.
+
+## Next steps
+
+- Read [how to do your books with Slashbooks](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md). It covers setup, the monthly close, questions, and tax time.
+- Stuck? See [contact](https://slashbooks.org/contact/) to open an issue on GitHub.
+
+## For agents and developers
+
+You do not need this part to install the plugin in Claude Cowork, Claude Code, or Codex. It covers installing from a copy of the code, running the `books` engine on its own, and the folder layout that skills-folder agents use.
+
+### Install from a copy on your computer
+
+Use this if you want to read the code first, or if the plugin steps above do not work for you. It works in Claude Code and Codex. First, download a copy:
 
 ```
 git clone https://github.com/giltotherescue/slashbooks ~/slashbooks
@@ -112,17 +140,9 @@ codex plugin marketplace remove slashbooks
 
 Still stuck? [Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues) with a screenshot of the error.
 
-## Try the demo company
+### The books command line
 
-Open your books folder in Claude Cowork, Claude Code, Codex, or another agent and say:
-
-> Let's setup the books for the demo company.
-
-The demo uses a made-up company, so you can try the steps before you connect real accounts.
-
-## The books command line
-
-Other agents can use the `books` command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux, run:
+Any agent that can run terminal commands can use the engine directly through the `books` command line. It is the same engine the plugin uses. You need Python 3.11 or newer and git. Install it from a copy of the source code. It uses its own Python environment, because Homebrew and some Linux Pythons refuse a plain `pip install`. On macOS or Linux, run:
 
 ```
 python3 -c 'import os, sys
@@ -148,7 +168,7 @@ After installing, create a separate folder for the fictional company. If the dem
 ~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo
 ```
 
-### Windows (Command Prompt)
+#### Windows (Command Prompt)
 
 Clone the source unless you already have a copy in `%USERPROFILE%\slashbooks`:
 
@@ -177,7 +197,7 @@ After installing, create a separate folder for the fictional company. If the dem
 
 To type `books` alone, add `~/.slashbooks/venv/bin` (Windows: the `Scripts` folder) to your `PATH`. The plugin uses this same environment when it exists.
 
-## How the skills find the books command
+### How the skills find the books command
 
 Each Slashbooks skill starts the `books` command through a small script in its own folder. That script looks for the Slashbooks `scripts/books` file three folders up. Plugin installs keep the whole Slashbooks folder together, so they just work. Some agents copy or link one skill folder at a time. Then the script cannot find `books`, and the agent sees an error.
 
@@ -202,8 +222,3 @@ After setup, you can create a separate folder for the fictional company. If the 
 ```
 cd ~/Documents/books && .agents/skills/books/scripts/books demo init slashbooks-northstar-demo
 ```
-
-## Next steps
-
-- Read [how to do your books with Slashbooks](https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md). It covers setup, the monthly close, questions, and tax time.
-- Stuck? See [contact](https://slashbooks.org/contact/) to open an issue on GitHub.

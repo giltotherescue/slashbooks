@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.10.1 — 2026-12-18
+
+- `books demo init` now needs a new folder. It refuses any existing path, including an empty folder or a dangling symlink, and a path inside the Slashbooks checkout. The old "already present or refreshed" output is gone. If setup fails partway, the error says where the partial demo was left. `--as-of` with the same date in a new folder still builds identical sample books.
+- `books ledger migrate` (Beancount) refuses lines its Beancount subset cannot read (such as `txn`, `include`, `pad` or four-space postings) and multi-currency files instead of skipping lines silently, keeps tags set with `pushtag`, keeps source records such as transfer matches when it rebuilds a ledger, drops posted source records whose entries are gone and counts them, and stops without replacing a store it cannot read. The error message says nothing was replaced and how to recover, instead of suggesting `--force`.
+- Tested migration guides in `docs/` cover moving from Beancount (`docs/migrate-from-beancount.md`), hledger (`docs/migrate-from-hledger.md`) and QuickBooks Online (`docs/migrate-from-quickbooks.md`).
+- Duplicate transaction metadata is reported by ledger validation.
+- Work summaries count a replacement entered after an earlier undo as a new recording, not as a correction.
+- The engine's built-in procedure texts are reworded as plain product descriptions, and each procedure has a new version number. No accounting result changes.
+- The site is redesigned with separate pages for setup, sample reports, common questions and comparisons, one shared top bar and footer, and one setup guide for each agent. Each guide says how far it has been tested; none claims a full end to end run yet. The Cursor and Copilot CLI guides are removed. Every install block uses `~/.slashbooks/venv` and tells Ubuntu and Debian users to install `python3-venv` first.
+- Contributing: a shorter `CONTRIBUTING.md`, a docs index (`docs/README.md`), and issue templates for bugs, connectors and agent setup problems.
+- CI: a new push to a pull request cancels that pull request's older Test, Plugin Security Scan and Secret scan runs. Runs on `main` are never cancelled, and the required checks have no path filter.
+
 ## 0.10.0 — 2026-12-05
 
 - QuickBooks General Ledger imports no longer stop on a "Beginning Balance" row.

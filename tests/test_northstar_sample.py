@@ -98,8 +98,9 @@ class NorthstarSampleTests(unittest.TestCase):
     def test_repeat_steps_pin_the_sample_date(self) -> None:
         # A rolling demo starts a year later after New Year, so the 2025 report would be empty.
         as_of = re.search(r'^AS_OF = "([0-9-]+)"', SCRIPT.read_text(encoding="utf-8"), re.MULTILINE).group(1)
-        for path, start, end in ((PAGE, 'id="same-title"', "</section>"),
-                                 (TWIN, "## Same input, same numbers", "## Try it")):
+        # The commands live in "For agents and developers"; the main path links there.
+        for path, start, end in ((PAGE, 'id="check-title"', 'id="terminal-demo-title"'),
+                                 (TWIN, "### Check the numbers yourself", "### Make the demo from a terminal")):
             text = path.read_text(encoding="utf-8")
             section = text[text.index(start):text.index(end, text.index(start))]
             inits = re.findall(r"books demo init ~\S+(.*)", section)

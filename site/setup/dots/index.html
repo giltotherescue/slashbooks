@@ -51,7 +51,7 @@
         <p>We have not tried these steps yet. They follow the Dots docs.</p>
         <p><strong>Why partial:</strong> The Dots docs say a dot can start local Codex tasks. They do not say a dot loads Codex plugins itself. So the dot hands the work to Codex on your computer.</p>
       </div>
-      <p class="lead">A dot lives in the cloud. To work on books that stay on your computer, you connect that computer and let the dot start a local Codex task there. Codex runs the Slashbooks plugin, and code does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you ask your dot in plain words, such as &ldquo;start a local Codex task in my books folder and close last month.&rdquo; A dot lives in the cloud. To work on books that stay on your computer, you connect that computer and let the dot start a local Codex task there. Codex runs the Slashbooks plugin, and code does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -70,6 +70,17 @@
         <li>Keep that computer online with the ChatGPT app open.</li>
         <li>Ask your dot to start a local Codex task in <code>~/Documents/books</code> to set up the demo company.</li>
       </ol>
+      <h2 id="what-to-ask">What to ask</h2>
+      <p>Once your computer is connected, ask your dot to hand the work to Codex on that computer. To start with the demo company, say:</p>
+      <blockquote>
+        <p>Start a local Codex task in ~/Documents/books to set up the demo company.</p>
+      </blockquote>
+      <p>Codex then follows the Slashbooks setup skill. It shows made-up answers for Northstar Metrics LLC, asks you to confirm them, and makes the demo books in a new folder with three transactions for you to review.</p>
+      <p>Later requests work the same way. Name the folder and say what you need:</p>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;Start a local Codex task in ~/Documents/books/acme-co and show me what needs my review.&rdquo;</strong> Codex lists each waiting transaction with the engine&rsquo;s best guess.</li>
+        <li><strong>&ldquo;Start a local Codex task in ~/Documents/books/acme-co and close last month.&rdquo;</strong> Codex brings in new activity, checks each account against its statement, and reports what is left.</li>
+      </ul>
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>Your dot has its own cloud computer. Books kept only there do not stay on your computer.</li>

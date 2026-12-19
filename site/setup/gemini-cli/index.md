@@ -4,7 +4,7 @@ Status: Install checked. **Not tested end to end yet.** On a test computer, we c
 
 Why partial: The install copies each skill on its own. Without the extra link in step 2, the skills cannot start the `books` command.
 
-Gemini CLI can install the Slashbooks skills from GitHub. It copies each skill into `~/.gemini/skills/`, so the skills need one extra link to find the `books` command. Gemini follows the steps, and code does the math.
+Once Slashbooks is set up, you open your books folder in Gemini CLI and ask in plain words, such as "show me last year's profit" or "what needs my review?" Gemini follows the Slashbooks skills, and code does the math. Setup happens once.
 
 ## Before you start
 
@@ -15,7 +15,50 @@ You need:
 - [Python 3.11 or newer](https://www.python.org/downloads/).
 - A books folder such as `~/Documents/books/`, outside the Slashbooks source. Each company gets its own folder inside it, such as `~/Documents/books/acme-co/`.
 
-## Install the skills
+## Set up once
+
+Gemini CLI installs the Slashbooks skills from GitHub. It copies each skill into `~/.gemini/skills/`, so the copies need one extra link to find the `books` engine.
+
+Setup is a few terminal commands, run once: install the skills, get a copy of Slashbooks, and add the link. They are in [For agents and developers](#for-agents-and-developers) at the end of this page, with a simpler option that skips the link.
+
+When setup is done, `gemini skills list` shows **books** as **Enabled**.
+
+## Things to know
+
+- Gemini skips skills in a project's `.gemini/skills/` folder until you trust that folder. In an untrusted folder, `gemini skills list` said "No skills discovered." Install for your user as the setup commands do, or trust the folder.
+- `gemini skills link` links one skill at a time and asks for confirmation.
+- `gemini extensions install` does not work for Slashbooks. Slashbooks is not a Gemini extension.
+
+## Try the demo company
+
+Open `~/Documents/books` in Gemini CLI and say:
+
+> Let's setup the books for the demo company.
+
+The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks you to confirm them. Then Gemini makes the demo books in a new folder and points out three transactions for you to review.
+
+The demo uses a made-up company, so you can learn the steps before you connect real accounts.
+
+## What to ask next
+
+- **"Show me last year's profit."** Gemini runs the profit and loss and sums it up in plain words.
+- **"What needs my review?"** Gemini lists each waiting transaction with the engine's best guess and the reason it asked. You confirm it or choose another account.
+- **"Close last month."** Gemini brings in new activity, checks each account against its statement, and says what is left for you.
+
+## Official docs
+
+- [Gemini CLI docs: Skills](https://geminicli.com/docs/cli/skills/)
+- [Gemini CLI docs: Extensions](https://geminicli.com/docs/extensions/)
+
+## If it does not work
+
+[Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
+
+## For agents and developers
+
+These are the exact setup commands. Run them once in a terminal.
+
+### Install the skills
 
 1. Install the skills. This puts them in your user folder, which is the default:
 
@@ -56,29 +99,6 @@ python3 -m venv ~/.slashbooks/venv &&
 ~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &&
 ~/.slashbooks/venv/bin/books --help
 ```
-
-## Things to know
-
-- Gemini skips skills in a project's `.gemini/skills/` folder until you trust that folder. In an untrusted folder, `gemini skills list` said "No skills discovered." Install for your user as shown, or trust the folder.
-- `gemini skills link` links one skill at a time and asks for confirmation.
-- `gemini extensions install` does not work for Slashbooks. Slashbooks is not a Gemini extension.
-
-## Try the demo company
-
-Open `~/Documents/books` in Gemini CLI and say:
-
-> Let's setup the books for the demo company.
-
-The demo uses a made-up company, so you can learn the steps before you connect real accounts.
-
-## Official docs
-
-- [Gemini CLI docs: Skills](https://geminicli.com/docs/cli/skills/)
-- [Gemini CLI docs: Extensions](https://geminicli.com/docs/extensions/)
-
-## If it does not work
-
-[Open an issue on GitHub](https://github.com/giltotherescue/slashbooks/issues). Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.
 
 See all setup guides: https://slashbooks.org/setup/
 

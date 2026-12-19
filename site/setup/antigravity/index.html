@@ -50,7 +50,7 @@
         <p><span class="status-label">Install checked</span> <strong class="status-untested">Not tested end to end yet</strong></p>
         <p>On a test computer, we checked the install, that Antigravity finds the skills, and that the <code>books</code> command starts. No Antigravity session has run the books from start to finish yet.</p>
       </div>
-      <p class="lead">The Antigravity CLI can install Slashbooks straight from GitHub. It turns the Claude Code plugin into its own format as it installs. Antigravity follows the steps, and code does the math.</p>
+      <p class="lead">Once Slashbooks is installed, you open your books folder in Antigravity and ask in plain words, such as &ldquo;close last month&rdquo; or &ldquo;get my books ready for my accountant.&rdquo; Antigravity follows the Slashbooks skills, and code does the math. Setup is one install command, run once. The Antigravity CLI installs Slashbooks straight from GitHub and turns the Claude Code plugin into its own format as it installs.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -87,7 +87,15 @@ agy plugin list</code></pre>
       <blockquote>
         <p>Let's setup the books for the demo company.</p>
       </blockquote>
+      <p>The Slashbooks setup skill shows made-up answers for Northstar Metrics LLC and asks whether you want to change any. Once you confirm, Antigravity makes the demo books in a new folder and lists three transactions that wait for you.</p>
       <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
+
+      <h2 id="what-to-ask">What to ask next</h2>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;Close last month.&rdquo;</strong> Antigravity brings in new bank and card activity, checks each account against its statement, and lists what still needs you.</li>
+        <li><strong>&ldquo;Get my books ready for my accountant.&rdquo;</strong> Antigravity runs the checks first. If they pass, it makes CSV files and, when the Excel add-on is installed, the Excel workbook. If not, it says what to fix.</li>
+        <li><strong>&ldquo;Which transactions are waiting on me?&rdquo;</strong> Antigravity shows each one with the engine&rsquo;s best guess and the reason it stopped.</li>
+      </ul>
 
       <h2 id="official-docs">Official docs</h2>
       <ul>

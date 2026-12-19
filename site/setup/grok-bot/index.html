@@ -51,7 +51,7 @@
         <p>We have not tried these steps yet. They follow the Grok Bot docs.</p>
         <p><strong>Why partial:</strong> Grok Bot works from a cloud computer. It reaches your own computer only through the desktop app. Its skills are saved inside the app, and its docs do not show a way to load Slashbooks skill folders.</p>
       </div>
-      <p class="lead">Grok Bot can run commands on your own Mac or Windows computer through its desktop app. That lets it run the <code>books</code> command where your books live. The <code>books</code> command does the math.</p>
+      <p class="lead">Once Slashbooks is set up, you ask Grok Bot in plain words, such as &ldquo;what needs my review?&rdquo; The Bot runs the <code>books</code> engine on your own Mac or Windows computer through its desktop app, where your books live, and asks before each command. The <code>books</code> engine does the math. Setup happens once.</p>
 
       <h2 id="before-you-start">Before you start</h2>
       <p>You need:</p>
@@ -64,29 +64,25 @@
 
       <h2 id="set-it-up">Set it up</h2>
       <ol>
-        <li>On your computer, get Slashbooks and install the <code>books</code> command in its own Python environment. On Windows, use the <a href="../../setup/#cli">Windows Command Prompt steps</a> instead. On a Mac, run the lines below. They stop at the first error. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.
-          <pre><code>python3 -c 'import os, sys
-if sys.version_info &lt; (3, 11):
-    sys.exit("Python 3.11 or newer is needed")
-if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
-    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
-git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
-python3 -m venv ~/.slashbooks/venv &amp;&amp;
-~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
-~/.slashbooks/venv/bin/books --help</code></pre>
-        </li>
+        <li>On your computer, install the <code>books</code> engine. This is a few terminal commands, run once. They are in <a href="#install-the-books-command">Install the books command</a> under For agents and developers.</li>
         <li>In the Grok Bot desktop app, open <strong>Settings</strong>, then <strong>Computer</strong>, then <strong>Your computer</strong>.</li>
         <li>Keep <strong>Execution on this computer</strong> set to <strong>Ask every time</strong> (the default). Do not pick <strong>Always allow</strong>: it lets every one of your Bots run any command on this computer without asking.</li>
         <li>Optional: paste the text of <a href="https://github.com/giltotherescue/slashbooks/blob/main/skills/books/SKILL.md">the main books skill</a> into a chat, and ask the Bot to save it as a private skill named "books".</li>
       </ol>
 
       <h2 id="try-it">Try the demo company</h2>
-      <p>After setup, ask the Bot to run the command below on your computer. It creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. When Grok asks, approve only that command.</p>
-      <p>On a Mac:</p>
-      <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo</code></pre>
-      <p>On Windows (Command Prompt):</p>
-      <pre><code>"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"</code></pre>
+      <p>Ask the Bot to make the demo books on your computer, and paste the demo command for your computer from <a href="#demo-commands">Demo commands</a>. The command makes a separate folder for a made-up company, Northstar Metrics LLC, with three transactions waiting for review. When Grok asks, approve only that command.</p>
+      <p>The demo uses a made-up company, so you can learn the steps before you connect real accounts.</p>
       <p>For later work, tell the Bot to use that same <code>books</code> path, since the command is not on your <code>PATH</code>.</p>
+
+      <h2 id="what-to-ask">What to ask next</h2>
+      <p>If you saved the books skill in step 4, the Bot has the main Slashbooks instructions. Then you can ask in plain words:</p>
+      <ul class="prompt-list">
+        <li><strong>&ldquo;What needs my review in the demo books?&rdquo;</strong> The Bot runs the <code>books</code> command that lists waiting transactions and reads you each best guess. You approve the command first.</li>
+        <li><strong>&ldquo;Show me the profit and loss for last year.&rdquo;</strong> The Bot runs the report on your computer and explains the totals.</li>
+        <li><strong>&ldquo;Show me the balance sheet at the end of last year.&rdquo;</strong> The Bot runs that report too, one command at a time. Read each command before you approve it.</li>
+      </ul>
+
       <h2 id="things-to-know">Things to know</h2>
       <ul>
         <li>The Bot asks before each command it runs on your computer while <strong>Ask every time</strong> is on. Read each command before you approve it.</li>
@@ -102,6 +98,28 @@ python3 -m venv ~/.slashbooks/venv &amp;&amp;
       <h2 id="help">If it does not work</h2>
       <p><a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a>. Say which agent you use and what happened. A screenshot of the error helps. Do not post bank data or account numbers.</p>
       <p><a href="../">See all setup guides</a>. AI agents can read this page <a href="index.md">in Markdown</a>.</p>
+
+      <section class="dev-section" aria-labelledby="for-agents-and-developers">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>These are the exact commands. The install runs once in a terminal on your computer.</p>
+      <h3 id="install-the-books-command">Install the books command</h3>
+      <p>On your computer, get Slashbooks and install the <code>books</code> command in its own Python environment. On Windows, use the <a href="../../setup/#cli">Windows Command Prompt steps</a> instead. On a Mac, run the lines below. They stop at the first error. If it says <code>~/.slashbooks/venv</code> already exists, see <a href="../../setup/#cli">how to reuse it</a>.</p>
+      <pre><code>python3 -c 'import os, sys
+if sys.version_info &lt; (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+python3 -m venv ~/.slashbooks/venv &amp;&amp;
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
+~/.slashbooks/venv/bin/books --help</code></pre>
+      <h3 id="demo-commands">Demo commands</h3>
+      <p>After setup, ask the Bot to run the command for your computer. It creates a separate folder for the fictional company. If the demo folder already exists, choose a different unused name. When Grok asks, approve only that command.</p>
+      <p>On a Mac:</p>
+      <pre><code>~/.slashbooks/venv/bin/books demo init ~/Documents/books/slashbooks-northstar-demo</code></pre>
+      <p>On Windows (Command Prompt):</p>
+      <pre><code>"%USERPROFILE%\.slashbooks\venv\Scripts\books.exe" demo init "%USERPROFILE%\Documents\books\slashbooks-northstar-demo"</code></pre>
+      </section>
     </div>
     <nav class="guide-nav" aria-label="Setup guides">
         <p class="guide-nav-head">Start here</p>

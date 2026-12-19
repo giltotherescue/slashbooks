@@ -129,7 +129,7 @@ components:
 
 **Creative North Star: "The Printed Ledger"**
 
-The site proves the engine with its own output. Where other project sites put a hero picture, this one prints a real report from the engine, with the command that made it on top and a caption saying when it ran. Everything else follows the ledger book: ledger-green ink on cool paper white, greys tinted toward green, hairline rules between rows, and a heavy ink rule opening each group. Few boxes.
+The site proves the engine with its own output. Where other project sites put a hero picture, this one prints a real report from the engine, with the owner's plain question on top (the "You ask your agent" band), a caption saying when it ran, and a link to the exact command in the "For agents and developers" section. Everything else follows the ledger book: ledger-green ink on cool paper white, greys tinted toward green, hairline rules between rows, and a heavy ink rule opening each group. Few boxes.
 
 It is an open source docs site in shape: a sticky top bar with a GitHub star link, a reading column, a sticky sidebar on setup guides, an "On this page" list on long pages, and a footer of link columns. Density is calm and readable. One amber marks "held" and "not tested" states and nothing else.
 

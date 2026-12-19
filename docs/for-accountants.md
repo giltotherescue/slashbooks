@@ -1,13 +1,35 @@
 # For accountants
 
-Slashbooks is not trying to replace professional review. It's a local bookkeeping
-system for cash-basis businesses and single-entity, single-currency services/SaaS
-accrual books, with an automated workflow on top of
-fixed, auditable accounting logic.
+This page is for your accountant. If you are the owner, you can send them a
+link to it.
 
-**The short version: the agent runs the process, but the AI does not make up
-the accounting numbers.** Every figure is produced by deterministic software, not
-by the AI model.
+## For owners: what to ask your agent
+
+When it is time to hand off, open your agent in the company folder and say:
+
+> Get my books ready for my accountant.
+
+The agent runs the export checks first. It tells you what still needs your
+answer, such as open review items or an account with no reconciliation. When
+the checks pass, it makes CSV files, and an Excel workbook when the Excel add-on is installed, in the company folder
+for you to send. Shortcut: `/books-export`.
+
+Other things you can ask:
+
+- "Which months are missing a bank statement?"
+- "Make a trial balance mapped to tax form lines."
+
+The [tax handoff guide](tax-handoff.md) explains those two outputs.
+
+## About Slashbooks, for accountants
+
+Slashbooks is a local bookkeeping system for cash-basis businesses and
+single-entity, single-currency services/SaaS accrual books. It runs an
+automated workflow on top of fixed, auditable accounting logic. It is meant to
+support professional review, and it leaves that review to you.
+
+**The short version: the agent runs the process, and deterministic software
+makes every figure.** The AI model does not make up the accounting numbers.
 
 ## What the agent does
 
@@ -59,8 +81,8 @@ books against QuickBooks exports over a historical period. The backtest is
 meant to surface material differences before the owner relies on Slashbooks for
 ongoing closes.
 
-Backtesting is evidence, not a guarantee. Material differences still need owner
-or professional judgment.
+Backtesting is evidence. It is no guarantee. Material differences still need
+owner or professional judgment.
 
 ## Accrual review
 
@@ -123,13 +145,13 @@ to the prior event, so manual edits or corruption can be detected.
 Before you prepare a return from Slashbooks books, ask for two outputs. See
 [Tax handoff](tax-handoff.md) for the details.
 
-- **Source coverage.** `books coverage check` reports each bank and card
+- **Source coverage.** The coverage check reports each bank and card
   account by month as complete, partial or missing, with the gap dates. It uses
   statement dates and balances when the importer recorded them, then feed
   windows and declared coverage, then transaction dates. It also reports
   balance breaks between consecutive statements. Monthly readiness uses the
   same check.
-- **Mapped trial balance.** `books tax export` writes a trial balance with each
+- **Mapped trial balance.** The tax export writes a trial balance with each
   account mapped to a Schedule C, Form 1065, Form 1120-S or Form 1120 line. It
   also writes a line summary for manual entry, an unmapped-accounts report, and
   layouts for the Lacerte Trial Balance Utility and the UltraTax CS Trial
@@ -196,7 +218,7 @@ What it does not prove:
   amount, unless a statement or a balance for that month end falls between them.
 - A transaction that the bank and the books date on different sides of a month
   end is not found when they agree again by the balance day.
-- It proves balances, not categories.
+- It proves balances. It says nothing about categories.
 - Cards and loans always need a statement (pending charges, sign and billing
   cycles).
 
@@ -206,12 +228,11 @@ statement disagrees, on its closing, its opening, or any month end or mid-month
 balance date, the month shows the difference (`statement_feed_differs`, and the
 statement tie-out when the activity also differs) and is not ready.
 
-To require statements, run readiness with `books readiness --require-statements`.
-Every account whose month end is not proven by a statement from an archived
-original then has the blocker `statement_required`. This includes a month checked
-against the bank connection and a reconciliation that does not say what it was
-checked against. The basis and the opening evidence are in the readiness document
-and in `books coverage check`.
+An owner can ask the agent to require statements. Every account whose month end
+is not proven by a statement from an archived original then has the blocker
+`statement_required`. This includes a month checked against the bank connection
+and a reconciliation that does not say what it was checked against. The command
+is in [For agents and developers](#for-agents-and-developers).
 
 ## Limits
 
@@ -222,7 +243,7 @@ and straight-line depreciation schedules, outstanding balances and settlement,
 deposits and credits applied to invoices, accrued estimates that reverse or are
 trued up, write-offs, corrections, external support, opening balances, and
 coverage-aware reporting. Accrual books can show a cash-basis profit and loss derived from the accrual records
-(`books report pnl --basis cash`), with a tie-out to the accrual result. A cash
+(the cash basis option of the profit and loss report), with a tie-out to the accrual result. A cash
 company can turn accrual on from a tracking start date; earlier periods stay cash.
 See [accrual books](accrual.md) for limits, [accrual recipes](accrual-recipes.md) for
 worked requests, and [source-neutral intake](accrual-intake.md) for contracts. It does
@@ -248,3 +269,12 @@ retain those provider calculations without adding a payroll engine.
 
 Treat Slashbooks output like any client-provided books: useful, structured, and
 reviewable, but still subject to professional judgment.
+
+## For agents and developers
+
+These are the exact commands behind the sections above.
+
+- Source coverage: `books coverage check`
+- Mapped trial balance and tax layouts: `books tax export`
+- Cash-basis profit and loss from accrual records: `books report pnl --basis cash`
+- Require statements in readiness: `books readiness --require-statements`. The basis and the opening evidence are in the readiness document and in `books coverage check`.

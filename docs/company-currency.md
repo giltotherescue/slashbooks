@@ -1,11 +1,49 @@
 # Company currency
 
-Each company keeps its books in one base currency. It does not have to be USD.
-Slashbooks does not convert between currencies, keep exchange rates or compute
-exchange gains and losses. Every import, entry, report and export of the company
-uses its one currency.
+Each company keeps its books in one currency. It can be USD, EUR, GBP, CAD or
+another currency with two decimal places. Code does the math in that one
+currency, so the same files always give the same totals.
 
-## Where the setting is
+## What to ask your agent
+
+- "Which currency are these books in?" The agent reads the company settings and
+  tells you. If no currency was ever chosen, the books are in USD.
+- "Set up my books in euros." During setup, the agent shows you a preview of the
+  change. A person applies it. The agent does not apply it on its own.
+- "Can you tell the currency from this bank file?" The agent reads the file
+  without changing anything. It tells you which currency it found and why, then
+  offers the setting for you to approve.
+- "Import this statement." If the company has no entries and you have never
+  chosen a currency, the first statement import can adopt the file's currency
+  when at least one row will be imported.
+  A file with no eligible rows leaves the currency unchanged.
+  If the company already has entries or you chose a currency, Slashbooks
+  refuses a file in a different currency. The agent tells you both currencies
+  and asks for a file in the company currency.
+
+## What to know
+
+- Slashbooks does not convert between currencies. It keeps no exchange rates and
+  works out no exchange gains or losses. Every import, entry, report and export
+  uses the company's one currency.
+- You can choose or change the currency only while the company has no entries at
+  all. Once there are entries, start a new company folder for books in another
+  currency.
+- Most US bank CSV files name no currency, so Slashbooks reads them in the
+  company currency.
+- A file with amounts in more than one currency is refused. Ask your bank for a
+  file in one currency, or one already converted.
+- Currencies with zero or three decimal places, such as JPY or KWD, are refused.
+  They are never rounded without telling you.
+- Tax outputs follow US forms. When the company currency is not USD, the tax
+  files say so, and your tax preparer decides what applies.
+
+## For agents and developers
+
+The rest of this page is the exact reference your agent follows: settings,
+commands, error codes and file rules. You do not need it to do your books.
+
+### Where the setting is
 
 Two keys in `entity.json`:
 
@@ -25,7 +63,7 @@ nothing; the next write command repairs entity.json under the company write lock
 account, but no import or posting can use it: the ledger writer refuses a posting
 that is not in the company currency.
 
-## Supported currencies
+### Supported currencies
 
 This version keeps books only in currencies with two decimal places, such as
 USD, EUR, GBP, CAD, AUD, CHF, SEK or MXN. The engine rounds money to cents in many
@@ -35,7 +73,7 @@ places (KWD, BHD, OMR) is refused with the error code
 in `src/bookkeeping/currency.py` lists each known code with its decimal places and
 display symbol.
 
-## Set the currency
+### Set the currency
 
 A person sets the currency while the company has no entries at all: no ledger
 entries, no balance assertions, no imported rows, no review queue items and no
@@ -57,12 +95,13 @@ standing posting authority cannot run it. When the company has entries, the
 command refuses with `company_has_entries`. Start a new company folder for books
 in another currency.
 
-## The currency from imports
+### The currency from imports
 
 When the company has no entries and `currency_source` is `default` or
-`inferred` (not `set`), the first import that names a currency makes that currency
-the company currency. Adoption can therefore happen again while an inferred company
-still has no entries. It writes `currency` and `currency_source: "inferred"` and
+`inferred`, the first import that names a currency makes that currency
+the company currency when there is something to import. Adoption can happen
+again while an inferred company still has no entries. It writes `currency`
+and `currency_source: "inferred"` and
 adds the audit event `currency-inferred` before any row is posted. Only the write
 step adopts: the importer, in the same ledger transaction as the postings (or just
 before the first staged row when nothing posts), a statement file once for the
@@ -73,16 +112,16 @@ with no row to import (every row outside the boundary, held or already imported)
 is refused with `reason: nothing_to_adopt` and writes no statement record. Inspections,
 previews, dry runs, `books qb sync-import` and the Stripe plan only check, and
 write nothing. "No entries" also means no review queue items, staged rows,
-duplicate candidates or statement records. Saved QuickBooks snapshot evidence is
-evidence, not an entry, and does not count.
+duplicate candidates or statement records. Saved QuickBooks snapshot evidence does not
+count as an entry.
 These imports can name a currency:
 
 - OFX, QFX and QBO files: `CURDEF`, or a `CURRENCY`/`CURSYM` on a transaction.
 - Bank and card CSV files: a currency code or an unambiguous symbol (`€`, `£`,
   `₹` and others) in a money column, a header such as `Amount (EUR)`, or a
   currency column. A plain `$` is not counted, because many currencies use it.
-- Stripe: the currency of the balance transactions (not the charge or invoice
-  currency). For a company with entries, a balance transaction in another
+- Stripe: the currency of the balance transactions. The charge or invoice
+  currency is ignored. For a company with entries, a balance transaction in another
   currency is not staged: it stays unresolved with `unsupported_currency`, and
   the other rows are staged.
 - QuickBooks API snapshots: the home currency (`CurrencyPrefs.HomeCurrency`).
@@ -109,7 +148,7 @@ company has no entries yet and keeps its books in the file's currency, run
 `books entity set-currency` before the import. A dry run (`--dry-run`) makes the
 same checks and writes nothing.
 
-## Propose a currency before onboarding
+### Propose a currency before onboarding
 
 `books entity infer-currency --input FILE [--input FILE ...]` reads files and
 writes nothing. It prints `currency` (or null), `source` (`inferred`, `mixed`,
@@ -117,18 +156,17 @@ writes nothing. It prints `currency` (or null), `source` (`inferred`, `mixed`,
 host can call it before onboarding finishes, so that onboarding does not need to
 ask.
 
-## Cloud contract
+### Cloud contract
 
 Adoption is allowed under preparation authority, so onboarding does not need to
 ask. A hosted run that adopts a currency changes `entity.json` and the ledger
 `meta` together. The host MUST save `entity.json` from that run together with
-`ledger.sqlite`, and then read `currency` again. If the host saves the ledger and
-not `entity.json`, the hosted migration check refuses with `unsupported_currency`
+the ledger file, and then read `currency` again. If the host saves only the ledger, the hosted migration check refuses with `unsupported_currency`
 and `company_settings_out_of_date`, and `currency_settings.message` names both
 currencies and says that the saved company settings are out of date. A local load
 of the company repairs `entity.json` from the ledger.
 
-## For AI agents
+### For AI agents
 
 - Read `currency` in `entity.json`. When it is absent, the company currency is USD.
 - You may run `books entity infer-currency` and propose `books entity set-currency`
@@ -136,7 +174,7 @@ of the company repairs `entity.json` from the ledger.
 - Never convert amounts between currencies. Never put amounts in another currency
   into the books.
 
-## Outputs
+### Outputs
 
 - Report text and `books ask` answers print money with the company currency, for
   example `€1,234.50` or `CHF 1,234.50`. USD output is the same as before.

@@ -83,7 +83,7 @@
             "name": "Which AI agents can use it?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Claude Cowork, Claude Code, Codex, and Antigravity install it as a plugin. Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the books command line. Each agent has its own setup guide. No agent has run the books from start to finish in a recorded test yet."
+              "text": "Claude Cowork, Claude Code, Codex, and Antigravity install it as a plugin. Zed, Goose, and other agents read its skills folder. Any agent that can run terminal commands can use the engine directly. Each agent has its own setup guide. No agent has run the books from start to finish in a recorded test yet."
             }
           },
           {
@@ -142,13 +142,13 @@
         </div>
         <ul class="hero-links">
           <li><a href="/how-it-works/">How it works</a></li>
-          <li><a href="#install">Install commands</a></li>
+          <li><a href="#install">How to install</a></li>
           <li><a href="https://github.com/giltotherescue/slashbooks">Read the source</a></li>
         </ul>
         <p class="trust-line">Free and open source under Apache-2.0. Beta software. Try it on a made-up company before you connect real accounts.</p>
       </div>
       <figure class="report">
-        <p class="report-command">books report pnl <span class="arg">--entity .</span> <span class="arg">--from 2025-01-01</span> <span class="arg">--to 2025-01-31</span> <span class="arg">--format text</span></p>
+        <p class="report-ask"><span class="ask-label">You ask your agent</span> &ldquo;Show me the profit and loss for January 2025.&rdquo;</p>
         <pre role="region" tabindex="0" aria-label="Profit and loss report for January 2025"><code>Profit and Loss  2025-01-01  through  2025-01-31
 ================================================
 Accounting basis: cash
@@ -172,7 +172,7 @@ Money Out
 
 ----------------------------------------------
 Net Income                           18,315.59</code></pre>
-        <figcaption>Real engine output for Northstar Metrics LLC, a made-up demo company. Slashbooks 0.9.2, run on December 4, 2026. Columns narrowed to fit.</figcaption>
+        <figcaption>The agent asks the engine for the report and shows you what the engine printed. This is real engine output for Northstar Metrics LLC, a made-up demo company. Slashbooks 0.9.2, run on December 4, 2026. Columns narrowed to fit. <a href="#cmd-pnl">The command behind it</a>.</figcaption>
       </figure>
     </section>
 
@@ -183,12 +183,46 @@ Net Income                           18,315.59</code></pre>
       </div>
       <div>
         <h2>Your books are files you own</h2>
-        <p>Each company gets its own folder on your computer. You can read it, back it up, and keep it if you stop using Slashbooks.</p>
+        <p>By default, each company gets its own folder on your computer. You can read it, back it up, and keep it if you stop using Slashbooks. You can choose to link a folder to an optional online server.</p>
       </div>
       <div>
         <h2>You review what is new</h2>
         <p>Unfamiliar transactions wait for your answer. A log records every change to your books, and a change can be undone.</p>
       </div>
+    </section>
+
+    <section class="section" aria-labelledby="ask-title">
+      <div class="section-head">
+        <h2 id="ask-title">Ask in plain words</h2>
+        <p>Talk to your agent the way you would talk to a bookkeeper. The agent runs the Slashbooks engine and tells you what it found. Here are some things you can say.</p>
+      </div>
+      <dl class="cap-grid ask-grid">
+        <div>
+          <dt>&ldquo;Set up my books.&rdquo;</dt>
+          <dd>The agent asks about your business one question at a time: its name, what it does, its bank accounts and cards, and cash or accrual. It shows your answers back before it makes the company folder.</dd>
+        </div>
+        <div>
+          <dt>&ldquo;Import my QuickBooks export.&rdquo;</dt>
+          <dd>The agent checks which QuickBooks Online reports you have and names any that are missing. It starts your books from your QuickBooks balances on one date. Later, it compares its reports with QuickBooks and shows you any differences. Your past transactions stay in QuickBooks. A full history import is a separate route on the <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/quickbooks-history.md">QuickBooks history page</a>.</dd>
+        </div>
+        <div>
+          <dt>&ldquo;Close last month.&rdquo;</dt>
+          <dd>The agent brings in new bank and card activity and sorts the transactions it knows. It checks each account against its statement. Then it tells you what is done and what still needs you.</dd>
+        </div>
+        <div>
+          <dt>&ldquo;What needs my review?&rdquo;</dt>
+          <dd>The agent shows each transaction that is waiting, with the engine&rsquo;s best guess and the reason it asked. You confirm it or pick another account. Nothing posts until you answer.</dd>
+        </div>
+        <div>
+          <dt>&ldquo;Show me last year&rsquo;s profit.&rdquo;</dt>
+          <dd>The agent runs the profit and loss for last year. It gives you the totals in plain words and can show the full report.</dd>
+        </div>
+        <div>
+          <dt>&ldquo;Get my books ready for my accountant.&rdquo;</dt>
+          <dd>The agent runs the checks first. If they pass, it makes CSV files and, when the Excel add-on is installed, the Excel workbook. If something is still open, it tells you what to fix.</dd>
+        </div>
+      </dl>
+      <p class="section-foot">More examples are in <a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">How to do your books</a>.</p>
     </section>
 
     <section class="section" aria-labelledby="agents-title">
@@ -199,7 +233,7 @@ Net Income                           18,315.59</code></pre>
       <div class="agent-groups">
         <div>
           <h3>Install as a plugin</h3>
-          <p>The plugin brings the skills and the <code>books</code> command.</p>
+          <p>The plugin brings the skills and the engine in one step.</p>
           <ul class="agent-links">
             <li><a href="/setup/claude-cowork/">Claude Cowork</a></li>
             <li><a href="/setup/claude-code/">Claude Code</a></li>
@@ -234,7 +268,7 @@ Net Income                           18,315.59</code></pre>
             <li><a href="/setup/aider/">Aider</a></li>
           </ul>
           <h3 class="agent-groups-cli">Any other agent</h3>
-          <p>An agent that can run commands can use the <a href="/setup/#cli"><code>books</code> command line</a>.</p>
+          <p>An agent that can run terminal commands can use the engine directly. See the <a href="/setup/#cli">notes for agents and developers</a>.</p>
         </div>
       </div>
       <p class="note-untested"><strong class="status-untested">Not tested end to end yet.</strong> <span>We checked install steps on a test computer. No agent has run the books from start to finish in a recorded test.</span></p>
@@ -243,7 +277,7 @@ Net Income                           18,315.59</code></pre>
     <section class="section" aria-labelledby="does-title">
       <div class="section-head">
         <h2 id="does-title">What it does</h2>
-        <p>You ask in plain English. The agent runs <code>books</code> commands, and the engine does the work.</p>
+        <p>You ask in plain English. The agent runs the Slashbooks engine, and the engine does the work.</p>
       </div>
       <dl class="cap-grid">
         <div>
@@ -288,7 +322,7 @@ Net Income                           18,315.59</code></pre>
         <p><a href="/how-it-works/">Read how it works</a> or <a href="/sample-report/">see the sample report</a>.</p>
       </div>
       <figure class="report">
-        <p class="report-command">books report register <span class="arg">--entity .</span> <span class="arg">--account Expenses:Software</span> <span class="arg">--from 2025-01-01</span> <span class="arg">--to 2025-01-31</span> <span class="arg">--format text</span></p>
+        <p class="report-ask"><span class="ask-label">You ask your agent</span> &ldquo;Which charges make up Software in January?&rdquo;</p>
         <table class="trace">
           <caption class="visually-hidden">Software expenses for January 2025 in the demo company</caption>
           <thead>
@@ -306,7 +340,7 @@ Net Income                           18,315.59</code></pre>
             <tr><td colspan="2">Software, January 2025</td><td class="num">558.99</td></tr>
           </tfoot>
         </table>
-        <figcaption>All six were paid with the demo company's business card. Same run as above.</figcaption>
+        <figcaption>All six were paid with the demo company's business card. Same run as above. <a href="#cmd-register">The command behind it</a>.</figcaption>
       </figure>
     </section>
 
@@ -347,7 +381,7 @@ Net Income                           18,315.59</code></pre>
         <p>The agent fills in the setup questions for Northstar Metrics LLC, a made-up company. Then it builds a year and more of sample books and leaves three transactions for you to review. Nothing touches your real accounts.</p>
       </div>
       <figure class="report">
-        <p class="report-command">books queue show <span class="arg">--entity .</span> <span class="arg">--item demo-review-001</span></p>
+        <p class="report-ask"><span class="ask-label">You ask your agent</span> &ldquo;What is waiting for my review?&rdquo;</p>
         <dl class="review-item">
           <div><dt>Date</dt><dd>2025-06-27</dd></div>
           <div><dt>Payee</dt><dd>North Pier Event Space</dd></div>
@@ -355,7 +389,7 @@ Net Income                           18,315.59</code></pre>
           <div><dt>Best guess</dt><dd>Meals</dd></div>
           <div><dt>Why it asks</dt><dd>&ldquo;Could be a customer event or travel-related venue cost; owner should confirm.&rdquo;</dd></div>
         </dl>
-        <figcaption>One of the three demo transactions that wait for the owner. The engine posts nothing for it until you answer.</figcaption>
+        <figcaption>One of the three demo transactions that wait for the owner. The agent shows each one like this. The engine posts nothing for it until you answer. <a href="#cmd-queue">The command behind it</a>.</figcaption>
       </figure>
     </section>
 
@@ -392,20 +426,7 @@ Net Income                           18,315.59</code></pre>
 codex plugin add slashbooks@slashbooks</code></pre>
       </div>
 
-      <div class="install-block">
-        <h3>Install from a copy on your computer</h3>
-        <p>Use this if you want to read the code first, or if the steps above do not work for you. It works in Claude Code and Codex. First, download a copy:</p>
-        <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks</code></pre>
-        <p>Then, in Claude Code:</p>
-        <pre><code>/plugin marketplace add ~/slashbooks
-/plugin install slashbooks@slashbooks</code></pre>
-        <p>Or in Codex:</p>
-        <pre><code>codex plugin marketplace add ~/slashbooks
-codex plugin add slashbooks@slashbooks</code></pre>
-        <p>If Codex says <code>slashbooks</code> is already added from a different source, remove that entry, then run the two Codex lines again:</p>
-        <pre><code>codex plugin marketplace remove slashbooks</code></pre>
-        <p>Still stuck? <a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a> with a screenshot of the error.</p>
-      </div>
+      <p>Want to read the code first, or install from a copy on your computer? See <a href="#for-agents-and-developers">For agents and developers</a> below.</p>
       </div>
     </section>
 
@@ -430,7 +451,7 @@ codex plugin add slashbooks@slashbooks</code></pre>
         </details>
         <details>
           <summary>Which AI agents can use it?</summary>
-          <p>Claude Cowork, Claude Code, Codex, and Antigravity install it as a plugin. Zed, Goose, and other agents read its skills folder. Any agent that can run commands can use the <code>books</code> command line. Each agent has its own <a href="/setup/">setup guide</a>. No agent has run the books from start to finish in a recorded test yet.</p>
+          <p>Claude Cowork, Claude Code, Codex, and Antigravity install it as a plugin. Zed, Goose, and other agents read its skills folder. Any agent that can run terminal commands can use the engine directly. Each agent has its own <a href="/setup/">setup guide</a>. No agent has run the books from start to finish in a recorded test yet.</p>
         </details>
         <details>
           <summary>Can I hand my books to my accountant at year end?</summary>
@@ -451,6 +472,56 @@ codex plugin add slashbooks@slashbooks</code></pre>
       <div class="cta-row">
         <a class="btn btn-primary" href="/setup/">Set up in your agent</a>
         <a class="btn btn-secondary" href="https://github.com/giltotherescue/slashbooks">View on GitHub</a>
+      </div>
+    </section>
+
+    <section class="section dev-section" aria-labelledby="for-agents-and-developers">
+      <div class="narrow">
+      <h2 id="for-agents-and-developers">For agents and developers</h2>
+      <p>You do not need this part to do your books. It is for people who want to work from a copy of the code, and for agents that run the engine themselves.</p>
+
+      <div class="install-block">
+        <h3 id="install-from-a-copy">Install from a copy on your computer</h3>
+        <p>Use this if you want to read the code first, or if the plugin steps above do not work for you. It works in Claude Code and Codex. First, download a copy:</p>
+        <pre><code>git clone https://github.com/giltotherescue/slashbooks ~/slashbooks</code></pre>
+        <p>Then, in Claude Code:</p>
+        <pre><code>/plugin marketplace add ~/slashbooks
+/plugin install slashbooks@slashbooks</code></pre>
+        <p>Or in Codex:</p>
+        <pre><code>codex plugin marketplace add ~/slashbooks
+codex plugin add slashbooks@slashbooks</code></pre>
+        <p>If Codex says <code>slashbooks</code> is already added from a different source, remove that entry, then run the two Codex lines again:</p>
+        <pre><code>codex plugin marketplace remove slashbooks</code></pre>
+        <p>Still stuck? <a href="https://github.com/giltotherescue/slashbooks/issues">Open an issue on GitHub</a> with a screenshot of the error.</p>
+      </div>
+
+      <div class="install-block">
+        <h3 id="books-command-line">The books command line</h3>
+        <p>The engine is a command called <code>books</code>. The plugin brings it along. To run it on its own, install it from a copy of the source code into its own Python environment. Homebrew and some Linux Pythons refuse a plain <code>pip install</code>. On macOS or Linux:</p>
+        <pre><code>python3 -c 'import os, sys
+if sys.version_info &lt; (3, 11):
+    sys.exit("Python 3.11 or newer is needed")
+if os.path.lexists(os.path.expanduser("~/.slashbooks/venv")):
+    sys.exit("~/.slashbooks/venv already exists; reuse it or move it to a backup")' &amp;&amp;
+git clone https://github.com/giltotherescue/slashbooks ~/slashbooks &amp;&amp;
+python3 -m venv ~/.slashbooks/venv &amp;&amp;
+~/.slashbooks/venv/bin/python -m pip install -e ~/slashbooks'[xlsx]' &amp;&amp;
+~/.slashbooks/venv/bin/books --help</code></pre>
+        <p>The lines stop at the first error. If you already have a copy in <code>~/slashbooks</code>, leave out the <code>git clone</code> line. If <code>~/.slashbooks/venv</code> already exists, follow the <a href="/setup/#cli">setup guide</a> to reuse it or move it to a backup before retrying.</p>
+        <p>On Ubuntu or Debian, run <code>sudo apt install python3-venv</code> before these lines. Without it, the <code>python3 -m venv</code> line stops with an <code>ensurepip</code> error and leaves a half-made <code>~/.slashbooks/venv</code> folder. Move that folder to a backup, for example with <code>mv ~/.slashbooks/venv ~/.slashbooks/venv-backup</code>, and run the lines again without the <code>git clone</code> line.</p>
+        <p>Windows steps are in the <a href="/setup/#cli">setup guide</a>.</p>
+      </div>
+
+      <div class="install-block">
+        <h3 id="commands-behind-this-page">The commands behind this page</h3>
+        <p>Run in the demo company&rsquo;s folder, these commands make the output shown above.</p>
+        <p id="cmd-pnl">The January profit and loss:</p>
+        <pre><code>books report pnl --entity . --from 2025-01-01 --to 2025-01-31 --format text</code></pre>
+        <p id="cmd-register">The Software charges behind it:</p>
+        <pre><code>books report register --entity . --account Expenses:Software --from 2025-01-01 --to 2025-01-31 --format text</code></pre>
+        <p id="cmd-queue">The demo transaction waiting for review:</p>
+        <pre><code>books queue show --entity . --item demo-review-001</code></pre>
+      </div>
       </div>
     </section>
   </main>

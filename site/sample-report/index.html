@@ -265,13 +265,7 @@
 
     <section class="sample-section narrow" aria-labelledby="same-title">
       <h2 id="same-title">Same input, same numbers</h2>
-      <p>Code does the math, so you can check this page yourself. Build the demo in two new folders with the same date as this page, run the 2025 profit and loss in each, and compare. <code>diff</code> prints nothing because the two reports match line for line, and both match the profit and loss above.</p>
-      <pre><code>books demo init ~/Documents/books/northstar-a --as-of 2026-12-04
-books demo init ~/Documents/books/northstar-b --as-of 2026-12-04
-books report pnl --entity ~/Documents/books/northstar-a --from 2025-01-01 --to 2025-12-31 --format text > a.txt
-books report pnl --entity ~/Documents/books/northstar-b --from 2025-01-01 --to 2025-12-31 --format text > b.txt
-diff a.txt b.txt</code></pre>
-      <p>The <code>--as-of</code> date fixes the demo to the same days as this page; without it, the demo follows today's date. The option is newer than version 0.9.2, so if <code>books demo init --help</code> does not list it, use the latest code from GitHub.</p>
+      <p>Code does the math, so you can check this page yourself. Build the demo twice with the same date as this page, run the 2025 profit and loss in each, and compare. The two reports match line for line, and both match the profit and loss above. The exact commands are in <a href="#dev-title">For agents and developers</a>.</p>
       <p>This page is checked the same way. Each time the code changes, a test builds the demo from scratch and compares every report and CSV file with the files here. Only the time line on the cover sheet is allowed to differ.</p>
     </section>
 
@@ -282,10 +276,8 @@ diff a.txt b.txt</code></pre>
 /plugin install slashbooks@slashbooks</code></pre>
       <p>Start a new session, open a folder for your books, and say:</p>
       <pre class="say"><code>Let's setup the books for the demo company.</code></pre>
-      <p>Steps for Claude Cowork and Codex are in the <a href="../#install">install guide</a>. If you set up the <code>books</code> command in a terminal (<a href="https://github.com/giltotherescue/slashbooks#use-the-books-command-yourself-optional">steps on GitHub</a>), you can make the demo with:</p>
-      <pre><code>books demo init ~/Documents/books/northstar-demo
-cd ~/Documents/books/northstar-demo
-books queue list --entity .</code></pre>
+      <p>The agent shows the setup answers for the made-up company and asks you to confirm them. Then it makes the books in a new folder. Ask &ldquo;What needs my review?&rdquo; and it shows the three lines from this page, each with its best guess and reason.</p>
+      <p>Steps for Claude Cowork, Codex, and other agents are in the <a href="../setup/">setup guides</a>.</p>
       <p>The demo covers last year in full plus this year so far, with the same amounts each year. Its full-year totals will match this page.</p>
     </section>
 
@@ -305,6 +297,22 @@ books queue list --entity .</code></pre>
         <li>The reports come from <code>books report</code>, and the workbook and CSV files come from <code>books export</code>, run first without and then with <code>--override</code>.</li>
         <li>A script in the repository runs those commands and fills in the tables. You can read <a href="https://github.com/giltotherescue/slashbooks/blob/main/scripts/build-northstar-sample">the script</a>, <a href="https://github.com/giltotherescue/slashbooks/blob/main/src/bookkeeping/demo.py">the demo company's source</a>, and <a href="https://github.com/giltotherescue/slashbooks/tree/main/examples/northstar-sample">every file it made</a>.</li>
       </ul>
+    </section>
+    <section class="sample-section narrow dev-section" aria-labelledby="dev-title">
+      <h2 id="dev-title">For agents and developers</h2>
+      <h3 id="check-title">Check the numbers yourself</h3>
+      <p>Build the demo in two new folders with the same date as this page, run the 2025 profit and loss in each, and compare. <code>diff</code> prints nothing because the two reports match line for line.</p>
+      <pre><code>books demo init ~/Documents/books/northstar-a --as-of 2026-12-04
+books demo init ~/Documents/books/northstar-b --as-of 2026-12-04
+books report pnl --entity ~/Documents/books/northstar-a --from 2025-01-01 --to 2025-12-31 --format text > a.txt
+books report pnl --entity ~/Documents/books/northstar-b --from 2025-01-01 --to 2025-12-31 --format text > b.txt
+diff a.txt b.txt</code></pre>
+      <p>The <code>--as-of</code> date fixes the demo to the same days as this page; without it, the demo follows today's date. The option is newer than version 0.9.2, so if <code>books demo init --help</code> does not list it, use the latest code from GitHub.</p>
+      <h3 id="terminal-demo-title">Make the demo from a terminal</h3>
+      <p>If you set up the <a href="../setup/#cli"><code>books</code> command</a> in a terminal, you can make the demo with:</p>
+      <pre><code>books demo init ~/Documents/books/northstar-demo
+cd ~/Documents/books/northstar-demo
+books queue list --entity .</code></pre>
     </section>
   </main>
 
