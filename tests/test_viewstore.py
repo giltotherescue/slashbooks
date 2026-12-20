@@ -133,6 +133,7 @@ class ShardTests(unittest.TestCase):
         files[path] = json.dumps(document)
         with self.assertRaises(ValueError):
             viewstore.load_view(files)
+        files = viewstore.split_view(self.view)  # clean shards for the second check
         path = next(p for p in files if p.startswith("bank_rows/"))
         document = json.loads(files[path])
         document["rows"][0][0] = 7
