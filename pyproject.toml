@@ -12,7 +12,7 @@ books = "bookkeeping.cli:main"
 
 [project.optional-dependencies]
 xlsx = ["xlsxwriter==3.2.9"]
-pdf = ["pypdf==6.21.4"]
+pdf = ["pypdf==7.2.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
