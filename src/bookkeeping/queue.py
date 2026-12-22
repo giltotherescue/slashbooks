@@ -4144,6 +4144,12 @@ def add_parser(subparsers: Any) -> None:
     conf_p.add_argument("--accrual-treatment", choices=["new_cash_event"], default=None,
                         help="Explicitly classify this accrual-company payment as a new current-period cash event")
 
+    record_batch_p = queue_sub.add_parser(
+        "record-batch",
+        help="Record transfer pairs and category decisions in one call; JSON per-row outcomes")
+    record_batch_p.add_argument("--entity", required=True, help="Path to entity directory")
+    record_batch_p.add_argument("--input", required=True, help="JSON batch file")
+
     confirm_group_p = queue_sub.add_parser("confirm-group", help="Confirm every open proposal for one category")
     confirm_group_p.add_argument("--entity", required=True, help="Path to entity directory")
     confirm_group_p.add_argument("--category", required=True, help="Proposed ledger account to confirm")
@@ -4314,7 +4320,7 @@ def _collection_page(items: list[dict], args: Any, field: str, kind: str) -> dic
 
 
 # A queue command after which the decided items move into their month archives (compact_closed_items).
-_COMPACTS_AFTER = frozenset({"confirm", "confirm-group", "confirm-split", "confirm-transfer", "correct"})
+_COMPACTS_AFTER = frozenset({"confirm", "confirm-group", "record-batch", "confirm-split", "confirm-transfer", "correct"})
 
 
 def run(args: Any) -> int:
@@ -4477,6 +4483,16 @@ def _run(args: Any) -> int:
             except (FileNotFoundError, ValueError) as exc:
                 _print_error(exc)
                 return 1
+
+        elif qcmd == "record-batch":
+            from .record_batch import record_batch
+            try:
+                result = record_batch(entity, json.loads(Path(args.input).read_text(encoding="utf-8")))
+            except (OSError, ValueError) as exc:  # json.JSONDecodeError is a ValueError
+                _print_error(exc)
+                return 1
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0
 
         elif qcmd == "confirm-group":
             try:
