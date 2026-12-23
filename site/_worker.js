@@ -25,6 +25,11 @@ export const MARKDOWN_PAGES = {
   "/sample-report/": "/sample-report/index.md",
   "/vs-quickbooks/": "/vs-quickbooks/index.md",
   "/vs-bench/": "/vs-bench/index.md",
+  "/vs-beancount/": "/vs-beancount/index.md",
+  "/vs-hledger/": "/vs-hledger/index.md",
+  "/switch-from-quickbooks/": "/switch-from-quickbooks/index.md",
+  "/can-an-ai-agent-do-bookkeeping/": "/can-an-ai-agent-do-bookkeeping/index.md",
+  "/accountant-tax-handoff/": "/accountant-tax-handoff/index.md",
   "/privacy/": "/privacy/index.md",
   "/terms/": "/terms/index.md",
   // One setup guide per agent.

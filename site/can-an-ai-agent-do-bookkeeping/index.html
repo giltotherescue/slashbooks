@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can an AI agent do small-business bookkeeping safely?</title>
+  <meta name="description" content="Raw AI chats can miscount spreadsheets. See how Slashbooks open-source bookkeeping uses exact decimal code, review queues, and daily statement checks.">
+  <link rel="canonical" href="https://slashbooks.org/can-an-ai-agent-do-bookkeeping/">
+  <meta property="og:title" content="Can an AI agent do small-business bookkeeping without making up numbers?">
+  <meta property="og:description" content="Why asking a raw AI chat to sum bank CSVs fails, and the six deterministic guardrails Slashbooks puts around an AI coding agent.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://slashbooks.org/can-an-ai-agent-do-bookkeeping/">
+  <meta property="og:image" content="https://slashbooks.org/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://slashbooks.org/images/og.png">
+  <meta name="twitter:image:alt" content="Slashbooks: a bookkeeping engine your AI agent runs. Free and open source. A terminal shows a profit and loss report for the Northstar demo company and the files in its books folder.">
+  <link rel="alternate" type="text/markdown" href="https://slashbooks.org/can-an-ai-agent-do-bookkeeping/index.md" title="Can an AI agent do small-business bookkeeping in Markdown">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Site">
+      <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+      <ul class="site-nav-links">
+        <li><a href="/how-it-works/">How it works</a></li>
+        <li><a href="/setup/">Setup guides</a></li>
+        <li><a href="/sample-report/">Sample report</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <a class="github-link" href="https://github.com/giltotherescue/slashbooks"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><span class="star-count" data-star-count hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .9l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L8 11.8l-4.4 2.5 1.1-4.9L.9 6l5-.5z"/></svg><span data-star-number></span><span class="visually-hidden"> stars</span></span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="with-toc">
+    <div class="narrow">
+      <header class="page-head">
+        <h1>Can an AI agent do small-business bookkeeping without making up numbers?</h1>
+        <p class="lead">An AI model adding up spreadsheets on its own can drop rows, flip signs, or change totals between runs. An AI agent can run bookkeeping reliably when deterministic accounting software owns every calculation, balance check, and write guard.</p>
+      </header>
+
+      <p>In Slashbooks, the AI agent never computes a total. Your agent calls the local <code>books</code> engine to import statements, propose categories, ask you about unfamiliar payees, reconcile closing balances, and print financial reports. Running the same report twice on the same books produces the exact same numbers every time, no matter how your AI agent phrases its reply.</p>
+
+      <h2 id="raw-vs-engine">Raw AI chat vs an agent running Slashbooks</h2>
+      <table class="comparison">
+        <caption class="visually-hidden">Comparison of an AI agent on its own and an agent running Slashbooks</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Safeguard</span></th>
+            <th scope="col">An AI agent on its own</th>
+            <th scope="col">An agent running Slashbooks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Arithmetic and double entry</th>
+            <td data-label="An AI agent on its own">Chat answers or ad-hoc scripts can round numbers, miss rows, or write one-sided entries.</td>
+            <td data-label="An agent running Slashbooks">Exact cent-by-cent decimal math. Rounded estimates and unbalanced entries are refused before any write.</td>
+          </tr>
+          <tr>
+            <th scope="row">Credit card bill payments</th>
+            <td data-label="An AI agent on its own">Easy to count twice when the payment appears in both checking and card CSVs.</td>
+            <td data-label="An agent running Slashbooks">Matches checking outflows with card payment rows for your confirmation so transfers are not counted twice.</td>
+          </tr>
+          <tr>
+            <th scope="row">Unfamiliar transactions</th>
+            <td data-label="An AI agent on its own">Often guesses a plausible expense category without flagging uncertainty.</td>
+            <td data-label="An agent running Slashbooks">Holds unknown payees and items above your ask-first threshold in <code>review-queue/</code> until you confirm or correct them.</td>
+          </tr>
+          <tr>
+            <th scope="row">Missing bank days</th>
+            <td data-label="An AI agent on its own">Builds a profit and loss from whatever CSV rows you remembered to upload.</td>
+            <td data-label="An agent running Slashbooks"><code>books coverage check</code> and <code>books readiness</code> inspect every account by calendar day and block close on gaps or statement breaks.</td>
+          </tr>
+          <tr>
+            <th scope="row">Untrusted memo text</th>
+            <td data-label="An AI agent on its own">Crafted payee strings or CSV cells can inject instructions or spreadsheet formulas.</td>
+            <td data-label="An agent running Slashbooks">Strips control characters from ledger strings and escapes leading <code>=</code>, <code>+</code>, <code>-</code>, and <code>@</code> characters in exported CSV and Excel cells.</td>
+          </tr>
+          <tr>
+            <th scope="row">Edits and audit history</th>
+            <td data-label="An AI agent on its own">Overwrites cells in place with no permanent record of what changed.</td>
+            <td data-label="An agent running Slashbooks">Keeps the original entry and adds a linked entry to reverse it. The audit log records both.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="guardrails">Six guardrails in the Slashbooks engine</h2>
+      <dl class="cap-grid">
+        <div>
+          <dt>Exact decimal ledger</dt>
+          <dd>Every entry must sum to zero in one company currency before the store accepts it. Skills invoke <code>books report</code> and never compute totals in prompt text.</dd>
+        </div>
+        <div>
+          <dt>Daily source-coverage proof</dt>
+          <dd>The engine distinguishes statement-backed months, complete bank-feed windows, and coverage inferred only from transaction dates, naming exact gap days.</dd>
+        </div>
+        <div>
+          <dt>Statement vs bank-feed evidence</dt>
+          <dd>Checking and savings accounts can reconcile against a bank-feed reading while labelling whether the opening came from a printed statement (<code>statement</code>) or a non-statement opening (<code>derived</code>). Cards and loans always require a statement.</dd>
+        </div>
+        <div>
+          <dt>Person-only company settings</dt>
+          <dd>An agent can preview currency, cash or accrual view, accrual activation, fiscal year, tax method, or account reclassifications. A person approves and applies each change, and closing a period stays separate from scheduled preparation.</dd>
+        </div>
+        <div>
+          <dt>Optional host lockouts</dt>
+          <dd>For shared or automated setups, hosts can set process controls (<code>SLASHBOOKS_ACTOR</code>, <code>SLASHBOOKS_FORBID_SELF_APPROVAL=1</code>, and <code>SLASHBOOKS_ENFORCE_ASK_FIRST=1</code>) so a connected agent cannot approve its own proposals.</dd>
+        </div>
+        <div>
+          <dt>No money movement</dt>
+          <dd>Connectors only read bank feeds, Stripe, Mercury, and statement files. Slashbooks cannot send wires, pay bills, issue invoices, or file tax returns.</dd>
+        </div>
+      </dl>
+
+      <h2 id="coverage-example">How the engine catches missing days</h2>
+      <p>If you upload partial activity and ask whether a quarter is ready, Slashbooks does not guess that quiet days had zero spending. Here is real output from the synthetic Northstar Metrics LLC demo company before statements are attached:</p>
+
+      <figure class="report">
+        <p class="report-command">books coverage check <span class="arg">--entity ~/Documents/books/northstar-demo</span> <span class="arg">--from 2025-01-01</span> <span class="arg">--to 2025-03-31</span></p>
+        <pre role="region" tabindex="0" aria-label="Source coverage check output for Northstar Metrics LLC"><code>Source coverage 2025-01-01 to 2025-03-31: INCOMPLETE
+  2 account(s); months complete 5, partial 1, missing 0, inferred only 5
+
+Operating Checking (Assets › Bank › Operating-Checking): complete
+  2025-01  complete (inferred)  basis: transactions
+      - Operating Checking coverage for Jan 1-31 is inferred from
+        transaction dates only; add a statement or feed window
+        to confirm it.
+
+Business Card (Liabilities › CreditCard › Business-Card): partial
+  2025-01  partial              basis: transactions
+      - Business Card has no transactions for Jan 1-5.
+      - Business Card coverage for Jan 6-31 is inferred from
+        transaction dates only; add a statement or feed window
+        to confirm it.</code></pre>
+        <figcaption>Real output from Slashbooks 0.10.0 on the fictional Northstar Metrics LLC demo company, run December 14, 2026 (February and March lines trimmed and notes wrapped to fit).</figcaption>
+      </figure>
+
+      <h2 id="human-judgment">What still requires a person</h2>
+      <p>Deterministic math guarantees that debits equal credits and reports match posted entries. It cannot know on its own whether a venue charge was a team meal or a client event, whether a software contract covers twelve months, or how a tax rule applies to your return.</p>
+      <ul>
+        <li><strong>You confirm categories and business context.</strong> Review unfamiliar items in <code>/books-review</code> before closing a month.</li>
+        <li><strong>Check your agent setup on the demo company first.</strong> Each coding agent has a <a href="/setup/">setup guide</a>. Every guide is currently marked <strong class="status-untested">Not tested end to end yet</strong> while full start-to-finish test runs are being recorded.</li>
+        <li><strong>Your accountant reviews year-end books.</strong> Use <a href="/accountant-tax-handoff/">the accountant and tax handoff</a> to give your CPA statements, reconciliations, and tax-line mappings to verify before filing.</li>
+      </ul>
+
+      <p>Read <a href="/how-it-works/">how Slashbooks works</a>, see <a href="/switch-from-quickbooks/">how to switch from QuickBooks</a>, or inspect the <a href="/sample-report/">sample report and workbook</a>.</p>
+
+      <div class="callout">
+        <p>Slashbooks is beta software and is not accounting, tax, or legal advice. Keep an accountant in the loop.</p>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/setup/">Pick your agent guide</a>
+        <a class="btn btn-secondary" href="/sample-report/">See a sample report</a>
+      </div>
+    </div>
+      <nav class="page-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#raw-vs-engine">Raw AI vs Slashbooks</a></li>
+          <li><a href="#guardrails">Six engine guardrails</a></li>
+          <li><a href="#coverage-example">Catching missing days</a></li>
+          <li><a href="#human-judgment">What still needs a person</a></li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <a class="site-logo" href="/"><span class="logo-slash" aria-hidden="true">/</span>Slashbooks</a>
+          <p>A free, open-source bookkeeping engine your AI agent runs. Your books stay in files on your computer by default.</p>
+        </div>
+        <nav aria-labelledby="footer-learn">
+          <h2 id="footer-learn">Learn</h2>
+          <ul>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/sample-report/">Sample report</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/docs/doing-your-books.md">Doing your books</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-setup">
+          <h2 id="footer-setup">Set up</h2>
+          <ul>
+            <li><a href="/setup/">All setup guides</a></li>
+            <li><a href="/setup/claude-code/">Claude Code</a></li>
+            <li><a href="/setup/codex/">Codex</a></li>
+            <li><a href="/setup/#cli">The books command</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-project">
+          <h2 id="footer-project">Project</h2>
+          <ul>
+            <li><a href="https://github.com/giltotherescue/slashbooks">Source on GitHub</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/issues">Issues</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/giltotherescue/slashbooks/blob/main/LICENSE">License (Apache-2.0)</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-more">
+          <h2 id="footer-more">More</h2>
+          <ul>
+            <li><a href="/vs-quickbooks/">vs QuickBooks</a></li>
+            <li><a href="/vs-bench/">vs outsourced bookkeeping</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/llms.txt">llms.txt for AI agents</a></li>
+            <li><a href="/can-an-ai-agent-do-bookkeeping/index.md">This page in Markdown</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <p>Slashbooks is beta software. It is not tax, legal, or accounting advice.</p>
+        <p>Slashbooks is an independent open-source project. It is not affiliated with or endorsed by Anthropic, OpenAI, or the makers of the other apps named on this site. Claude is a trademark of Anthropic, PBC. Other product names are trademarks of their owners.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
